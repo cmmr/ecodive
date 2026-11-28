@@ -89,7 +89,8 @@ Pielou, so say so in the docs).
   new metrics (above).
 - `phydiv` (generalised phylogenetic diversity: rooted/unrooted, abundance
   weighting `weight` in [0, 1]): a family of its own, with tree arguments to
-  design; `faith()` covers the common case. A later item if asked for.
+  design; `faith()` covers the common case. Now planned (2026-11-28) in
+  [phylo_hill.md](phylo_hill.md), with phylogenetic Hill numbers.
 - A `base` for the logarithm (scikit-bio's `base` in `shannon`, `pielou_e`,
   `renyi`): ecodive's `shannon()` uses natural logs only; keep that, and say
   in the docs to divide by `log(b)`. Pielou's \eqn{J} doesn't depend on it.

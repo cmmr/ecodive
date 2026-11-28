@@ -1,0 +1,489 @@
+# `permanova_power()`, `alpha_power()` (then `dirmult_power()`): power and sample size for microbiome studies
+
+**Priority:** 100 (added 2026-11-28). **Tier:** port (scikit-bio
+`skbio.stats.power`, BSD-3; Evident, BSD-3; HMP, Apache-2.0 for phase 2)
++ derived (on `permanova()`'s and the alpha tests' kernels); micropower
+(GPL-2) is clean room, docs and outputs only. Read [README.md](README.md)
+first.
+
+References checked 2026-11-28:
+
+| Reference | Licence (how verified) | Use |
+|:----------|:-----------------------|:----|
+| **scikit-bio 0.7.4** (2026-09-21), `skbio/stats/power.py` (1,230 lines) | **BSD-3** (`LICENSE.txt`: "Copyright (c) 2013--, scikit-bio development team"; GitHub API) | **port source** for the subsampling scheme. The module still exists in the current release, with no deprecation notice: `subsample_power()`, `subsample_paired_power()`, `confidence_bound()`, `paired_subsamples()`; `seed` since 0.6.3. Port from 0.7.4 |
+| **Evident 0.4.0** (github.com/biocore/evident; QIIME 2 plugin) | **BSD-3** (`LICENSE`: "Copyright (c) 2022, Gibs"; GitHub API) | **port source** for the analytic route: Cohen's d (pooled SD) and f, and the t-test / one-way ANOVA power it takes from statsmodels |
+| statsmodels `stats.power` (`TTestIndPower`, `FTestAnovaPower`) | BSD-3 (`LICENSE.txt`) | the formulas Evident calls; base R's `power.t.test()` and `power.anova.test()` compute the same, so nothing needs porting from it |
+| **HMP 2.0.1** (La Rosa et al.; CRAN, **archived 2026-05-04**; mirror github.com/cran/HMP) | **Apache-2.0** (`DESCRIPTION`: "Apache License (== 2.0)", via crandb and the mirror) | **port source for phase 2** (`MC.Xmcupo.statistics()`, `Xmcupo.statistics()`, `weirMoM()`, `Dirichlet.multinomial()`; read). Keep the Apache notices (README) |
+| micropower 0.4 (github.com/brendankelly/micropower, last push 2015) | **GPL-2** (`DESCRIPTION`) | **clean room**: its README, Rd pages (`bootPower`, `bootDM`, `calcOmega2`, `simPower`) and the paper only |
+| MPrESS (github.com/JCVenterInstitute/MPress; Clarke et al. 2023) | GPL-2.0 (GitHub licence API) | output-only, for phase 3's comparison (DMM simulation + PERMANOVA / DESeq2) |
+| vegan `adonis2()` | GPL | output-only: p-values of single draws, given the same permutation matrix |
+
+
+## What it is
+
+Reviewers and funders ask "how many samples do I need?". For microbiome
+studies the answer is usually computed by simulation, because the tests
+(PERMANOVA on a distance matrix, rank tests on alpha diversity) have no
+simple closed-form power:
+
+- **PERMANOVA power** (Kelly et al. 2015, micropower). Take a distance
+  matrix with known groups: a pilot study, or one simulated to a target
+  effect size ω². Draw n subjects per group from it, run PERMANOVA, and
+  repeat. Power at n is the fraction of p-values below α. Kelly's
+  effect size is the bias-corrected ω²:
+
+  SS_T = (1/N) Σ_{i<j} d_ij², SS_W = Σ_g (1/n_g) Σ_{i<j in g} d_ij²,
+  SS_A = SS_T − SS_W, a groups,
+
+  ω² = [SS_A − (a − 1) SS_W/(N − a)] / [SS_T + SS_W/(N − a)].
+
+- **scikit-bio's `subsample_power()`**: the same Monte Carlo idea for
+  *any* test. Draw `counts` observations from each group without
+  replacement, `num_iter` times per point and `num_runs` times per curve,
+  and power = mean(p < α). `subsample_paired_power()` draws samples
+  matched on control categories.
+- **Alpha diversity**: Evident (Rahman et al. 2023) estimates Cohen's d
+  (two groups) or f (more) from existing data and solves the t-test or
+  one-way ANOVA power equations. Rank tests (Wilcoxon, Kruskal–Wallis),
+  which microbiome papers use most, need resampling.
+- **Dirichlet-multinomial power** (La Rosa et al. 2012, HMP): simulate
+  read counts from a Dirichlet-multinomial with each group's mean
+  composition π and overdispersion θ, compute a generalized Wald-type
+  statistic (Xmcupo) comparing the groups' mean compositions, and count
+  how often it exceeds the χ² critical value.
+- **DA power**: simulate from a fitted model with chosen fold changes and
+  run the DA test (MPrESS simulates from a Dirichlet mixture; ecodive has
+  `dmm()`). Phase 3.
+
+**Demand** (retrieved 2026-11-28):
+
+- OpenAlex citations 2022–26 (query form as in TODO.md):
+  - Kelly et al. (2015), W2102278586: **280** (59, 41, 39, 59, 82 a year);
+  - La Rosa et al. (2012), W2034189943: **109**;
+  - IMPACTT investigators (2022, how to obtain good distance matrices for
+    power), W4224981545: 38 in all.
+- Europe PMC microbiome full-text mentions 2022–26 (each query ends
+  `AND (microbiome OR microbiota) AND PUB_YEAR:[2022 TO 2026]`):
+
+  | Query (before that suffix) | Hits |
+  |:---------------------------|-----:|
+  | `("power analysis" OR "sample size calculation") AND (PERMANOVA OR "beta diversity")` | **1,386** |
+  | `("power analysis" OR "sample size calculation" OR "sample size estimation") AND PERMANOVA` | 910 |
+  | `("power analysis" OR "sample size calculation" OR "sample size estimation") AND ("alpha diversity")` | **1,398** |
+  | `("power analysis" OR "sample size calculation" OR "power calculation")` | 8,005 (mostly generic G*Power statements) |
+  | `("power analysis" OR "sample size") AND ("differential abundance") AND (simulation)` | 324 |
+  | `("Kelly" AND PERMANOVA AND power)` | 222 |
+  | `(micropower OR "MicroPower")` | 52 |
+  | `("HMP" AND "Dirichlet-multinomial" AND power)` | 32 |
+  | `("subsample_power" OR "skbio.stats.power")` | 0 |
+
+  Many mentions are statements that no power analysis was done, which is
+  itself the gap. Baseline: `"Bray-Curtis"` 28,978.
+
+**Why ecodive helps.**
+
+- Every reference loops in an interpreted language: skbio calls a Python
+  test per draw; micropower calls R's PERMANOVA per bootstrap. Each draw
+  is independent, which suits threaded C.
+- PERMANOVA power needs draws × permutations × O(N²); ecodive can share
+  one packed d² triangle across all of them.
+- Determinism for any `cpus` comes from per-draw PCG streams. None of the
+  references can parallelize reproducibly (skbio takes one generator,
+  shared sequentially).
+- micropower is GPL, unmaintained since 2015 and not on CRAN; HMP was
+  archived from CRAN in 2026.
+
+
+## Names
+
+- **`permanova_power()`**: a companion of `permanova()` (rule 2), so they
+  sort together. "PERMANOVA power" is how papers say it.
+- **`alpha_power()`**: power of the `alpha_test()` family. A plain
+  function, not in `ALPHA_TESTS` (it returns a power table, not a test);
+  its `test` argument takes an `ALPHA_TESTS` id through
+  `match_alpha_test()`.
+- **Phase 2: `dirmult_power()`** (HMP's Dirichlet-multinomial power).
+  **Ask the user**: `dirmult_` reads like `dirmult_ttest()` /
+  `dirmult_lm()` (ALDEx-style DA), which this is not; alternatives are
+  `hmp_power()` or `composition_power()`.
+- **Phase 3: `da_power()`**: power of any `da_test()` method by simulation.
+- No other package attached in microbiome work exports these names
+  (`pwr` uses `pwr.t.test()` etc.). No registry alias starts with `power`
+  (check with README's snippet when implementing).
+
+
+## Design
+
+### Phases
+
+1. **`permanova_power()`** (pilot distance matrix, one grouping factor)
+   and **`alpha_power()`** (analytic t / ANOVA, and resampling for any
+   two-group or k-group alpha test). This is what users ask for most.
+2. **`dirmult_power()`**: port of HMP's Monte Carlo Xmcupo power, with
+   π and θ estimated from pilot counts (or given).
+3. **`da_power()`** and **simulated distance matrices** for
+   `permanova_power()` without a pilot (Kelly's simulation). See "Later".
+
+### `permanova_power()`
+
+```r
+permanova_power(dm, groups, data = NULL, sizes = NULL, n_draws = 500L,
+                alpha = 0.05, permutations = 999L, replace = FALSE,
+                conf_level = 0.95, seed = 0L, cpus = n_cpus())
+```
+
+- `dm`, `groups`, `data`: as `permanova()` (`test_groups()`). One factor;
+  formulas and `strata` are "Later".
+- `sizes`: the subjects **per group** to evaluate. A vector means the
+  same n in every group; a matrix has one column per group level (named
+  by level) for unequal designs, as skbio's `ratio` and micropower's
+  `subject_group_vector` allow.
+  - Default `NULL`: 10 evenly spaced whole numbers from 3 to the
+    smallest group's size (to twice it with `replace = TRUE`).
+  - skbio's grid (`np.arange(min_counts, min(max_counts, largest),
+    counts_interval)`) leaves out its upper end; ecodive's includes it.
+    Say so.
+  - **Ask the user** about the name `sizes`.
+- `n_draws`: draws per size. skbio uses `num_iter = 500` per run, 10
+  runs; micropower `boot_number = 100`. Default 500 (one run; the Monte
+  Carlo error is reported instead of skbio's spread over runs).
+- `replace`:
+  - `FALSE` (skbio's `subsample_power()`): draws without replacement, so
+    a size can't exceed its group;
+  - `TRUE` (micropower's `bootDM()`): a bootstrap, where repeated
+    subjects get distance 0 to their copies, as duplicating a row of a
+    square matrix does.
+
+  Duplicates inflate power, which the IMPACTT investigators (2022)
+  discuss for micropower-style estimates. **Ask the user** about the
+  default; recommended `FALSE`, with `TRUE` documented as micropower's
+  bootstrap.
+- `permutations`: per draw, as `permanova()`. p = (1 + #{F_b ≥ F})/(B + 1)
+  (`perm_p()`). Power = the share of draws with **p < α** (skbio's
+  strict `<`; Kelly's "P below the threshold").
+
+**Algorithm (C, `src/permanova_power.c`):**
+
+1. Square the distances once into the packed triangle; one pass over
+   all n gives the pilot's F, R² and ω² (reported, so users see the effect
+   size their pilot implies).
+2. Tasks are (size s, draw b) pairs, numbered k = (s − 1) · n_draws + b.
+   Each task gets PCG stream `pair_seed(seed, k)`:
+   - it draws each group's subjects (partial Fisher–Yates without
+     replacement, or uniform with replacement);
+   - it builds a local index of positions into the packed triangle (copies
+     of one subject read d = 0);
+   - it runs a one-way PERMANOVA serially. SS_T is fixed. SS_W for the
+     observed labels and for each of the B label permutations (drawn on
+     the same stream, `perm_source`-style) uses the within-group sums of
+     `src/group_kernel.h`.
+   - It records p, F, R² and ω².
+3. Tasks run through `run_parallel()` (threads over tasks, none inside a
+   task). Per-size summaries are taken after all threads finish, in draw
+   order, so results are identical for any `cpus`.
+4. Cost: Σ_s n_draws · (B + 1) · N_s². Example: 10 sizes, 500 draws,
+   999 permutations, N up to 60: about 1e10 steps. Document it, with a
+   tip: fewer `permutations` (199) are enough when α = 0.05.
+
+The internal hook `draws =` (a list of index vectors per task) and a
+permutation matrix let tests check single draws exactly against
+`permanova()` and `vegan::adonis2()`.
+
+### `alpha_power()`
+
+```r
+alpha_power(x = NULL, groups = NULL, data = NULL, test = 'ttest',
+            effect_size = NULL, sizes = NULL, power = NULL, alpha = 0.05,
+            analytic = NULL, n_draws = 1000L, conf_level = 0.95,
+            seed = 0L, cpus = n_cpus())
+```
+
+- `x`: alpha diversity values (a vector, or a matrix or data frame with
+  a column per metric, as `alpha_test()`), with `groups` / `data`. It may
+  be `NULL` when `effect_size` is given (planning with no pilot; analytic
+  only).
+- `test`: an `ALPHA_TESTS` id. Phase 1 supports `alpha_ttest` and
+  `alpha_wilcoxon` (two groups) and `alpha_kruskal` and one-way `alpha_lm`
+  (k groups). `alpha_cor` and models with covariates are "Later".
+- `analytic` (glossary: as `rarefaction_curve()`'s): `NULL` = the closed
+  form where the test has one (t-test, one-way ANOVA), else resampling;
+  `TRUE` = closed form or an error; `FALSE` = resample.
+- `effect_size`: Cohen's d (two groups) or f (k groups). Default:
+  estimated from `x` (Evident):
+  - d = |x̄₁ − x̄₂| / s_pooled, with s_pooled² = Σ_g (n_g − 1) s_g² /
+    (N − k);
+  - f = sqrt(Σ_g (n_g/N)(x̄_g − x̄)²) / s_pooled.
+- `sizes`: per-group n (default as above); or `power` (one target, e.g.
+  0.8) to **solve** for the per-group n (analytic only).
+
+**Analytic route** (exactly base R's, so no dependency):
+
+- **Two groups:** Student's t power, two-sided with both tails
+  (`power.t.test(strict = TRUE)`), df = 2n − 2, ncp = d √(n/2).
+  - Unequal sizes: ncp = d √(n₁n₂/(n₁ + n₂)), df = n₁ + n₂ − 2
+    (statsmodels' `ratio`).
+  - Welch has no exact closed form. The analytic route uses the pooled
+    t-test for `alpha_ttest` whatever its `var_equal`, and the docs say
+    so.
+- **k groups:** the one-way F power, df₁ = k − 1, df₂ = N − k, ncp =
+  f² N (statsmodels' `FTestAnovaPower`; equal to `power.anova.test()`).
+- **Solving for n:** `uniroot()` on continuous n, then `ceiling()`.
+  Evident reports the total for two groups as `ceiling(n₁) * 2`; ecodive
+  reports per-group n and the total.
+
+**Resampling route** (skbio's `subsample_power()` scheme): for each size,
+`n_draws` draws of that many values per group from `x` (without
+replacement; `"ind"` mode), each tested, with power = mean(p < α).
+
+- Efficiency: with fixed sizes, the draws of one size form an n_draws ×
+  (sizes × k) table whose columns are in a fixed group order, so the
+  existing per-feature C kernels behind `alpha_wilcoxon()` /
+  `alpha_kruskal()` (the `da_*` kernels) test **all draws at once**,
+  treating each draw as a feature. That reuses their threads and exact
+  p-values (normal approximation with ties, or exact, as each test does).
+- Each draw's indices come from PCG stream `pair_seed(seed, k)`; the
+  draws are built in R or C before the kernel call, so results are
+  identical for any `cpus`.
+- skbio's `"matched"` mode (paired draws) and
+  `subsample_paired_power()` (control categories) are "Later".
+
+### Result (both functions)
+
+A data frame of class `c('ecodive_power', 'data.frame')`, one row per
+size (and per metric, with a leading `metric` column, for a
+multi-column `x`):
+
+- `size` (per group; with unequal sizes, one `n_<level>` column per
+  group), `n_total`;
+- `power`, with `lower` and `upper` (the Wilson interval at
+  `conf_level` over the draws; `NA` for the analytic route);
+- `permanova_power()` only: `statistic` (mean pseudo-F), `r_squared` and
+  `omega_squared` (means over draws).
+
+Attributes (rule 1):
+
+- `method` (`'permanova_power'`, `'alpha_power'`);
+- `alpha`, `n_draws`, and `permutations` / `replace` (they qualify
+  `power`);
+- the pilot's effect sizes: `statistic`, `r_squared`, `omega_squared`
+  (PERMANOVA), or `effect_size` with `effect_type` (`'cohen_d'`,
+  `'cohen_f'`);
+- `test` (alpha);
+- `power_target` and `size_required` when `power` was given;
+- `display`.
+
+Print with `print_table_result` and a header ("PERMANOVA power at α =
+0.05; pilot ω² = 0.08"). Add a header label to `print_df_label()`.
+
+### Phase 2: `dirmult_power()` (port of HMP 2.0.1, Apache-2.0)
+
+```r
+dirmult_power(counts = NULL, groups = NULL, data = NULL, pi = NULL,
+              theta = NULL, depths = NULL, sizes = NULL, n_draws = 1000L,
+              alpha = 0.05, margin = 1L, seed = 0L, cpus = n_cpus())
+```
+
+- Parameters per group: π_g = the group's pooled proportions, and θ_g =
+  Weir & Hill's moment estimate (`weirMoM()`):
+  - MSP = (n − 1)⁻¹ Σ_i N_i Σ_j (p̂_ij − π_j)²;
+  - MSG = (Σ_i N_i − n)⁻¹ Σ_i N_i Σ_j p̂_ij(1 − p̂_ij);
+  - n_c = (Σ N_i − Σ N_i²/Σ N_i)/(n − 1);
+  - θ = (MSP − MSG)/(MSP + (n_c − 1) MSG).
+
+  These come from pilot `counts`, or `pi` (a groups × features matrix)
+  and `theta` (one per group) are given. `depths`: the reads per
+  simulated sample (one value, a vector to cycle, or the pilot's depths).
+- Each draw simulates each group's `sizes` samples as Dirichlet-
+  multinomial with shape π (1 − θ)/θ: a Dirichlet from the PCG Gamma
+  sampler `rng_gamma()` that `dirmult_ttest()` uses, then a multinomial
+  (`rng_multinom()` in `src/rng_binomial.c`, the NumPy port that
+  `hill_extrapolation()` uses). It re-estimates π̂
+  (zeros replaced as HMP does: 1/(2(N + 1)), taken off the non-zero
+  shares) and θ̂, and computes
+  - Xmcupo = Σ_g Σ_j (π̂_gj − π̂₀j)² / (π̂₀j x_g), with x_g = (θ̂_g(Σ N_i²
+    − Σ N_i) + Σ N_i)/(Σ N_i)² and π̂₀ = Σ_g π̂_g/x_g / Σ_g 1/x_g;
+- and power = the share of draws above the χ² critical value.
+- **Reference quirks** (from HMP's source, which may be read):
+  - **Degrees of freedom:** `MC.Xmcupo.statistics()` uses K(J − 1)
+    (`length(group.theta) * (numTaxa - 1)`) while `Xmcupo.sevsample()`'s
+    test uses (K − 1)(J − 1). **Ask the user**: match HMP's power
+    (K(J − 1), conservative) or use the test's own df?
+  - **Pseudo-count:** HMP returns (#exceed + 1)/(numMC + 1) and calls it
+    a "pval". ecodive reports #exceed / n_draws, and the fixtures
+    convert.
+- Fixtures: HMP 2.0.1 from the CRAN archive. Exact in distribution only
+  (R's RNG); the deterministic parts (Xmcupo, `weirMoM()`, the zero
+  replacement) match at 1e-12 on given tables.
+- Notices: `src/dirmult_power.c` and `R/dirmult_power.r` keep HMP's
+  Apache-2.0 text; add a `Files:` stanza to `inst/COPYRIGHTS` and the
+  HMP authors (La Rosa, Deych, Carter, Shands, Yang, Shannon) as `ctb` /
+  `cph`.
+
+
+## Reference implementations
+
+- **Port:**
+  - scikit-bio 0.7.4 `subsample_power()` / `_compare_distributions()` /
+    `_calculate_power()` (the draw scheme, strict `<`);
+  - Evident 0.4.0 `stats.py` (`calculate_pooled_stdev`,
+    `calculate_cohens_d`, `calculate_cohens_f`) and `data_handler.py`'s
+    choice of t-test for two groups and ANOVA for more;
+  - HMP 2.0.1 (phase 2).
+  - Credit scikit-bio (already in `inst/COPYRIGHTS` and `Authors@R`) and
+    Evident ("Gibs", i.e. Gibraan Rahman and the Evident developers; add a
+    stanza and `ctb` only if code is ported closely enough to need it,
+    as neutral_model.md decided for neufit).
+- **Fixtures** (`data-raw/expected/power_analysis.r` and `.py`):
+  - `power.t.test()` / `power.anova.test()` (base R) and Evident's
+    `power_analysis()` on a pilot alpha table: analytic power and solved
+    n at 1e-10.
+  - skbio `subsample_power()` with a PERMANOVA test function and with
+    `scipy.stats.mannwhitneyu`: power curves in distribution (numpy's
+    RNG differs): within 3 Monte Carlo SEs at every size.
+  - micropower `bootPower()` (GPL, output-only) on simulated matrices,
+    `replace = TRUE`: in distribution; its `calcOmega2()` at 1e-12
+    against ecodive's pilot ω².
+  - `vegan::adonis2()` with a fixed permutation matrix on single draws:
+    p and F exact.
+- **What differs and why:** one run of `n_draws` with a Wilson interval
+  instead of skbio's `num_runs` × `num_iter` with `confidence_bound()`'s
+  t interval (skbio's form can be had from `n_draws` and the per-draw
+  p-values, which are not stored: say so); the default grid includes its
+  top size.
+
+
+## Plotting
+
+Follows [README.md](README.md) § "Result attributes and plots".
+
+- `plot()` of an `ecodive_power`: power (y, 0–1) against per-group n (x),
+  with the Wilson band, points at the evaluated sizes, a dashed line at α
+  (the null's power), and at `power_target` with the required n marked
+  when present.
+  - One line per metric for a multi-column alpha `x`.
+  - The subtitle has the pilot effect size ("pilot ω² = 0.08", "d =
+    0.45").
+- Titles: `permanova_power()` uses `title_of("PERMANOVA Power", <dm's
+  title>)` ("PERMANOVA Power of Bray-Curtis Dissimilarity").
+  `alpha_power()` uses "Power of " plus the test's display name from
+  `ALPHA_TESTS` ("Power of Wilcoxon Rank-Sum Test"; alpha values carry
+  no title).
+
+
+## Tests
+
+- ω², R² and F of the pilot against `calcOmega2()`-style base-R formulas
+  and `permanova()`'s own F, at 1e-12.
+- Single draws (through the hook) against `permanova()` and
+  `vegan::adonis2()` with the same permutation matrix: p and F exact.
+- **The null:** shuffled groups give power within Monte Carlo error of α
+  (at home, `n_draws = 2000`).
+- **Monotone:** power increases with size on a strong effect (at home).
+- Analytic: base R and Evident at 1e-10; solved n equals the smallest n
+  whose power reaches the target.
+- Resampling alpha power: the batched kernel's p-values for each draw
+  equal `alpha_wilcoxon()` / `alpha_kruskal()` run on that draw's values
+  (exact), on 20 draws.
+- Edge cases:
+  - a size above the group size with `replace = FALSE` → error naming
+    the group;
+  - one group → error;
+  - n = 2 per group;
+  - ties in alpha values;
+  - `NA` in `x` (dropped, as `alpha_test()`);
+  - `effect_size` without `x` with `analytic = FALSE` → error;
+  - `power` with resampling → error.
+- `identical()` for `cpus` 1, 2 and 4 (both functions).
+- `display$title` for one call of each, and that `plot()` uses it.
+- Smoke-test lines for `permanova_power()` (tiny: 2 sizes, 20 draws, 99
+  permutations) and `alpha_power()`.
+
+
+## Docs
+
+- A new "Study Design" (or "Power Analysis") pkgdown section after
+  "Hypothesis Tests". **Ask the user** about the name.
+- Each Rd page explains:
+  - what the pilot effect size means;
+  - that power from a pilot is optimistic when the pilot is small (the
+    effect is estimated with error);
+  - that `replace = TRUE` inflates power;
+  - how to read the curve.
+- "Differences from scikit-bio / micropower / Evident" for each function.
+- A short vignette section ("How many samples?") in the hypothesis-tests
+  vignette.
+- NEWS. parameter_names.md: `sizes`, `effect_size`, `power`, `replace`;
+  extend `n_draws`, `alpha`, `analytic`, `conf_level`.
+
+
+## Open questions (each **Ask the user**)
+
+1. `permanova_power(replace =)` default: `FALSE` (skbio; recommended) or
+   `TRUE` (micropower's bootstrap)?
+2. The name `sizes` (per-group n to evaluate), or skbio-like
+   `min_size` / `max_size` / `step`?
+3. Phase 2's name: `dirmult_power()`, `hmp_power()` or
+   `composition_power()`? And its df: HMP's power df K(J − 1), or the
+   test's (K − 1)(J − 1)?
+4. Is Kelly's simulation of distance matrices from a target mean, SD and
+   ω² (no pilot data) wanted, or is pilot-based power enough? (See
+   "Later".)
+5. The pkgdown section's name.
+
+
+## Later
+
+- **Kelly's simulated distance matrices** (clean room from the paper and
+  micropower's Rd). A uniform OTU vector is subsampled to a proportion
+  that gives the target mean distance; the OTU number sets the SD; a share
+  of OTUs is renamed in an "affected" group to make ω². It is implemented
+  as `permanova_power(dm = NULL, mean_distance =, sd_distance =,
+  omega_squared =)` or a `permanova_simulate()` helper. Unweighted and
+  weighted Jaccard only (UniFrac needs simulated trees).
+- **`da_power()`**: simulate from `dmm()` fits (or a DM per group) with
+  chosen fold changes in chosen features; run any `da_test()` method;
+  report per-feature power and the FDR. Compare with MPrESS's outputs.
+  Clarke et al. (2023) found DMM simulation overestimates power.
+- Formulas, `strata` and covariates in `permanova_power()` (power for one
+  term of `permanova(formula =)`).
+- `alpha_cor` (correlation power), `alpha_lm` with covariates or
+  `(1 | subject)`, and repeated measures (Evident's
+  `calculate_rm_anova_power()`).
+- skbio's matched / paired draws (`subsample_paired_power()`).
+- HMP's likelihood-ratio Xdc power (needs a plain Dirichlet-multinomial
+  MLE; `dmm()` fits with a Gamma prior).
+
+
+## References
+
+- Kelly, B. J., Gross, R., Bittinger, K., Sherrill-Mix, S., Lewis, J. D.,
+  Collman, R. G., Bushman, F. D., & Li, H. (2015). Power and sample-size
+  estimation for microbiome studies using pairwise distances and
+  PERMANOVA. *Bioinformatics*, 31, 2461–2468.
+  doi:10.1093/bioinformatics/btv183
+- La Rosa, P. S., Brooks, J. P., Deych, E., Boone, E. L., Edwards, D. J.,
+  Wang, Q., Sodergren, E., Weinstock, G., & Shannon, W. D. (2012).
+  Hypothesis testing and power calculations for taxonomic-based human
+  microbiome data. *PLoS ONE*, 7, e52078.
+  doi:10.1371/journal.pone.0052078
+- Rahman, G., McDonald, D., Gonzalez, A., Vázquez-Baeza, Y., Jiang, L., et
+  al. (2023). Determination of effect sizes for power analysis for
+  microbiome studies using large microbiome databases. *Genes*, 14, 1239.
+  doi:10.3390/genes14061239 (Evident)
+- IMPACTT investigators (2022). Beta-diversity distance matrices for
+  microbiome sample size and power calculations — how to obtain good
+  estimates. *Computational and Structural Biotechnology Journal*, 20,
+  2259–2267. doi:10.1016/j.csbj.2022.04.032
+- Clarke, T. H., Greco, C., Brinkac, L., Nelson, K. E., & Singh, H.
+  (2023). MPrESS: an R-package for accurately predicting power for
+  comparisons of 16S rRNA microbiome taxa distributions including
+  simulation by Dirichlet mixture modeling. *Microorganisms*, 11, 1166.
+  doi:10.3390/microorganisms11051166
+- Anderson, M. J. (2001). A new method for non-parametric multivariate
+  analysis of variance. *Austral Ecology*, 26, 32–46.
+  doi:10.1111/j.1442-9993.2001.01070.pp.x
+- Cohen, J. (1988). *Statistical Power Analysis for the Behavioral
+  Sciences* (2nd ed.). Lawrence Erlbaum.
+- Weir, B. S., & Hill, W. G. (2002). Estimating F-statistics. *Annual
+  Review of Genetics*, 36, 721–750.
+  doi:10.1146/annurev.genet.36.050802.090940 (HMP's θ estimator)

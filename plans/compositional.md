@@ -91,7 +91,9 @@ The coda4microbiome-style signature plot is part of
   `dirmult_lm()` its regression form (via ALDEx3).
 - **MaAsLin2:** log-TSS regression with no compositional correction; its
   successor MaAsLin3 corrects for compositionality and is planned instead
-  (as a scope decision).
+  (as a scope decision). *Changed 2026-11-28:* the user approved MaAsLin 2
+  for the one-stop shop, on `lefse()`'s terms (weaknesses documented):
+  see [maaslin2.md](maaslin2.md).
 - **scikit-bio `dirmult_lme()`:** superseded by [dirmult_lm.md](dirmult_lm.md),
   which ports ALDEx3 (MIT), the source of ecodive's existing scale model;
   scikit-bio's closed-form random-intercept fit stays a reference for a

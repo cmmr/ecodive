@@ -37,8 +37,9 @@ abundance. Pelto et al. (2025) found logistic regression on presence /
 absence among the three best approaches. Uptake (retrieved 2026-11-19):
 MaAsLin3 246 OpenAlex citations (36 in 2025 → 210 in 2026), 155 Europe PMC
 mentions; MaAsLin2 2,850 OpenAlex 2022–26, the most cited compositional /
-DA paper. MaAsLin2 itself is **not** planned (log-TSS regression with no
-compositional correction; compositional.md).
+DA paper. MaAsLin2 itself was **not** planned (log-TSS regression with no
+compositional correction; compositional.md); since 2026-11-28 it is, with
+its weaknesses documented: see [maaslin2.md](maaslin2.md).
 
 
 ## Names

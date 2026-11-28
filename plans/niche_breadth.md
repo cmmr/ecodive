@@ -1,0 +1,416 @@
+# `niche_breadth()`, `niche_breadth_test()`, `niche_breadth_community()`: Levins' niche breadth and generalist / specialist classification
+
+**Priority:** 99 (added 2026-11-28). **Tier:** port (EcoNiche, MIT) +
+formula (Levins 1968; Hurlbert 1978; Feinsinger et al. 1981) for the
+indices; clean room for the null model (vegan's `permatswap(method =
+'quasiswap')`, GPL-2, docs only; Patefield 1981 for the random table).
+References checked 2026-11-28:
+
+| Reference | Licence (how verified) | Use |
+|:----------|:-----------------------|:----|
+| **EcoNiche** 1.0.3 (CRAN, 2026-06-16; github.com/yedeng-lab/EcoNiche) `niche_width_calc()`, `levins_calc_binned()`, `levins_calc_group()` | **MIT + file LICENSE** (CRAN `DESCRIPTION`; the LICENSE file names Shuotao Zhou as copyright holder) | **port source** for Levins' B, its standardized form, Shannon breadth, binned (grouped) states and the community mean; formulas read from its reference manual. Plain R; imports vegan, mgcv, ggplot2 (none needed here). Check its R files for provenance notes before porting. |
+| **EcolUtils** 0.1 `spec.gen()` (github.com/GuillemSalazar/EcolUtils, Salazar 2015) | **none**: `DESCRIPTION` has an empty `License:` field and the repository no LICENSE file (both checked): all rights reserved | docs only (`man/spec.gen.Rd`, read); outputs only if the user agrees to run it (Q5). It calls spaa's `niche.width()` and vegan's `permatswap()` |
+| spaa 0.2.5 `niche.width(method = c('shannon', 'levins'))` | GPL-2 (CRAN `DESCRIPTION`) | output-only; its Rd gives no formulas (settle them on outputs, ✱1) |
+| MicroNiche 1.0.0 `levins.Bn()`, `hurlberts.Bn()`, `feinsingers.PS()` (Finn et al. 2020) | GPL-2 (CRAN `DESCRIPTION`) | output-only; its Rd gives the formulas (read): Levins' Bn = (1/R)/Σ p², Hurlbert's Bn = 1/Σ(p²/r), PS = 1 − ½ Σ \|p − r\| |
+| vegan 2.7-8 `permatswap()`, `r2dtable` and `quasiswap_count` models (`commsim`) | GPL-2 (CRAN) | docs only (`man/permatfull.Rd`, `man/commsim.Rd`, read); output-only for statistical checks |
+| githubzgz/Levin-niche-breadth-permutation-parallel | no licence (GitHub API) | not opened |
+| bipartite `specieslevel()` (d', ...) | GPL | not needed (network specialization, another family) |
+
+Read [README.md](README.md) first, [nestedness.md](nestedness.md) (the
+shared null-model C file) and [assembly_processes.md](assembly_processes.md)
+(item 73, which these results are reported beside).
+
+
+## What it is
+
+**Niche breadth** measures how evenly a taxon spreads over environments
+(here, samples or groups of samples). With p_ij the share of feature i's
+abundance found in state j (j = 1..K):
+
+- **Levins' B** (Levins 1968): B_i = 1 / Σ_j p_ij², from 1 (one state)
+  to K (equal in all): the inverse Simpson index taken across states.
+- **Standardized B_A** (Hurlbert 1978): (B_i − 1)/(K − 1), in 0..1 (the
+  "B_std" of EcoNiche and of most microbiome papers). MicroNiche's
+  `levins.Bn()` instead reports B_i / K.
+- **Shannon breadth**: H_i = −Σ_j p_ij log p_ij (EcoNiche; spaa's
+  `"shannon"`, ✱1).
+- **Hurlbert's B'** (Hurlbert 1978) and **Feinsinger's PS** (Feinsinger et
+  al. 1981): breadth relative to how much of each state is available
+  (resource proportions q_j): B' = 1 / Σ_j (p_ij² / q_j), PS = 1 − ½ Σ_j
+  |p_ij − q_j| = Σ_j min(p_ij, q_j).
+
+Microbial ecologists use B to call taxa **habitat generalists** (broad)
+or **specialists** (narrow), then compare how each group is assembled
+(Pandit et al. 2009 framed this for metacommunities; Logares et al. 2013;
+Wu et al. 2018; Jiao & Lu 2020a, b). The classification is usually by a
+**permutation null model** (EcolUtils' `spec.gen()`): each feature's
+observed B is compared with its B in 1,000 randomized tables that keep
+every sample's depth, every feature's total and the table's number of
+non-zero cells (vegan's `quasiswap` for counts); B above the null's 97.5%
+quantile → generalist, below its 2.5% quantile → specialist, else
+neutral. Papers also report a **community-level** breadth, the
+(abundance-weighted) mean B of a sample's taxa, along gradients
+(EcoNiche's `levins_calc_group()`; "B_com").
+
+**Pairing with item 73.** Environmental microbiome papers report niche
+breadth alongside βNTI and RC_bray (Stegen's framework,
+[assembly_processes.md](assembly_processes.md)) and the neutral model
+(item 51): broader community niche breadth is read as more stochastic
+assembly, and generalists and specialists are often run through
+`assembly_processes()` separately. Europe PMC finds 133 microbiome papers
+2022–26 mentioning niche breadth together with βNTI or Raup-Crick (query
+below). **There is no code dependency on item 73**: niche breadth needs
+neither a tree nor βNTI, and users subset features by the classification
+themselves (`counts[, cls == 'generalist']`). This plan can land before
+or after item 73; the docs and vignette cross-link them, and an example
+combining them waits for item 73.
+
+**Demand** (retrieved 2026-11-28). Levins (1968) is a book, so the
+counts use the papers that brought niche breadth into microbial ecology.
+OpenAlex citations 2022–26: Jiao & Lu (2020a, *Global Change Biology*)
+484 (W3019635262); Pandit et al. (2009) 407 (W2155334482); Jiao & Lu
+(2020b, *Environmental Microbiology*) 371 (W2980208409); Logares et al.
+(2013) 205 (W2130689678); Feinsinger et al. (1981) 106 (W1977849598);
+MicroNiche (Finn et al. 2020) 67 (W3037827967). Europe PMC microbiome
+full-text mentions 2022–26, each with `AND (microbiome OR microbiota) AND
+PUB_YEAR:[2022 TO 2026]`:
+
+| Query (before the AND) | Hits |
+|:-----------------------|-----:|
+| `("niche breadth" OR "niche width" OR Levins)` | 688 (91, 86, 136, 169, 206 in 2022–26: more than doubling) |
+| `("niche breadth")` | 554 |
+| `(("niche breadth" OR "niche width") AND (generalist OR specialist))` | 220 |
+| `(("niche breadth" OR "niche width") AND ("beta NTI" OR βNTI OR betaNTI OR "RCbray" OR "Raup-Crick"))` | 133 |
+| `("niche.width" OR spaa)` | 174 |
+| `(MicroNiche)` | 98 |
+| `(spec.gen OR EcolUtils)` | 78 |
+| `(("niche breadth" OR "niche width") AND (quasiswap OR "spec.gen" OR EcolUtils))` (no microbiome term) | 58 |
+
+**Scores:** demand **3** (about 690 mentions, rising fast); effort **2**
+(low-to-medium: the indices are one pass over the table, ported; the null
+model needs a random table with fixed margins and a fill-restoring swap,
+written from the papers, and a hypergeometric sampler). D − E = **1**.
+
+**Why ecodive helps.** `spec.gen()` builds 1,000 dense null tables in R
+(`permatswap()`), each with `r2dtable()` and an R-level fill-restoring
+loop, then recomputes B for every feature: users filter to a few hundred
+abundant taxa to make it finish. Threaded C with per-draw PCG streams
+runs the draws in parallel, deterministically for any `cpus`.
+
+
+## Names
+
+- **`niche_breadth()`**: the literature's term (Levins' "niche breadth";
+  "niche width" in spaa and EcolUtils); the index is an argument, `index`
+  (glossary: "which index to compute", as `beta_partition(index)`),
+  because spaa, EcolUtils and EcoNiche all treat it as one (`method`,
+  `niche.width.method`); only MicroNiche has one function per index.
+- **`niche_breadth_test()`**: the null-model classification (EcolUtils'
+  `spec.gen()`), rule 2. Rejected: `spec_gen()` (a cryptic contraction),
+  `generalist_specialist()` (names the outcome, not the method). The docs
+  name `spec.gen()` in "Same names in other packages".
+- **`niche_breadth_community()`**: the per-sample mean breadth (Q4: is it
+  wanted as a function?).
+- Arguments: `groups`, `data` (states = groups of samples instead of
+  single samples, as MicroNiche's `sampleInfo` and EcoNiche's bins),
+  `norm`, `margin`, `index`, `resources` (new: q_j per state for Hurlbert
+  and Feinsinger), `null_model`, `n_draws`, `conf_level` (the null
+  interval: 0.95 = EcolUtils' `probs = c(0.025, 0.975)`), `seed`, `cpus`.
+  New glossary rows: `resources`; the count `null_model` values.
+- **Same names in other packages:** none known for these three.
+  `spaa::niche.width()`, `EcolUtils::spec.gen()`, `MicroNiche::levins.Bn()`,
+  `EcoNiche::niche_width_calc()` do the same.
+
+
+## Design
+
+### Signatures
+
+```r
+niche_breadth(counts, index = 'levins', groups = NULL, data = NULL,
+              resources = NULL, norm = 'percent', margin = 1L,
+              cpus = n_cpus())
+
+niche_breadth_test(counts, index = 'levins', groups = NULL, data = NULL,
+                   resources = NULL, norm = 'percent',
+                   null_model = 'quasiswap_count', n_draws = 1000L,
+                   conf_level = 0.95, margin = 1L, seed = 0L,
+                   cpus = n_cpus())
+
+niche_breadth_community(counts, breadth = NULL, weighted = TRUE,
+                        index = 'levins_std', margin = 1L,
+                        cpus = n_cpus())
+```
+
+- `index`: `'levins'` (B), `'levins_std'` (B_A), `'shannon'` (H),
+  `'hurlbert'` (B'), `'feinsinger'` (PS), `'occurrence'` (the number of
+  states the feature occurs in; EcolUtils' third option). `niche_breadth()`
+  takes several and returns a column each; the test takes one.
+- `groups` (+ `data`): states are groups; a feature's value in a group is
+  the **mean** of its (normalized) values over the group's samples
+  (EcoNiche's `agg_fun = 'mean'`, "recommended"; ✱2 what MicroNiche does).
+  `NULL`: each sample is a state (K = number of samples).
+- `norm`: applied per sample first, `normalize()`'s choices. **Ask the
+  user** (Q1): `'percent'` (recommended, so a deep sample doesn't count
+  more than a shallow one; EcoNiche normalizes counts before binning) or
+  `'none'` (spaa's and EcolUtils' raw values; then p_ij follows read
+  depth). The test's null tables are counts, so it normalizes each null
+  table the same way.
+- `resources`: one weight per state (named by group or sample), rescaled
+  to sum 1; `NULL` = equal (q_j = 1/K). Only Hurlbert and Feinsinger use
+  it. (MicroNiche's "proportion of the environmental parameter" in each
+  state is one choice of q; ✱2.)
+
+### Algorithm (`src/niche_breadth.c`)
+
+1. One pass over the stored values (`da_table_init()`'s feature-major
+   view, as `neutral_model()` uses): per feature, Σ_j y_ij, Σ_j y_ij²,
+   Σ_j y_ij log y_ij, the occurrence count, and for Hurlbert / Feinsinger
+   Σ_j y_ij² / q_j and Σ_j min(p_ij, q_j), where y_ij are the normalized
+   (and group-averaged) values. Then with T_i = Σ_j y_ij: B = T_i² / Σ y²,
+   H = log T_i − Σ y log y / T_i. Zeros contribute nothing, so sparse
+   stays sparse (Feinsinger's Σ min needs only the non-zero states: the
+   zero states' min is 0).
+2. Threads over feature blocks; each feature's sums in state order:
+   identical for any `cpus`.
+3. A feature with T_i = 0 gets `NA` (EcolUtils drops such features
+   before calling; ecodive keeps their rows as `NA` and says so). K = 1
+   gives `NA` for `levins_std`.
+
+### The test (`niche_breadth_test()`)
+
+For draw r = 1..`n_draws`, a null count table from `null_model`, then the
+index for every feature as above. Per feature: `null_mean`, `null_sd`,
+`lower` / `upper` (the null's (1 − conf_level)/2 and (1 + conf_level)/2
+quantiles; ✱3 R's `quantile()` type 7, as EcolUtils presumably uses),
+`z`, `p_value` (two-sided, `perm_p()`), and `class`: `'specialist'` if
+obs < lower, `'generalist'` if obs > upper, else `'neutral'` (✱3 strict
+inequalities, EcolUtils' "lower / higher / within the CI"; its factor is
+named `sign`).
+
+**Null models** (written in `src/null_models.c`, shared with
+[nestedness.md](nestedness.md); whichever lands first creates it):
+
+| `null_model` | Keeps | Algorithm (source) |
+|:-------------|:------|:-------------------|
+| `quasiswap_count` (default: EcolUtils' `perm.method = 'quasiswap'` on counts) | every sample's depth, every feature's total, and the table's fill (number of non-zero cells) | vegan's Rd (`permatfull.Rd`, `commsim.Rd`): a random table with both margins fixed (`r2dtable`), then "the original matrix fill is reconstructed by sequential steps to increase or decrease matrix fill ... based on swapping 2 × 2 submatrices" so margins stay fixed (Miklós & Podani 2004's quasiswap idea for counts; Dormann's `swap.web` in bipartite). **Clean room**: the step rule below is written from those descriptions, not vegan's code |
+| `r2dtable` | both margins (fill varies) | Patefield (1981, AS 159): uniform over tables with the given margins under the multiple hypergeometric distribution |
+
+- **Random table with fixed margins.** The distribution Patefield samples
+  is that of dealing every read to a column at random (a random
+  permutation of the reads' column labels). Draw it row by row: row i's
+  r_i reads are spread over the columns by successive conditional
+  hypergeometric draws (column j gets x_ij ~ Hypergeometric(r_i
+  remaining, c_j remaining, reads left in later columns)), stopping when
+  the row is exhausted. It needs a PCG **hypergeometric sampler**: port
+  NumPy's `random_hypergeometric()` (BSD-3, `numpy/random/src/distributions/`;
+  check that file's header) beside the binomial port in
+  `src/rng_binomial.c`, with the same notices (NumPy is already credited
+  in `inst/COPYRIGHTS` and `Authors@R`). Same distribution as R's
+  `r2dtable()`, different draws (seed-like: README allows it).
+- **Fill restoration** (✱4: settle statistically on vegan's outputs;
+  vegan's exact step rule is not documented): while the null's fill
+  differs from the observed fill, pick two rows and two columns at random
+  (PCG); let the 2 × 2 values be [a b; c d]. To **lower** fill, move the
+  largest amount δ = min of one diagonal's cells in the direction that
+  empties a cell (a, d −= δ; b, c += δ, or the reverse), accepted only if
+  it lowers fill by at least one and doesn't create more non-zeros than it
+  removes; to **raise** fill, move one read along the diagonal that turns
+  a zero into a non-zero without emptying another cell. Margins are
+  unchanged by construction. Then stop. (vegan: "This algorithm generates
+  independent matrices in each step".) The docs say the null keeps
+  margins and fill but is not uniform over such tables (neither is
+  vegan's).
+- **Cost.** A null table costs O(n × D) hypergeometric draws in the worst
+  case (each row stops once its reads are dealt), plus the restoration
+  swaps, whose number grows with how far `r2dtable`'s fill is from the
+  observed one; for sparse microbiome tables at depth 10⁴–10⁵ the random
+  table is far denser than the observed one, so restoration may dominate.
+  ✱5 Measure on a 500 × 5,000 table; if it is too slow, ask the user
+  before adding a faster null (e.g. `r0_samp`, each sample's non-zero
+  values shuffled among features, keeping depths and richness). The docs
+  suggest filtering rare features first, as EcolUtils' example does.
+- **Threads and memory.** Draw r uses PCG stream `(seed, r)`; tasks are
+  fixed blocks of draws; each thread holds one null table (dense n × D
+  ints for the restoration's random 2 × 2 access: 500 × 5,000 × 4 B = 10
+  MB; choose a sparse form beyond a size limit) and writes its draws'
+  per-feature values into an `n_draws × D` buffer. That buffer is 1,000 ×
+  20,000 × 8 B = 160 MB: when it would exceed a fixed limit (e.g. 256 MB),
+  features are processed in blocks and each block **regenerates** the
+  same null tables (same streams, so identical values) rather than
+  storing them. Quantiles, means and sds are taken per feature in draw
+  order afterwards: identical for any `cpus`.
+
+### Community breadth (`niche_breadth_community()`)
+
+B_com,s = Σ_i w_is b_i over the features present in sample s, where b
+is a column of a `niche_breadth()` result (`breadth`, computed from
+`counts` with `index` if `NULL`): `weighted = TRUE`, w = the features'
+relative abundances in s (EcoNiche's `levins_calc_group()`, with B_A);
+`FALSE`, the plain mean over the features present (✱6 the "B_com" of
+microbiome papers; check Wu et al. 2018 and Jiao & Lu 2020a for which
+they use and with B or B_A). One pass over the stored values; returns a
+numeric vector named by sample.
+
+### Results
+
+- `niche_breadth()`: `c('ecodive_niche_breadth', 'data.frame')`, one row
+  per feature: `feature`, `total` (Σ of the normalized values),
+  `occurrence`, and one column per requested index. Attributes `n_states`
+  (K), `norm`, `resources` (when used). `print_table_result`, header
+  "Niche breadth".
+- `niche_breadth_test()`: `c('ecodive_niche_breadth_test', 'data.frame')`,
+  one row per feature: `feature`, `obs`, `null_mean`, `null_sd`, `lower`,
+  `upper`, `z`, `p_value`, `class` (factor: specialist, neutral,
+  generalist). Attributes `index`, `null_model`, `n_draws`, `conf_level`,
+  `n_states`, and `counts` per class. Print with a header giving the
+  class counts.
+- `niche_breadth_community()`: a numeric vector named by sample.
+
+
+## Reference implementations
+
+- **Port:** EcoNiche 1.0.3 (MIT): `niche_width_calc()` (B, B_std,
+  Shannon), `levins_calc_binned()` (states as bins, mean aggregation),
+  `levins_calc_group()` (the weighted community mean). Credit Shuotao Zhou,
+  Kai Feng and Ye Deng in the R file header and `inst/COPYRIGHTS` if code
+  is followed closely (the formulas are textbook; decide when writing).
+- **Output-only fixtures** (`data-raw/expected/niche_breadth.r`, scratch
+  library): spaa `niche.width()` both methods; MicroNiche `levins.Bn()`,
+  `hurlberts.Bn()`, `feinsingers.PS()` on its `df` data (its null-model p
+  values only statistically, ✱2 its null of "R random proportions" is
+  undocumented); EcoNiche's functions on `ex_counts` and its `plant_otu`
+  example; vegan `permatswap(x, 'quasiswap', times = 999)` and
+  `r2dtable()` for the null tables' statistics (each feature's mean B,
+  fill, margins); EcolUtils `spec.gen()` only if the user agrees (Q5).
+- **Black-box protocol (do first; record here):** ✱1 spaa's Shannon
+  (natural log? H or exp(H)?) and whether it normalizes anything; ✱2
+  MicroNiche's state aggregation (sum or mean) and resource proportions;
+  ✱3 EcolUtils' quantile type and inequalities; ✱4 the null's per-feature
+  B means against vegan's quasiswap_count (and fill and margins exact);
+  ✱6 the B_com definition in the cited papers.
+
+
+## Plotting
+
+Follows [README.md](README.md) § "Result attributes and plots" (no
+`display`: the input is a count table).
+
+- `plot(niche_breadth(...))`: breadth against mean abundance (log x),
+  one point per feature (the usual occupancy–abundance view).
+- `plot(niche_breadth_test(...))`: occurrence (or B) against mean
+  abundance coloured by `class`, with a legend of class counts (as
+  `spec.gen()`'s example plot). Title "Generalists and Specialists";
+  subtitle from `index`, `null_model`, `n_draws`.
+- Base graphics through `plot_do()`; reads only columns and attributes.
+
+
+## Tests (`tests/tinytests/test-niche_breadth.r`)
+
+- Indices against spaa, MicroNiche and EcoNiche fixtures at 1e-12 (with
+  the matching `norm` and grouping); against a plain-R computation in the
+  test; B = 1 for a feature in one state, K for an even feature;
+  Feinsinger with equal resources equals 1 − ½ Σ |p − 1/K|.
+- Groups: grouped breadth equals breadth on the group-mean table.
+- Null models (internal hook returning tables): margins exact; fill exact
+  for `quasiswap_count`; per-feature null mean B within 4 Monte Carlo SE
+  of vegan's quasiswap_count over 999 tables on a small table (at home);
+  the hypergeometric sampler's mean and variance over 10⁶ draws.
+- Classification: a crafted table with one feature in every sample
+  equally (generalist) and one in a single sample (specialist).
+- `identical()` for `cpus` 1, 2, 4 and with the feature-block
+  regeneration forced on (a tiny memory limit through an internal option);
+  same seed identical, different seed different; dense = sparse.
+- Edge cases: K = 1, 2; an all-zero feature (`NA` row); an empty sample
+  (dropped from the states, with a warning); proportions with
+  `norm = 'none'` in the test (error: null tables need counts);
+  `resources` of the wrong length (error); unknown `index` or
+  `null_model` (error listing them).
+- Smoke: `niche_breadth()`, `niche_breadth_test(n_draws = 9)`,
+  `niche_breadth_community()`.
+
+
+## Docs
+
+One Rd page for the three functions: what niche breadth across samples
+means (habitat breadth, not resource use), why depth normalization
+matters (`norm`), the generalist / specialist null model and what it
+keeps fixed, B versus B_A versus MicroNiche's B/K, that classes depend on
+the null model and on filtering rare taxa (a taxon seen in two samples
+can't be called a generalist), and how to feed classes to
+`neutral_model()` and `assembly_processes()` (item 73). "Differences
+from EcolUtils / spaa" (`norm`, ecodive's null tables and RNG, NA rows).
+pkgdown: Community Assembly, beside `neutral_model`. NEWS.
+parameter_names.md: `resources`, and the count `null_model` values.
+
+
+## Open questions
+
+1. **Ask the user:** default `norm = 'percent'` (recommended) or `'none'`
+   (spaa, EcolUtils)?
+2. **Ask the user:** default `index = 'levins'` (B, spaa and EcolUtils)
+   or `'levins_std'` (B_A, EcoNiche and most recent papers' figures)?
+3. **Ask the user:** if `quasiswap_count` proves slow on microbiome
+   tables (✱5), which faster null to add.
+4. **Ask the user:** is `niche_breadth_community()` wanted as a function
+   (it is one line given B), and weighted (EcoNiche) or unweighted by
+   default?
+5. **Ask the user:** may the implementing session run EcolUtils'
+   `spec.gen()` (no licence: all rights reserved) as a black box for
+   fixtures, as Burns et al.'s script was considered for
+   `neutral_model()`?
+
+
+## Later
+
+- Niche **overlap** between taxa (Levins' and Pianka's overlap;
+  MicroNiche's `levins.overlap()`, spaa's `niche.overlap()`): a feature ×
+  feature similarity, a `feature_assoc()` candidate.
+- Niche **position** along a gradient (abundance-weighted mean of an
+  environmental variable, EcolUtils' `niche.val()`; EcoNiche's CCA and GAM
+  workflows).
+- Occupancy–abundance and other generalist definitions (multinomial
+  species classification, CLAM; Chazdon et al. 2011), and the
+  phylogenetic signal of niche breadth (needs item 72's tree code).
+
+
+## References
+
+- Feinsinger, P., Spears, E. E., & Poole, R. W. (1981). A simple measure
+  of niche breadth. *Ecology*, 62, 27–32. doi:10.2307/1936664
+- Feng, K., et al. (2020). *Molecular Ecology*. doi:10.1111/mec.15441
+  (cited by EcoNiche for niche position and width along gradients)
+- Finn, D. R., Yu, J., Ilhan, Z. E., et al. (2020). MicroNiche: an R
+  package for assessing microbial niche breadth and overlap from amplicon
+  sequencing data. *FEMS Microbiology Ecology*, 96, fiaa131.
+  doi:10.1093/femsec/fiaa131
+- Hurlbert, S. H. (1978). The measurement of niche overlap and some
+  relatives. *Ecology*, 59, 67–77. doi:10.2307/1936632
+- Jiao, S., & Lu, Y. (2020a). Abundant fungi adapt to broader
+  environmental gradients than rare fungi in agricultural fields. *Global
+  Change Biology*, 26, 4506–4520. doi:10.1111/gcb.15130
+- Jiao, S., & Lu, Y. (2020b). Soil pH and temperature regulate assembly
+  processes of abundant and rare bacterial communities in agricultural
+  ecosystems. *Environmental Microbiology*, 22, 1052–1065.
+  doi:10.1111/1462-2920.14815
+- Levins, R. (1968). *Evolution in Changing Environments*. Princeton
+  University Press.
+- Logares, R., Lindström, E. S., Langenheder, S., et al. (2013).
+  Biogeography of bacterial communities exposed to progressive long-term
+  environmental change. *ISME Journal*, 7, 937–948.
+  doi:10.1038/ismej.2012.168
+- Miklós, I., & Podani, J. (2004). Randomization of presence-absence
+  matrices: comments and new algorithms. *Ecology*, 85, 86–92.
+  doi:10.1890/03-0101
+- Pandit, S. N., Kolasa, J., & Cottenie, K. (2009). Contrasts between
+  habitat generalists and specialists: an empirical extension to the basic
+  metacommunity framework. *Ecology*, 90, 2253–2262. doi:10.1890/08-0851.1
+- Patefield, W. M. (1981). Algorithm AS 159: an efficient method of
+  generating random R × C tables with given row and column totals.
+  *Applied Statistics*, 30, 91–97. doi:10.2307/2346669
+- Salazar, G. (2015). EcolUtils: utilities for community ecology analysis.
+  R package, github.com/GuillemSalazar/EcolUtils.
+- Wu, W., Lu, H.-P., Sastri, A., et al. (2018). Contrasting the relative
+  importance of species sorting and dispersal limitation in shaping marine
+  bacterial versus protist communities. *ISME Journal*, 12, 485–494.
+  doi:10.1038/ismej.2017.183

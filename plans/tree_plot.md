@@ -1,10 +1,15 @@
 # `tree_plot()`: a base-R phylogenetic tree with values on nodes and tips
 
-**Priority:** 83. **Tier:** first principles (ape, ggtree, phytools,
+**Priority:** 83 (demand to be re-scored: LEfSe cladogram added
+2026-11-28). **Tier:** first principles (ape, ggtree, phytools,
 philr and metacoder are GPL or LGPL: none of their code is read; the
-rectangular layout is textbook). Read [README.md](README.md) first, and
+rectangular layout is textbook). *Correction (2026-11-28): ggtree 4.5.0 is
+`License: Artistic-2.0` (its `DESCRIPTION`), not GPL; its layouts build on
+ape's and treeio's internals, so its provenance is unclear and it is still
+not read.* The LEfSe cladogram (section "LEfSe cladogram" below) ports
+from LEfSe 1.1.2 (**MIT**). Read [README.md](README.md) first, and
 [philr.md](philr.md) and [rpca_phylo.md](rpca_phylo.md) for the trees they
-return.
+return, and [lefse.md](lefse.md) for `lefse()`.
 
 
 ## What it is
@@ -57,6 +62,10 @@ tree_plot(tree, values = NULL, type = c('phylogram', 'cladogram'),
           groups = NULL, data = NULL, axes = 1L, labels = NULL,
           node_labels = 5L, legend = TRUE, col = NULL, ...)
 ```
+
+(The LEfSe cladogram adds `layout` and `clade_labels`, a taxonomy table
+and a `lefse()` result as inputs, and categorical `values`: see "LEfSe
+cladogram" → "(c)" below.)
 
 ### Inputs
 
@@ -203,6 +212,356 @@ Follows [README.md](README.md) § "Result attributes and plots".
   NEWS.
 
 
+## LEfSe cladogram (added 2026-11-28)
+
+### What it is, and the new demand and effort
+
+The figure that accompanies nearly every LEfSe analysis is the
+**cladogram** (Segata et al. 2011, Fig. 1; drawn by LEfSe's
+`lefse_plot_cladogram.py`): a circular taxonomic tree, root at the centre
+and one ring per rank (kingdom to genus or species), with each clade a
+point sized by its abundance, the clades that `lefse()` reports filled in
+the colour of the group they are enriched in, and the reported phyla to
+families **shaded** as coloured wedges that reach out past the tree and
+carry the clade's name (deeper ranks as letters keyed in a legend). It
+needs three things ecodive lacks: (a) a tree built from a taxonomy table,
+(b) LEfSe results for **every clade at every rank**, which LEfSe gets by
+summing features into their parent clades before testing, and (c) a
+circular layout with shading and labels.
+
+**Demand** (retrieved 2026-11-28). Europe PMC microbiome full-text mentions
+2022–26:
+
+- `cladogram AND (LEfSe OR "LDA effect size") AND (microbiome OR microbiota) AND PUB_YEAR:[2022 TO 2026]`: **5,115**;
+- LEfSe itself: 19,755 ([lefse.md](lefse.md), retrieved 2026-11-20); the
+  same query today, `(LEfSe OR "LDA effect size") AND (microbiome OR microbiota) AND PUB_YEAR:[2022 TO 2026]`, gives 20,167. So about **a quarter of LEfSe papers show the cladogram**;
+- `(cladogram) AND (microbiome OR microbiota) AND PUB_YEAR:[2022 TO 2026]`: 5,698 (nearly all of them LEfSe's);
+- `(GraPhlAn) AND (microbiome OR microbiota) AND PUB_YEAR:[2022 TO 2026]`: 294; Asnicar et al. (2015, GraPhlAn) 362 OpenAlex citations 2022–26 (W1883997870);
+- `(microbiomeMarker OR MicrobiotaProcess) AND PUB_YEAR:[2022 TO 2026]`: 690 (all fields; the R packages that draw LEfSe cladograms);
+- the plan's original users: `(PhILR OR gneiss) AND (microbiome OR microbiota) AND PUB_YEAR:[2022 TO 2026]`: 127.
+
+(Segata et al. 2011 shows 9,406 OpenAlex citations 2022–26 today,
+W2133856765, against lefse.md's 10,514 on 2026-11-20: OpenAlex counts
+move; the Europe PMC count is the stable one.)
+
+**New demand score: 4** (was 2): over ~1,000 mentions, short of the
+~7,000 of a 5. **New effort score: 5** (high; was 4): the base drawer
+above, plus a taxonomy tree, the clade expansion in `lefse()` (a C
+summation, and fixtures from LEfSe on hierarchical input), and a circular
+layout with arcs, wedge shading, rotated labels with abbreviations, and
+legends. D − E = −1 (was −2).
+
+**Phases** (suggested; each is testable alone):
+
+1. `lefse(taxonomy = )` and the internal `taxonomy_tree()` ((a) and (b)).
+   Low-to-medium effort (about 2) and useful without any drawing: running
+   LEfSe over every rank at once is how LEfSe is usually run. It could be
+   its own TODO item ahead of 83 (**Ask the user**).
+2. The rectangular `tree_plot()` as planned above.
+3. The circular layout, categorical values, shading and clade labels ((c));
+   needs 1 and 2.
+
+### References for the cladogram
+
+| Reference | Licence (how verified) | Use |
+|:----------|:-----------------------|:----|
+| **LEfSe 1.1.2** (github.com/SegataLab/lefse, master): `lefse/lefse_plot_cladogram.py`, `lefse/lefse_format_input.py` (`add_missing_levels()`, `numerical_values()`, `modify_feature_names()`) | **MIT**: `license.txt` "Copyright (c) 2012, Nicola Segata and Curtis Huttenhower" with the MIT text (re-checked 2026-11-28; the files carry no header of their own) | **port source**: the clade expansion rules, and the cladogram's radii, wedge spans, band widths, labelled and abbreviated ranks, label codes and legend layout (both files read) |
+| **GraPhlAn** (github.com/biobakery/graphlan) | **MIT**: `license.txt` (the same copyright line; GitHub licence API "MIT") | ideas only (its circular annotation rings); not needed |
+| microbiomeMarker 1.13.2 `plot_cladogram()`, `run_lefse(taxa_rank = "all")` | **GPL-3** (`DESCRIPTION`) | docs only (Rd pages read): ggtree-based; `only_marker`, `clade_label_level`, node size \eqn{a \log(\text{rel. abundance}) + b}; `taxa_rank = "all"` summarizes taxa at every rank, the same expansion |
+| MicrobiotaProcess 1.23.1 `ggdiffclade()` | **GPL (≥ 3.0)** (`DESCRIPTION`) | docs only (Rd read): `layout = "radial"` by default, `taxlevel` for labels, `removeUnknown` |
+| vegan `taxa2dist()` | GPL | not needed; the nearest R analogue of (a) (distances from a classification table), named in the docs |
+
+### (a) A tree from a taxonomy table (`taxonomy_tree()`, internal)
+
+ecodive doesn't parse taxonomy (data handling stays in rbiom, the user's
+decision of 2026-11-28). It takes the **already-parsed table** the caller
+has: phyloseq's `tax_table()`, rbiom's taxonomy, or any matrix or data
+frame.
+
+- **Input:** one row per feature, one column per rank, highest rank first
+  (Kingdom, Phylum, ..., Genus[, Species]). Features are matched to the
+  table's rows by row names, or, for a data frame whose first column is
+  named `.otu` (rbiom's), by that column; by position only when the table
+  has neither and as many rows as there are features (the
+  `feature_groups` rule of `composition_barplot()`). Values are character
+  or factor; `NA` and `""` are missing; nothing is parsed or stripped
+  (`"g__"` prefixes stay as written).
+- **Clades:** a clade is a lineage prefix, the tuple of a feature's names
+  from rank 1 to rank \eqn{r}, so the same name under two parents (an
+  "uncultured" genus in two families) is two clades. A feature's lineage
+  **stops at its first missing rank** (**Ask the user**: the alternative
+  is an "unclassified <parent>" clade per parent, which some tools draw);
+  a feature with no rank-1 name belongs to no clade.
+- **The `phylo`:** an unlabelled root above rank 1 (LEfSe's "root");
+  internal nodes and tips are the clades, a tip being a clade with no child
+  clade (at whatever rank its lineage stops); labels (`tip.label`,
+  `node.label`) are the clade's names joined with `"|"` (the MetaPhlAn and
+  LEfSe separator), e.g. `"Bacteria|Firmicutes|Clostridia"`; every edge
+  has length 1, so a node's distance from the root is its rank's depth;
+  children sorted by name in the C locale (`sort(method = 'radix')`), as
+  LEfSe's `get_children()` sorts them; numbered as ape numbers trees (root
+  `Ntip + 1`, preorder). One-child nodes (a phylum with one class) are kept:
+  `phylo` allows them and `tree_layout()` handles them. The rank names go
+  in `attr(tree, 'ranks')`. If two different lineages join to the same
+  label (a name containing `"|"`), stop with an error naming them.
+- **Lineage strings** (a character vector such as `"k__Bacteria;
+  p__Firmicutes; c__Clostridia"`) are **not** accepted: splitting them is
+  parsing taxonomy, which stays in rbiom. **Ask the user** whether they
+  want an exception (a `strsplit()` on `";"` with prefixes kept), or
+  whether users should parse with rbiom first (recommended).
+- **Internal**, not exported (recommended; **Ask the user**): `lefse()`
+  and `tree_plot()` call it, and `tree_plot()` accepts a taxonomy table
+  wherever it accepts a tree. Exporting it would put a taxonomy utility in
+  ecodive that rbiom is the natural home for.
+
+### (b) LEfSe's clade expansion: `lefse(taxonomy = )`
+
+**What LEfSe 1.1.2 does** (read from `lefse_format_input.py`). There is no
+switch for it: `-a` is `lefse_run.py`'s Kruskal-Wallis alpha, and
+`format_input()` always calls `add_missing_levels()` when feature names
+contain `|` (renamed `.` by `modify_feature_names()`).
+
+- For each feature with two or more levels, every proper prefix of its
+  name that is **not already a feature** becomes a new feature whose
+  values are the **sums of all input features under that prefix**.
+  Quirks: a table that mixes levels without their parents (`A|B` and
+  `A|B|C` but no `A`) double-counts (`A` = `A|B` + `A|B|C`); and a feature
+  whose name equals a clade (a feature with a missing genus, named by its
+  family) **blocks** that clade's sum, so the family's value is that
+  feature alone. A complete MetaPhlAn table (every level present) adds
+  nothing.
+- `numerical_values()` then rescales each sample to `-o` using the sum of
+  the **top-level** features only (names without `.`), falling back on all
+  features when those sum to 0, and rounds features with relative sd below
+  1e-10 to 6 decimals.
+- Every clade, at every level, then goes through the Kruskal-Wallis,
+  Wilcoxon and LDA steps like any feature; the LDA sees nested (exactly
+  collinear) features, which MASS handles with its "variables are
+  collinear" warning.
+- `lefse_plot_cladogram.py` draws one node per row of LEfSe's result
+  (adding any missing parents itself) and colours the rows with a class.
+  So a cladogram needs results at every level.
+
+**ecodive: a `taxonomy` argument of `lefse()`**, after `subgroups`:
+
+```r
+lefse(counts, groups, data = NULL, subgroups = NULL, taxonomy = NULL, ...)
+```
+
+- `taxonomy = NULL`: flat, exactly as now (results unchanged).
+- A table as in (a): the clades of `taxonomy_tree()` are tested instead of
+  the features.
+- `taxonomy = TRUE`: the table embedded in a phyloseq (`tax_table`), rbiom
+  or TreeSummarizedExperiment (`rowData`) input, read where
+  `validate_counts()` already reads embedded trees (**Ask the user**; it is
+  a convenience, not parsing).
+- Wrapper check: `taxonomy` is not a prefix of `da_test()`'s `counts`,
+  `method`, `groups`, `data` or `formula`, so `da_test(counts, 'lefse',
+  groups, taxonomy = tax)` and `da_sensitivity()` pass it through `...`
+  (`test-wrapper_args.r` checks).
+- Not a separate exported "sum into every rank" helper: that is collapsing
+  ranks, which stays in rbiom. Here the sums are internal to LEfSe's
+  method, as in LEfSe.
+
+Steps:
+
+1. **Clade sums of the raw values.** A small C function,
+   `C_lefse_clades()` in `src/lefse.c`: from a feature → clades index
+   (at most one clade per rank per feature), one pass over each sample's
+   non-zero values, adding each into its clades **in feature order**
+   (LEfSe's order, so the sums round the same way), threaded over samples
+   (each sample's sums are its own, so results are identical for any
+   `cpus`). Output in the column-compressed form `C_lefse_kw()` already
+   reads, columns in the clade tree's preorder.
+2. **Rescale** as `numerical_values()` does for a hierarchical table: each
+   sample's divisor is the sum of its **rank-1 clades** (plus features with
+   no rank-1 name, which LEfSe would see as top-level features), in clade
+   order; every clade value times `total / divisor`; the 6-decimal rounding
+   rule per clade. `total = NULL` skips this, as now. (The flat path's
+   rescaling, bit-identical to LEfSe's, is unchanged.)
+3. **Test** the clade table with the existing three steps. The LDA's
+   rank-deficient path (lefse.md, "Decisions made while implementing":
+   rank cut \eqn{d > 10^{-10}}) handles the nesting.
+
+Features themselves are not tested, only clades; a caller who wants each
+feature tested adds a last column of feature names (then each feature is
+its own deepest clade, as in LEfSe's usual leaf-level input).
+
+**Result** (additions to `ecodive_lefse`): `feature` holds the clade label
+(`"Bacteria|Firmicutes|Clostridia"`); new columns `rank` (a factor of the
+taxonomy's column names, in order) and `clade` (the clade's own name);
+rows in the clade tree's preorder; `means` is class × clade; attribute
+`tree`, the clade tree of (a), whose labels are the `feature` values, and
+`ranks`. `plot.ecodive_lefse()`'s bar chart labels bars with `clade` and
+keeps the full label in the margin text if it fits.
+
+**Differences from LEfSe** (for `lefse()`'s Rd): a clade is always the sum
+of every feature in it (no double counting of mixed-level tables, and a
+feature with a missing genus counts in its family rather than replacing
+it); names are kept as given (no `modify_feature_names()` cleaning, no
+`f_` prefixes); the clades come from a table, never from parsed names.
+
+**Fixtures** (extend `data-raw/expected/lefse.py`): LEfSe 1.1.2 run on a
+leaf-level table whose feature names are the lineages joined by `|` (six
+ranks, about 60 leaves, two and three classes, one case with subgroups),
+so `add_missing_levels()` builds the clades; record every clade's class
+means, Kruskal-Wallis statistic and p-value, Wilcoxon decision, and LDA
+values with the recorded jitter and bootstraps (injected through
+`lefse_details()`). Give LEfSe unique leaf names (no feature named like a
+clade) so that its clades and ecodive's are the same sums; the "blocked
+clade" quirk is documented, not reproduced.
+
+### (c) The circular layout, highlights and the cladogram
+
+**Signature** (the base plan's, plus `layout` and `clade_labels`; both new
+in [parameter_names.md](parameter_names.md) §1):
+
+```r
+tree_plot(tree, values = NULL, type = c('phylogram', 'cladogram'),
+          layout = c('rectangular', 'circular'), groups = NULL,
+          data = NULL, axes = 1L, labels = NULL, node_labels = 5L,
+          clade_labels = NULL, legend = TRUE, col = NULL, ...)
+```
+
+**New inputs:**
+
+- A **`lefse()` result with a `tree` attribute** (run with `taxonomy`):
+  tree = `attr(x, 'tree')`; values = `enriched` on the rows with `reject`,
+  `NA` elsewhere; point sizes from `log_max_mean`. Defaults change to
+  LEfSe's look: `layout = 'circular'`, `type = 'phylogram'` (unit edges, so
+  each ring is a rank), `clade_labels = 2:5` (LEfSe's `labeled_start_lev`
+  and `labeled_stop_lev`: phylum to family when rank 1 is the kingdom),
+  no tip labels. A flat `lefse()` result is an error ("run lefse() with
+  `taxonomy` to draw a cladogram").
+- **A taxonomy table** as `tree`: `taxonomy_tree()` (a).
+- **Categorical `values`** (factor, character or logical, named by tip and
+  node labels): colours from `plot_palette()` (or `col`, named by level),
+  a legend of the levels, `NA` = not highlighted. Numeric values keep the
+  diverging scale.
+- `plot.ecodive_lefse(x, type = c('bar', 'cladogram'), ...)`: `type =
+  'cladogram'` calls `tree_plot(x, ...)`; the bar chart stays the default.
+  Both use `plot_palette()` in the order of `attr(x, 'groups')`, so a
+  group has the same colour in both figures.
+
+**Circular layout** (from the rectangular layout of "Layout" above, so the
+tip order, the internal-node rule and the phylogram/cladogram choice are
+shared):
+
+- radius \eqn{r = x / x_{\max}} (root at the centre; a root edge moves it
+  out, as in the rectangular layout);
+- angle, clockwise from 12 o'clock, \eqn{\theta = 2\pi (N_{tip} - y) /
+  N_{tip}} for every node: tips evenly spaced, the first at the top;
+  internal nodes at the midpoint of their first and last child's angle,
+  because the rectangular \eqn{y} rule maps linearly. (LEfSe centres a
+  clade on its first and last **leaf** instead, and adds gaps between
+  clades: see **Later**.)
+- device coordinates \eqn{X = r \sin\theta}, \eqn{Y = r \cos\theta};
+  `plot.window(asp = 1)`, limits wide enough for the label bands.
+- **Branches:** per edge a radial segment from \eqn{(r_p, \theta_c)} to
+  \eqn{(r_c, \theta_c)} (one `segments()` call); per internal node an arc
+  at \eqn{r_p} from its first to its last child's angle, as a polyline with
+  a point at least every degree, all arcs in **one `lines()` call** with
+  `NA` separators. (LEfSe joins the outermost rank with straight lines;
+  ecodive uses arcs throughout, as a "fan" tree does. Documented.)
+- **Coloured connectors** (LEfSe's `colored_connectors`): an edge whose
+  parent and child have the same category is drawn again in that colour,
+  `lwd = 2`.
+- **Points:** for a `lefse()` result, filled with the group colour where
+  reported and white elsewhere (LEfSe uses yellow; **Ask the user**),
+  border `'grey40'`, wider for reported clades (LEfSe triples it);
+  `cex` from 0.5 to 2 in proportion to `log_max_mean` (LEfSe: marker size
+  linear in it between `min_point_size` 1 and `max_point_size` 6).
+- **Shading** (`clade_labels`: the depths whose highlighted clades get a
+  wedge and a label). With \eqn{D} the tree's depth and \eqn{w = e / D},
+  \eqn{e = 0.65} when \eqn{1/D > 0.1} else 1 (LEfSe's `perc_ext`), a clade
+  at depth \eqn{d} gets an annular sector from its own radius out to
+  \eqn{1 + w (\max(\text{clade\_labels}) - d + 1)}, so shallower clades
+  reach farther and each labelled rank has its own band outside the tree
+  (LEfSe's `clto`). Its angles run from midway between the clade's first
+  tip and the tip before it to midway between its last tip and the tip
+  after (LEfSe's `fr_0`, `fr_1`). Fill `adjustcolor(col, alpha.f = 0.2)`,
+  border `col` (LEfSe's `alpha = 0.2`); all sectors in one `polygon()`
+  call with `NA` separators, drawn before the branches. In the rectangular
+  layout the same depths shade a rectangle from the clade's \eqn{x} to the
+  right edge plus its band, over its tips' \eqn{y} range \eqn{\pm 0.5}.
+- **Clade labels:** in the middle of each sector's band, rotated along the
+  circle (`srt` \eqn{= -\theta} in degrees, turned 180° in the lower half
+  so it reads upright; `text()`'s `srt` is a single value, so one call per
+  label: tens of labels). The shallowest labelled depth is written in full
+  (the `clade` name); deeper ones get a code from LEfSe's `uniqueid()`
+  sequence (`a` to `z`, then `a0` to `z9`, then `0`, `1`, ...) and a legend
+  on the right ("a: Clostridia"), in columns of at most 35 rows (LEfSe's
+  rule). Labels in a darker shade of the group colour (LEfSe's
+  `dark_colors`).
+- **Tip labels** (`labels`) in the circular layout sit just outside the
+  outer ring, rotated radially (`srt` \eqn{= 90 - \theta}, turned 180° with
+  `adj = 1` on the left half).
+- **Legends:** the groups (colours) top left; the label codes on the right;
+  numeric values keep the colour key.
+- **Title:** for a `lefse()` result "LEfSe cladogram", with the groups and
+  the number of clades reported as subtitle; otherwise as in "Plotting".
+- **Value:** the layout data frame gains `theta` and `r`; `x` and `y` are
+  the device coordinates drawn, so overlays work in both layouts; a
+  `shaded` column marks the wedged clades.
+
+### Tests (additions to `test-tree_plot.r` and `test-lefse.r`)
+
+- `taxonomy_tree()`: a hand-made table of three ranks: tips and internal
+  nodes, `"|"`-joined labels, C-locale child order; a missing rank stops a
+  lineage; one name under two parents gives two clades; a one-child node;
+  a feature with no rank-1 name joins no clade; matching by row names, by
+  an `.otu` column and by position; the `"|"` collision error.
+- `lefse(taxonomy = )`: every clade's class means, Kruskal-Wallis
+  statistic and p-value equal LEfSe's (1e-12), Wilcoxon decisions
+  identical, LDA scores with injected draws at 1e-6 (rank-deficient by
+  construction), the rescaled clade table bit-identical to LEfSe's;
+  `taxonomy = NULL` gives the previous result `identical()`ly; a one-rank
+  taxonomy of the feature names gives the flat result's rows; dense =
+  sparse; `identical()` for `cpus` 1, 2, 4; through `da_test()`; the result
+  has `rank`, `clade`, and a `tree` whose labels are `feature`.
+- Circular layout: \eqn{r = x / x_{\max}}; tip angles evenly spaced from
+  0; each internal angle the midpoint of its children's; arcs span the
+  children; sector angles and band radii follow the rules above for a
+  hand-made taxonomy; `pdf(NULL)` runs for a `lefse()` result (and through
+  `plot(x, type = 'cladogram')`), a taxonomy table, numeric and
+  categorical values in both layouts; the flat-`lefse()` error.
+- Smoke line: `tree_plot(ex_tree, layout = 'circular')` under `pdf(NULL)`.
+
+### Docs (additions)
+
+- `tree_plot()`: a "LEfSe cladogram" section (what is drawn, how values,
+  sizes, wedges and codes are chosen, the differences from LEfSe's
+  script: arcs at every rank, no clade gaps, white rather than yellow
+  points, ecodive's palette); the taxonomy-table input.
+- `lefse()`: the `taxonomy` argument, how clades are formed, and the
+  "Differences from LEfSe" above; an example with a small taxonomy table
+  and `plot(res, type = 'cladogram')`.
+- NEWS.
+
+### Open questions (LEfSe cladogram)
+
+1. **Ask the user:** accept a character vector of `";"`-separated
+   lineages as `taxonomy`, or must that stay in rbiom? Recommended: stay in
+   rbiom; ecodive takes only the parsed table.
+2. **Ask the user:** `lefse(taxonomy = TRUE)` reading the table embedded
+   in phyloseq / rbiom / TreeSummarizedExperiment input?
+3. **Ask the user:** a missing rank stops the lineage (recommended) or
+   becomes an "unclassified" clade under its parent?
+4. **Ask the user:** keep `taxonomy_tree()` internal (recommended) or
+   export it?
+5. **Ask the user:** unreported clades white (recommended) or LEfSe's
+   yellow?
+6. **Ask the user:** split phase 1 (`lefse(taxonomy = )`) into its own TODO
+   item, ranked by its own scores (demand 4, effort about 2)?
+
+### Later
+
+- LEfSe's clade gaps (`clade_sep`): extra angle between clades at each
+  rank.
+- GraPhlAn-style outer rings (per-clade heat strips of the class means).
+- A per-feature abundance strip chart (lefse.md's "Later step").
+
+
 ## References
 
 - Silverman, J. D., Washburne, A. D., Mukherjee, S., & David, L. A.
@@ -216,3 +575,16 @@ Follows [README.md](README.md) § "Result attributes and plots".
   associated with phenotype. *mSystems*, 7, e00050-22.
   \doi{10.1128/msystems.00050-22}
 - Felsenstein, J. (2004). *Inferring Phylogenies*. Sinauer.
+- Segata, N., Izard, J., Waldron, L., Gevers, D., Miropolsky, L., Garrett,
+  W. S., & Huttenhower, C. (2011). Metagenomic biomarker discovery and
+  explanation. *Genome Biology*, 12, R60. \doi{10.1186/gb-2011-12-6-r60}
+- Asnicar, F., Weingart, G., Tickle, T. L., Huttenhower, C., & Segata, N.
+  (2015). Compact graphical representation of phylogenetic data and
+  metadata with GraPhlAn. *PeerJ*, 3, e1029. \doi{10.7717/peerj.1029}
+- Cao, Y., Dong, Q., Wang, D., Zhang, P., Liu, Y., & Niu, C. (2022).
+  microbiomeMarker: an R/Bioconductor package for microbiome marker
+  identification and visualization. *Bioinformatics*, 38(16), 4027–4029.
+  \doi{10.1093/bioinformatics/btac438}
+- Xu, S., Zhan, L., Tang, W., et al. (2023). MicrobiotaProcess: a
+  comprehensive R package for deep mining microbiome. *The Innovation*,
+  4(2), 100388. \doi{10.1016/j.xinn.2023.100388}

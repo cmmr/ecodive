@@ -106,6 +106,11 @@ normalization"). It returns a numeric vector named by sample, attribute
 Read on GitHub master (1.49.1, Artistic-2.0); port from the Bioconductor
 release **1.54.0** after checking these files are unchanged.
 
+**Also port `cumNormStat()` (added 2026-11-28).** `maaslin2()` (item 95)
+calls the slow original `cumNormStat()`, not `cumNormStatFast()`, and the
+two can choose different percentiles; see "Normalization" in
+[maaslin2.md](maaslin2.md). Write both as variants of the percentile step.
+
 1. **Percentile p** (`cumNormStatFast(rel = 0.1)`). Sort each sample's
    non-zero values; L = the largest number of non-zero values in any
    sample. A sample with exactly one non-zero value is an error (as
