@@ -259,6 +259,16 @@ it on 2026-11-18).
 Tax4Fun need reference databases), shotgun profiling, compositional
 mediation, neural networks and boosting.
 
+**Data handling stays in rbiom (the user, 2026-11-28).** A second gap
+review (against vegan, scikit-bio / QIIME 2, phyloseq, microbiome,
+microViz, edgeR, metagenomeSeq, DECIPHER and phangorn) found that most of
+ecodive's remaining gaps are data handling. That means importing BIOM,
+`.qza`, mothur, MetaPhlAn and Bracken files; parsing taxonomy and
+collapsing to a rank; prevalence and abundance filters; and merging
+samples. The user decided these stay in rbiom, so ecodive keeps taking
+matrices and phyloseq, rbiom and TreeSummarizedExperiment objects.
+(Reading HDF5 BIOM would also need a new dependency.)
+
 
 ## Renumbering map (2026-11-20)
 
