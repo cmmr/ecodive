@@ -54,6 +54,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Community types          |                   | `enterotype()`, `valencia()`, `dmm()`                                                                                                                     |
 | Source tracking          |                   | `sourcetracker()`                                                                                                                                         |
 | Quality control          |                   | `decontam()`                                                                                                                                              |
+| Core and shared features |                   | `core_features()`, `core_abundance()`                                                                                                                     |
 | Community assembly       |                   | `neutral_model()`, `mpd_ses()` (NRI), `mntd_ses()` (NTI), `beta_nti()`, `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` (QPEN)          |
 | Longitudinal             |                   | `first_differences()`, `first_distances()`, `volatility()`, `nmit()`, `feature_volatility()`                                                              |
 | Batch correction         |                   | `batch_mmuphin()`, `batch_combat()`                                                                                                                       |

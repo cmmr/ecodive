@@ -1659,6 +1659,83 @@ License:
    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
    POSSIBILITY OF SUCH DAMAGE.
 
+Files: R/core_features.r src/feature_prevalence.c
+Copyright: 2016-2026 QIIME 2 development team
+ 2011-2017 Leo Lahti, Sudarshan Shetty, Jarkko Salojarvi
+Comment: core_features() and core_abundance() in R/core_features.r, and the
+ kernel in src/feature_prevalence.c, port the rules of q2-feature-table
+ 2026.10.1's core-features (github.com/qiime2/q2-feature-table,
+ q2_feature_table/_core_features/_visualizer.py, BSD-3-Clause): a feature
+ is core at fraction f when it is present in at least f * n samples, at the
+ fractions np.linspace(0.5, 1, 11), with each feature's seven-number
+ summary (the 2, 9, 25, 50, 75, 91 and 98th percentiles, by linear
+ interpolation); and of the microbiome R package 1.35.2's prevalence(),
+ core_members(), core_abundance() and plot_core()
+ (github.com/microbiome/microbiome, BSD_2_clause): a feature is present
+ when its relative abundance is above the detection limit, the core's
+ abundance in a sample is the sum of its members' relative abundances, and
+ the heatmap of prevalence over detection limits log-spaced from 0.001 to
+ the largest relative abundance, with the features ordered by their sum of
+ prevalences. Restructured for ecodive (see each file's header for how it
+ differs). Each licence below carries its own copyright line; the rest of
+ these files is Copyright 2026 ecodive authors, under the MIT licence
+ above.
+License:
+   Copyright (c) 2016-2026, QIIME 2 development team.
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are
+   met:
+
+   * Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+   * Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+   * Neither the name of the copyright holder nor the names of its
+     contributors may be used to endorse or promote products derived from
+     this software without specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+   IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+   TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+   PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+   OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+   EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+   PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+   PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+   LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+   NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+   Copyright (c) 2011-2017, Leo Lahti, Sudarshan Shetty, Jarkko Salojarvi
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are
+   met:
+
+   1. Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+   2. Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+   IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+   TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+   PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+   OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+   EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+   PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+   PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+   LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+   NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 Files: R/longitudinal.r src/longitudinal.c R/feature_volatility.r
 Copyright: 2017-2026 QIIME 2 development team
  2015-2023 University of Washington Interactive Data Lab
