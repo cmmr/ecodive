@@ -1,6 +1,6 @@
 # `root_midpoint()`: midpoint rooting of a phylogenetic tree
 
-**Priority:** 77 (added 2026-11-28). **Tier:** port (scikit-bio
+**Priority:** 81 (added 2026-11-28). **Tier:** port (scikit-bio
 `TreeNode.root_at_midpoint()`, BSD-3). References checked 2026-11-28:
 
 | Reference | Licence (how verified) | Use |

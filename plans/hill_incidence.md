@@ -1,6 +1,6 @@
 # `hill_extrapolation(incidence = TRUE)`, `hill_standardize(incidence = TRUE)`: incidence-based (sample-based) Hill numbers, iNEXT-style
 
-**Priority:** 88 (added 2026-11-28). **Tier:** **clean room**, as
+**Priority:** 89 (added 2026-11-28). **Tier:** **clean room**, as
 [hill_extrapolation.md](hill_extrapolation.md) was: iNEXT 3.0.2 (CRAN,
 2025-07-30) is GPL (≥ 3) (`DESCRIPTION`, re-checked 2026-11-28). Work only
 from the papers (Chao et al. 2014, main text, Table 2 and Appendices C, H

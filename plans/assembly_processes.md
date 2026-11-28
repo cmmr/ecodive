@@ -1,6 +1,6 @@
 # `beta_mntd()`, `beta_mpd()`, `beta_nti()`, `raup_crick_bray()`, `assembly_processes()`: the Stegen community-assembly framework
 
-**Priority:** 91. **Tier:** **clean room**. Every reference is GPL or
+**Priority:** 73. **Tier:** **clean room**. Every reference is GPL or
 unlicensed, all verified 2026-11-20:
 
 | Reference | Licence (how verified) | Use |

@@ -1,13 +1,13 @@
 # `edger()` (quasi-likelihood F-tests), later `edger_lrt()`, `edger_exact()`; `limma_voom()` and `limma()`
 
-**Priority:** 86 (`limma_voom()`, `limma()`) and 93 (`edger()`) (added 2026-11-28). **Tier:** **clean room** throughout.
+**Priority:** 87 (`limma_voom()`, `limma()`) and 93 (`edger()`) (added 2026-11-28). **Tier:** **clean room** throughout.
 edgeR and limma are GPL, there is no permissively licensed port, and the
 one piece of edgeR's pipeline already planned elsewhere (item 99's
 dispersion estimation for ComBat-seq) is clean room too. Read
 [README.md](README.md), [da_test.md](da_test.md),
-[normalization_factors.md](normalization_factors.md) (item 75: TMM),
+[normalization_factors.md](normalization_factors.md) (item 76: TMM),
 [batch_correction.md](batch_correction.md) (item 99: edgeR's dispersions
-and `glmFit()` for `batch_combat_seq()`), [deseq2.md](deseq2.md) (item 83:
+and `glmFit()` for `batch_combat_seq()`), [deseq2.md](deseq2.md) (item 84:
 R's `lowess()`, NB GLMs) and [metagenomeseq.md](metagenomeseq.md) (shares
 the empirical-Bayes code) first.
 
@@ -24,8 +24,8 @@ References checked 2026-11-28:
 | pylimma 0.3.0 (Python, "Python port of R limma") | **GPL-3.0-or-later** (PyPI classifier) | not used; its docs describe `fit_f_dist_unequal_df1` but are derived from limma's source, so don't rely on them |
 | edgepy 0.1.33.dev0 (PyPI, 2019) | licence string "LICENSE.txt" but **no licence file** in the sdist (`PKG-INFO` "License: LICENSE.txt"): all rights reserved | not used |
 | conorm 1.2.0 (PyPI; TMM, GeTMM) | no licence on PyPI; its GitLab repo's files could not be read | not used |
-| rnanorm 2.3.0 (Python, Genialis; TMM, UQ) | **Apache-2.0** (`LICENSE`, PyPI classifier) | **provenance trap**: its TMM docstring says "This implementation is based on edgeR's" and a code comment says it follows what "edgeR implementation" does, so it was written from edgeR's GPL source. Not a port source without the user's OK (the same question deseq2.md asks about PyDESeq2); item 75's TMM stays clean room. **Tell the user** |
-| R's `lowess()`, `approxfun()`, `pf()`, `pt()`, `optimize()` | R is GPL | output-only (`lowess()` written clean room by item 83); Rmath distribution functions called from R or on the main thread, as elsewhere in ecodive |
+| rnanorm 2.3.0 (Python, Genialis; TMM, UQ) | **Apache-2.0** (`LICENSE`, PyPI classifier) | **provenance trap**: its TMM docstring says "This implementation is based on edgeR's" and a code comment says it follows what "edgeR implementation" does, so it was written from edgeR's GPL source. Not a port source without the user's OK (the same question deseq2.md asks about PyDESeq2); item 76's TMM stays clean room. **Tell the user** |
+| R's `lowess()`, `approxfun()`, `pf()`, `pt()`, `optimize()` | R is GPL | output-only (`lowess()` written clean room by item 84); Rmath distribution functions called from R or on the main thread, as elsewhere in ecodive |
 
 No permissive port exists, so every piece below is written from the Rd
 pages, the User's Guides and the papers, then matched to edgeR's and
@@ -185,13 +185,13 @@ edger(counts, formula = NULL, data = NULL, groups = NULL, contrast = NULL,
   row per feature for that comparison of `groups`'s levels (edgeR's
   `contrast` vector).
 - **`norm`**: the library-size normalization, by name: `'tmm'` (default:
-  edgeR's `normLibSizes(method = "TMM")`, item 75's clean-room TMM:
+  edgeR's `normLibSizes(method = "TMM")`, item 76's clean-room TMM:
   offsets \eqn{\log(N_i f_i)}), `'none'` (\eqn{\log N_i}), or another
   size-factor norm of `size_factors()` (`'rle'`, `'rle_poscounts'`,
   `'css'`, `'gmpr'`), whose factors become offsets \eqn{\log d_i} (the
   edgeR User's Guide shows external normalizations entering as offsets).
   edgeR's `TMMwsp` (what Nearing et al. ran for voom) is not planned (item
-  75: the manual's description is too thin for clean-room work).
+  76: the manual's description is too thin for clean-room work).
 - **`filter`**: `TRUE` runs `filterByExpr()` with its defaults first
   (below); filtered features get `NA` rows with a flag. edgeR leaves
   filtering to the user, but every edgeR workflow (the User's Guide, Chen
@@ -394,8 +394,8 @@ adds `fitFDistUnequalDF1()`.
   Chen's PhD thesis, University of Melbourne, and limma's User's Guide).
   The same risk as step 5 above: if it can't be matched to about 1e-8,
   ask the user.
-- **`lowess()`**: R's, written clean room by item 83
-  ([deseq2.md](deseq2.md), step 12); whichever of items 83, this plan's
+- **`lowess()`**: R's, written clean room by item 84
+  ([deseq2.md](deseq2.md), step 12); whichever of items 84, this plan's
   voom, and `fitFDistUnequalDF1()` lands first writes it.
 - digamma / trigamma: thread-safe versions exist in `src/dmm.c`
   (`dmm_digamma()`, `dmm_trigamma()`); move them to a shared header.
@@ -415,8 +415,8 @@ adds `fitFDistUnequalDF1()`.
 | `squeezeVar` / `fitFDist` / `fitFDistUnequalDF1`, trend, robust | `edger()`, `limma_voom()`, `limma()`, metagenomeSeq | no (`src/ebayes.c`, above) |
 | Trended dispersion and WLEB with `prior.df > 0` (`estimateDisp`) | `edger_lrt()`, legacy QL | no |
 | `estimateCommonDisp` (qCML), `equalizeLibSizes`, `q2qnbinom`, `exactTest` | `edger_exact()` | no |
-| TMM (`normLibSizes`) | all count methods here | item 75, not 81 |
-| R's `lowess()` | voom, `fitFDistUnequalDF1()` trend | item 83, not 81 |
+| TMM (`normLibSizes`) | all count methods here | item 76, not 81 |
+| R's `lowess()` | voom, `fitFDistUnequalDF1()` trend | item 84, not 81 |
 
 The shared NB GLM, APL and common-dispersion code goes in
 `src/edger_glm.c`; **whichever of item 99 and `edger()` lands first
@@ -514,7 +514,7 @@ Follows [README.md](README.md) § "Result attributes and plots".
   `reject` identical except features within 1e-6 of `alpha` (listed).
 - eBayes: `fitFDist()`, `squeezeVar()`, moderated t and p against limma at
   1e-10; `fitFDistUnequalDF1()` at the agreed tolerance; voom weights at
-  1e-10; `lowess()` against R's on random inputs at 1e-12 (item 83's test).
+  1e-10; `lowess()` against R's on random inputs at 1e-12 (item 84's test).
 - `identical()` for `cpus` 1, 2, 4, 8; dense = `Matrix` = `slam`;
   `margin = 2`; `da_test(x, id, ...)` identical to the direct call.
 - Edge cases: every feature filtered (error); a feature all zero in one
@@ -561,7 +561,7 @@ Follows [README.md](README.md) § "Result attributes and plots".
 5. Build `edger_lrt()` / `edger_exact()` at all? **Ask the user**
    (recommended: no, unless users ask).
 6. rnanorm (Apache-2.0) says its TMM is "based on edgeR's": may it be
-   used to settle item 75's TMM details (the same question as PyDESeq2 in
+   used to settle item 76's TMM details (the same question as PyDESeq2 in
    deseq2.md)? **Ask the user.**
 
 

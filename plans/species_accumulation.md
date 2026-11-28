@@ -1,6 +1,6 @@
 # `species_accumulation()`, `species_pool()`, `species_pool_accumulation()`: sample-based species accumulation and pooled richness estimators
 
-**Priority:** 73 (added 2026-11-28). **Tier:** clean room (vegan GPL-2:
+**Priority:** 75 (added 2026-11-28). **Tier:** clean room (vegan GPL-2:
 documentation and outputs only) + formula (published estimators and their
 variances). No permissive implementation exists to port. References
 checked 2026-11-28:

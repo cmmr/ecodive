@@ -364,7 +364,7 @@ Answers from the user (one round of questions, 2026-11-27):
   `weighted_mntd()` are four exported alpha metrics with fixed weighting,
   UniFrac-style (ids `mpd`, `weighted_mpd`, `mntd`, `weighted_mntd`;
   aliases `wmpd`, `wmntd`, `mnnd`). The SES functions keep `weighted =`.
-  Item 91 should give `beta_mpd()` / `beta_mntd()` METRICS rows the same
+  Item 73 should give `beta_mpd()` / `beta_mntd()` METRICS rows the same
   way (`beta_mpd`, `weighted_beta_mpd`, ...), as the user decided both
   together.
 - **`null_model = 'exact'` included now**, for MPD (see below).
@@ -439,7 +439,7 @@ My own calls:
   reversed for the numbering. Tips are radix-sorted (8-bit digits) above
   48. This made draws about 4× faster than a heapsort-and-sort first
   version. `ptree_t`, `ptree_init()`, `ptree_ws_init()`, `ptree_vtree()`
-  and `ptree_pair_sum()` are declared in `src/ecodive.h` for item 91.
+  and `ptree_pair_sum()` are declared in `src/ecodive.h` for item 73.
 - **Exact moments** (MPD only, both weightings): derived from first
   principles, because the Tsirogiannis et al. papers were not reachable
   (Wiley returned 403, Springer redirects to a login) and PhyloMeasures
@@ -511,7 +511,7 @@ My own calls:
   `mntd_ses()` 5.8 s / 1.8 s. picante: `ses.mpd()` ≈ 17 min, `ses.mntd()`
   ≈ 27 min (extrapolated from 5 runs), plus a 200 MB cophenetic matrix.
   Observed `mpd()`: 0.01 s vs picante's 0.7 s.
-- **For item 91:** `src/ecodive.h` declares `ptree_t`, `ptree_ws_t`,
+- **For item 73:** `src/ecodive.h` declares `ptree_t`, `ptree_ws_t`,
   `ptree_init()` (from `C_philr_tree()`'s edges), `ptree_ws_init()`,
   `ptree_vtree()` (a sample's virtual tree, parents before children) and
   `ptree_pair_sum()`. βMPD between samples A and B is a pair sum over the

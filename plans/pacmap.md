@@ -1,6 +1,6 @@
 # `pacmap()`: Pairwise Controlled Manifold Approximation
 
-**Priority:** 87. **Tier:** port from PaCMAP (Apache-2.0). Read
+**Priority:** 88. **Tier:** port from PaCMAP (Apache-2.0). Read
 [README.md](README.md) first.
 
 

@@ -1,6 +1,6 @@
 # Network roles, cohesion and robustness: Zi–Pi roles in `assoc_network()`, `assoc_cohesion()`, `assoc_network_robustness()`, `assoc_network_vulnerability()`
 
-**Priority:** 76 (added 2026-11-28). **Tier:** formula (Zi–Pi, natural
+**Priority:** 77 (added 2026-11-28). **Tier:** formula (Zi–Pi, natural
 connectivity, global efficiency) + clean room (cohesion's null model,
 robustness by extinction; every implementation is GPL or unlicensed).
 Builds on item 33 ([assoc_network.md](assoc_network.md)), which is done.
