@@ -112,9 +112,10 @@ reference:
   - variation_array
   - zero_pattern
 - subtitle: Associations and networks
-  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features), the pairs above a cutoff, and the networks they make. feature_assoc() runs any association measure by name.
+  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, and the networks they make. feature_assoc() runs any association measure by name.
   contents:
   - sparcc
+  - spiec_easi_mb
   - feature_assoc
   - list_feature_assocs
   - assoc_pairs

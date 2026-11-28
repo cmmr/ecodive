@@ -792,9 +792,39 @@
   and microeco to about 1e-14. Sparse tables stay sparse, and the
   correlations run in parallel in C, identical for any `cpus`.
 
+* New `spiec_easi_mb()` and `spiec_easi_glasso()` estimate sparse
+  networks of conditional dependence between taxa with SPIEC-EASI (Kurtz et
+  al. 2015): the clr of the counts plus a pseudocount, then Meinshausen-
+  Buhlmann neighbourhood selection or the graphical lasso along a path of
+  penalties, with the penalty chosen by StARS stability selection. The
+  solvers are ported from scikit-learn 1.9.1 (with the diagonal penalized,
+  as in huge); the pipeline and StARS are written from the papers. Given
+  the same subsamples, they agree with SpiecEasi 1.1.2's lambda path,
+  StARS instability and selected network, and its weights to the solvers'
+  tolerances (about 1e-6). The result is a `dist` over the features of
+  partial correlations (glasso) or averaged regression coefficients (MB,
+  as SpiecEasi's `symBeta()`), 0 for no edge, with each pair's edge
+  frequency over the subsamples (`stability`) and the StARS path as
+  attributes. StARS fits the subsamples one lambda at a time and stops at
+  the first lambda whose instability is above the cap, which no smaller
+  lambda can follow: the same selection as along the whole path, without
+  fitting its badly conditioned end. On one core, that makes them 170 to
+  4,000 times faster than SpiecEasi's StARS on tables of 20 to 150 taxa
+  (and 45 to 190 times faster than its approximate bounded StARS). The
+  subsamples run in parallel, each with its own PCG stream, with results
+  identical for any `cpus`. `plot(x, type = "stability")` draws the StARS
+  path. Both join `feature_assoc()`, as sparse
+  similarities: `assoc_network()` and `assoc_pairs()` take their non-zero
+  entries as the edges.
+
+* `assoc_pairs()`'s `threshold` now defaults to `NULL`: as for
+  `assoc_network()`, the result's own cutoff when its method has one (the
+  non-zero entries of a SPIEC-EASI network), otherwise 0.3 as before. For a
+  SPIEC-EASI network, the pairs also have each edge's `stability`.
+
 * New `feature_assoc()` runs any association measure (`vlr()`, `rho_p()`,
-  `phi_s()`, `sparcc()`) by name, with `list_feature_assocs()` and
-  `match_feature_assoc()`.
+  `phi_s()`, `sparcc()`, `spiec_easi_mb()`, `spiec_easi_glasso()`) by name,
+  with `list_feature_assocs()` and `match_feature_assoc()`.
 
 * New `qmp_scale()` and `qmp_rarefy()` turn relative abundances into
   absolute abundances when each sample's total microbial `load` was measured

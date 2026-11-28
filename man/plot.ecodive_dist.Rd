@@ -4,7 +4,15 @@
 \alias{plot.ecodive_dist}
 \title{Plot a distance matrix}
 \usage{
-\method{plot}{ecodive_dist}(x, groups = NULL, data = NULL, col = NULL, key = TRUE, ...)
+\method{plot}{ecodive_dist}(
+  x,
+  groups = NULL,
+  data = NULL,
+  col = NULL,
+  key = TRUE,
+  type = c("heatmap", "stability"),
+  ...
+)
 }
 \arguments{
 \item{x}{A distance matrix of class \code{ecodive_dist}, as ecodive's
@@ -31,6 +39,13 @@ symmetric about 0.}
 
 \item{key}{Whether to draw the colour key on the right. Default \code{TRUE}.}
 
+\item{type}{\code{'heatmap'} (the default), or \code{'stability'} for a network
+from \code{\link[=spiec_easi_mb]{spiec_easi_mb()}} or \code{\link[=spiec_easi_glasso]{spiec_easi_glasso()}}: its StARS path,
+the instability at each \eqn{\lambda} fitted (from the largest, at
+the left), with the cap \code{max_instability} as a dashed line and the
+selected \eqn{\lambda} marked. \code{groups}, \code{data}, \code{col} and \code{key}
+are then ignored.}
+
 \item{...}{Passed on to \code{\link[graphics:image]{graphics::image()}}, such as \code{main}, \code{sub}, or
 \code{useRaster}.}
 }
@@ -40,8 +55,8 @@ symmetric about 0.}
 \description{
 A heatmap of a distance matrix from \code{\link[=beta_div]{beta_div()}} or any of its metric
 functions (such as \code{\link[=bray]{bray()}} or \code{\link[=unweighted_unifrac]{unweighted_unifrac()}}), or of the
-associations of features from \code{\link[=vlr]{vlr()}}, \code{\link[=rho_p]{rho_p()}}, \code{\link[=phi_s]{phi_s()}} or
-\code{\link[=sparcc]{sparcc()}}: one row and one column per sample (or feature), each cell
+associations of features from \code{\link[=vlr]{vlr()}}, \code{\link[=rho_p]{rho_p()}}, \code{\link[=phi_s]{phi_s()}},
+\code{\link[=sparcc]{sparcc()}} or \code{\link[=spiec_easi_mb]{spiec_easi_mb()}}: one row and one column per sample (or feature), each cell
 coloured by the distance between its row's and its column's, with the
 samples ordered as the \code{clust} it was made with says.
 }

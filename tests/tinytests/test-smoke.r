@@ -227,9 +227,20 @@
   expect_identical(names(a), c('from', 'to', 'association', 'p_value', 'p_adjusted'))
   expect_true(all(a$from %in% colnames(counts)) && all(is.finite(a$association)))
 
+  # Associations: SPIEC-EASI.
+  for (fn in list(spiec_easi_mb, spiec_easi_glasso)) {
+    se <- fn(counts, n_lambdas = 6L, n_subsamples = 4L, cpus = cpus)
+    expect_true(inherits(se, 'ecodive_dist') && attr(se, 'Size') == 12L && all(is.finite(se)))
+    expect_true(all(abs(se) <= 1) && attr(se, 'lambda_selected') %in% attr(se, 'lambda'))
+    expect_identical(attr(se, 'Labels'), colnames(counts))
+    expect_true(length(attr(se, 'stability')) == 66L && all(attr(se, 'stability') >= 0 & attr(se, 'stability') <= 1))
+    expect_identical(nrow(assoc_pairs(se)), sum(se != 0))
+    expect_identical(nrow(assoc_network(se, cpus = cpus)$edges), sum(se != 0))
+  }
+
   # Associations by name, and networks.
   expect_identical(feature_assoc(counts, 'rho_p', cpus = cpus), rho_p(counts, cpus = cpus))
-  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc'))
+  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso'))
   expect_identical(match_feature_assoc('FastSpar')$id, 'sparcc')
   an <- assoc_network(z, threshold = 0.2, cpus = cpus)
   expect_true(inherits(an, 'ecodive_network') && nrow(an$nodes) == 10L)
@@ -530,6 +541,8 @@
   expect_true(drawn(dirmult_ttest(counts, 'grp', meta, n_draws = 8L, cpus = cpus)))
   expect_true(drawn(dirmult_lm(counts, ~ grp + x, meta, n_draws = 8L, cpus = cpus)))
   expect_true(drawn(sparcc(counts, n_draws = 5L, cpus = cpus)))
+  expect_true(drawn(se))   # spiec_easi_glasso()
+  expect_true(drawn(se, type = 'stability'))
   expect_true(drawn(st))   # sourcetracker()
   expect_true(drawn(dc))   # decontam()
   expect_true(drawn(dc, 'prevalence'))

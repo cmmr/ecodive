@@ -107,6 +107,11 @@ extern SEXP C_rpca(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, S
 extern SEXP C_rpca_phylo(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_simper(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_sparcc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_spiec_easi_clr(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_spiec_easi_stars(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_spiec_easi_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_se_glasso(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_se_lasso_gram(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_network_paths(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_network_greedy(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_network_barrat(SEXP, SEXP, SEXP, SEXP);
@@ -263,6 +268,11 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_rpca_phylo", (DL_FUNC) &C_rpca_phylo, 18},
   {"C_simper",    (DL_FUNC) &C_simper,    7},
   {"C_sparcc",    (DL_FUNC) &C_sparcc,   11},
+  {"C_spiec_easi_clr",   (DL_FUNC) &C_spiec_easi_clr,    4},
+  {"C_spiec_easi_stars", (DL_FUNC) &C_spiec_easi_stars, 17},
+  {"C_spiec_easi_fit",   (DL_FUNC) &C_spiec_easi_fit,    8},
+  {"C_se_glasso",        (DL_FUNC) &C_se_glasso,         7},
+  {"C_se_lasso_gram",    (DL_FUNC) &C_se_lasso_gram,     6},
   {"C_network_paths",  (DL_FUNC) &C_network_paths,  5},
   {"C_network_greedy", (DL_FUNC) &C_network_greedy, 4},
   {"C_network_barrat", (DL_FUNC) &C_network_barrat, 4},

@@ -15,7 +15,7 @@ Authors@R: c(
     person(
       "The scikit-learn developers",
       role    = c("ctb", "cph"),
-      comment = "SMACOF (MDS, NMDS), t-SNE, Isomap, PLS-DA, LDA and random forest code ported from scikit-learn"),
+      comment = "SMACOF (MDS, NMDS), t-SNE, Isomap, PLS-DA, LDA, random forest, graphical lasso and coordinate descent code ported from scikit-learn"),
     person(
       "James", "Melville",
       role    = "cph",
