@@ -262,6 +262,7 @@ static int cmp_dbl (const void *a, const void *b) {
 }
 
 static double np_quantile_sorted (const double *x, int m, double q) {
+  if (ISNAN(q)) return R_NaN;   // an EM that diverged to NaN weights
   double vi = (m - 1) * q;
   double lo = floor(vi);
   int    i0, i1;
