@@ -1,4 +1,4 @@
-# Expected results for tests/tinytests/test-pcoa_biplot.r, from scikit-bio's
+# Expected results for tests/full/test-pcoa_biplot.r, from scikit-bio's
 # pcoa() and pcoa_biplot(). There is no Python here: data-raw/expected/
 # pcoa_biplot.py wrote the CSV files in data-raw/expected/pcoa_biplot/ (inputs
 # and outputs, with 17 significant digits), which are committed, and this
@@ -6,7 +6,7 @@
 #
 #     Rscript data-raw/expected/pcoa_biplot.r
 #
-# Writes tests/tinytests/expected/pcoa_biplot.rds.
+# Writes tests/full/expected/pcoa_biplot.rds.
 
 dir <- file.path('data-raw', 'expected', 'pcoa_biplot')
 
@@ -50,5 +50,5 @@ expected <- list(
   fits = fits
 )
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE)
-saveRDS(expected, 'tests/tinytests/expected/pcoa_biplot.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE)
+saveRDS(expected, 'tests/full/expected/pcoa_biplot.rds', version = 2)

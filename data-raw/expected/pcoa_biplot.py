@@ -5,7 +5,7 @@
 
 Writes small CSV files to data-raw/expected/pcoa_biplot/ (or the directory
 given as the first argument), which data-raw/expected/pcoa_biplot.r turns
-into tests/tinytests/expected/pcoa_biplot.rds for test-pcoa_biplot.r, so
+into tests/full/expected/pcoa_biplot.rds for test-pcoa_biplot.r, so
 that the tests need no Python. Generated with scikit-bio 0.7.4 (BSD-3-Clause),
 numpy 2.5.5, scipy 1.18.1, pandas 3.1.1:
 

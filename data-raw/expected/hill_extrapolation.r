@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/hill_extrapolation.rds, and the same
+# Writes tests/full/expected/hill_extrapolation.rds, and the same
 # values as text under data-raw/expected/hill_extrapolation/: reference
 # values for test-hill_extrapolation.r, so that the tests need no reference
 # package.
@@ -226,5 +226,5 @@ saveRDS(
   list(
     tables = tables, curves = curves, cov = cov, asy = asy, info = info, grids = grids,
     estd = estd, boot = boot, se2000 = se2000, versions = versions ),
-  file.path('tests', 'tinytests', 'expected', 'hill_extrapolation.rds'),
+  file.path('tests', 'full', 'expected', 'hill_extrapolation.rds'),
   version = 2 )

@@ -9,7 +9,7 @@ draws through dirmult_ttest_details(gamma_draws =).
 
 Writes, under data-raw/expected/dirmult_ttest/ (then
 data-raw/expected/dirmult_ttest.r converts them to
-tests/tinytests/expected/dirmult_ttest.rds):
+tests/full/expected/dirmult_ttest.rds):
 
   table-<name>.csv  The input tables (samples x features), integer counts.
 

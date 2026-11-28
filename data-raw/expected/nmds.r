@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-nmds.r, from scikit-learn's
+# Expected results for tests/full/test-nmds.r, from scikit-learn's
 # non-metric SMACOF. Run from the package root:
 #
 #     Rscript data-raw/expected/nmds.r
 #
-# Writes tests/tinytests/expected/nmds.rds.
+# Writes tests/full/expected/nmds.rds.
 #
 # The reference values themselves come from data-raw/expected/nmds.py (Python
 # with scikit-learn 1.9.1), whose text outputs are committed under
@@ -62,6 +62,6 @@ nmds_dists <- function (dir = file.path('data-raw', 'expected', 'nmds')) {
 if (sys.nframe() == 0L) {
   saveRDS(
     smacof_fixtures(file.path('data-raw', 'expected', 'nmds'), 'nmds'),
-    file.path('tests', 'tinytests', 'expected', 'nmds.rds'),
+    file.path('tests', 'full', 'expected', 'nmds.rds'),
     version = 2 )
 }

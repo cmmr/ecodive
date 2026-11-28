@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/ancombc.rds: inputs and reference results
+# Writes tests/full/expected/ancombc.rds: inputs and reference results
 # for test-ancombc.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -326,5 +326,5 @@ saveRDS(
     struc   = struc_ref,
     ancombc = ancombc_ref,
     versions = c(skbio = '0.7.4', ANCOMBC = ancombc_version) ),
-  file.path('tests', 'tinytests', 'expected', 'ancombc.rds'),
+  file.path('tests', 'full', 'expected', 'ancombc.rds'),
   version = 2, compress = 'xz' )

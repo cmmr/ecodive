@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/sparcc.rds: inputs and reference results
+# Writes tests/full/expected/sparcc.rds: inputs and reference results
 # for test-sparcc.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -212,4 +212,4 @@ for (f in list.files(dir, '^spieceasi_.*[.]tsv$'))
   refs$spieceasi[[sub('^spieceasi_(.*)[.]tsv$', '\\1', f)]] <- read_tsv(f)
 
 cases$refs <- refs
-saveRDS(cases, file.path('tests', 'tinytests', 'expected', 'sparcc.rds'), version = 2)
+saveRDS(cases, file.path('tests', 'full', 'expected', 'sparcc.rds'), version = 2)

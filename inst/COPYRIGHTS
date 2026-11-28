@@ -1005,7 +1005,7 @@ Comment: Phylogenetic robust Aitchison PCA, ported from gemelli 0.0.13
  built package) runs gemelli for reference results. Two of its cases
  use a tree cut from gemelli's test data (gemelli/q2/tests/data/tree.nwk),
  which is under the same licence; that tree is in
- tests/tinytests/expected/rpca_phylo.rds.
+ tests/full/expected/rpca_phylo.rds.
 License:
    BSD 3-Clause License
 
@@ -1547,14 +1547,14 @@ License:
    OF THE PACKAGE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Files: src/valencia.c R/valencia.r data/valencia_centroids.rda
-   tests/tinytests/expected/valencia.rds
+   tests/full/expected/valencia.rds
 Copyright: 2023 ravel-lab
 Comment: valencia() in src/valencia.c and R/valencia.r is a C and R port of
  the similarity, assignment and score steps of Valencia.py from VALENCIA
  (github.com/ravel-lab/VALENCIA, commit 8559d45), with the reference scores
  and colours of its plot. data/valencia_centroids.rda holds VALENCIA's
  reference centroids, CST_centroids_012920.csv at the same commit (the means
- of 13,160 profiles; no individual data). tests/tinytests/expected/valencia.rds
+ of 13,160 profiles; no individual data). tests/full/expected/valencia.rds
  holds 50 samples of VALENCIA's publication data
  (Publication_materials/Data_and_metadata/all_samples_taxonomic_composition_data.csv),
  a modified copy of the centroids, and Valencia.py's outputs. The rest of
@@ -1618,7 +1618,7 @@ License:
    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Files: R/neutral_model.r tests/tinytests/expected/neutral_model.rds
+Files: R/neutral_model.r tests/full/expected/neutral_model.rds
 Copyright: 2018 Michael Sieber
 Comment: neutral_model() in R/neutral_model.r follows neufit.py from neufit
  (github.com/misieber/neufit, Michael Sieber 2018; the licence text is in
@@ -1627,7 +1627,7 @@ Comment: neutral_model() in R/neutral_model.r follows neufit.py from neufit
  the mean relative abundance and the occurrence frequency, its Wilson band
  around the fit and its rule for features above and below it. The fit of
  m, its interval, the alternative models and the per-feature sums in
- src/neutral_model.c are ecodive's own. tests/tinytests/expected/neutral_model.rds
+ src/neutral_model.c are ecodive's own. tests/full/expected/neutral_model.rds
  holds neufit's example table, sim_data.csv, and neufit's outputs.
  data-raw/expected/neutral_model.r (not in the built package) runs iCAMP
  (GPL) and tyRa's fit_sncm() (Burns et al. 2016; no licence) to record
@@ -1757,7 +1757,7 @@ License:
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    SOFTWARE.
 
-Files: src/batch_mmuphin.c R/batch_mmuphin.r tests/tinytests/expected/batch_mmuphin.rds
+Files: src/batch_mmuphin.c R/batch_mmuphin.r tests/full/expected/batch_mmuphin.rds
 Copyright: 2019 Harvard School of Public Health
 Comment: batch_mmuphin() in src/batch_mmuphin.c and R/batch_mmuphin.r is a C
  and R port of adjust_batch() and its helpers (construct_ind(),
@@ -1769,7 +1769,7 @@ Comment: batch_mmuphin() in src/batch_mmuphin.c and R/batch_mmuphin.r is a C
  the same computations as in MMUPHin 1.16.0), which is distributed under the
  MIT License (DESCRIPTION "MIT + file LICENSE"; LICENSE: "YEAR: 2019,
  COPYRIGHT HOLDER: Harvard School of Public Health").
- tests/tinytests/expected/batch_mmuphin.rds holds a subset of MMUPHin's
+ tests/full/expected/batch_mmuphin.rds holds a subset of MMUPHin's
  CRC_abd and CRC_meta data (75 samples of 5 studies, 40 species) and
  adjust_batch()'s outputs. The rest of these files is Copyright 2026
  ecodive authors, under the MIT licence above.

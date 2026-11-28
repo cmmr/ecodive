@@ -8,7 +8,7 @@ data-raw/expected/rda.r: vegan's dune table and the dummy-coded
 `~ Management + A1` design) and writes scikit-bio's RDA of the
 Hellinger-transformed table, in scaling 2 (rda()'s), to CSV files in the same
 directory. data-raw/expected/rda.r folds them into
-tests/tinytests/expected/rda.rds, so that the tests need no Python.
+tests/full/expected/rda.rds, so that the tests need no Python.
 Generated with scikit-bio 0.7.4 (BSD-3-Clause):
 
     Rscript data-raw/expected/rda.r      # writes the inputs

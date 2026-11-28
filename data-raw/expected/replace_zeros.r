@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/replace_zeros.rds: inputs and reference
+# Writes tests/full/expected/replace_zeros.rds: inputs and reference
 # results for test-replace_zeros.r, so that the tests need no reference
 # package.
 #
@@ -64,5 +64,5 @@ if (requireNamespace('zCompositions', quietly = TRUE)) {
 
 saveRDS(
   list(skbio = skbio, zcomp = zcomp),
-  file.path('tests', 'tinytests', 'expected', 'replace_zeros.rds'),
+  file.path('tests', 'full', 'expected', 'replace_zeros.rds'),
   version = 2 )

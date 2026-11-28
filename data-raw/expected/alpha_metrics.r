@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/alpha_metrics.rds: inputs and reference
+# Writes tests/full/expected/alpha_metrics.rds: inputs and reference
 # results for the alpha diversity metrics in test-alpha_div.r, so that the
 # tests need no reference package.
 #
@@ -126,7 +126,7 @@ vegan$value <- unname(vegan$value)
 
 
 saveRDS(
-  file    = file.path('tests', 'tinytests', 'expected', 'alpha_metrics.rds'),
+  file    = file.path('tests', 'full', 'expected', 'alpha_metrics.rds'),
   version = 2,
   object  = list(
     tables   = tables,

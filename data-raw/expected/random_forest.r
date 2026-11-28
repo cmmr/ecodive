@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/random_forest.rds: inputs and reference
+# Writes tests/full/expected/random_forest.rds: inputs and reference
 # results for test-random_forest.r, so that the tests need no reference
 # package.
 #
@@ -301,7 +301,7 @@ saveRDS(
     bin = bin, three = three, reg = reg, cases = cases, rng = rng,
     folds = folds, roc = roc, q2_cls = q2_cls, q2_reg = q2_reg,
     dist = dist, versions = versions ),
-  file.path('tests', 'tinytests', 'expected', 'random_forest.rds'),
+  file.path('tests', 'full', 'expected', 'random_forest.rds'),
   version = 2, compress = 'xz' )
 
-cat('Wrote tests/tinytests/expected/random_forest.rds\n')
+cat('Wrote tests/full/expected/random_forest.rds\n')

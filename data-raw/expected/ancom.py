@@ -1,7 +1,7 @@
 """Reference fixtures for ecodive's ancom().
 
 Writes, under data-raw/expected/ancom/ (then data-raw/expected/ancom.r
-converts them to tests/tinytests/expected/ancom.rds):
+converts them to tests/full/expected/ancom.rds):
 
   table-<name>.csv  The input tables (samples x features): integer counts,
                     or hexadecimal floats (float.hex(), which R reads back

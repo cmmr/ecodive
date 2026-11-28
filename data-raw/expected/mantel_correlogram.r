@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-mantel_correlogram.r, from
+# Expected results for tests/full/test-mantel_correlogram.r, from
 # vegan::mantel.correlog() on the oribatid mites (vegan's `mite` and
 # `mite.xy`). Run from the package root:
 #
 #     Rscript data-raw/expected/mantel_correlogram.r
 #
-# Writes tests/tinytests/expected/mantel_correlogram.rds.
+# Writes tests/full/expected/mantel_correlogram.rds.
 #
 # vegan::mantel.correlog() has no argument for a permutation matrix: it runs
 # vegan::mantel() once per class, and each run draws its own permutations
@@ -61,5 +61,5 @@ saveRDS(
     perms    = perms,
     cases    = cases,
     versions = list(vegan = as.character(packageVersion('vegan'))) ),
-  file     = 'tests/tinytests/expected/mantel_correlogram.rds',
+  file     = 'tests/full/expected/mantel_correlogram.rds',
   version  = 2 )

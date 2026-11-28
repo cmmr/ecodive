@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/biplot_scaling.rds: reference biplot
+# Writes tests/full/expected/biplot_scaling.rds: reference biplot
 # coordinates for the "Biplot scalings" section of test-plot.r, so that the
 # tests need no reference package.
 #
@@ -104,4 +104,4 @@ res <- list(
   cca   = vegan_scores(vegan::cca(dune ~ Management + A1, dune.env), dsp),
   ca    = vegan_scores(vegan::cca(dune), c('sites', 'species')) )
 
-saveRDS(res, 'tests/tinytests/expected/biplot_scaling.rds', version = 2)
+saveRDS(res, 'tests/full/expected/biplot_scaling.rds', version = 2)

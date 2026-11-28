@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/capda.rds: inputs and reference results for
+# Writes tests/full/expected/capda.rds: inputs and reference results for
 # test-capda.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -198,4 +198,4 @@ expected <- list(
     adonis_p   = ado[['Pr(>F)']][[1]],
     strata_p   = strata_p ) )
 
-saveRDS(expected, file.path('tests', 'tinytests', 'expected', 'capda.rds'), version = 2)
+saveRDS(expected, file.path('tests', 'full', 'expected', 'capda.rds'), version = 2)

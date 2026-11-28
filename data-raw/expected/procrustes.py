@@ -8,7 +8,7 @@ data-raw/expected/procrustes/ (<pair>_ord.csv, rotated onto
 <pair>_target.csv) and writes scipy.spatial.procrustes()'s disparity, the
 symmetric Procrustes sum of squares, for each pair to scipy_disparity.csv.
 data-raw/expected/procrustes.r folds them into
-tests/tinytests/expected/procrustes.rds. Generated with SciPy 1.18.1
+tests/full/expected/procrustes.rds. Generated with SciPy 1.18.1
 (BSD-3-Clause):
 
     Rscript data-raw/expected/procrustes.r

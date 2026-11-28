@@ -4,7 +4,7 @@ Runs scikit-bio's skbio.diversity.alpha functions on every row (sample) of
 the input tables that data-raw/expected/alpha_metrics.r writes, and writes
 the results under data-raw/expected/alpha_metrics/ (which
 data-raw/expected/alpha_metrics.r then folds into
-tests/tinytests/expected/alpha_metrics.rds).
+tests/full/expected/alpha_metrics.rds).
 
 Input, from `Rscript data-raw/expected/alpha_metrics.r inputs`:
 

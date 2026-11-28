@@ -8,7 +8,7 @@ dissimilarities and varechem, written by data-raw/expected/bioenv.r) and
 writes scikit-bio's bioenv() of them, on its default options (Spearman,
 Euclidean distances on z-scored variables), to skbio.csv in the same
 directory. data-raw/expected/bioenv.r folds it into
-tests/tinytests/expected/bioenv.rds, so that the tests need no Python.
+tests/full/expected/bioenv.rds, so that the tests need no Python.
 Generated with scikit-bio 0.7.4 (BSD-3-Clause):
 
     Rscript data-raw/expected/bioenv.r      # writes the inputs

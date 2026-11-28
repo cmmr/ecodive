@@ -1,4 +1,4 @@
-# Generates tests/tinytests/expected/pca.rds: stats::prcomp() results that
+# Generates tests/full/expected/pca.rds: stats::prcomp() results that
 # pca() must match, so that the tests need no reference implementation.
 #
 # Run from the package root:  Rscript data-raw/expected/pca.r
@@ -119,7 +119,7 @@ stopifnot(
   sapply(more_cases[6:7], function (cs) cs$k_ret == 3L) )
 
 saveRDS(
-  file    = 'tests/tinytests/expected/pca.rds',
+  file    = 'tests/full/expected/pca.rds',
   version = 2,
   object  = list(
     cases      = cases,

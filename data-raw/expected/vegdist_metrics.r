@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/vegdist_metrics.rds: input tables and
+# Writes tests/full/expected/vegdist_metrics.rds: input tables and
 # reference results for the vegdist() metrics in test-vegdist_metrics.r
 # (kulczynski(), mountford(), raup_crick(), binomial_deviance(),
 # chao_jaccard(), cao(), mahalanobis_distance(), alt_gower(),
@@ -199,7 +199,7 @@ scipy_maha <- lapply(stats::setNames(nm = names(maha)), function (nm) {
 
 
 saveRDS(
-  file    = file.path('tests', 'tinytests', 'expected', 'vegdist_metrics.rds'),
+  file    = file.path('tests', 'full', 'expected', 'vegdist_metrics.rds'),
   version = 2,
   object  = list(
     tables         = tables,

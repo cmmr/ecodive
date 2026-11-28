@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/cross_assoc.rds: inputs and reference
+# Writes tests/full/expected/cross_assoc.rds: inputs and reference
 # results for test-cross_assoc.r, so that the tests need no reference
 # package.
 #
@@ -192,5 +192,5 @@ saveRDS(
   list(counts = counts, env = env, z = z, scipy = scipy, cortest = cortest,
        hmisc = hmisc, psych = psych, ppcor = ppcor, microeco = microeco,
        versions = versions),
-  file.path('tests', 'tinytests', 'expected', 'cross_assoc.rds'),
+  file.path('tests', 'full', 'expected', 'cross_assoc.rds'),
   version = 2 )

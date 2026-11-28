@@ -6,7 +6,7 @@
 Writes inputs and esda's Moran (esda 2.10.0, libpysal 4.15.1, both
 BSD-3-Clause) of them to data-raw/expected/moran_i/. Then
 data-raw/expected/moran_i.r folds them (with ape's and spdep's outputs)
-into tests/tinytests/expected/moran_i.rds, so that the tests need no
+into tests/full/expected/moran_i.rds, so that the tests need no
 Python. Run from the package root:
 
     python data-raw/expected/moran_i.py

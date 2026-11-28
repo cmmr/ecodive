@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/neutral_model.rds: inputs and reference
+# Writes tests/full/expected/neutral_model.rds: inputs and reference
 # results for test-neutral_model.r, so that the tests need no reference
 # package.
 #
@@ -136,5 +136,5 @@ saveRDS(
     burns        = burns,
     wilson_sm    = wilson_sm,
     wilson_hmisc = wilson_hmisc ),
-  file    = file.path('tests', 'tinytests', 'expected', 'neutral_model.rds'),
+  file    = file.path('tests', 'full', 'expected', 'neutral_model.rds'),
   version = 2 )

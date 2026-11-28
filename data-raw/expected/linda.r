@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/linda.rds: inputs and reference results
+# Writes tests/full/expected/linda.rds: inputs and reference results
 # for test-linda.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -342,5 +342,5 @@ modes <- lapply(seq_len(nrow(modes)), function (i) list(
 
 saveRDS(
   list(tables = tables, cases = ref, modes = modes, lmm = lmm),
-  file.path('tests', 'tinytests', 'expected', 'linda.rds'),
+  file.path('tests', 'full', 'expected', 'linda.rds'),
   version = 2 )

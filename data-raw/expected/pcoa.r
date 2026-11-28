@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-pcoa.r, from ape::pcoa() and
+# Expected results for tests/full/test-pcoa.r, from ape::pcoa() and
 # vegan::wcmdscale(). Run from the package root:
 #
 #     Rscript data-raw/expected/pcoa.r
 #
-# Writes tests/tinytests/expected/pcoa.rds.
+# Writes tests/full/expected/pcoa.rds.
 
 library(ecodive)
 
@@ -101,5 +101,5 @@ expected <- list(
   cases = cases
 )
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE)
-saveRDS(expected, 'tests/tinytests/expected/pcoa.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE)
+saveRDS(expected, 'tests/full/expected/pcoa.rds', version = 2)

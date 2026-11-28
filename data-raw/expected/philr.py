@@ -6,8 +6,8 @@ Reference bases for ecodive::philr(), from scikit-bio 0.7.4's tree_basis()
 (BSD-3): the unweighted ILR basis of a binary tree, in clr coordinates.
 
 Writes the text fixtures data-raw/expected/philr/skbio-<case>.txt, which
-data-raw/expected/philr.r folds into tests/tinytests/expected/philr.rds for
-tests/tinytests/test-philr.r. There is no Python where the package is
+data-raw/expected/philr.r folds into tests/full/expected/philr.rds for
+tests/full/test-philr.r. There is no Python where the package is
 developed, so the committed text files are the reference; this script is
 only re-run to regenerate them.
 

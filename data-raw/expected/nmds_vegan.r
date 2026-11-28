@@ -1,10 +1,10 @@
-# Reference solution quality for tests/tinytests/test-nmds.r, from
+# Reference solution quality for tests/full/test-nmds.r, from
 # vegan::metaMDS(), which also uses Kruskal's primary approach to ties. Run
 # from the package root:
 #
 #     Rscript data-raw/expected/nmds_vegan.r
 #
-# Writes tests/tinytests/expected/nmds_vegan.rds: a named list of cases, each
+# Writes tests/full/expected/nmds_vegan.rds: a named list of cases, each
 # a list of
 #   dm      the distances (no zeros, so vegan's stress and nmds()'s agree for
 #           the same configuration);
@@ -37,4 +37,4 @@ cases <- lapply(dists, function (d) {
     points = unname(vg$points[, 1:2]) )
 })
 
-saveRDS(cases, file.path('tests', 'tinytests', 'expected', 'nmds_vegan.rds'), version = 2)
+saveRDS(cases, file.path('tests', 'full', 'expected', 'nmds_vegan.rds'), version = 2)

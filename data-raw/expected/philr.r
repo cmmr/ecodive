@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-philr.r. Run from the package
+# Expected results for tests/full/test-philr.r. Run from the package
 # root, after data-raw/expected/philr.py:
 #
 #     Rscript data-raw/expected/philr.r
 #
-# Writes tests/tinytests/expected/philr.rds, so that the tests need no
+# Writes tests/full/expected/philr.rds, so that the tests need no
 # reference package.
 #
 # philr (Bioconductor, GPL-3) is output only: this script runs it, and its
@@ -168,4 +168,4 @@ for (nm in c('small', 'random')) {
 attr(expected, 'philr') <- as.character(packageVersion('philr'))
 attr(expected, 'ape')   <- as.character(packageVersion('ape'))
 
-saveRDS(expected, 'tests/tinytests/expected/philr.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/philr.rds', version = 2)

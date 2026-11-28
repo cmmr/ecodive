@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-phylo_structure.r. Run from the
+# Expected results for tests/full/test-phylo_structure.r. Run from the
 # package root:
 #
 #     Rscript data-raw/expected/phylo_structure.r
 #
-# Writes tests/tinytests/expected/phylo_structure.rds, so that the tests
+# Writes tests/full/expected/phylo_structure.rds, so that the tests
 # need no reference package.
 #
 # picante 1.8.4 (GPL-2) is output only: this script runs it, and its source
@@ -147,4 +147,4 @@ for (model in c('taxa.labels', 'phylogeny.pool', 'richness', 'frequency', 'indep
 }
 out$stats <- stats
 
-saveRDS(out, 'tests/tinytests/expected/phylo_structure.rds', version = 2)
+saveRDS(out, 'tests/full/expected/phylo_structure.rds', version = 2)

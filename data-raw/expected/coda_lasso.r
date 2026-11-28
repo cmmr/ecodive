@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/coda_lasso.rds: inputs and reference
+# Writes tests/full/expected/coda_lasso.rds: inputs and reference
 # results for test-coda_lasso.r, so that the tests need no reference
 # package.
 #
@@ -191,5 +191,5 @@ c4m <- list(
 saveRDS(
   list(small = small, big = big, c4m_bin = c4m_bin, zs = zs, zs_path = zs_path,
        glmnet_nozs = glmnet_nozs, c4m = c4m),
-  'tests/tinytests/expected/coda_lasso.rds', version = 2 )
-cat('size:', file.size('tests/tinytests/expected/coda_lasso.rds'), '\n')
+  'tests/full/expected/coda_lasso.rds', version = 2 )
+cat('size:', file.size('tests/full/expected/coda_lasso.rds'), '\n')

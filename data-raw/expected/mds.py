@@ -2,7 +2,7 @@
 
 Reads the dissimilarities that nmds.py wrote (run that first), and writes,
 under data-raw/expected/mds/ (data-raw/expected/mds.r then converts them
-to tests/tinytests/expected/mds.rds):
+to tests/full/expected/mds.rds):
 
   mds-cases.csv    One row per case: its number (`id`), name,
                    dissimilarities, k, the number of iterations

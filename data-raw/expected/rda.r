@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/rda.rds: inputs and vegan::rda() results
+# Writes tests/full/expected/rda.rds: inputs and vegan::rda() results
 # for test-rda.r, so that the tests need no reference package.
 #
 # Run from the package root:  Rscript data-raw/expected/rda.r
@@ -218,7 +218,7 @@ if (file.exists(file.path(skdir, 'skbio_samples.csv'))) {
 }
 
 
-out <- 'tests/tinytests/expected/rda.rds'
+out <- 'tests/full/expected/rda.rds'
 dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
 
 saveRDS(

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/ancom.rds: inputs and reference results
+# Writes tests/full/expected/ancom.rds: inputs and reference results
 # for test-ancom.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -93,5 +93,5 @@ cuts$signif <- lapply(cutoff$signif, function (x) as.logical(as.integer(words(x)
 
 saveRDS(
   list(tables = ref, runs = runs, dist = dists, cutoff = cuts),
-  file.path('tests', 'tinytests', 'expected', 'ancom.rds'),
+  file.path('tests', 'full', 'expected', 'ancom.rds'),
   version = 2 )

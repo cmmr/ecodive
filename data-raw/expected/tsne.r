@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-tsne.r. Run from the package
+# Expected results for tests/full/test-tsne.r. Run from the package
 # root:
 #
 #     Rscript data-raw/expected/tsne.r
 #
-# Writes tests/tinytests/expected/tsne.rds, a list with one element per
+# Writes tests/full/expected/tsne.rds, a list with one element per
 # dataset ("blobs" and "bray"):
 #
 #   * scikit-learn 1.9.1's reference values, read from
@@ -90,4 +90,4 @@ for (name in names(expected)) {
 
 str(lapply(expected, `[[`, 'rtsne'))
 
-saveRDS(expected, 'tests/tinytests/expected/tsne.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/tsne.rds', version = 2)

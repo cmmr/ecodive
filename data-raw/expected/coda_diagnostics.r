@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/coda_diagnostics.rds: inputs and
+# Writes tests/full/expected/coda_diagnostics.rds: inputs and
 # reference results for test-coda_diagnostics.r, so that the tests need no
 # reference package.
 #
@@ -57,4 +57,4 @@ expected <- list(
   va = list(pos = va_ref(va_pos), pc = va_ref(va_pc)),
   zp = list(hand = zp_ref(zp_hand), pois = zp_ref(zp_pois), wide = zp_ref(zp_wide)) )
 
-saveRDS(expected, 'tests/tinytests/expected/coda_diagnostics.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/coda_diagnostics.rds', version = 2)

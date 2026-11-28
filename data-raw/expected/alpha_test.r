@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/alpha_test.rds: inputs and reference
+# Writes tests/full/expected/alpha_test.rds: inputs and reference
 # results for test-alpha_test.r, so that the tests need no reference
 # package. Base R's tests (wilcox.test(), t.test(), kruskal.test(), lm(),
 # anova(), drop1(), cor.test()) are called by the tests themselves.
@@ -229,4 +229,4 @@ ref <- list(
     lmerTest  = as.character(packageVersion('lmerTest')),
     emmeans   = as.character(packageVersion('emmeans')) ) )
 
-saveRDS(ref, file.path('tests', 'tinytests', 'expected', 'alpha_test.rds'), version = 2)
+saveRDS(ref, file.path('tests', 'full', 'expected', 'alpha_test.rds'), version = 2)

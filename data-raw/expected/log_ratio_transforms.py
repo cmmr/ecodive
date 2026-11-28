@@ -2,7 +2,7 @@
 
 Writes, under data-raw/expected/log_ratio_transforms/ (then
 data-raw/expected/log_ratio_transforms.r converts them to
-tests/tinytests/expected/log_ratio_transforms.rds):
+tests/full/expected/log_ratio_transforms.rds):
 
   counts-<name>.csv   Integer count tables (samples x features, with zeros),
                       one value per cell. The pseudocount is added in both

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/rarefaction_curve.rds: reference values
+# Writes tests/full/expected/rarefaction_curve.rds: reference values
 # for test-rarefaction_curve.r, so that the tests need no reference package.
 #
 # Run from the package root, with ecodive installed:
@@ -208,4 +208,4 @@ fx <- list(
   q2_median   = q2_median,
   versions    = versions )
 
-saveRDS(fx, file.path('tests', 'tinytests', 'expected', 'rarefaction_curve.rds'), version = 2)
+saveRDS(fx, file.path('tests', 'full', 'expected', 'rarefaction_curve.rds'), version = 2)

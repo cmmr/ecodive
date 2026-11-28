@@ -1,11 +1,11 @@
-# Expected results for tests/tinytests/test-isomap.r, from scikit-learn's
+# Expected results for tests/full/test-isomap.r, from scikit-learn's
 # Isomap. Run from the package root:
 #
 #     Rscript data-raw/expected/isomap.r
 #
 # Converts the text files in data-raw/expected/isomap/, written by
 # data-raw/expected/isomap.py (scikit-learn 1.9.1), into
-# tests/tinytests/expected/isomap.rds: a list with one element per dataset.
+# tests/full/expected/isomap.rds: a list with one element per dataset.
 # There is no Python where the package is developed, so the committed text
 # files are the reference; this script only reads them.
 #
@@ -62,4 +62,4 @@ names(expected) <- names
 
 stopifnot(identical(unname(vapply(expected, `[[`, '', 'name')), names))
 
-saveRDS(expected, 'tests/tinytests/expected/isomap.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/isomap.rds', version = 2)

@@ -104,29 +104,29 @@ for each.
 Each test below compares ecodive with results stored from the reference
 package, so the tests need no reference package installed. The scripts in
 `r gh('data-raw/expected', 'data-raw/expected/')` produce those results, and the tests in
-`r gh('tests/tinytests', 'tests/tinytests/')` run on GitHub CI on Linux, macOS and Windows.
+`r gh('tests/full', 'tests/full/')` run on GitHub CI on Linux, macOS and Windows.
 Tolerances are relative differences.
 
 | Function | Reference | What is compared | Tolerance | Test |
 |:---------|:----------|:-----------------|:----------|:-----|
-| `pcoa()` | `stats::cmdscale()`, `ape::pcoa()`, `vegan::wcmdscale()` | Scores (up to sign), eigenvalues, proportions, total inertia | 1e-9 scores; 1e-10 the rest | `r gh('tests/tinytests/test-pcoa.r', 'test-pcoa.r')` |
-| `pcoa(correction =)` | `ape::pcoa()`, `vegan::wcmdscale()`, `cmdscale(add = TRUE)` | Lingoes and Cailliez constants, corrected eigenvalues, scores | 1e-10; 1e-8 scores | `r gh('tests/tinytests/test-pcoa_correct.r', 'test-pcoa_correct.r')` |
-| `pcoa_biplot()` | scikit-bio 0.7.4 | Eigenvalues, coordinates, biplot scores | 1e-12; 1e-10 scores | `r gh('tests/tinytests/test-pcoa_biplot.r', 'test-pcoa_biplot.r')` |
-| `mds()` | scikit-learn 1.9.1 (SMACOF) | From the same start: iteration count (exact), stress at every 10th iteration, final layout. Quality: stress no worse than scikit-learn's best | 1e-10 stress; 1e-8 layout | `r gh('tests/tinytests/test-mds.r', 'test-mds.r')` |
-| `nmds()` | scikit-learn 1.9.1; `vegan::metaMDS()` | As `mds()`; and stress no worse than vegan's | 1e-10 stress; 1e-8 layout | `r gh('tests/tinytests/test-nmds.r', 'test-nmds.r')` |
-| `isomap()` | scikit-learn 1.9.1 | Neighbour graph (exact), geodesic distances, embedding, eigenvalues | 1e-12 geodesics; 1e-9 embedding | `r gh('tests/tinytests/test-isomap.r', 'test-isomap.r')` |
-| `tsne()` | scikit-learn 1.9.1; `Rtsne::Rtsne()` | Affinities; exact and Barnes-Hut KL divergence and gradients; the first iterations' steps. Quality: KL, trustworthiness and nearest-neighbour accuracy over 10 seeds | 1e-10 exact; 1e-6 where scikit-learn uses single precision | `r gh('tests/tinytests/test-tsne.r', 'test-tsne.r')` |
-| `umap()` | `uwot::umap(batch = TRUE)` 0.2.5 | Nearest neighbours and fuzzy graph (exact), curve parameters, spectral start, optimised layout from the same start and seeds | 1e-14 graph; 0 (bit-identical) layout on Windows x86_64 | `r gh('tests/tinytests/test-umap.r', 'test-umap.r')` |
-| `dbrda()` | `vegan::dbrda()` | Site scores, eigenvalues, inertia, R², adjusted R², biplot scores, centroids | 1e-10 | `r gh('tests/tinytests/test-dbrda.r', 'test-dbrda.r')` |
-| `capscale()` | `vegan::capscale()` | As `dbrda()`, plus imaginary inertia | 1e-10 | `r gh('tests/tinytests/test-capscale.r', 'test-capscale.r')` |
-| `pca()` | `stats::prcomp()` | Scores and loadings (up to sign), eigenvalues, proportions | 1e-10 | `r gh('tests/tinytests/test-pca.r', 'test-pca.r')` |
-| `rpca()` | gemelli 0.0.13 (Python) | Every stage: rclr, starting subspaces, cost per iteration, completed matrix; final scores, loadings and distances | 1e-10 | `r gh('tests/tinytests/test-rpca.r', 'test-rpca.r')` |
-| `envfit()` | `vegan::envfit()` | Arrows, r², centroids; p-values with vegan's permutations | 1e-10; p-values identical | `r gh('tests/tinytests/test-envfit.r', 'test-envfit.r')` |
-| `permanova()` | `vegan::adonis2()` | The whole table (Df, SS, R², F); every permuted F; p-values | 1e-10; p-values identical | `r gh('tests/tinytests/test-permanova.r', 'test-permanova.r')` |
-| `permdisp()` | `vegan::betadisper()`, `vegan::permutest()` | Distances to centres, dispersions, ANOVA table, every permuted F, p-values | 1e-10; p-values identical | `r gh('tests/tinytests/test-permdisp.r', 'test-permdisp.r')` |
-| `anosim()` | `vegan::anosim()` | R, every permuted R, mean ranks, p-values | 1e-14; p-values identical | `r gh('tests/tinytests/test-anosim.r', 'test-anosim.r')` |
-| `mrpp()` | `vegan::mrpp()` | δ, expected δ, A, every permuted δ, z, p-values | 1e-12; p-values identical | `r gh('tests/tinytests/test-mrpp.r', 'test-mrpp.r')` |
-| `mantel()`, `mantel_partial()` | `vegan::mantel()`, `vegan::mantel.partial()` | r (Pearson, Spearman, Kendall; partial), every permuted r, p-values | 1e-12; p-values identical | `r gh('tests/tinytests/test-mantel.r', 'test-mantel.r')`, `r gh('tests/tinytests/test-mantel_partial.r', 'test-mantel_partial.r')` |
+| `pcoa()` | `stats::cmdscale()`, `ape::pcoa()`, `vegan::wcmdscale()` | Scores (up to sign), eigenvalues, proportions, total inertia | 1e-9 scores; 1e-10 the rest | `r gh('tests/full/test-pcoa.r', 'test-pcoa.r')` |
+| `pcoa(correction =)` | `ape::pcoa()`, `vegan::wcmdscale()`, `cmdscale(add = TRUE)` | Lingoes and Cailliez constants, corrected eigenvalues, scores | 1e-10; 1e-8 scores | `r gh('tests/full/test-pcoa_correct.r', 'test-pcoa_correct.r')` |
+| `pcoa_biplot()` | scikit-bio 0.7.4 | Eigenvalues, coordinates, biplot scores | 1e-12; 1e-10 scores | `r gh('tests/full/test-pcoa_biplot.r', 'test-pcoa_biplot.r')` |
+| `mds()` | scikit-learn 1.9.1 (SMACOF) | From the same start: iteration count (exact), stress at every 10th iteration, final layout. Quality: stress no worse than scikit-learn's best | 1e-10 stress; 1e-8 layout | `r gh('tests/full/test-mds.r', 'test-mds.r')` |
+| `nmds()` | scikit-learn 1.9.1; `vegan::metaMDS()` | As `mds()`; and stress no worse than vegan's | 1e-10 stress; 1e-8 layout | `r gh('tests/full/test-nmds.r', 'test-nmds.r')` |
+| `isomap()` | scikit-learn 1.9.1 | Neighbour graph (exact), geodesic distances, embedding, eigenvalues | 1e-12 geodesics; 1e-9 embedding | `r gh('tests/full/test-isomap.r', 'test-isomap.r')` |
+| `tsne()` | scikit-learn 1.9.1; `Rtsne::Rtsne()` | Affinities; exact and Barnes-Hut KL divergence and gradients; the first iterations' steps. Quality: KL, trustworthiness and nearest-neighbour accuracy over 10 seeds | 1e-10 exact; 1e-6 where scikit-learn uses single precision | `r gh('tests/full/test-tsne.r', 'test-tsne.r')` |
+| `umap()` | `uwot::umap(batch = TRUE)` 0.2.5 | Nearest neighbours and fuzzy graph (exact), curve parameters, spectral start, optimised layout from the same start and seeds | 1e-14 graph; 0 (bit-identical) layout on Windows x86_64 | `r gh('tests/full/test-umap.r', 'test-umap.r')` |
+| `dbrda()` | `vegan::dbrda()` | Site scores, eigenvalues, inertia, R², adjusted R², biplot scores, centroids | 1e-10 | `r gh('tests/full/test-dbrda.r', 'test-dbrda.r')` |
+| `capscale()` | `vegan::capscale()` | As `dbrda()`, plus imaginary inertia | 1e-10 | `r gh('tests/full/test-capscale.r', 'test-capscale.r')` |
+| `pca()` | `stats::prcomp()` | Scores and loadings (up to sign), eigenvalues, proportions | 1e-10 | `r gh('tests/full/test-pca.r', 'test-pca.r')` |
+| `rpca()` | gemelli 0.0.13 (Python) | Every stage: rclr, starting subspaces, cost per iteration, completed matrix; final scores, loadings and distances | 1e-10 | `r gh('tests/full/test-rpca.r', 'test-rpca.r')` |
+| `envfit()` | `vegan::envfit()` | Arrows, r², centroids; p-values with vegan's permutations | 1e-10; p-values identical | `r gh('tests/full/test-envfit.r', 'test-envfit.r')` |
+| `permanova()` | `vegan::adonis2()` | The whole table (Df, SS, R², F); every permuted F; p-values | 1e-10; p-values identical | `r gh('tests/full/test-permanova.r', 'test-permanova.r')` |
+| `permdisp()` | `vegan::betadisper()`, `vegan::permutest()` | Distances to centres, dispersions, ANOVA table, every permuted F, p-values | 1e-10; p-values identical | `r gh('tests/full/test-permdisp.r', 'test-permdisp.r')` |
+| `anosim()` | `vegan::anosim()` | R, every permuted R, mean ranks, p-values | 1e-14; p-values identical | `r gh('tests/full/test-anosim.r', 'test-anosim.r')` |
+| `mrpp()` | `vegan::mrpp()` | δ, expected δ, A, every permuted δ, z, p-values | 1e-12; p-values identical | `r gh('tests/full/test-mrpp.r', 'test-mrpp.r')` |
+| `mantel()`, `mantel_partial()` | `vegan::mantel()`, `vegan::mantel.partial()` | r (Pearson, Spearman, Kendall; partial), every permuted r, p-values | 1e-12; p-values identical | `r gh('tests/full/test-mantel.r', 'test-mantel.r')`, `r gh('tests/full/test-mantel_partial.r', 'test-mantel_partial.r')` |
 
 ### Where ecodive deliberately differs
 

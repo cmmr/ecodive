@@ -7,7 +7,7 @@ Reads data-raw/expected/cca/dune.csv and dune_env.csv (written by
 data-raw/expected/cca.r: vegan's dune table and the dummy-coded
 `~ Management + A1` design) and writes scikit-bio's CCA, in scaling 2
 (cca()'s), to CSV files in the same directory. data-raw/expected/cca.r folds
-them into tests/tinytests/expected/cca.rds, so that the tests need no Python.
+them into tests/full/expected/cca.rds, so that the tests need no Python.
 Generated with scikit-bio 0.7.4 (BSD-3-Clause):
 
     Rscript data-raw/expected/cca.r      # writes the inputs

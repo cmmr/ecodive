@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-dmm.r, from Bioconductor's
+# Expected results for tests/full/test-dmm.r, from Bioconductor's
 # DirichletMultinomial 1.44.0 (Bioconductor 3.18, R 4.3.3, GSL 2.7.1). Run
 # from the package root:
 #
 #     Rscript data-raw/expected/dmm.r
 #
-# Writes tests/tinytests/expected/dmm.rds.
+# Writes tests/full/expected/dmm.rds.
 #
 # DirichletMultinomial is LGPL: it is only run here, to make fixtures (see
 # plans/community_typing.md). Its source was not read.
@@ -58,4 +58,4 @@ expected <- list(
   sim  = list(counts = sim,  groups = grp, fits = ref(sim)),
   dune = list(counts = dune, fits = ref(dune)) )
 
-saveRDS(expected, 'tests/tinytests/expected/dmm.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/dmm.rds', version = 2)

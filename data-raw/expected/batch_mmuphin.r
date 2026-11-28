@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/batch_mmuphin.rds: inputs and reference
+# Writes tests/full/expected/batch_mmuphin.rds: inputs and reference
 # results for test-batch_correct.r, so that the tests need no reference
 # package.
 #
@@ -156,5 +156,5 @@ saveRDS(
     batches = batches,
     cases   = cases,
     results = results ),
-  file.path('tests', 'tinytests', 'expected', 'batch_mmuphin.rds'),
+  file.path('tests', 'full', 'expected', 'batch_mmuphin.rds'),
   version = 2, compress = 'xz' )

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/cca.rds: inputs and vegan::cca() results
+# Writes tests/full/expected/cca.rds: inputs and vegan::cca() results
 # for test-cca.r, so that the tests need no reference package.
 #
 # Run from the package root:  Rscript data-raw/expected/cca.r
@@ -171,7 +171,7 @@ if (file.exists(file.path(skdir, 'skbio_samples.csv'))) {
 }
 
 
-out <- 'tests/tinytests/expected/cca.rds'
+out <- 'tests/full/expected/cca.rds'
 dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
 
 saveRDS(

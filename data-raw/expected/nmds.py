@@ -1,7 +1,7 @@
 """Reference fixtures for ecodive's nmds(), from scikit-learn's non-metric SMACOF.
 
 Writes, under data-raw/expected/nmds/ (data-raw/expected/nmds.r then
-converts them to tests/tinytests/expected/nmds.rds):
+converts them to tests/full/expected/nmds.rds):
 
   nmds-dist-<name>.txt   Dissimilarities, one per line, in the order of an R
                          `dist` object (the upper triangle, row by row).

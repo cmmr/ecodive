@@ -1,4 +1,4 @@
-# Expected results for tests/tinytests/test-composition_barplot.r, from
+# Expected results for tests/full/test-composition_barplot.r, from
 # microshades 1.13 (github.com/KarstensLab/microshades, MIT, Copyright (c)
 # 2021 Erin Dahl): which members of each selected group create_color_dfs()
 # keeps, in which order of shade, and that the group's "Other" takes the
@@ -119,5 +119,5 @@ for (nm in names(cases)) {
 }
 
 saveRDS(
-  cases, file.path('tests', 'tinytests', 'expected', 'composition_barplot.rds'),
+  cases, file.path('tests', 'full', 'expected', 'composition_barplot.rds'),
   version = 2 )

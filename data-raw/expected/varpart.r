@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/varpart.rds: inputs and vegan::varpart()
+# Writes tests/full/expected/varpart.rds: inputs and vegan::varpart()
 # results for test-varpart.r, so that the tests need no reference package.
 #
 # Run from the package root:  Rscript data-raw/expected/varpart.r
@@ -169,6 +169,6 @@ for (i in seq_along(cases)) {
 }
 
 ref <- list(data = data, cases = cases)
-saveRDS(ref, 'tests/tinytests/expected/varpart.rds', version = 2)
+saveRDS(ref, 'tests/full/expected/varpart.rds', version = 2)
 cat('Wrote', length(cases), 'cases;',
-    file.size('tests/tinytests/expected/varpart.rds'), 'bytes\n')
+    file.size('tests/full/expected/varpart.rds'), 'bytes\n')

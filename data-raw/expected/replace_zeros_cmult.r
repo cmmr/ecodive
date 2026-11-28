@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/replace_zeros_cmult.rds: inputs and
+# Writes tests/full/expected/replace_zeros_cmult.rds: inputs and
 # reference results for replace_zeros_czm(), replace_zeros_gbm(),
 # replace_zeros_sq() and replace_zeros_bl(), so that the tests need no
 # reference package.
@@ -94,5 +94,5 @@ stopifnot(is.character(gbm_single))
 
 saveRDS(
   list(tables = tables, cases = unname(cases)),
-  file.path('tests', 'tinytests', 'expected', 'replace_zeros_cmult.rds'),
+  file.path('tests', 'full', 'expected', 'replace_zeros_cmult.rds'),
   version = 2 )

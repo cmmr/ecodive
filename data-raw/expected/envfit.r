@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-envfit.r, from vegan::envfit().
+# Expected results for tests/full/test-envfit.r, from vegan::envfit().
 # Run from the package root:
 #
 #     Rscript data-raw/expected/envfit.r
 #
-# Writes tests/tinytests/expected/envfit.rds.
+# Writes tests/full/expected/envfit.rds.
 #
 # The tests give envfit() the same permutation matrices as vegan, so p-values
 # must match exactly, not just statistically.
@@ -100,4 +100,4 @@ out <- list(
 attributes(out$perms)    <- list(dim = dim(perms))
 attributes(out$perms_na) <- list(dim = dim(perms_na))
 
-saveRDS(out, 'tests/tinytests/expected/envfit.rds', version = 2)
+saveRDS(out, 'tests/full/expected/envfit.rds', version = 2)

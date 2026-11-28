@@ -1,11 +1,11 @@
-# Expected results for tests/tinytests/test-rpca_phylo.r, from gemelli
+# Expected results for tests/full/test-rpca_phylo.r, from gemelli
 # 0.0.13's phylogenetic_rpca(). Run from the package root:
 #
 #     Rscript data-raw/expected/rpca_phylo.r
 #
 # Converts the text files in data-raw/expected/rpca_phylo/, written by
 # data-raw/expected/rpca_phylo.py, into
-# tests/tinytests/expected/rpca_phylo.rds: a list with one element per case.
+# tests/full/expected/rpca_phylo.rds: a list with one element per case.
 # There is no Python where the package is developed, so the committed text
 # files are the reference; this script only reads them.
 #
@@ -61,4 +61,4 @@ expected <- lapply(names, function (nm)
   read_fixture(file.path('data-raw', 'expected', 'rpca_phylo', paste0(nm, '.txt'))) )
 names(expected) <- names
 
-saveRDS(expected, 'tests/tinytests/expected/rpca_phylo.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/rpca_phylo.rds', version = 2)

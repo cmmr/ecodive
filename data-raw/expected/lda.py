@@ -11,7 +11,7 @@ LinearDiscriminantAnalysis(solver = "svd", priors = prior), and writes the
 transform() scores, scalings_ (the columns the scores use),
 explained_variance_ratio_, means_ and xbar_ to <name>_sk_<attr>.csv in the
 same directory, with 17 significant digits. data-raw/expected/lda.r folds
-them into tests/tinytests/expected/lda.rds, so that the tests need no
+them into tests/full/expected/lda.rds, so that the tests need no
 Python.
 
 Prerequisites: Python 3 with numpy, pandas and scikit-learn 1.9.1 (the

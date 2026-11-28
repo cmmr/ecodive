@@ -10,7 +10,7 @@
 #   Rscript data-raw/expected/lefse.r                    # writes the inputs
 #   PYTHONHASHSEED=0 python data-raw/expected/lefse.py   # LEfSe's outputs
 #   Rscript data-raw/expected/lefse.r                    # folds them into
-#                                                        # tests/tinytests/expected/lefse.rds
+#                                                        # tests/full/expected/lefse.rds
 #
 # The second R run needs coin (1.4-3 or later) and lefser with its
 # dependencies (SummarizedExperiment); ecodive itself is not used.
@@ -195,5 +195,5 @@ out$lefser <- list(
   version = as.character(utils::packageVersion('lefser')),
   scores  = stats::setNames(lr$scores, lr$Names) )
 
-saveRDS(out, file.path('tests', 'tinytests', 'expected', 'lefse.rds'), version = 2)
-message('Wrote tests/tinytests/expected/lefse.rds')
+saveRDS(out, file.path('tests', 'full', 'expected', 'lefse.rds'), version = 2)
+message('Wrote tests/full/expected/lefse.rds')

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/dirmult_ttest.rds: inputs and reference
+# Writes tests/full/expected/dirmult_ttest.rds: inputs and reference
 # results for test-dirmult_ttest.r, so that the tests need no reference
 # package.
 #
@@ -94,5 +94,5 @@ saveRDS(
       x     = hex(tdist$x),
       value = hex(tdist$value),
       stringsAsFactors = FALSE ) ),
-  file     = file.path('tests', 'tinytests', 'expected', 'dirmult_ttest.rds'),
+  file     = file.path('tests', 'full', 'expected', 'dirmult_ttest.rds'),
   version  = 2 )

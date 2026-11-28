@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/moran_i.rds: inputs and reference results
+# Writes tests/full/expected/moran_i.rds: inputs and reference results
 # for test-moran_i.r, so that the tests need no reference package.
 #
 # Run from the package root, after data-raw/expected/moran_i.py:
@@ -95,4 +95,4 @@ for (cs in unique(esda$case)) {
     spdep = sp )
 }
 
-saveRDS(cases, file.path('tests', 'tinytests', 'expected', 'moran_i.rds'), version = 2)
+saveRDS(cases, file.path('tests', 'full', 'expected', 'moran_i.rds'), version = 2)

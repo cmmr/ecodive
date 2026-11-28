@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/maaslin3.rds: inputs and reference
+# Writes tests/full/expected/maaslin3.rds: inputs and reference
 # results for test-maaslin3.r, so that the tests need no reference package.
 #
 # Run from the package root, with maaslin3 1.4.0 (Bioconductor 3.23, MIT;
@@ -33,7 +33,7 @@ stopifnot(
   packageVersion('maaslin3') == '1.4.0',
   packageVersion('lme4') == '2.1.0' )
 
-out <- file.path('tests', 'tinytests', 'expected', 'maaslin3.rds')
+out <- file.path('tests', 'full', 'expected', 'maaslin3.rds')
 
 cols <- c(
   'feature', 'name', 'coef', 'stderr', 'null_hypothesis', 'pval_individual',

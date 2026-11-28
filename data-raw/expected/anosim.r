@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-anosim.r, from vegan::anosim().
+# Expected results for tests/full/test-anosim.r, from vegan::anosim().
 # Run from the package root:
 #
 #     Rscript data-raw/expected/anosim.r
 #
-# Writes tests/tinytests/expected/anosim.rds.
+# Writes tests/full/expected/anosim.rds.
 #
 # The tests give anosim() the same permutation matrix as vegan, so p-values
 # (and every permuted R) must match exactly, not just statistically.
@@ -75,5 +75,5 @@ expected <- list(
   cases    = cases,
   strata_p = strata_p )
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE)
-saveRDS(expected, 'tests/tinytests/expected/anosim.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE)
+saveRDS(expected, 'tests/full/expected/anosim.rds', version = 2)

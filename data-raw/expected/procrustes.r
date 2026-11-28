@@ -1,4 +1,4 @@
-# Expected results for tests/tinytests/test-procrustes.r, from
+# Expected results for tests/full/test-procrustes.r, from
 # vegan::procrustes() and vegan::protest() (GPL: outputs only), and from
 # scipy.spatial.procrustes() (BSD-3). Run from the package root:
 #
@@ -6,7 +6,7 @@
 #     python data-raw/expected/procrustes.py       # SciPy's disparities
 #     Rscript data-raw/expected/procrustes.r       # folds them in
 #
-# Writes tests/tinytests/expected/procrustes.rds. Generated with vegan
+# Writes tests/full/expected/procrustes.rds. Generated with vegan
 # 2.7.8, permute 0.10.0 and SciPy 1.18.1.
 #
 # vegan's procrustes(X, Y) rotates Y onto X: ecodive's procrustes(Y, X).
@@ -108,5 +108,5 @@ saveRDS(
       vegan   = as.character(packageVersion('vegan')),
       permute = as.character(packageVersion('permute')),
       scipy   = if (!is.null(scipy)) '1.18.1' ) ),
-  file     = 'tests/tinytests/expected/procrustes.rds',
+  file     = 'tests/full/expected/procrustes.rds',
   version  = 2 )

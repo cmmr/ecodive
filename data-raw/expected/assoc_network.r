@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/assoc_network.rds: reference outputs for
+# Writes tests/full/expected/assoc_network.rds: reference outputs for
 # assoc_network(), assoc_network_compare() and assoc_network_diff() from
 # NetCoMi and igraph (both GPL: run for their outputs only; no source of
 # either was read).
@@ -179,5 +179,5 @@ saveRDS(
     jacc_grid = jacc_grid, diff = diff, igraph = igraph_ref,
     versions = c(NetCoMi = as.character(packageVersion('NetCoMi')),
                  igraph  = as.character(packageVersion('igraph'))) ),
-  file.path('tests', 'tinytests', 'expected', 'assoc_network.rds'),
+  file.path('tests', 'full', 'expected', 'assoc_network.rds'),
   version = 2 )

@@ -11,7 +11,7 @@ dummy matrix of the groups (one column per group, in sorted order, as R's
 factor levels), and writes x_scores_, x_weights_, x_loadings_ and
 y_loadings_ to <name>_sk_<attr>.csv in the same directory, with 17
 significant digits. data-raw/expected/plsda.r folds them into
-tests/tinytests/expected/plsda.rds, so that the tests need no Python.
+tests/full/expected/plsda.rds, so that the tests need no Python.
 
 Each case is fitted with tol = 1e-28 and a large max_iter, so that NIPALS
 converges fully (plsda() computes the converged weights directly). The

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/dbmem.rds: inputs and reference results
+# Writes tests/full/expected/dbmem.rds: inputs and reference results
 # for test-dbmem.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -137,4 +137,4 @@ cases$grid_15 <- one_case(grid, 1.5)
 # An irregular transect (collinear points).
 cases$transect <- one_case(cbind(x = c(0, 1, 2, 3.5, 4, 6, 7, 7.5, 9, 10), y = 0))
 
-saveRDS(cases, file.path('tests', 'tinytests', 'expected', 'dbmem.rds'), version = 2)
+saveRDS(cases, file.path('tests', 'full', 'expected', 'dbmem.rds'), version = 2)

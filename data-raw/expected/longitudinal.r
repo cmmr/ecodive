@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/longitudinal.rds: inputs and reference
+# Writes tests/full/expected/longitudinal.rds: inputs and reference
 # results for test-longitudinal.r, so that the tests need no reference
 # package.
 #
@@ -169,5 +169,5 @@ saveRDS(
   list(meta = meta, counts = counts, dm = dm, fd = fd, fd_table = fd_table,
        fdist = fdist, errors = errors, nmit = nmit, nmit_ids = nmit_ids,
        versions = versions),
-  file.path('tests', 'tinytests', 'expected', 'longitudinal.rds'),
+  file.path('tests', 'full', 'expected', 'longitudinal.rds'),
   version = 2 )

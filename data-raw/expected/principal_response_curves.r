@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/principal_response_curves.rds: inputs and
+# Writes tests/full/expected/principal_response_curves.rds: inputs and
 # vegan::prc() results for test-principal_response_curves.r, so that the
 # tests need no reference package.
 #
@@ -119,5 +119,5 @@ for (i in seq_along(cases)) {
 
 saveRDS(
   list(data = data, cases = cases),
-  'tests/tinytests/expected/principal_response_curves.rds',
+  'tests/full/expected/principal_response_curves.rds',
   version = 2, compress = 'xz' )

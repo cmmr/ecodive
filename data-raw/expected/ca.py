@@ -7,7 +7,7 @@ Reads data-raw/expected/ca/dune.csv and varespec.csv (vegan's tables,
 written by data-raw/expected/ca.r) and writes scikit-bio's correspondence
 analysis of each, in scaling 2 (ca()'s), to CSV files in the same
 directory. data-raw/expected/ca.r folds them into
-tests/tinytests/expected/ca.rds, so that the tests need no Python.
+tests/full/expected/ca.rds, so that the tests need no Python.
 Generated with scikit-bio 0.7.4 (BSD-3-Clause):
 
     Rscript data-raw/expected/ca.r      # writes the inputs

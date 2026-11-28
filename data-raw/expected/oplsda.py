@@ -18,7 +18,7 @@ to <name>_py_<attr>.csv in the same directory, with 17 significant digits.
 (pyopls's README fits PLSRegression(1) with its default scale = True to the
 filtered table, which rescales the filtered features; scale = False keeps
 Trygg & Wold's predictive component, as ropls computes it.)
-data-raw/expected/oplsda.r folds them into tests/tinytests/expected/oplsda.rds,
+data-raw/expected/oplsda.r folds them into tests/full/expected/oplsda.rds,
 so that the tests need no Python.
 
 Prerequisites: Python 3 with numpy, pandas, scikit-learn 1.9.1 and pyopls

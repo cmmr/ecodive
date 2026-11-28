@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/beta_partition.rds: input tables and
+# Writes tests/full/expected/beta_partition.rds: input tables and
 # reference results for the partition of beta diversity in
 # test-beta_partition.r, so that the tests need no reference package.
 #
@@ -153,7 +153,7 @@ if (nzchar(ceram_dir) && requireNamespace('ecodive', quietly = TRUE)) {
 
 
 saveRDS(
-  file    = file.path('tests', 'tinytests', 'expected', 'beta_partition.rds'),
+  file    = file.path('tests', 'full', 'expected', 'beta_partition.rds'),
   version = 2,
   object  = list(
     tables           = tables,

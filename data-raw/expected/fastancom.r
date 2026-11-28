@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/fastancom.rds: inputs and reference
+# Writes tests/full/expected/fastancom.rds: inputs and reference
 # results for test-fastancom.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -223,4 +223,4 @@ decisions <- lapply(seq_len(nrow(dec)), function (i) list(
 
 saveRDS(
   list(cases = cases, decisions = decisions),
-  file.path('tests', 'tinytests', 'expected', 'fastancom.rds'), version = 2 )
+  file.path('tests', 'full', 'expected', 'fastancom.rds'), version = 2 )

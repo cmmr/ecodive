@@ -21,7 +21,7 @@
 # back exactly.
 #
 # Step 3 stores the tables, the cases and Qurro's results in
-# tests/tinytests/expected/log_ratio_plots.rds.
+# tests/full/expected/log_ratio_plots.rds.
 
 dir  <- file.path('data-raw', 'expected', 'log_ratio_plots')
 args <- commandArgs(trailingOnly = TRUE)
@@ -137,5 +137,5 @@ if (identical(args, 'inputs')) {
     tables = list(syn = read_table('syn'), da = read_table('da')),
     meta   = readRDS(file.path(dir, 'meta.rds')),
     cases  = cases )
-  saveRDS(out, file.path('tests', 'tinytests', 'expected', 'log_ratio_plots.rds'), version = 2)
+  saveRDS(out, file.path('tests', 'full', 'expected', 'log_ratio_plots.rds'), version = 2)
 }

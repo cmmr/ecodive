@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/proportionality.rds: inputs and reference
+# Writes tests/full/expected/proportionality.rds: inputs and reference
 # results for test-proportionality.r, so that the tests need no reference
 # package.
 #
@@ -44,5 +44,5 @@ ref <- lapply(setNames(tabs$table, tabs$table), function (nm) list(
   vlr      = field(nm, 'vlr') ))
 
 saveRDS(
-  ref, file.path('tests', 'tinytests', 'expected', 'proportionality.rds'),
+  ref, file.path('tests', 'full', 'expected', 'proportionality.rds'),
   version = 2 )

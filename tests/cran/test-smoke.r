@@ -1,11 +1,12 @@
 #test_that("smoke", {
 
-  # Smoke tests: the only tests run on CRAN (see tests/tinytest.r). Every
-  # exported function runs on small inputs and returns results of the right
-  # shape, class and attributes, with finite values. Nothing here compares
-  # numbers with stored results or with references computed by R (whose
-  # BLAS/LAPACK and math library vary between machines); those tests run at
-  # home and on GitHub CI, with NOT_CRAN=true.
+  # The CRAN suite: the only tests in the package tarball, so the only ones
+  # CRAN runs (see tests/tinytest.r). Every exported function runs on small
+  # inputs and returns results of the right shape, class and attributes,
+  # with finite values. Nothing here compares numbers with stored results or
+  # with references computed by R (whose BLAS/LAPACK and math library vary
+  # between machines); those tests are in the full suite, tests/full/, which
+  # runs from a source checkout and on GitHub CI.
 
   cpus <- 2L
 

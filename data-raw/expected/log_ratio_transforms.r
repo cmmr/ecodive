@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/log_ratio_transforms.rds: inputs and
+# Writes tests/full/expected/log_ratio_transforms.rds: inputs and
 # reference results for test-log_ratio_transforms.r, so that the tests need
 # no reference package.
 #
@@ -88,5 +88,5 @@ if (requireNamespace('compositions', quietly = TRUE)) {
 saveRDS(
   list(tables = tables, skbio = skbio, helmert = helmert, sbp = sbp,
        compositions = compositions),
-  file.path('tests', 'tinytests', 'expected', 'log_ratio_transforms.rds'),
+  file.path('tests', 'full', 'expected', 'log_ratio_transforms.rds'),
   version = 2 )

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/rarefy.rds: rarefy() results from ecodive
+# Writes tests/full/expected/rarefy.rds: rarefy() results from ecodive
 # 0.x as it was before rarefy(depth =) took one depth per sample (commit
 # 4600cb8), so that test-rarefy.r can check that a single depth still gives
 # bit-identical results after C_rarefy was generalised.
@@ -44,5 +44,5 @@ for (cl in names(classes))
 
 saveRDS(
   list(counts = x, depths = depths, results = res),
-  file.path('tests', 'tinytests', 'expected', 'rarefy.rds'),
+  file.path('tests', 'full', 'expected', 'rarefy.rds'),
   version = 2 )

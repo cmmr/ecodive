@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/da_plots.rds: inputs and reference
+# Writes tests/full/expected/da_plots.rds: inputs and reference
 # results for test-da_plots.r, so that the tests need no reference package.
 #
 # Run from the package root, with ecodive, ALDEx3 1.4.0 (CRAN, MIT) and
@@ -27,7 +27,7 @@ stopifnot(
   packageVersion('ALDEx3') == '1.4.0',
   packageVersion('ALDEx2') == '1.34.0' )
 
-out <- file.path('tests', 'tinytests', 'expected', 'da_plots.rds')
+out <- file.path('tests', 'full', 'expected', 'da_plots.rds')
 
 
 #--------------------------------------------------------

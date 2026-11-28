@@ -1,4 +1,4 @@
-# Generates tests/tinytests/expected/umap.rds: uwot::umap()'s results for
+# Generates tests/full/expected/umap.rds: uwot::umap()'s results for
 # test-umap.r, so that the tests don't need uwot.
 #
 # Run from the package root:  Rscript data-raw/expected/umap.r
@@ -274,7 +274,7 @@ expected <- list(
     vegan    = as.character(packageVersion('vegan')),
     R        = R.version.string ))
 
-saveRDS(expected, 'tests/tinytests/expected/umap.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/umap.rds', version = 2)
 
-cat('Wrote tests/tinytests/expected/umap.rds:',
-    file.size('tests/tinytests/expected/umap.rds'), 'bytes\n')
+cat('Wrote tests/full/expected/umap.rds:',
+    file.size('tests/full/expected/umap.rds'), 'bytes\n')

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/forward_select.rds: inputs and
+# Writes tests/full/expected/forward_select.rds: inputs and
 # vegan::ordiR2step() and adespatial::forward.sel() results for
 # test-forward_select.r, so that the tests need no reference package.
 #
@@ -116,5 +116,5 @@ forward_sel <- data.frame(
 saveRDS(
   list(data = data, cases = cases, forward_sel = forward_sel,
        vegan = format(packageVersion('vegan')), adespatial = format(packageVersion('adespatial'))),
-  file.path('tests', 'tinytests', 'expected', 'forward_select.rds'),
+  file.path('tests', 'full', 'expected', 'forward_select.rds'),
   version = 2 )

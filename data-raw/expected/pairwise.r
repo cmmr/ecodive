@@ -1,11 +1,11 @@
-# Expected results for tests/tinytests/test-pairwise.r: pairwise = TRUE in
+# Expected results for tests/full/test-pairwise.r: pairwise = TRUE in
 # permanova(), anosim() and mrpp(), from vegan's adonis2(), anosim() and
 # mrpp() run on each pair of groups' samples (as pairwiseAdonis'
 # pairwise.adonis2() and q2-diversity do). Run from the package root:
 #
 #     Rscript data-raw/expected/pairwise.r
 #
-# Writes tests/tinytests/expected/pairwise.rds.
+# Writes tests/full/expected/pairwise.rds.
 #
 # The tests give ecodive a permutation matrix of all the samples, and each
 # pair is given the permutations it induces on the pair's samples (written
@@ -140,4 +140,4 @@ expected <- list(
   rva_version = as.character(packageVersion('RVAideMemoire')),
   vegan  = as.character(packageVersion('vegan')) )
 
-saveRDS(expected, 'tests/tinytests/expected/pairwise.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/pairwise.rds', version = 2)

@@ -23,7 +23,7 @@ and the sampler's results by distribution:
 
 Writes, under data-raw/expected/sourcetracker/ (then
 data-raw/expected/sourcetracker.r converts them to
-tests/tinytests/expected/sourcetracker.rds):
+tests/full/expected/sourcetracker.rds):
 
   collapse-table.csv   Samples x features, integer counts.
   collapse-env.csv     One environment label per sample (sources only).

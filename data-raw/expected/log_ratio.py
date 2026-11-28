@@ -1,7 +1,7 @@
 """Reference fixtures for ecodive's log_ratio() and balance().
 
 Writes, under data-raw/expected/log_ratio/ (then data-raw/expected/log_ratio.r
-converts them to tests/tinytests/expected/log_ratio.rds):
+converts them to tests/full/expected/log_ratio.rds):
 
   table-<name>.csv  The input tables (samples x features): integer counts
                     with zeros, or hexadecimal floats (float.hex(), which R

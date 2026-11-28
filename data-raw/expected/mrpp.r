@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-mrpp.r, from vegan::mrpp() and
+# Expected results for tests/full/test-mrpp.r, from vegan::mrpp() and
 # summary(vegan::permustats()). Run from the package root:
 #
 #     Rscript data-raw/expected/mrpp.r
 #
-# Writes tests/tinytests/expected/mrpp.rds.
+# Writes tests/full/expected/mrpp.rds.
 #
 # The tests give mrpp() the same permutation matrix as vegan, so every
 # permuted delta, the p-value and the z-score must match, not just
@@ -70,5 +70,5 @@ expected <- list(
   cases    = cases,
   strata_p = strata_p )
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE)
-saveRDS(expected, 'tests/tinytests/expected/mrpp.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE)
+saveRDS(expected, 'tests/full/expected/mrpp.rds', version = 2)

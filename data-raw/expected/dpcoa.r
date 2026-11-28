@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-dpcoa.r. Run from the package
+# Expected results for tests/full/test-dpcoa.r. Run from the package
 # root:
 #
 #     Rscript data-raw/expected/dpcoa.r
 #
-# Writes tests/tinytests/expected/dpcoa.rds, so that the tests need no
+# Writes tests/full/expected/dpcoa.rds, so that the tests need no
 # reference package.
 #
 # ade4 (GPL) and phyloseq (AGPL) are output only: this script runs them, and
@@ -147,6 +147,6 @@ cases$globalpatterns$phyloseq <- list(
   rao = o$RaoDiv )
 
 
-saveRDS(cases, 'tests/tinytests/expected/dpcoa.rds', version = 2)
-cat('Wrote tests/tinytests/expected/dpcoa.rds:',
-  format(file.size('tests/tinytests/expected/dpcoa.rds'), big.mark = ','), 'bytes\n')
+saveRDS(cases, 'tests/full/expected/dpcoa.rds', version = 2)
+cat('Wrote tests/full/expected/dpcoa.rds:',
+  format(file.size('tests/full/expected/dpcoa.rds'), big.mark = ','), 'bytes\n')

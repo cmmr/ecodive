@@ -1,7 +1,7 @@
 """Reference values for ecodive's tsne() from scikit-learn's t-SNE.
 
 Writes the frozen scikit-learn reference values that data-raw/expected/tsne.r
-stores in tests/tinytests/expected/tsne.rds for test-tsne.r, so that the
+stores in tests/full/expected/tsne.rds for test-tsne.r, so that the
 tests need neither Python nor scikit-learn. The committed outputs are the
 source of truth: rerun this only to regenerate them.
 

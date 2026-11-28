@@ -23,7 +23,7 @@ bootstrap's samples are known. Writes, for each case <name>:
   <name>_lda.csv       test_lda_r()'s scores, every feature scored
 
 with Python's repr() of every number (exact). data-raw/expected/lefse.r
-folds them into tests/tinytests/expected/lefse.rds, so that the tests need
+folds them into tests/full/expected/lefse.rds, so that the tests need
 no Python.
 
 Prerequisites: Python 3 with LEfSe 1.1.2 (pip install lefse==1.1.2), numpy

@@ -52,7 +52,7 @@ that might be as fast as ecodive, or faster.
 | `vignettes/articles/benchmark_ord_stats/ord_stats.r` | Benchmark, agreement and determinism script. Its agreement and determinism parts have been tried (see §7). It **does not yet include** the packages added in §5.2, which you must add. |
 | `vignettes/articles/_benchmark_ord_stats.Rmd` | Draft article; drop the leading `_` to publish it. It reads `vignettes/articles/benchmark_ord_stats/ord_stats_*.rds` and `ord_stats_session.txt` and embeds `vignettes/articles/benchmark_ord_stats/ord_stats.r` with `readLines()`. Two placeholders remain, `DETERMINISM_NOTES` and `SPEED_NOTES`, and the "Methodology" section still describes the user's Windows desktop. Update both once the results are in. |
 | `vignettes/articles/benchmark.Rmd` | The existing alpha/beta benchmark page. Match its tone. |
-| `data-raw/expected/*.r`, `tests/tinytests/test-*.r` | Fixture generators and tests. The draft article's test-suite table cites them. |
+| `data-raw/expected/*.r`, `tests/full/test-*.r` | Fixture generators and tests. The draft article's test-suite table cites them. |
 
 The script, this plan, the results and the article all live under
 `vignettes/articles/`, which is in `.Rbuildignore` (so none of it goes into
@@ -349,7 +349,7 @@ Re-measure all of this on Linux. Report only what you measure.
    HTML and check:
    - the tables, the figure and the expandable code and session blocks;
    - that the links to the test files resolve
-     (`https://github.com/cmmr/ecodive/blob/main/tests/tinytests/...`).
+     (`https://github.com/cmmr/ecodive/blob/main/tests/full/...`).
 
    Then add a link to the new page from `benchmark.Rmd`'s introduction, and
    from `vignettes/ordination.Rmd`'s "Speed and reproducibility" section.

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/lda.rds: inputs and reference results for
+# Writes tests/full/expected/lda.rds: inputs and reference results for
 # test-lda.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -148,5 +148,5 @@ if (is.null(cases[[1]]$expected$sklearn))
 
 saveRDS(
   list(cases = cases),
-  file.path('tests', 'tinytests', 'expected', 'lda.rds'),
+  file.path('tests', 'full', 'expected', 'lda.rds'),
   version = 2 )

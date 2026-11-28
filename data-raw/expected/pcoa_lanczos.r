@@ -1,4 +1,4 @@
-# Generates tests/tinytests/expected/pcoa_lanczos.rds: pcoa() results from
+# Generates tests/full/expected/pcoa_lanczos.rds: pcoa() results from
 # before its block Lanczos solver moved to src/lanczos.c (shared with pca()).
 # test-pca.r checks that pcoa() still returns the same results.
 #
@@ -38,7 +38,7 @@ for (i in seq_along(cases)) {
 }
 
 saveRDS(
-  file    = 'tests/tinytests/expected/pcoa_lanczos.rds',
+  file    = 'tests/full/expected/pcoa_lanczos.rds',
   version = 2,
   object  = list(
     cases     = cases,

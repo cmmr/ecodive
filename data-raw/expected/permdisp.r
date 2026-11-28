@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-permdisp.r, from
+# Expected results for tests/full/test-permdisp.r, from
 # vegan::betadisper() and vegan::permutest(). Run from the package root:
 #
 #     Rscript data-raw/expected/permdisp.r
 #
-# Writes tests/tinytests/expected/permdisp.rds.
+# Writes tests/full/expected/permdisp.rds.
 #
 # The tests give permdisp() the same permutation matrix as vegan, so p-values
 # must match exactly, not just statistically.
@@ -133,5 +133,5 @@ expected <- list(
   cases    = cases,
   strata_p = strata_p )
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE)
-saveRDS(expected, 'tests/tinytests/expected/permdisp.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE)
+saveRDS(expected, 'tests/full/expected/permdisp.rds', version = 2)

@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/qmp.rds: outputs of the authors' QMP script
+# Writes tests/full/expected/qmp.rds: outputs of the authors' QMP script
 # for test-qmp.r, so that the tests need no reference package.
 #
 # Run from the package root, with ecodive and phyloseq installed:
@@ -105,5 +105,5 @@ for (nm in names(cases))
 
 saveRDS(
   list(cases = cases, mean_draws = mean_draws),
-  file.path('tests', 'tinytests', 'expected', 'qmp.rds'),
+  file.path('tests', 'full', 'expected', 'qmp.rds'),
   version = 2 )

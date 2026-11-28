@@ -13,7 +13,7 @@ missing, scipy.stats.spearmanr(), pearsonr() and
 kendalltau(method='asymptotic'): each coefficient and its two-sided
 p-value, as hexadecimal floats ("nan" where SciPy gives NaN).
 data-raw/expected/cross_assoc.r then folds them into
-tests/tinytests/expected/cross_assoc.rds.
+tests/full/expected/cross_assoc.rds.
 
 Prerequisites: Python 3 with numpy and SciPy 1.18.1 (BSD-3-Clause), the
 version the fixtures were made with. Run from the repository root:

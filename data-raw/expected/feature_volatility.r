@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/feature_volatility.rds: inputs and
+# Writes tests/full/expected/feature_volatility.rds: inputs and
 # reference results for test-feature_volatility.r, so that the tests need no
 # reference package.
 #
@@ -167,6 +167,6 @@ versions <- vapply(kv, paste, '', collapse = ' ')
 saveRDS(
   list(meta = meta, counts = counts, cases = cases, perm = perm,
        versions = versions),
-  file.path('tests', 'tinytests', 'expected', 'feature_volatility.rds'),
+  file.path('tests', 'full', 'expected', 'feature_volatility.rds'),
   version = 2 )
-message('Wrote tests/tinytests/expected/feature_volatility.rds')
+message('Wrote tests/full/expected/feature_volatility.rds')

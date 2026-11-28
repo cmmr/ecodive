@@ -1,4 +1,4 @@
-# Expected results for tests/tinytests/test-valencia.r, from VALENCIA's own
+# Expected results for tests/full/test-valencia.r, from VALENCIA's own
 # Valencia.py. Run from the package root, in three steps:
 #
 #     Rscript data-raw/expected/valencia.r inputs <all_samples_csv>
@@ -12,7 +12,7 @@
 # runs Valencia.py (VALENCIA commit 8559d45; Python 3, pandas 2.2.3, numpy
 # 1.26.4) on each input and writes its outputs there, with every similarity
 # as a hexadecimal float. The third folds inputs and outputs into
-# tests/tinytests/expected/valencia.rds.
+# tests/full/expected/valencia.rds.
 #
 # VALENCIA, its centroids and its publication data are MIT-licensed
 # (Copyright (c) 2023 ravel-lab; see data-raw/expected/valencia/LICENSE).
@@ -178,4 +178,4 @@ rownames(ref$ties$centroids) <- tc$sub_CST
 pubout <- utils::read.csv(file.path(dir, 'publication-published.csv'), check.names = FALSE)
 stopifnot(identical(pubout$Val_subCST, ref$publication$subCST))
 
-saveRDS(ref, file.path('tests', 'tinytests', 'expected', 'valencia.rds'), version = 2)
+saveRDS(ref, file.path('tests', 'full', 'expected', 'valencia.rds'), version = 2)

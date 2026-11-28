@@ -1,4 +1,4 @@
-# Expected results for tests/tinytests/test-indicator_species.r, from
+# Expected results for tests/full/test-indicator_species.r, from
 # indicspecies 1.8.0 (multipatt(), strassoc()) and labdsv 2.3.1 (indval()).
 # Both are GPL: only their outputs are used (clean room; see
 # plans/indicator_species.md). Run from the package root, with ecodive
@@ -6,7 +6,7 @@
 #
 #     Rscript data-raw/expected/indicator_species.r
 #
-# Writes tests/tinytests/expected/indicator_species.rds.
+# Writes tests/full/expected/indicator_species.rds.
 #
 # The permutations are ecodive's own (permutation k of seed s, as
 # indicator_species(permutations = 199, seed = s) draws them), given to
@@ -164,5 +164,5 @@ pp <- matrix(c(1, 2, 3, 5, 4, 6, 7, 8), 1)
 fixtures$probe_ties <- sapply(c('IndVal', 'IndVal.g', 'r', 'r.g'), function (f)
   multipatt(px, pg, func = f, duleg = TRUE, control = NULL, permutations = pp)$sign$p.value)
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE, recursive = TRUE)
-saveRDS(fixtures, 'tests/tinytests/expected/indicator_species.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE, recursive = TRUE)
+saveRDS(fixtures, 'tests/full/expected/indicator_species.rds', version = 2)

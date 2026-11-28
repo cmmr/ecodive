@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/capscale.rds: inputs and vegan::capscale()
+# Writes tests/full/expected/capscale.rds: inputs and vegan::capscale()
 # results for test-capscale.r, so that the tests need no reference package.
 #
 # Run from the package root:  Rscript data-raw/expected/capscale.r
@@ -136,7 +136,7 @@ for (i in seq_along(cases)) {
 }
 
 
-out <- 'tests/tinytests/expected/capscale.rds'
+out <- 'tests/full/expected/capscale.rds'
 dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
 
 saveRDS(

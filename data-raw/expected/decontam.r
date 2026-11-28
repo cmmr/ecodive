@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/decontam.rds: inputs and reference
+# Writes tests/full/expected/decontam.rds: inputs and reference
 # results for test-decontam.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -183,5 +183,5 @@ saveRDS(
     tables          = tables,
     contaminant     = num(csv('contaminant.csv')),
     not_contaminant = num(csv('not_contaminant.csv')) ),
-  file.path('tests', 'tinytests', 'expected', 'decontam.rds'),
+  file.path('tests', 'full', 'expected', 'decontam.rds'),
   version = 2 )

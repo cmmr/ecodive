@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/oplsda.rds: inputs and reference results
+# Writes tests/full/expected/oplsda.rds: inputs and reference results
 # for test-oplsda.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -156,5 +156,5 @@ if (is.null(cases[[1]]$expected$pyopls))
 
 saveRDS(
   list(cases = cases),
-  file.path('tests', 'tinytests', 'expected', 'oplsda.rds'),
+  file.path('tests', 'full', 'expected', 'oplsda.rds'),
   version = 2 )

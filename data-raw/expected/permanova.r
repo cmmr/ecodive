@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-permanova.r, from
+# Expected results for tests/full/test-permanova.r, from
 # vegan::adonis2() and vegan::anova.cca() on vegan::dbrda(). Run from the
 # package root:
 #
 #     Rscript data-raw/expected/permanova.r
 #
-# Writes tests/tinytests/expected/permanova.rds.
+# Writes tests/full/expected/permanova.rds.
 #
 # The tests give permanova() the same permutation matrix as vegan, so p-values
 # (and every permuted F) must match exactly, not just statistically.
@@ -161,5 +161,5 @@ expected <- list(
   perms500    = matrix(as.integer(perms500), nrow(perms500)),
   more_cases  = more_cases )
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE)
-saveRDS(expected, 'tests/tinytests/expected/permanova.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE)
+saveRDS(expected, 'tests/full/expected/permanova.rds', version = 2)

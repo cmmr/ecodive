@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/rarefied_diversity.rds: vegan::avgdist()
+# Writes tests/full/expected/rarefied_diversity.rds: vegan::avgdist()
 # (vegan 2.7-8 or later, GPL-2, output-only) on a small table, for
 # test-rarefied_diversity.r. avgdist() averages Bray-Curtis dissimilarities
 # over `iterations` rarefactions drawn with R's RNG (rrarefy()), so
@@ -35,4 +35,4 @@ fx <- list(
   sd         = avg_sd,
   vegan      = as.character(packageVersion('vegan')) )
 
-saveRDS(fx, 'tests/tinytests/expected/rarefied_diversity.rds', version = 2)
+saveRDS(fx, 'tests/full/expected/rarefied_diversity.rds', version = 2)

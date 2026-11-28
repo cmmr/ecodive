@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/ca.rds: inputs and reference results for
+# Writes tests/full/expected/ca.rds: inputs and reference results for
 # test-ca.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -123,7 +123,7 @@ if (file.exists(file.path(skdir, 'skbio_dune_samples.csv'))) {
 }
 
 
-out <- 'tests/tinytests/expected/ca.rds'
+out <- 'tests/full/expected/ca.rds'
 dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
 
 saveRDS(

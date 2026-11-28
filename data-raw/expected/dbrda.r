@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/dbrda.rds: inputs and vegan::dbrda() results
+# Writes tests/full/expected/dbrda.rds: inputs and vegan::dbrda() results
 # for test-dbrda.r, so that the tests need no reference package.
 #
 # Run from the package root:  Rscript data-raw/expected/dbrda.r
@@ -122,7 +122,7 @@ for (i in seq_along(cases)) {
 }
 
 
-out <- 'tests/tinytests/expected/dbrda.rds'
+out <- 'tests/full/expected/dbrda.rds'
 dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
 
 saveRDS(

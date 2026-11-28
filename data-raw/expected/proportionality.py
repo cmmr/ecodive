@@ -2,7 +2,7 @@
 
 Writes, under data-raw/expected/proportionality/ (then
 data-raw/expected/proportionality.r converts them to
-tests/tinytests/expected/proportionality.rds):
+tests/full/expected/proportionality.rds):
 
   table-<name>.csv  The input tables (samples x features): integer counts,
                     or hexadecimal floats (float.hex(), which R reads back

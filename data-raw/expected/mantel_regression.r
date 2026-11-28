@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-mantel_regression.r, from
+# Expected results for tests/full/test-mantel_regression.r, from
 # ecodist::MRM() (ecodist 2.1.3) on the oribatid mites (vegan's `mite`,
 # `mite.env` and `mite.xy`). Run from the package root:
 #
 #     Rscript data-raw/expected/mantel_regression.r
 #
-# Writes tests/tinytests/expected/mantel_regression.rds.
+# Writes tests/full/expected/mantel_regression.rds.
 #
 # ecodist is GPL: only its outputs are used (see plans/mantel_regression.md).
 # MRM() has no argument for a permutation matrix, and draws its permutations
@@ -83,6 +83,6 @@ saveRDS(
     env   = mite.env[, c('SubsDens', 'WatrCont', 'Shrub', 'Topo')],
     perms = perms,
     cases = cases ),
-  file     = 'tests/tinytests/expected/mantel_regression.rds',
+  file     = 'tests/full/expected/mantel_regression.rds',
   version  = 2,
   compress = 'xz' )

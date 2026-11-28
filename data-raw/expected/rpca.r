@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-rpca.r, from gemelli 0.0.13's
+# Expected results for tests/full/test-rpca.r, from gemelli 0.0.13's
 # rpca(). Run from the package root:
 #
 #     Rscript data-raw/expected/rpca.r
 #
 # Converts the text files in data-raw/expected/rpca/, written by
-# data-raw/expected/rpca.py, into tests/tinytests/expected/rpca.rds: a list
+# data-raw/expected/rpca.py, into tests/full/expected/rpca.rds: a list
 # with one element per table. There is no Python where the package is
 # developed, so the committed text files are the reference; this script only
 # reads them.
@@ -61,4 +61,4 @@ expected <- lapply(names, function (nm)
   read_fixture(file.path('data-raw', 'expected', 'rpca', paste0(nm, '.txt'))) )
 names(expected) <- names
 
-saveRDS(expected, 'tests/tinytests/expected/rpca.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/rpca.rds', version = 2)

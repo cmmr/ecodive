@@ -7,8 +7,8 @@ phylogenetic_rpca(), with scikit-bio 0.7.4 and iow 1.0.8 (bp).
 
 Writes the text fixtures data-raw/expected/rpca_phylo/<case>.txt, which
 data-raw/expected/rpca_phylo.r converts into
-tests/tinytests/expected/rpca_phylo.rds for
-tests/tinytests/test-rpca_phylo.r. There is no Python where the package is
+tests/full/expected/rpca_phylo.rds for
+tests/full/test-rpca_phylo.r. There is no Python where the package is
 developed, so the committed text files are the reference; this script is
 only re-run to regenerate them.
 

@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-simper.r, from vegan::simper()
+# Expected results for tests/full/test-simper.r, from vegan::simper()
 # and summary() of it. vegan is GPL: only its outputs are used. Run from the
 # package root:
 #
 #     Rscript data-raw/expected/simper.r
 #
-# Writes tests/tinytests/expected/simper.rds.
+# Writes tests/full/expected/simper.rds.
 #
 # ecodive's simper() permutes only each pair's samples, as its pairwise
 # tests do, while vegan::simper() permutes all the samples' groups. So
@@ -138,5 +138,5 @@ expected <- list(
   vegan        = as.character(packageVersion('vegan')),
   permute      = as.character(packageVersion('permute')) )
 
-saveRDS(expected, 'tests/tinytests/expected/simper.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/simper.rds', version = 2)
 expected$vegan

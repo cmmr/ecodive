@@ -1,11 +1,11 @@
-# Expected results for tests/tinytests/test-pcoa_correct.r: the Lingoes and
+# Expected results for tests/full/test-pcoa_correct.r: the Lingoes and
 # Cailliez corrections from ape::pcoa() and vegan::wcmdscale(), whose
 # definitions match pcoa()'s, and the "ring" distance profiles from
 # data-raw/expected/cailliez_rings.r. Run from the package root:
 #
 #     Rscript data-raw/expected/pcoa_correct.r
 #
-# Writes tests/tinytests/expected/pcoa_correct.rds.
+# Writes tests/full/expected/pcoa_correct.rds.
 
 library(ecodive)
 
@@ -78,5 +78,5 @@ expected <- list(
   rings = rings
 )
 
-dir.create('tests/tinytests/expected', showWarnings = FALSE)
-saveRDS(expected, 'tests/tinytests/expected/pcoa_correct.rds', version = 2)
+dir.create('tests/full/expected', showWarnings = FALSE)
+saveRDS(expected, 'tests/full/expected/pcoa_correct.rds', version = 2)

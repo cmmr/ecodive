@@ -1,7 +1,7 @@
 """Reference fixtures for ecodive's ancombc() and ancombc2().
 
 Writes, under data-raw/expected/ancombc/ (then data-raw/expected/ancombc.r
-converts them, with ANCOMBC's results, to tests/tinytests/expected/
+converts them, with ANCOMBC's results, to tests/full/expected/
 ancombc.rds):
 
   table-<name>.csv  The input tables (samples x features): integer counts,

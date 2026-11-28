@@ -1,4 +1,4 @@
-# Expected results for tests/tinytests/test-diffusion_map.r, from pydiffmap
+# Expected results for tests/full/test-diffusion_map.r, from pydiffmap
 # 0.2.0.1 and scanpy 1.13.0. Run from the package root:
 #
 #     Rscript data-raw/expected/diffusion_map.r
@@ -10,7 +10,7 @@
 # (cases.csv) to data-raw/expected/diffusion_map/. diffusion_map.py reads
 # them (dist_<data>.txt holds coordinates instead for Euclidean
 # distances) and writes one result file per case, <case>.txt. Once those exist,
-# this script folds everything into tests/tinytests/expected/
+# this script folds everything into tests/full/expected/
 # diffusion_map.rds: a list with `dm` (the inputs: dist objects, or
 # coordinates whose stats::dist() Euclidean distances are the input) and
 # `cases`, one element per case (see diffusion_map.py for the fields).
@@ -160,5 +160,5 @@ if (!file.exists(file.path(dir, 'cases.csv'))) {
   res   <- lapply(seq_len(nrow(cases)), function (i)
     read_case(cases[i, ], NROW(as.matrix(dms[[cases$data[[i]]]]))) )
   names(res) <- cases$case
-  saveRDS(list(dm = dms, cases = res), 'tests/tinytests/expected/diffusion_map.rds', version = 2)
+  saveRDS(list(dm = dms, cases = res), 'tests/full/expected/diffusion_map.rds', version = 2)
 }

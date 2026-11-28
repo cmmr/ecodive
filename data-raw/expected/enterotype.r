@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-enterotype.r, from
+# Expected results for tests/full/test-enterotype.r, from
 # cluster::pam(), cluster::silhouette() and clusterSim::index.G1(). Run from
 # the package root:
 #
 #     Rscript data-raw/expected/enterotype.r
 #
-# Writes tests/tinytests/expected/enterotype.rds.
+# Writes tests/full/expected/enterotype.rds.
 #
 # cluster and clusterSim are GPL: they are only run here, to make fixtures
 # (see plans/community_typing.md). Their source was not read.
@@ -103,4 +103,4 @@ expected$versions <- c(
   clusterSim = as.character(packageVersion('clusterSim')),
   R          = paste(R.version$major, R.version$minor, sep = '.') )
 
-saveRDS(expected, 'tests/tinytests/expected/enterotype.rds', version = 2)
+saveRDS(expected, 'tests/full/expected/enterotype.rds', version = 2)

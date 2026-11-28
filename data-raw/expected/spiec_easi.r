@@ -1,6 +1,6 @@
 # Folds the outputs of data-raw/expected/spiec_easi_refs.r (SpiecEasi) and
 # data-raw/expected/spiec_easi.py (scikit-learn) into
-# tests/tinytests/expected/spiec_easi.rds. Run from the package root:
+# tests/full/expected/spiec_easi.rds. Run from the package root:
 #
 #     Rscript data-raw/expected/spiec_easi_refs.r
 #     python3 -I data-raw/expected/spiec_easi.py data-raw/expected/spiec_easi
@@ -61,5 +61,5 @@ spieceasi <- lapply(readRDS(file.path(dir, 'spieceasi.rds')), function (r) {
 
 saveRDS(
   list(tables = tables, cors = cors, glasso = glasso, lasso = lasso, spieceasi = spieceasi),
-  file.path('tests', 'tinytests', 'expected', 'spiec_easi.rds'),
+  file.path('tests', 'full', 'expected', 'spiec_easi.rds'),
   version = 2, compress = 'xz' )

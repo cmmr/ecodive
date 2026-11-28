@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/sourcetracker.rds: inputs and reference
+# Writes tests/full/expected/sourcetracker.rds: inputs and reference
 # results for test-sourcetracker.r, so that the tests need no reference
 # package.
 #
@@ -145,5 +145,5 @@ saveRDS(
     cond_prob = cond_prob,
     schedule  = schedule,
     sim       = list(sources = srcs, sinks = sinks, truth = truth, runs = runs, v1 = v1) ),
-  file.path('tests', 'tinytests', 'expected', 'sourcetracker.rds'),
+  file.path('tests', 'full', 'expected', 'sourcetracker.rds'),
   version = 2 )

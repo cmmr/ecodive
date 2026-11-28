@@ -15,4 +15,5 @@
 ^LICENSE\.md$
 ^rhub_check\.r$
 ^vignettes/articles$
+^tests/full$
 ^\.Rproj\.user$

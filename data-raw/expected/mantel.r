@@ -1,10 +1,10 @@
-# Expected results for tests/tinytests/test-mantel.r and
+# Expected results for tests/full/test-mantel.r and
 # test-mantel_partial.r, from vegan::mantel() and vegan::mantel.partial().
 # Run from the package root:
 #
 #     Rscript data-raw/expected/mantel.r
 #
-# Writes tests/tinytests/expected/mantel.rds.
+# Writes tests/full/expected/mantel.rds.
 #
 # The tests give mantel() and mantel_partial() the same permutation matrix
 # as vegan, so p-values (and every permuted statistic) must match, not just
@@ -65,5 +65,5 @@ saveRDS(
     perms    = perms,
     cases    = cases,
     versions = list(vegan = as.character(packageVersion('vegan'))) ),
-  file     = 'tests/tinytests/expected/mantel.rds',
+  file     = 'tests/full/expected/mantel.rds',
   version  = 2 )

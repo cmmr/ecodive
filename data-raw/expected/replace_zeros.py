@@ -2,7 +2,7 @@
 
 Writes, under data-raw/expected/replace_zeros/ (then
 data-raw/expected/replace_zeros.r converts them to
-tests/tinytests/expected/replace_zeros.rds):
+tests/full/expected/replace_zeros.rds):
 
   cases.csv     One row per case: id, rows, cols, and delta ('' for the
                 default, 'per_sample' for one value per sample).

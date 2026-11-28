@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/plsda.rds: inputs and reference results
+# Writes tests/full/expected/plsda.rds: inputs and reference results
 # for test-plsda.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -132,5 +132,5 @@ if (is.null(cases[[1]]$expected$sklearn))
 
 saveRDS(
   list(cases = cases),
-  file.path('tests', 'tinytests', 'expected', 'plsda.rds'),
+  file.path('tests', 'full', 'expected', 'plsda.rds'),
   version = 2 )

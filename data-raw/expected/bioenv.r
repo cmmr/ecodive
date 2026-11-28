@@ -1,4 +1,4 @@
-# Writes tests/tinytests/expected/bioenv.rds: inputs and reference results for
+# Writes tests/full/expected/bioenv.rds: inputs and reference results for
 # test-bioenv.r, so that the tests need no reference package.
 #
 # Run from the package root:
@@ -90,4 +90,4 @@ if (is.null(skbio)) message('Run data-raw/expected/bioenv.py, then this script a
 
 saveRDS(
   list(dm = dm, env = env, given = given, cases = cases, skbio = skbio),
-  file.path('tests', 'tinytests', 'expected', 'bioenv.rds'), version = 2 )
+  file.path('tests', 'full', 'expected', 'bioenv.rds'), version = 2 )

@@ -11,7 +11,7 @@ Usage (from the package root):
 Requires numpy, scipy and scikit-learn (fixtures were made with
 scikit-learn 1.9.1, scipy 1.18.1 and numpy 2.5.5). Writes one text file
 per dataset, <name>.txt. data-raw/expected/isomap.r converts them to
-tests/tinytests/expected/isomap.rds, read by tests/tinytests/test-isomap.r.
+tests/full/expected/isomap.rds, read by tests/full/test-isomap.r.
 There is no Python where the package is developed, so the committed text
 files are the reference.
 

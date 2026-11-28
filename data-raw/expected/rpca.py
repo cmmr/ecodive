@@ -8,8 +8,8 @@
 Reference results for ecodive::rpca(), from gemelli 0.0.13.
 
 Writes the text fixtures data-raw/expected/rpca/<name>.txt, which
-data-raw/expected/rpca.r converts into tests/tinytests/expected/rpca.rds for
-tests/tinytests/test-rpca.r. There is no Python where the package is
+data-raw/expected/rpca.r converts into tests/full/expected/rpca.rds for
+tests/full/test-rpca.r. There is no Python where the package is
 developed, so the committed text files are the reference; this script is
 only re-run to regenerate them.
 
