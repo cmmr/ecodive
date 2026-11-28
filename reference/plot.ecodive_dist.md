@@ -8,17 +8,26 @@ any of its metric functions (such as
 or of the associations of features from
 [`vlr()`](https://cmmr.github.io/ecodive/reference/vlr.md),
 [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md),
-[`phi_s()`](https://cmmr.github.io/ecodive/reference/phi_s.md) or
-[`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md): one
-row and one column per sample (or feature), each cell coloured by the
-distance between its row's and its column's, with the samples ordered as
-the `clust` it was made with says.
+[`phi_s()`](https://cmmr.github.io/ecodive/reference/phi_s.md),
+[`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) or
+[`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md):
+one row and one column per sample (or feature), each cell coloured by
+the distance between its row's and its column's, with the samples
+ordered as the `clust` it was made with says.
 
 ## Usage
 
 ``` r
 # S3 method for class 'ecodive_dist'
-plot(x, groups = NULL, data = NULL, col = NULL, key = TRUE, ...)
+plot(
+  x,
+  groups = NULL,
+  data = NULL,
+  col = NULL,
+  key = TRUE,
+  type = c("heatmap", "stability"),
+  ...
+)
 ```
 
 ## Arguments
@@ -59,6 +68,17 @@ plot(x, groups = NULL, data = NULL, col = NULL, key = TRUE, ...)
 - key:
 
   Whether to draw the colour key on the right. Default `TRUE`.
+
+- type:
+
+  `'heatmap'` (the default), or `'stability'` for a network from
+  [`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+  or
+  [`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md):
+  its StARS path, the instability at each \\\lambda\\ fitted (from the
+  largest, at the left), with the cap `max_instability` as a dashed line
+  and the selected \\\lambda\\ marked. `groups`, `data`, `col` and `key`
+  are then ignored.
 
 - ...:
 

@@ -3,13 +3,17 @@
 Lists the pairs of features whose correlation is at least `threshold` in
 absolute value, and optionally significant, from a
 [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) or
-[`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md) result:
-one row per pair, strongest first.
+[`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md) result,
+or the edges of a
+[`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+or
+[`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+network: one row per pair, strongest first.
 
 ## Usage
 
 ``` r
-assoc_pairs(x, threshold = 0.3, alpha = NULL, p_adjust = "BH")
+assoc_pairs(x, threshold = NULL, alpha = NULL, p_adjust = "BH")
 ```
 
 ## Arguments
@@ -17,16 +21,26 @@ assoc_pairs(x, threshold = 0.3, alpha = NULL, p_adjust = "BH")
 - x:
 
   Correlations between features: a result of
-  [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) or
-  [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md), or a
-  symmetric matrix of correlations with 1 on the diagonal (such as from
-  [`stats::cor()`](https://rdrr.io/r/stats/cor.html)).
+  [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md),
+  [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md),
+  [`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+  or
+  [`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md),
+  or a symmetric matrix of correlations with 1 on the diagonal (such as
+  from [`stats::cor()`](https://rdrr.io/r/stats/cor.html)).
 
 - threshold:
 
   Keep the pairs whose correlation is at least this in absolute value
-  (\\\|r\| \ge\\ `threshold`), both positive and negative ones. Default
-  `0.3`, the SparCC paper's cutoff for a network. `0` keeps every pair.
+  (\\\|r\| \ge\\ `threshold`), both positive and negative ones. `NULL`
+  (the default) is the result's own cutoff when its method chooses one,
+  as for
+  [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md):
+  the non-zero entries of a selected network
+  ([`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md),
+  [`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md));
+  otherwise `0.3`, the SparCC paper's cutoff for a network. `0` keeps
+  every pair.
 
 - alpha:
 
@@ -87,10 +101,19 @@ doesn't apply to them: use
 [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md), their
 correlation-scale counterpart.
 
+With a
+[`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+or
+[`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+network, the pairs have a column `stability` after `association`: the
+fraction of StARS's subsamples in which they are linked (see the
+`stability` attribute), which Kurtz et al. (2015) use to rank the edges.
+
 ## See also
 
 [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md),
 [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md),
+[`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md),
 [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html).
 
 ## Examples

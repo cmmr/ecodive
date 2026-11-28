@@ -316,12 +316,16 @@ together, before choosing a pseudocount or replace_zeros() method.
 ### Associations and networks
 
 Correlations between features’ absolute abundances, estimated from
-relative abundances (a dist over the features), the pairs above a
-cutoff, and the networks they make. feature_assoc() runs any association
-measure by name.
+relative abundances (a dist over the features), sparse networks of
+conditional dependence (SPIEC-EASI), the pairs above a cutoff, and the
+networks they make. feature_assoc() runs any association measure by
+name.
 
 - [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) :
   SparCC Correlation
+- [`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+  [`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)
+  : SPIEC-EASI Networks
 - [`feature_assoc()`](https://cmmr.github.io/ecodive/reference/feature_assoc.md)
   : Associations Between Features
 - [`list_feature_assocs()`](https://cmmr.github.io/ecodive/reference/feature_assocs.md)

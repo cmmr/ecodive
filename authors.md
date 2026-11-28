@@ -9,8 +9,8 @@
   PCG random number generator
 
 - **The scikit-learn developers**. Contributor, copyright holder.  
-  SMACOF (MDS, NMDS), t-SNE, Isomap, PLS-DA, LDA and random forest code
-  ported from scikit-learn
+  SMACOF (MDS, NMDS), t-SNE, Isomap, PLS-DA, LDA, random forest,
+  graphical lasso and coordinate descent code ported from scikit-learn
 
 - **James Melville**. Copyright holder.  
   uwot's C++ header library, followed by the UMAP code

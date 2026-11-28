@@ -20,9 +20,9 @@ feature_assoc(counts, method, ...)
 
 - method:
 
-  The name of an association measure: `"vlr"`, `"rho_p"`, `"phi_s"` or
-  `"sparcc"`. Flexible matching is supported (see below). Programmatic
-  access via
+  The name of an association measure: `"vlr"`, `"rho_p"`, `"phi_s"`,
+  `"sparcc"`, `"spiec_easi_mb"` or `"spiec_easi_glasso"`. Flexible
+  matching is supported (see below). Programmatic access via
   [`list_feature_assocs()`](https://cmmr.github.io/ecodive/reference/feature_assocs.md).
 
 - ...:
@@ -31,12 +31,15 @@ feature_assoc(counts, method, ...)
   `pseudocount`, `clust` and `cpus`,
   [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md)'s and
   [`phi_s()`](https://cmmr.github.io/ecodive/reference/phi_s.md)'s
-  `denominator`, or
+  `denominator`,
   [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md)'s
-  `n_draws`, `permutations` and `seed`. Each method keeps its own
+  `n_draws`, `permutations` and `seed`, or
+  [`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)'s
+  `n_subsamples` and `max_instability`. Each method keeps its own
   defaults. `seed` is ignored by the methods that have no random parts
   (all but
-  [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md)).
+  [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) and
+  the `spiec_easi_*()` pair).
   [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) takes
   no `pseudocount`: it handles zeros itself.
 
@@ -58,22 +61,30 @@ ID. `feature_assoc(counts, 'sparcc', ...)` is the same as
 | `rho_p` | Proportionality \\\rho_p\\ | similarity | \\\[-1, 1\]\\ |
 | `phi_s` | Symmetric proportionality \\\phi_s\\ | dissimilarity | \\\[0, \infty)\\ |
 | `sparcc` | SparCC correlation | similarity | \\\[-1, 1\]\\ |
+| `spiec_easi_mb` | SPIEC-EASI, neighbourhood selection | similarity (sparse) | \\\[-1, 1\]\\ |
+| `spiec_easi_glasso` | SPIEC-EASI, graphical lasso | similarity (sparse) | \\\[-1, 1\]\\ |
 
 The similarities
-([`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md) and
-[`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md)) can be
-made into networks with
+([`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md),
+[`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) and the
+`spiec_easi_*()` pair) can be made into networks with
 [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md),
 or listed with
 [`assoc_pairs()`](https://cmmr.github.io/ecodive/reference/assoc_pairs.md).
+The SPIEC-EASI networks are sparse: their zeros mean "no edge", and
+[`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md)
+links the pairs whose weight is not 0.
 
 **Flexible name matching**
 
 Case insensitive and partial matching, ignoring anything but letters.
 Other names also work: `'rho'` or `'propr'` for `rho_p`; `'phi'` or
 `'phs'` for `phi_s`; `'FastSpar'` for `sparcc`; `'log ratio variance'`
-for `vlr`. `'proportionality'` matches both `rho_p` and `phi_s`, and so
-is an error.
+for `vlr`; `'neighbourhood selection'`, `'Meinshausen-Buhlmann'` or
+`'SE(MB)'` for `spiec_easi_mb`; `'glasso'`, `'graphical lasso'` or
+`'SE glasso'` for `spiec_easi_glasso`. `'proportionality'` matches both
+`rho_p` and `phi_s`, and `'spiec_easi'` both SPIEC-EASI methods, and so
+they are errors.
 
 Finished code should always use the full primary option name to avoid
 ambiguity with future additions to the list of methods.
@@ -103,6 +114,7 @@ parallel processing.
 [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md),
 [`phi_s()`](https://cmmr.github.io/ecodive/reference/phi_s.md),
 [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md),
+[`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md),
 [`list_feature_assocs()`](https://cmmr.github.io/ecodive/reference/feature_assocs.md);
 [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md);
 [`cross_assoc()`](https://cmmr.github.io/ecodive/reference/cross_assoc.md)

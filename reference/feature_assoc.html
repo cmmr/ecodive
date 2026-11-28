@@ -71,18 +71,20 @@ features), or any of the objects listed under <strong>Input Types</strong>.</p><
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>The name of an association measure: <code>"vlr"</code>, <code>"rho_p"</code>,
-<code>"phi_s"</code> or <code>"sparcc"</code>. Flexible matching is supported (see
+<code>"phi_s"</code>, <code>"sparcc"</code>, <code>"spiec_easi_mb"</code> or
+<code>"spiec_easi_glasso"</code>. Flexible matching is supported (see
 below). Programmatic access via <code><a href="feature_assocs.html">list_feature_assocs()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Further arguments for the method's function, such as
 <code>margin</code>, <code>pseudocount</code>, <code>clust</code> and <code>cpus</code>, <code><a href="rho_p.html">rho_p()</a></code>'s and
-<code><a href="phi_s.html">phi_s()</a></code>'s <code>denominator</code>, or <code><a href="sparcc.html">sparcc()</a></code>'s <code>n_draws</code>,
-<code>permutations</code> and <code>seed</code>. Each method keeps its own defaults.
+<code><a href="phi_s.html">phi_s()</a></code>'s <code>denominator</code>, <code><a href="sparcc.html">sparcc()</a></code>'s <code>n_draws</code>,
+<code>permutations</code> and <code>seed</code>, or <code><a href="spiec_easi_mb.html">spiec_easi_mb()</a></code>'s <code>n_subsamples</code>
+and <code>max_instability</code>. Each method keeps its own defaults.
 <code>seed</code> is ignored by the methods that have no random parts (all
-but <code><a href="sparcc.html">sparcc()</a></code>). <code><a href="sparcc.html">sparcc()</a></code> takes no <code>pseudocount</code>: it handles
-zeros itself.</p></dd>
+but <code><a href="sparcc.html">sparcc()</a></code> and the <code>spiec_easi_*()</code> pair). <code><a href="sparcc.html">sparcc()</a></code> takes
+no <code>pseudocount</code>: it handles zeros itself.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -94,14 +96,19 @@ method's ID. <code>feature_assoc(counts, 'sparcc', ...)</code> is the same as
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>List of Association Measures</strong></p><table class="table table"><tr><td>Option / Function Name</td><td>Measure</td><td>Kind</td><td>Range</td></tr><tr><td><code>vlr</code></td><td>Variance of log ratios</td><td>dissimilarity</td><td>\([0, \infty)\)</td></tr><tr><td><code>rho_p</code></td><td>Proportionality \(\rho_p\)</td><td>similarity</td><td>\([-1, 1]\)</td></tr><tr><td><code>phi_s</code></td><td>Symmetric proportionality \(\phi_s\)</td><td>dissimilarity</td><td>\([0, \infty)\)</td></tr><tr><td><code>sparcc</code></td><td>SparCC correlation</td><td>similarity</td><td>\([-1, 1]\)</td></tr></table><p>The similarities (<code><a href="rho_p.html">rho_p()</a></code> and <code><a href="sparcc.html">sparcc()</a></code>) can be made into networks
-with <code><a href="assoc_network.html">assoc_network()</a></code>, or listed with <code><a href="assoc_pairs.html">assoc_pairs()</a></code>.</p>
+    <p><strong>List of Association Measures</strong></p><table class="table table"><tr><td>Option / Function Name</td><td>Measure</td><td>Kind</td><td>Range</td></tr><tr><td><code>vlr</code></td><td>Variance of log ratios</td><td>dissimilarity</td><td>\([0, \infty)\)</td></tr><tr><td><code>rho_p</code></td><td>Proportionality \(\rho_p\)</td><td>similarity</td><td>\([-1, 1]\)</td></tr><tr><td><code>phi_s</code></td><td>Symmetric proportionality \(\phi_s\)</td><td>dissimilarity</td><td>\([0, \infty)\)</td></tr><tr><td><code>sparcc</code></td><td>SparCC correlation</td><td>similarity</td><td>\([-1, 1]\)</td></tr><tr><td><code>spiec_easi_mb</code></td><td>SPIEC-EASI, neighbourhood selection</td><td>similarity (sparse)</td><td>\([-1, 1]\)</td></tr><tr><td><code>spiec_easi_glasso</code></td><td>SPIEC-EASI, graphical lasso</td><td>similarity (sparse)</td><td>\([-1, 1]\)</td></tr></table><p>The similarities (<code><a href="rho_p.html">rho_p()</a></code>, <code><a href="sparcc.html">sparcc()</a></code> and the <code>spiec_easi_*()</code> pair)
+can be made into networks with <code><a href="assoc_network.html">assoc_network()</a></code>, or listed with
+<code><a href="assoc_pairs.html">assoc_pairs()</a></code>. The SPIEC-EASI networks are sparse: their zeros mean
+"no edge", and <code><a href="assoc_network.html">assoc_network()</a></code> links the pairs whose weight is not 0.</p>
 <p><strong>Flexible name matching</strong></p>
 <p>Case insensitive and partial matching, ignoring anything but letters.
 Other names also work: <code>'rho'</code> or <code>'propr'</code> for <code>rho_p</code>; <code>'phi'</code> or
 <code>'phs'</code> for <code>phi_s</code>; <code>'FastSpar'</code> for <code>sparcc</code>; <code>'log ratio variance'</code>
-for <code>vlr</code>. <code>'proportionality'</code> matches both <code>rho_p</code> and <code>phi_s</code>, and so
-is an error.</p>
+for <code>vlr</code>; <code>'neighbourhood selection'</code>, <code>'Meinshausen-Buhlmann'</code> or
+<code>'SE(MB)'</code> for <code>spiec_easi_mb</code>; <code>'glasso'</code>, <code>'graphical lasso'</code> or
+<code>'SE glasso'</code> for <code>spiec_easi_glasso</code>. <code>'proportionality'</code> matches both <code>rho_p</code> and
+<code>phi_s</code>, and <code>'spiec_easi'</code> both SPIEC-EASI methods, and so they are
+errors.</p>
 <p>Finished code should always use the full primary option name to avoid
 ambiguity with future additions to the list of methods.</p>
     </div>
@@ -121,7 +128,7 @@ seamlessly supports objects from the following biological data packages:</p><ul>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="vlr.html">vlr()</a></code>, <code><a href="rho_p.html">rho_p()</a></code>, <code><a href="phi_s.html">phi_s()</a></code>, <code><a href="sparcc.html">sparcc()</a></code>,
+    <div class="dont-index"><p><code><a href="vlr.html">vlr()</a></code>, <code><a href="rho_p.html">rho_p()</a></code>, <code><a href="phi_s.html">phi_s()</a></code>, <code><a href="sparcc.html">sparcc()</a></code>, <code><a href="spiec_easi_mb.html">spiec_easi_mb()</a></code>,
 <code><a href="feature_assocs.html">list_feature_assocs()</a></code>; <code><a href="assoc_network.html">assoc_network()</a></code>; <code><a href="cross_assoc.html">cross_assoc()</a></code> for the
 associations between the features of two tables.</p></div>
     </div>

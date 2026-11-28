@@ -91,16 +91,20 @@ will be applied to the
 
     # A data.frame of all available measures.
     list_feature_assocs()
-#>                      name     id          kind lower upper fisher_z sparse
-#> 1  Variance of Log Ratios    vlr dissimilarity     0   Inf    FALSE  FALSE
-#> 2 Proportionality (rho_p)  rho_p    similarity    -1     1    FALSE  FALSE
-#> 3 Proportionality (phi_s)  phi_s dissimilarity     0   Inf    FALSE  FALSE
-#> 4      SparCC Correlation sparcc    similarity    -1     1     TRUE  FALSE
-#>   strict
-#> 1  FALSE
-#> 2  FALSE
-#> 3  FALSE
-#> 4  FALSE
+#>                                   name                id          kind lower
+#> 1               Variance of Log Ratios               vlr dissimilarity     0
+#> 2              Proportionality (rho_p)             rho_p    similarity    -1
+#> 3              Proportionality (phi_s)             phi_s dissimilarity     0
+#> 4                   SparCC Correlation            sparcc    similarity    -1
+#> 5 SPIEC-EASI (neighbourhood selection)     spiec_easi_mb    similarity    -1
+#> 6         SPIEC-EASI (graphical lasso) spiec_easi_glasso    similarity    -1
+#>   upper fisher_z sparse strict
+#> 1   Inf    FALSE  FALSE  FALSE
+#> 2     1    FALSE  FALSE  FALSE
+#> 3   Inf    FALSE  FALSE  FALSE
+#> 4     1     TRUE  FALSE  FALSE
+#> 5     1    FALSE   TRUE  FALSE
+#> 6     1    FALSE   TRUE  FALSE
 
     # Find the measure for 'propr'.
     m <- match_feature_assoc('propr')
