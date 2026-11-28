@@ -7,67 +7,64 @@
 
 
   # Same tables as the reference, given the same permutations: stored
-  # results, so at home only. Every permuted F, and so every p-value,
-  # matches exactly. ====
+  # results. Every permuted F, and so every p-value, matches exactly. ====
 
-  if (at_home()) {
-    for (cs in ex$cases) {
+  for (cs in ex$cases) {
 
-      obj <- permanova(
-        d, data = meta, formula = stats::as.formula(cs$formula), by = cs$by,
-        permutations = ex$perms, cpus = 1 )
-      res <- obj$table
+    obj <- permanova(
+      d, data = meta, formula = stats::as.formula(cs$formula), by = cs$by,
+      permutations = ex$perms, cpus = 1 )
+    res <- obj$table
 
-      info <- paste(cs$formula, cs$by)
-      tbl  <- unname(as.matrix(res))
-      rows <- rownames(res)
+    info <- paste(cs$formula, cs$by)
+    tbl  <- unname(as.matrix(res))
+    rows <- rownames(res)
 
-      if (cs$ref == 'dbrda') { # No Total row or R2 column.
-        keep <- !rows %in% c('Conditional', 'Total')
-        tbl  <- tbl[keep, -3, drop = FALSE]
-        rows <- rows[keep]
-      }
-
-      expect_identical(rows, cs$rows, info = info)
-      expect_equal(tbl[, -ncol(tbl)], cs$table[, -ncol(tbl)], tolerance = 1e-10, info = info)
-      expect_identical(tbl[, ncol(tbl)], cs$table[, ncol(tbl)], info = info)
-
-      if (!is.null(cs$f_perm))
-        expect_equal(unname(attr(res, 'f_perm')), cs$f_perm, tolerance = 1e-10, info = info)
-
-      # The model as a whole: the "Model" row of by = 'overall'.
-      if (cs$by == 'overall') {
-        expect_identical(obj$statistic[['F']], res[['F']][rownames(res) == 'Model'], info = info)
-        expect_identical(obj$p_value, res[['Pr(>F)']][rownames(res) == 'Model'], info = info)
-        expect_identical(attr(obj, 'f_perm'), unname(attr(res, 'f_perm')[, 'Model']), info = info)
-      }
+    if (cs$ref == 'dbrda') { # No Total row or R2 column.
+      keep <- !rows %in% c('Conditional', 'Total')
+      tbl  <- tbl[keep, -3, drop = FALSE]
+      rows <- rows[keep]
     }
 
-    # Ordered factors, poly(), character and logical columns, unbalanced
-    # and unused levels, permutations within blocks, and the one-factor
-    # path with 500 samples.
-    sets <- list(
-      meta2  = list(d = d,                  data = ex$meta2,   perms = ex$perms),
-      blocks = list(d = d,                  data = meta,       perms = ex$block_perms),
-      n500   = list(d = bray(ex$counts500), data = ex$meta500, perms = ex$perms500) )
+    expect_identical(rows, cs$rows, info = info)
+    expect_equal(tbl[, -ncol(tbl)], cs$table[, -ncol(tbl)], tolerance = 1e-10, info = info)
+    expect_identical(tbl[, ncol(tbl)], cs$table[, ncol(tbl)], info = info)
 
-    for (cs in ex$more_cases) {
+    if (!is.null(cs$f_perm))
+      expect_equal(unname(attr(res, 'f_perm')), cs$f_perm, tolerance = 1e-10, info = info)
 
-      s   <- sets[[cs$set]]
-      res <- permanova(
-        s$d, data = s$data, formula = stats::as.formula(cs$formula), by = cs$by,
-        permutations = s$perms, cpus = 2 )$table
-
-      info <- paste(cs$set, cs$formula, cs$by)
-      tbl  <- unname(as.matrix(res))
-
-      expect_identical(rownames(res), cs$rows, info = info)
-      expect_equal(tbl[, -ncol(tbl)], cs$table[, -ncol(tbl)], tolerance = 1e-10, info = info)
-      expect_identical(tbl[, ncol(tbl)], cs$table[, ncol(tbl)], info = info)
-
-      if (!is.null(cs$f_perm))
-        expect_equal(unname(attr(res, 'f_perm')), cs$f_perm, tolerance = 1e-10, info = info)
+    # The model as a whole: the "Model" row of by = 'overall'.
+    if (cs$by == 'overall') {
+      expect_identical(obj$statistic[['F']], res[['F']][rownames(res) == 'Model'], info = info)
+      expect_identical(obj$p_value, res[['Pr(>F)']][rownames(res) == 'Model'], info = info)
+      expect_identical(attr(obj, 'f_perm'), unname(attr(res, 'f_perm')[, 'Model']), info = info)
     }
+  }
+
+  # Ordered factors, poly(), character and logical columns, unbalanced
+  # and unused levels, permutations within blocks, and the one-factor
+  # path with 500 samples.
+  sets <- list(
+    meta2  = list(d = d,                  data = ex$meta2,   perms = ex$perms),
+    blocks = list(d = d,                  data = meta,       perms = ex$block_perms),
+    n500   = list(d = bray(ex$counts500), data = ex$meta500, perms = ex$perms500) )
+
+  for (cs in ex$more_cases) {
+
+    s   <- sets[[cs$set]]
+    res <- permanova(
+      s$d, data = s$data, formula = stats::as.formula(cs$formula), by = cs$by,
+      permutations = s$perms, cpus = 2 )$table
+
+    info <- paste(cs$set, cs$formula, cs$by)
+    tbl  <- unname(as.matrix(res))
+
+    expect_identical(rownames(res), cs$rows, info = info)
+    expect_equal(tbl[, -ncol(tbl)], cs$table[, -ncol(tbl)], tolerance = 1e-10, info = info)
+    expect_identical(tbl[, ncol(tbl)], cs$table[, ncol(tbl)], info = info)
+
+    if (!is.null(cs$f_perm))
+      expect_equal(unname(attr(res, 'f_perm')), cs$f_perm, tolerance = 1e-10, info = info)
   }
 
 
@@ -211,12 +208,9 @@
   expect_identical(res[['Pr(>F)']][[1]], 1)
   expect_equal(as.vector(attr(res, 'f_perm')), rep(res$F[[1]], 99), tolerance = 1e-10)
 
-  # The same p-value as the reference, up to sampling error (stored, so at
-  # home only).
-  if (at_home()) {
-    res <- permanova(d, data = meta, formula = ~ ph, permutations = 9999, strata = meta$block, cpus = 1)$table
-    expect_true(abs(res[['Pr(>F)']][[1]] - ex$strata_p) < 0.02)
-  }
+  # The same p-value as the reference, up to sampling error (stored).
+  res <- permanova(d, data = meta, formula = ~ ph, permutations = 9999, strata = meta$block, cpus = 1)$table
+  expect_true(abs(res[['Pr(>F)']][[1]] - ex$strata_p) < 0.02)
 
   # No default model (as adonis2): `groups` or a `formula` is required.
   expect_error(permanova(d, data = meta[c('ph', 'block')], strata = 'block'), '`groups` is required')
@@ -450,5 +444,13 @@
   expect_identical(
     permanova(d, data = meta, formula = '~ trt + ph', permutations = 19, cpus = 1),
     permanova(d, data = meta,  formula = ~ trt + ph,  permutations = 19, cpus = 1) )
+
+
+
+  # Too few samples, and negative distances.
+  expect_error(permanova(stats::dist(1), 'a', permutations = 9), '`dm` must have at least 2 samples')
+  mneg <- as.matrix(stats::dist(1:6))
+  mneg[1, 2] <- mneg[2, 1] <- -1
+  expect_error(permanova(mneg, rep(c('a', 'b', 'c'), 2), permutations = 9), 'negative distances')
 
 #})
