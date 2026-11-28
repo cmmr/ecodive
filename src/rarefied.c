@@ -109,11 +109,11 @@ SEXP C_row_medians (SEXP sexp_mtx, SEXP sexp_n_threads) {
   SEXP sexp_res = PROTECT(allocVector(REALSXP, rm_nrow));
   rm_res = REAL(sexp_res);
 
-  if (rm_ncol == 0) {
+  if (rm_ncol == 0) {  // # nocov start: no iterations; R requires times >= 1
     for (int r = 0; r < rm_nrow; r++) rm_res[r] = NA_REAL;
     UNPROTECT(1);
     return sexp_res;
-  }
+  }                    // # nocov end
 
   init_n_ptrs(1);
   rm_buf = (double*) safe_malloc((size_t) n_threads * rm_ncol * sizeof(double));

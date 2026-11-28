@@ -351,6 +351,8 @@
   expect_error(beta_div_rarefied(x, 'bray', times = NA), '`times` must be a whole number')
   expect_error(beta_div_rarefied(x, 'bray', times = 1.5), '`times` must be a whole number')
   expect_error(beta_div_rarefied(x, 'bray', average = 'mode'), 'must be one of')
+  expect_error(beta_div_rarefied(x, 'bray', average = 1), 'must be one of "mean", "median", "medoid"')
+  expect_error(alpha_div_rarefied(x, 'shannon', average = NA_character_), 'must be one of "mean", "median"')
   expect_error(beta_div_rarefied(x, 'bray', average = 'me'), 'matches several')
   expect_error(alpha_div_rarefied(x, 'shannon', average = 'medoid'), 'only for beta diversity')
   expect_error(beta_div_rarefied(x, 'bray', sd = NA), '`sd` must be TRUE or FALSE')

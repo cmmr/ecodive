@@ -358,3 +358,30 @@
   expect_equal(
     unname(rowSums(rarefy(unname(counts), depth = c(5, 6, 7, 8), warn = FALSE))),
     c(5, 6, 7, 8) )
+
+
+  # -----------------------------------------------------------------------
+  # Coverage-based rarefaction
+  # -----------------------------------------------------------------------
+
+  # Sample a has four singletons, so its estimated coverage (about 0.73)
+  # falls short of 0.9: it is dropped, or returned unrarefied, with a
+  # warning that names the coverage.
+  m <- rbind(a = c(1, 1, 1, 1, 10), b = c(5, 5, 5, 5, 5))
+  expect_warning(
+    r <- rarefy(m, coverage = 0.9, warn = TRUE, seed = 1),
+    'estimated coverage below 0.9 and will be dropped' )
+  expect_identical(rownames(r), 'b')
+  expect_warning(
+    r <- rarefy(m, coverage = 0.9, warn = TRUE, drop = FALSE, seed = 1),
+    'below 0.9 and will be returned unrarefied' )
+  expect_identical(r['a', ], m['a', ])
+  for (cpus in c(2, 4))
+    expect_identical(rarefy(m, coverage = 0.9, drop = FALSE, seed = 1, cpus = cpus), r)
+
+  # Integer counts give the same draw as doubles.
+  expect_identical(rarefy(counts_int, coverage = 0.8, seed = 1), rarefy(counts, coverage = 0.8, seed = 1))
+
+  expect_error(rarefy(counts, depth = 5, coverage = 0.5), 'Give `depth` or `coverage`, not both')
+  expect_error(rarefy(-counts_int, coverage = 0.5), '`counts` must not contain negative values')
+  expect_error(rarefy(counts, coverage = 1.5), '`coverage` must be NULL or a single number')
