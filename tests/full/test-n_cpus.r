@@ -155,6 +155,8 @@
   writeLines(paste(host, 'many all.q@x UNDEFINED'), pe3)
   expect_identical(case(list(PE_HOSTFILE = pe3, SGE_JOB_SPOOL_DIR = 'none', NSLOTS = '4')), c(4L, 4L))
   unlink(c(spool, pe3), recursive = TRUE)
+  # A host file that doesn't exist, with no spool directory: NSLOTS.
+  expect_identical(case(list(PE_HOSTFILE = pe3, NSLOTS = '3')), c(3L, 3L))
 
   # HTCondor's ads.
   machine <- tempfile()
