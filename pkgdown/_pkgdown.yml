@@ -324,7 +324,13 @@ reference:
   desc: Plots drawn straight from a count table, ordered and coloured to be read; not compositional analyses themselves.
   contents:
   - composition_barplot
+  - abundance_heatmap
   - ternary_plot
+- subtitle: Shared and core features
+  desc: Which features most samples, or each group of samples, have in common.
+  contents:
+  - core_features
+  - plot.ecodive_core_features
 
 - title: Utilities & Helpers
   desc: Tools for programmatic access, data manipulation, and configuration.

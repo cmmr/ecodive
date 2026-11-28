@@ -39,11 +39,15 @@
   # da_wilcoxon() = wilcox.test()
   # -----------------------------------------------------------------------
 
-  # With ties and both sides under 50, wilcox.test() gives the exact
-  # p-value given the ties from R 4.6.0 on, and the normal approximation
-  # before. On older R, the reference for those is this one: the
-  # distribution of the doubled rank sum of every n1-subset, counted by
-  # adding one rank at a time; twice the smaller tail.
+  # With both sides under 50, the reference p-value is exact (given the
+  # ties, if any): the distribution of the doubled rank sum of every
+  # n1-subset, counted by adding one rank at a time; twice the smaller
+  # tail. wilcox.test() gives the same from R 4.6.0 on (before, the normal
+  # approximation with ties), but its pwilcox() could re-use cached counts
+  # wrongly when m or n got smaller (PR#19375: R 4.6.0 to 4.6.2, and
+  # R-devel before r91004), so its result depended on earlier calls.
+  # wilcox.test(exact = FALSE) still gives W and the normal approximation,
+  # and leaves that cache alone.
   exact_ties_p <- function (u, v) {
     a  <- as.integer(round(2 * rank(c(u, v))))
     n1 <- length(u)
@@ -55,15 +59,11 @@
     d <- cnt[n1 + 1, ]; s <- 0:S; obs <- sum(a[seq_len(n1)])
     min(1, 2 * min(sum(d[s <= obs]), sum(d[s >= obs])) / sum(d))
   }
-  new_wilcox <- getRversion() >= '4.6.0'
-
   ref_w <- function (y, a, b) t(vapply(seq_len(ncol(y)), function (f) {
     u <- y[a, f]; v <- y[b, f]; u <- u[!is.na(u)]; v <- v[!is.na(v)]
     if (!length(u) || !length(v)) return (c(NaN, NaN, NaN))
-    w <- suppressWarnings(stats::wilcox.test(u, v))
-    p <- w$p.value
-    if (!new_wilcox && length(u) < 50 && length(v) < 50 && anyDuplicated(c(u, v)))
-      p <- exact_ties_p(u, v)
+    w <- suppressWarnings(stats::wilcox.test(u, v, exact = FALSE))
+    p <- if (length(u) < 50 && length(v) < 50) exact_ties_p(u, v) else w$p.value
     c(w$statistic, p, stats::median(u) - stats::median(v))
   }, numeric(3)))
 

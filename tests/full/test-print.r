@@ -38,7 +38,8 @@
 
 
   # Data frames: a header, the column types, 10 of 30 rows, and a footer.
-  x <- data.frame(a = 1:30, b = rep(letters, length.out = 30), c = seq(0.5, 15, 0.5))
+  x <- data.frame(a = 1:30, b = rep(letters, length.out = 30), c = seq(0.5, 15, 0.5),
+                  stringsAsFactors = FALSE)   # R < 4.0 makes factors
   class(x) <- c('ecodive_simper', 'data.frame')
   attr(x, 'n_perm') <- 0L
   out <- capture.output(v <- withVisible(print(x)))

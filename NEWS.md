@@ -1148,6 +1148,22 @@
   the fitted curve and its band over the features (`type = "binomial"`
   adds the binomial model's curve).
 
+* New `core_features()` finds the core microbiome: the features present
+  (above `detection`, strictly) in at least a fraction `prevalence` of the
+  samples, by default any read in half of them, as q2-feature-table's
+  `core-features` (BSD-3) and microbiome's `core_members()` (BSD-2). Each
+  feature's prevalence and mean and median abundance, with `groups` one core
+  per group; the core's share of each sample (also as `core_abundance()`);
+  q2's seven-number summary of each feature; and the core over a grid of
+  detection limits and prevalences, which `plot()` draws as microbiome's
+  `plot_core()` heatmap, as a heatmap of features by group, as core sizes
+  against the prevalence (q2's figure), or as each sample's core abundance.
+  It matches q2's core sets and summaries and microbiome's prevalences, core
+  members and core abundances to rounding (microbiome requires more than
+  `prevalence`, q2 and ecodive at least). One threaded pass over a sparse
+  table, the same for any `cpus`, by a kernel that `shared_features()` and
+  `abundance_heatmap()` will share.
+
 * New `mpd()`, `mntd()`, `weighted_mpd()` and `weighted_mntd()`: the mean
   pairwise and mean nearest taxon distances among each sample's taxa (Webb
   2000; Webb et al. 2002), unweighted or weighted by abundance, along a
@@ -1443,6 +1459,24 @@
   features' centred clr values below, aligned with the bars. It returns the
   drawn proportions, colours and sample order invisibly; sparse tables stay
   sparse.
+
+* New `abundance_heatmap()` draws the most abundant features (rows) across
+  samples (columns), the second most common microbiome figure: percentages
+  on a log10 scale by default, with zeros left blank (or `col_scale =
+  "sqrt"` or `"linear"`), or the centred clr values (`norm = "clr"`). The
+  features are the `n_features` (30) top-ranked by mean, median or maximum
+  relative abundance or by prevalence (`rank`), or given by name. The
+  samples are clustered by their community distances over all features,
+  Bray-Curtis by default (`metric`, or any distance matrix such as UniFrac
+  through `dm`), in the same order as `plot(beta_div(...))`; the features by
+  the Euclidean distances of their drawn rows; with dendrograms. `groups`
+  sorts the samples into panels (or averages them, `group_means = TRUE`, as
+  ampvis2's `group_by`), `annotations` adds colour bars of metadata above
+  the columns and `feature_groups` one beside the rows, and `cell_values`
+  and `other` print the values and add a row for the remaining features. It
+  returns the drawn values, orders, colour scale and trees invisibly. Its
+  orders equal pheatmap's on the same distances and linkage, and
+  ComplexHeatmap's without dendrogram reordering.
 
 * New `ternary_plot()` draws three-part compositions in a ternary diagram,
   and returns the drawn coordinates invisibly. In samples mode (`parts`),

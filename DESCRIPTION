@@ -103,7 +103,19 @@ Authors@R: c(
     person(
       "QIIME 2 development team",
       role    = c("ctb", "cph"),
-      comment = "first differences, first distances, volatility, NMIT and feature volatility (first_differences(), first_distances(), volatility(), nmit(), feature_volatility()), ported from 'q2-longitudinal'; the cross-validation workflow of random_forest() and the train/test workflow of feature_volatility(), from 'q2-sample-classifier'; the pairwise Kruskal-Wallis tests of alpha_kruskal(posthoc = 'kruskal'), following 'q2-diversity'"),
+      comment = "first differences, first distances, volatility, NMIT and feature volatility (first_differences(), first_distances(), volatility(), nmit(), feature_volatility()), ported from 'q2-longitudinal'; the cross-validation workflow of random_forest() and the train/test workflow of feature_volatility(), from 'q2-sample-classifier'; the pairwise Kruskal-Wallis tests of alpha_kruskal(posthoc = 'kruskal'), following 'q2-diversity'; the core-features rule and seven-number summary of core_features(), from 'q2-feature-table'"),
+    person(
+      "Leo", "Lahti",
+      role    = "cph",
+      comment = "the core microbiome rules and plot of 'microbiome' (prevalence(), core_members(), core_abundance(), plot_core()), followed by core_features()"),
+    person(
+      "Sudarshan", "Shetty",
+      role    = "cph",
+      comment = "the core microbiome rules and plot of 'microbiome', followed by core_features()"),
+    person(
+      "Jarkko", "Salojarvi",
+      role    = "cph",
+      comment = "the core microbiome rules and plot of 'microbiome', followed by core_features()"),
     person(
       "University of Washington Interactive Data Lab",
       role    = "cph",

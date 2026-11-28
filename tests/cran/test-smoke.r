@@ -16,7 +16,8 @@
   meta <- data.frame(
     row.names = rownames(counts),
     grp       = rep(c('a', 'b'), each = 10),
-    x         = seq(0, 1, length.out = 20) )
+    x         = seq(0, 1, length.out = 20),
+    stringsAsFactors = FALSE )   # R < 4.0 makes factors
   dm <- bray(counts, cpus = cpus)
 
 
@@ -177,6 +178,14 @@
   nmod <- neutral_model(nc, 'grp', meta, cpus = cpus)
   expect_true(inherits(nmod, 'ecodive_neutral_model') && nrow(nmod) == 60L && is.factor(nmod$partition))
   expect_true(all(is.finite(attr(nmod, 'm'))) && all(attr(nmod, 'm') > 0) && identical(names(attr(nmod, 'm')), c('a', 'b')))
+
+  # The core microbiome.
+  cf <- core_features(counts, 'grp', meta, cpus = cpus)
+  expect_true(inherits(cf, 'ecodive_core_features') && nrow(cf) == 24L && is.logical(cf$core))
+  cf1 <- core_features(ecodive::ex_counts, cpus = cpus)
+  expect_true(inherits(cf1, 'ecodive_core_features') && nrow(cf1) == 6L && is.matrix(attr(cf1, 'core_sizes')))
+  ca <- core_abundance(counts, detection = 0.05, cpus = cpus)
+  expect_true(is.numeric(ca) && length(ca) == 20L && all(ca >= 0 & ca <= 1 + 1e-12))
 
   # Phylogenetic structure: MPD, MNTD, NRI, NTI.
   for (f in list(mpd, mntd, weighted_mpd, weighted_mntd)) {
@@ -590,6 +599,8 @@
   expect_true(drawn(dc))   # decontam()
   expect_true(drawn(dc, 'prevalence'))
   expect_true(drawn(nmod))   # neutral_model()
+  expect_true(drawn(cf))     # core_features()
+  expect_true(drawn(cf1))
   expect_true(drawn(nri))    # mpd_ses()
   expect_true(drawn(nti))    # mntd_ses()
   expect_true(drawn(bnt))    # beta_nti()
@@ -633,6 +644,8 @@
   z <- ternary_plot(counts, parts = list(1, 2, NA), groups = 'grp', data = meta,
                     ellipses = 'data', hulls = TRUE, spiders = TRUE, fill = 0.2)
   expect_true(length(attr(z, 'hulls')) == 2L && length(attr(z, 'spiders')) == 2L)
+  z <- withVisible(abundance_heatmap(counts, 'grp', meta, n_features = 8, cpus = cpus))
+  expect_true(!z$visible && identical(dim(z$value$values), c(8L, 20L)) && all(is.finite(z$value$values)))
   expect_true(drawn(variation_array(counts, cpus = cpus)))
   expect_true(drawn(zero_pattern(counts - 1L), n_patterns = 5, n_features = 8))
   grDevices::dev.off()

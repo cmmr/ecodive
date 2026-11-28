@@ -187,7 +187,7 @@ SEXP C_lefse_kw (
   kw_means = REAL(means);
   kw_buf   = (double *) R_alloc((size_t) nt * (n + k), sizeof(double));
   kw_vg    = (vg_t *)   R_alloc((size_t) nt * n, sizeof(vg_t));
-  kw_ld    = (long double *) R_alloc((size_t) nt * k, sizeof(long double));
+  kw_ld    = alloc_ldouble((size_t) nt * k);
 
   run_parallel(kw_worker, nt, D < 100 ? 100 : D);
 
@@ -711,7 +711,7 @@ SEXP C_lefse_lda (
 
   ld_dbuf = (double *) R_alloc((size_t) nt * LD_DOUBLES, sizeof(double));
   ld_ibuf = (int *)    R_alloc((size_t) nt * LD_INTS,    sizeof(int));
-  ld_acc  = (long double *) R_alloc((size_t) nt * k, sizeof(long double));
+  ld_acc  = alloc_ldouble((size_t) nt * k);
 
   // (run_parallel() stays serial under 100 tasks; threads_for() has already
   // judged the work, and each thread takes the bootstraps i = t, t + nt, ...)

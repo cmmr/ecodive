@@ -1,0 +1,4 @@
+q2-feature-table=2026.10.1
+biom-format=2.1.18
+pandas=3.1.1
+numpy=2.5.5
