@@ -1204,14 +1204,20 @@ decontam_frequency_plot <- function (
       yc  <- exp(a1) / cc
     }
 
-    yr <- range(c(f[show], if (lines_ok) c(exp(a0), yc)), finite = TRUE)
-    if (!all(is.finite(yr))) yr <- c(0.1, 1)
+    # Nothing to draw (no counts, on log axes): empty axes over the
+    # concentrations.
+    yv <- c(f[show], if (lines_ok) c(exp(a0), yc))
+    yv <- yv[is.finite(yv)]
+    xr <- NULL
+    if (length(yv)) yr <- range(yv)
+    else            { yr <- c(0.1, 1); xr <- range(cval) }
 
     plot_do(
       graphics::plot, c(list(cval[show], f[show]), args),
       list(
         main = fnames[[j]], xlab = 'DNA concentration', ylab = ylab,
-        log = if (log) 'xy' else '', ylim = yr, col = col[show], pch = 16, las = 1 ))
+        log = if (log) 'xy' else '', xlim = xr, ylim = yr, col = col[show],
+        pch = 16, las = 1 ))
 
     if (lines_ok) {
       graphics::lines(cc, yc, col = PLOT_HIGHLIGHT, lwd = 2)

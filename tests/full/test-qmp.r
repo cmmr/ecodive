@@ -288,6 +288,15 @@
   expect_error(qmp_scale(x, L, margin = 3), '`margin` must be 1 or 2')
   expect_error(qmp_scale(x, L, cpus = 0), '`cpus` must be an integer')
   expect_error(qmp_rarefy(x, L, seed = 0.5), '`seed` must be an integer')
+  expect_error(qmp_scale(matrix(letters[1:6], 2), 1:2), '`counts` must be numeric')
+
+  # qmp_rarefy() of integer tables: the same as of doubles.
+  expect_identical(qmp_rarefy(xi, L, seed = 3), qmp_rarefy(x, L, seed = 3))
+  si <- slam::as.simple_triplet_matrix(xi)
+  expect_true(is.integer(si$v))
+  expect_identical(
+    qmp_rarefy(si, L, seed = 3),
+    qmp_rarefy(slam::as.simple_triplet_matrix(x), L, seed = 3) )
 
   # A load so small that the sample would keep no reads.
   Lz <- L; Lz[[9]] <- Lz[[9]] * 1e-6
