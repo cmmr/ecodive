@@ -479,3 +479,34 @@ Made while implementing:
   permission classifier, so its group means and top-N were not compared
   with its output; `group_means` is tested against `rowMeans()` of the
   per-sample percentages, which is what its documentation describes.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** 5c9a25f (`abundance_heatmap()`, `R/plot_heatmap.r`'s
+  `heatmap_panel()` and `heatmap_tree()`, the shared kernel
+  `C_feature_prevalence()` in `src/feature_prevalence.c`, tests, fixtures,
+  docs), merged with main in 2d1e034 (no conflicts); this note and the
+  ticks in a follow-up commit.
+- **Tests:** CRAN suite 597 (596 + 1 smoke line), full suite 41,358
+  (41,090 + 268 in `tests/full/test-abundance_heatmap.r`), all passing on
+  an `-O2` install of the merged tree; `R CMD check --no-manual
+  --ignore-vignettes` with `LANG=C.UTF-8`: 1 NOTE (installed size, as
+  before). covr: 100% of `R/abundance_heatmap.r`, `R/plot_heatmap.r` and
+  `src/feature_prevalence.c`.
+- **References:** pheatmap 1.0.13 (average and complete linkage) and
+  ComplexHeatmap 2.18.0 with `row_dend_reorder = FALSE` give exactly
+  ecodive's orders (its default reordering differs, as documented);
+  seaborn 0.13.2 / SciPy 1.18.1 on `log10(count + 1)` (q2-feature-table's
+  heatmap) gives the same tree (cophenetic distances to 4e-16) and the same
+  sample leaf order as `abundance_heatmap(dm = dist(log10(counts + 1)))`.
+  ampvis2 was not run: installing the downloaded package was refused by the
+  session's permission classifier.
+- **Shared kernel:** item 61 had not landed, so this item wrote
+  `C_feature_prevalence()` to `core_features.md`'s spec (norm code 0 or 1
+  as its third argument, `n_samples` in its result), tested directly
+  against R. `core_features()` and `shared_features()` should call it, not
+  write another.
+- **Open:** ampvis2's group means and top-N not compared with its output
+  (see above); optimal leaf ordering and tree cutting remain under
+  "Later".
