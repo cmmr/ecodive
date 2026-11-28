@@ -84,6 +84,8 @@ extern SEXP C_philr_coords(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP)
 extern SEXP C_philr_stats(SEXP, SEXP, SEXP);
 extern SEXP C_philr_tree(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_phylo_structure(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_beta_phylo(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_raup_crick(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_proportionality(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_oplsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_plsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -224,6 +226,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_philr_stats",  (DL_FUNC) &C_philr_stats,  3},
   {"C_philr_tree",   (DL_FUNC) &C_philr_tree,   4},
   {"C_phylo_structure", (DL_FUNC) &C_phylo_structure, 15},
+  {"C_beta_phylo",      (DL_FUNC) &C_beta_phylo,      13},
+  {"C_raup_crick",      (DL_FUNC) &C_raup_crick,       8},
   {"C_proportionality", (DL_FUNC) &C_proportionality, 8},
   {"C_oplsda",    (DL_FUNC) &C_oplsda,    8},
   {"C_plsda",     (DL_FUNC) &C_plsda,     8},

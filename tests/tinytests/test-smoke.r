@@ -189,6 +189,20 @@
   nre <- mpd_ses(ecodive::ex_counts, ecodive::ex_tree, null_model = 'exact')
   expect_true(all(is.finite(nre$null_mean)) && all(nre$null_sd >= 0) && all(is.na(nre$p_value)))
 
+  # Community assembly: beta MPD / MNTD, beta NTI, Raup-Crick, QPEN.
+  for (f in list(beta_mpd, beta_mntd, weighted_beta_mpd, weighted_beta_mntd)) {
+    v <- f(ecodive::ex_counts, ecodive::ex_tree, cpus = cpus)
+    expect_true(inherits(v, 'ecodive_dist') && length(v) == 6L && all(is.finite(v)) && all(v >= 0))
+  }
+  bnt <- beta_nti(ecodive::ex_counts, ecodive::ex_tree, n_draws = 9L, cpus = cpus)
+  expect_true(inherits(bnt, 'ecodive_dist') && length(bnt) == 6L && all(is.finite(attr(bnt, 'null_mean'))))
+  rcb <- raup_crick_bray(ecodive::ex_counts, n_draws = 9L, cpus = cpus)
+  expect_true(inherits(rcb, 'ecodive_dist') && all(rcb >= -1 & rcb <= 1))
+  rcn <- raup_crick_null(ecodive::ex_counts, n_draws = 9L, cpus = cpus)
+  expect_true(inherits(rcn, 'ecodive_dist') && all(rcn > 0 & rcn <= 1))
+  asm <- assembly_processes(ecodive::ex_counts, ecodive::ex_tree, n_draws = 9L, cpus = cpus)
+  expect_true(inherits(asm, 'ecodive_assembly') && nrow(asm) == 6L && is.factor(asm$process))
+
   # Longitudinal: 5 subjects at 4 states.
   lm_meta <- data.frame(
     row.names = rownames(counts), subj = rep(sprintf('m%d', 1:5), each = 4),
@@ -536,6 +550,9 @@
   expect_true(drawn(nmod))   # neutral_model()
   expect_true(drawn(nri))    # mpd_ses()
   expect_true(drawn(nti))    # mntd_ses()
+  expect_true(drawn(bnt))    # beta_nti()
+  expect_true(drawn(asm))    # assembly_processes()
+  expect_true(drawn(asm, type = 'scatter'))
   expect_true(drawn(fdi))    # first_differences()
   expect_true(drawn(fdt))    # first_distances()
   expect_true(drawn(vol))    # volatility()

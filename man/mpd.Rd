@@ -167,6 +167,7 @@ for integrating phylogenies and ecology. \emph{Bioinformatics}, 26(11),
 \code{\link[=read_tree]{read_tree()}}.
 
 Other Phylogenetic metrics:
+\code{\link[=beta_mpd]{beta_mpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
 \code{\link[=mpd_ses]{mpd_ses()}},

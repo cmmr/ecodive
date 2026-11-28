@@ -292,6 +292,7 @@ Bioinformatics} (WABI 2012), LNCS 7534, 30-43.
 \code{\link[=mpd]{mpd()}}, \code{\link[=mntd]{mntd()}}; \code{\link[=faith]{faith()}}.
 
 Other Phylogenetic metrics:
+\code{\link[=beta_mpd]{beta_mpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
 \code{\link[=mpd]{mpd()}},

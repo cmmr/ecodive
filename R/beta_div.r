@@ -55,7 +55,8 @@ V_UNIFRAC <- 5L
 #'        proportions are also accepted by some diversity metrics.
 #' 
 #' @param metric   The name of a beta diversity metric. One of `c('aitchison',
-#'   'alt_gower', 'bhattacharyya', 'binomial_deviance', 'bray',
+#'   'alt_gower', 'beta_mntd', 'beta_mpd', 'bhattacharyya',
+#'   'binomial_deviance', 'bray',
 #'   'bray_balanced', 'bray_gradient', 'canberra', 'cao', 'chao_jaccard',
 #'   'chebyshev', 'chisq_distance', 'chord', 'clark', 'divergence',
 #'   'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger',
@@ -67,7 +68,8 @@ V_UNIFRAC <- 5L
 #'   'soergel_gradient', 'sorensen', 'sorensen_nestedness',
 #'   'sorensen_turnover', 'squared_chisq', 'squared_chord',
 #'   'squared_euclidean', 'topsoe', 'unweighted_unifrac',
-#'   'variance_adjusted_unifrac', 'wave_hedges', 'weighted_unifrac')`. Flexible
+#'   'variance_adjusted_unifrac', 'wave_hedges', 'weighted_beta_mntd',
+#'   'weighted_beta_mpd', 'weighted_unifrac')`. Flexible
 #'   matching is supported (see below). Programmatic access via
 #'   `list_metrics('beta')`.
 #'   
@@ -83,6 +85,10 @@ V_UNIFRAC <- 5L
 #'        identifiers given by `colnames(counts)` must be present in `tree`. Can 
 #'        be omitted if a tree is embedded with the `counts` object or as 
 #'        `attr(counts, 'tree')`.
+#' 
+#' @param taxa_dm   For [beta_mpd()], [beta_mntd()], [weighted_beta_mpd()]
+#'   and [weighted_beta_mntd()] only: dissimilarities among the taxa,
+#'   instead of `tree` (see [beta_mpd()]).
 #' 
 #' @return A distance matrix: a `dist` object with one distance per pair of
 #'   samples (the packed lower triangle), labelled with the sample names, as
@@ -108,6 +114,8 @@ V_UNIFRAC <- 5L
 #' | :-------------------------- | :----------------------------------------------- |
 #' | `aitchison`                 | Aitchison distance                               |
 #' | `alt_gower`                 | Alternative Gower distance                       |
+#' | `beta_mntd`                 | Beta mean nearest taxon distance (betaMNTD)      |
+#' | `beta_mpd`                  | Beta mean pairwise distance (betaMPD)            |
 #' | `bhattacharyya`             | Bhattacharyya distance                           |
 #' | `binomial_deviance`         | Binomial deviance dissimilarity                  |
 #' | `bray`                      | Bray-Curtis dissimilarity                        |
@@ -159,6 +167,8 @@ V_UNIFRAC <- 5L
 #' | `unweighted_unifrac`        | Unweighted UniFrac                               |
 #' | `variance_adjusted_unifrac` | Variance-Adjusted Weighted UniFrac (VAW-UniFrac) |
 #' | `wave_hedges`               | Wave Hedges distance                             |
+#' | `weighted_beta_mntd`        | Abundance-weighted beta MNTD                     |
+#' | `weighted_beta_mpd`         | Abundance-weighted beta MPD                      |
 #' | `weighted_unifrac`          | Weighted UniFrac                                 |
 #' 
 #' 
@@ -218,6 +228,7 @@ beta_div <- function (
     power       = 1.5, 
     alpha       = 0.5, 
     tree        = NULL, 
+    taxa_dm     = NULL, 
     pairs       = NULL, 
     clust       = NULL, 
     cpus        = n_cpus() ) {

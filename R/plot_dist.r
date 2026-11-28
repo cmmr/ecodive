@@ -141,11 +141,16 @@ plot.ecodive_dist <- function (x, groups = NULL, data = NULL, col = NULL, key = 
   #--------------------------------------------------
   # The colour scale.
   #--------------------------------------------------
+  # beta_nti() and raup_crick_bray() are drawn on a diverging scale
+  # centred on 0, with their thresholds marked on the key.
+  asm <- assembly_dist_info(dist_metric_of(x))
   v   <- as.vector(x)
   v   <- v[is.finite(v)]
-  neg <- sim || (length(v) > 0 && any(v < 0))
+  neg <- sim || isTRUE(asm$diverging) || (length(v) > 0 && any(v < 0))
   top <- if (length(v)) max(abs(v)) else 0
   if (sim) top <- max(top, 1)
+  if (!is.null(asm$lim))   top <- max(top, asm$lim)
+  if (!is.null(asm$marks)) top <- max(top, abs(asm$marks))
   if (top == 0) top <- 1
   lim <- if (neg) c(-top, top) else c(0, top)
   pal <- if (!is.null(col)) col
@@ -194,7 +199,7 @@ plot.ecodive_dist <- function (x, groups = NULL, data = NULL, col = NULL, key = 
   }
   graphics::box()
 
-  if (key) dist_plot_key(pal, brk, what$key)
+  if (key) dist_plot_key(pal, brk, what$key, marks = asm$marks)
 
   invisible(x)
 }
@@ -238,7 +243,7 @@ dist_plot_name <- function (x) {
   list(
     title = title,
     unit  = if (features) 'features' else if (identical(m, 'nmit')) 'subjects' else 'samples',
-    key   = if (features) m else 'Distance' )
+    key   = if (features) m else if (!is.null(assembly_dist_info(m))) assembly_dist_info(m)$key else 'Distance' )
 }
 
 
@@ -247,7 +252,7 @@ dist_plot_name <- function (x) {
 # between the `brk`s, labelled with round values. `x` and `y` (user
 # coordinates, each a pair) place it; by default it spans the plot's height
 # just right of it.
-dist_plot_key <- function (pal, brk, title, x = NULL, y = NULL) {
+dist_plot_key <- function (pal, brk, title, x = NULL, y = NULL, marks = NULL) {
 
   usr <- graphics::par('usr')
   w   <- diff(usr[1:2])
@@ -268,6 +273,13 @@ dist_plot_key <- function (pal, brk, title, x = NULL, y = NULL) {
   graphics::segments(x1, ya, x1 + 0.01 * w, ya, xpd = NA)
   graphics::text(x1 + 0.015 * w, ya, format(at, trim = TRUE), adj = c(0, 0.5), cex = 0.7, xpd = NA)
   graphics::text((x0 + x1) / 2, y[[k + 1]], title, pos = 3, cex = 0.75, xpd = NA)
+
+  # Thresholds: lines across the key.
+  marks <- marks[marks >= min(brk) & marks <= max(brk)]
+  if (length(marks)) {
+    ym <- y0 + (marks - brk[[1]]) / diff(range(brk)) * (y[[k + 1]] - y0)
+    graphics::segments(x0, ym, x1, ym, lwd = 2, xpd = NA)
+  }
 
   invisible()
 }
