@@ -4,7 +4,7 @@
   # log_ratio_transforms.py), compositions' as a cross-check, identities with
   # normalize(norm = 'clr') and aitchison(), and argument checks.
 
-  max_cpus <- if (at_home()) 4L else 2L
+  max_cpus <- 4L
 
   ref <- readRDS(file.path('expected', 'log_ratio_transforms.rds'))
 
@@ -271,5 +271,26 @@
   expect_error(ilr(cm, basis = dup, pseudocount = 1), 'duplicated column names')
   nab <- ob; nab[1, 1] <- NA
   expect_error(ilr(cm, basis = nab, pseudocount = 1), 'finite values')
+
+
+
+  # Inputs: not numeric; a feature as a factor; no or an NA feature; a basis
+  # as a data frame.
+  lx <- matrix(stats::rpois(60, 10) + 1, 10, dimnames = list(paste0('s', 1:10), paste0('F', 1:6)))
+  expect_error(alr(matrix(letters[1:6], 2), denominator = 1), '`counts` must be numeric')
+  expect_identical(alr(lx, denominator = factor('F2')), alr(lx, denominator = 'F2'))
+  expect_error(alr(lx, denominator = character(0)), '`denominator` must be one feature')
+  expect_error(alr(lx, denominator = NA), '`denominator` must be one feature')
+  hb <- ilr_basis(NULL, 6, colnames(lx))$basis
+  expect_identical(ilr(lx, basis = as.data.frame(hb)), ilr(lx, basis = hb))
+
+  # A dense result from a huge sparse table is warned about first.
+  # (Stopped at the warning: the matrix isn't made.)
+  if (requireNamespace('slam', quietly = TRUE)) {
+    big <- slam::simple_triplet_matrix(1:2, 1:2, c(1, 2), nrow = 20000L, ncol = 10000L)
+    expect_identical(
+      tryCatch(alr(big, denominator = 1, pseudocount = 1), warning = conditionMessage),
+      'The result is a dense 20000 x 9999 matrix (1.6 GB).' )
+  }
 
 #})

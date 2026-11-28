@@ -550,4 +550,19 @@
   expect_identical(ecodive:::da_method_name('da_lm'), 'Linear Model')
   expect_identical(ecodive:::da_method_name('zzz'), 'zzz')
 
+
+  # Inputs of the two-sample tests: no groups; logical counts; not numeric.
+  set.seed(1)
+  dx <- matrix(stats::rpois(60, 10) + 1, 10, dimnames = list(paste0('s', 1:10), paste0('F', 1:6)))
+  expect_error(da_wilcoxon(dx), '`groups` is required')
+  expect_identical(
+    da_wilcoxon(dx > 10, rep(1:2, 5), norm = 'percent', cpus = 1),
+    da_wilcoxon((dx > 10) * 1, rep(1:2, 5), norm = 'percent', cpus = 1) )
+  expect_error(da_wilcoxon(matrix(letters[1:6], 2), 1:2), '`counts` must be numeric')
+
+  # A group method's formula.
+  expect_error(da_formula_groups(1, 'da_x'), '`formula` must be a formula')
+  expect_error(da_formula_groups(y ~ g, 'da_x'), 'compares one grouping.*\\(2 terms\\)')
+  expect_error(match_da_test(1), '`method` must be a character vector')
+
 #})

@@ -35,6 +35,15 @@
   expect_identical(
     vapply(list(1, 1L, 'a', factor('a'), ordered('a'), TRUE, list(), matrix(1)), print_type, ''),
     c('dbl', 'int', 'chr', 'fct', 'ord', 'lgl', 'list', 'mat') )
+  expect_identical(
+    vapply(list(Sys.Date(), 1i, as.raw(1), data.frame(a = 1)), print_type, ''),
+    c('date', 'cpl', 'raw', 'mat') )
+  # A matrix column: its type and width, in every row.
+  expect_identical(print_cells(matrix(1:6, 2), 3), list(s = c('<mat [3]>', '<mat [3]>'), right = FALSE))
+
+  # The symbols with and without UTF-8.
+  expect_identical(print_sym(TRUE), list(times = '\u00d7', more = '\u2026'))
+  expect_identical(print_sym(FALSE), list(times = 'x', more = '...'))
 
 
   # Data frames: a header, the column types, 10 of 30 rows, and a footer.
@@ -88,6 +97,29 @@
   expect_true(startsWith(out[[1]], '# A data.frame: 2 '))
   expect_false(any(out == '#'))
   expect_identical(print_df_label(structure(list(), partial = TRUE, class = c('ecodive_bioenv', 'data.frame'))), 'BIO-ENV (partial)')
+  lbl <- function (cls, ...) print_df_label(structure(list(), ..., class = c(cls, 'data.frame')))
+  expect_identical(lbl('ecodive_ancom'), 'ANCOM')
+  expect_identical(lbl('ecodive_da_wilcoxon', method = 'da_wilcoxon'), 'Wilcoxon Rank-Sum Test')
+  expect_identical(lbl('ecodive_linda', method = 'other'), 'other')
+  expect_null(lbl('ecodive_maaslin3'))
+  expect_identical(lbl('ecodive_lefse'), 'LEfSe')
+  expect_identical(lbl('ecodive_lefse', groups = c('a', 'b')), 'LEfSe: a vs b')
+  expect_identical(lbl('ecodive_da_sensitivity', method = 'linda'), 'Sensitivity of LinDA')
+  expect_null(lbl('ecodive_da_sensitivity'))
+  expect_null(lbl('ecodive_cross_assoc'))
+  expect_identical(lbl('ecodive_network_diff'), 'Differential Associations')
+  expect_identical(lbl('ecodive_indicator_species'), 'Indicator species')
+  expect_identical(lbl('ecodive_rarefaction_curve'), 'Rarefaction curves')
+  expect_identical(lbl('ecodive_neutral_model'), 'Neutral Community Model')
+  expect_identical(lbl('ecodive_mpd_ses'), 'Net Relatedness Index (NRI)')
+  expect_identical(lbl('ecodive_mntd_ses'), 'Nearest Taxon Index (NTI)')
+  expect_identical(lbl('ecodive_first_differences'), 'First Differences')
+  expect_identical(lbl('ecodive_first_distances'), 'First Distances')
+  expect_identical(lbl('ecodive_mantel_correlogram'), 'Mantel correlogram')
+  expect_identical(lbl('ecodive_bioenv'), 'BIO-ENV')
+  expect_identical(lbl('ecodive_decontam'), 'decontam')
+  expect_identical(lbl('ecodive_decontam_not', test = 'prevalence'), 'decontam_not (prevalence)')
+  expect_null(lbl('ecodive_other'))
   meta <- data.frame(Species = iris$Species)
   fit  <- envfit(pcoa(bray(iris[, 1:4], cpus = cpus), cpus = cpus), meta, permutations = 9, cpus = cpus)
   out  <- capture.output(print(fit))

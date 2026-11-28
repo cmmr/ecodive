@@ -77,8 +77,8 @@ print_width <- function (width) {
 
 
 # The multiplication sign and ellipsis, where the console can show them.
-print_sym <- function () {
-  if (isTRUE(l10n_info()[['UTF-8']])) list(times = '\u00d7', more = '\u2026')
+print_sym <- function (utf8 = isTRUE(l10n_info()[['UTF-8']])) {
+  if (utf8) list(times = '\u00d7', more = '\u2026')
   else list(times = 'x', more = '...')
 }
 

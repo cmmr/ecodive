@@ -349,6 +349,43 @@
   expect_silent(plot(r4))
   expect_error(plot(r4, 'traces'), 'gives none')
   expect_identical(da_sens_plot_title(r4), 'Sensitivity of Analysis of Composition of Microbiomes')
+
+  # Results that lost their attributes: no runs; no covariate or effect
+  # name (the first covariate is plotted).
+  r0 <- res
+  attr(r0, 'runs') <- NULL
+  expect_error(plot(r0), 'lost its `runs` or `summary` attribute')
+  r5 <- r2
+  attr(r5, 'covariate')   <- NULL
+  attr(r5, 'effect_name') <- NULL
+  expect_silent(plot(r5))
+  # No feature rejected in any run: the traces of the largest effects.
+  r6 <- da_sensitivity(x, 'da_ttest', 'grp', meta, pseudocount = 1, pseudocounts = 2, alpha = 1e-9, cpus = 1)
+  expect_false(any(r6$reject))
+  expect_silent(plot(r6, 'traces'))
   grDevices::dev.off()
+
+  # Warnings of the other runs are collected and given once, after the
+  # base run's own.
+  g1 <- c(rep('a', 15), 'b')
+  w  <- character(0)
+  withCallingHandlers(
+    da_sensitivity(x, 'da_ttest', g1, pseudocount = 1, pseudocounts = 2, cpus = 1),
+    warning = function (cnd) { w <<- c(w, conditionMessage(cnd)); invokeRestart('muffleWarning') })
+  expect_identical(length(w), 1L)
+  expect_true(grepl('has a single sample', w))
+
+  # A model's covariate of interest: of the term `groups` names, else the
+  # first that isn't the intercept, also when the design lost its terms.
+  f <- da_lm(x, ~ grp + age, meta, 'grp', pseudocount = 1, cpus = 1)
+  expect_identical(da_term_covariate(f), 'grpb')
+  attr(f, 'groups') <- 'age'
+  expect_identical(da_term_covariate(f), 'age')
+  des <- attr(f, 'design')
+  attr(des, 'term.labels') <- NULL
+  attr(f, 'design') <- des
+  expect_identical(da_term_covariate(f), 'age')
+  attr(f, 'groups') <- NULL
+  expect_identical(da_term_covariate(f), 'grpb')
 
 #})

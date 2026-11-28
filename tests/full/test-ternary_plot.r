@@ -324,5 +324,37 @@
   expect_error(tp(x0, parts = 1:3), 'nothing to draw')
   ge <- factor(grp, levels = c('A', 'B', 'C'))
   expect_error(tp(x[grp != 'C', ], groups = ge[grp != 'C']), "Group has no samples with counts above 0: 'C'")
+  expect_error(tp(matrix(letters[1:9], 3), parts = 1:3), '`counts` must be numeric')
+  xna <- x
+  xna[1, 1] <- NA
+  expect_error(tp(xna, parts = 1:3), 'must not contain NA')
+  expect_error(tp(x, groups = grp, col = list('red')), '`col` must be a vector of colours')
+
+  # Logical counts are presence/absence.
+  xl <- x > 3
+  expect_identical(tp(xl, parts = 1:3), tp(xl * 1, parts = 1:3))
+
+  # A factor selects features by name.
+  expect_identical(
+    tp(x, parts = list(factor('F1'), factor('F2'), NA)),
+    tp(x, parts = list('F1', 'F2', NA)) )
+
+  # One colour and symbol per sample, without groups: those of the samples
+  # left out are dropped with them.
+  xz <- x
+  xz[1, 1:3] <- 0L
+  res <- suppressWarnings(tp(xz, parts = 1:3, col = rep(c('red', 'blue'), n / 2), pch = rep(1:2, n / 2)))
+  expect_equal(nrow(res), n - 1)
+
+  # Features mode: one colour for all; one symbol per feature.
+  expect_equal(nrow(tp(x, groups = grp, col = 'red', pch = seq_len(p))), p)
+
+  # Long subtitles wrap at the semicolons.
+  grDevices::pdf(NULL, width = 3, height = 3)
+  plot.new()
+  expect_null(tp_subtitle(c('first part', strrep('long piece ', 3), strrep('another piece ', 3))))
+  # Grid labels that would overlap the vertices' long names are left out.
+  expect_null(tp_grid(NULL, rep(strrep('W', 20), 3)))
+  grDevices::dev.off()
 
 #})

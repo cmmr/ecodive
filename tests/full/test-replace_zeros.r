@@ -311,4 +311,21 @@
   expect_warning(chk(sp[c('b', 'c', 'd'), ], mostly_zero = TRUE), "^1 feature \\('f3'\\) is at least 80% zeros")
   expect_silent(chk(sp))
 
+
+  # A dense result from a huge sparse table is warned about. (Stopped at
+  # that warning, after muffling the one about mostly-zero features: the
+  # matrix isn't made.)
+  if (requireNamespace('slam', quietly = TRUE)) {
+    big <- slam::simple_triplet_matrix(
+      1:20000, rep(1:10000, 2), rep(c(1, 2), 10000), nrow = 20000L, ncol = 10000L )
+    msg <- tryCatch(
+      withCallingHandlers(
+        replace_zeros(big, method = 'mult'),
+        warning = function (w) {
+          if (grepl('dense', conditionMessage(w))) stop(conditionMessage(w), call. = FALSE)
+          invokeRestart('muffleWarning') }),
+      error = conditionMessage )
+    expect_identical(msg, 'The result is a dense 20000 x 10000 matrix (1.6 GB).')
+  }
+
 #})
