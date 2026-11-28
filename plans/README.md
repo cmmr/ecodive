@@ -382,7 +382,7 @@ can't be mistaken for one another:
 | Batch correction (`batch_correct`) | ✓ `batch_mmuphin`, ✓ `batch_combat`, `batch_combat_seq`, `batch_conqur` |
 | Longitudinal | ✓ `first_differences`, ✓ `first_distances`, ✓ `volatility`, ✓ `nmit`, ✓ `feature_volatility` |
 | Prediction | ✓ `random_forest` |
-| Summaries and figures | `core_features`, `shared_features`, ✓ `abundance_heatmap` (and ellipses, hulls and spiders on `plot()` of ordinations) |
+| Summaries and figures | ✓ `core_features` (and `core_abundance`), `shared_features`, ✓ `abundance_heatmap` (and ellipses, hulls and spiders on `plot()` of ordinations) |
 | Nestedness and niche breadth | `nodf`, `weighted_nodf`, `nodf_test`, `niche_breadth`, `niche_breadth_test`, `niche_breadth_community` |
 | Power analysis | `permanova_power`, `alpha_power`, `dirmult_power` |
 | Trees | ✓ `read_tree`, `root_midpoint` |

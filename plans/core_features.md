@@ -450,3 +450,32 @@ Made while implementing:
     `ah_rank_stat()` and `test-abundance_heatmap.r`'s `kp()` pass
     `numeric(0)` for `probs`, and an empty group's order statistics are
     `NaN`, as item 43's tests expect.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** 612b8cc (`core_features()`, `core_abundance()`, the kernel,
+  plots, tests, fixtures, docs) and dc64104 (merge with item 43's
+  `abundance_heatmap()`: one kernel kept, see decision 15).
+- **Tests:** CRAN suite 602 results, full suite 42,038, all OK on the
+  merged tree (baseline before this item: 596 and 41,090). Coverage of
+  `R/core_features.r` and `src/feature_prevalence.c` is 100%.
+  `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  as before).
+- **References:** q2-feature-table 2026.10.1: all core sets at its 11
+  fractions for 60 and 30 samples equal (apart from the documented 0.85 ×
+  60 case, asserted), seven-number summaries to 2.1e-16 relative.
+  microbiome 1.24.0: the prevalence grid exactly (3 subsets × 20
+  detections × 40 features), core members in all 84 (detection,
+  prevalence, include.lowest) cases, core abundance to 3.6e-16 relative,
+  `plot_core()`'s row order to its sums.
+- **Kernel interface** (for `shared_features()`, item 67):
+  `.Call(C_feature_prevalence, counts, margin, norm, group, n_groups,
+  detections, probs, cpus)` → `list(n_present` G × D × T, `sum`, `median`,
+  `max` G × D, `quantiles` G × D × Q, `n_samples` G`)`; see decision 5.
+  `shared_features()` needs one call with T = 1 and `probs = numeric(0)`;
+  `core_needed()` in `R/core_features.r` gives the inclusive prevalence
+  rule.
+- **Open:** none known. `shared_features()` should reuse `core_input()`'s
+  checks (or factor them out) so the two functions take `detection`,
+  `prevalence` and `norm` the same way.
