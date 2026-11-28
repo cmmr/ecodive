@@ -531,3 +531,49 @@ My own calls:
   modes).
 - Not offered: `exclude.conspecifics`, iCAMP's `correct.special`,
   `dirichlet`, `taxo.metric`, `transform.method`.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `b5e0b19c` (the implementation), merged with items 65
+  (SPIEC-EASI), 48 (`alpha_test()`) and 70 (`diffusion_map()`) in
+  `0fb15402` (one conflict, the README "What's Included" table: kept both
+  sides), then this bookkeeping commit.
+- **Exports:** `beta_mpd()`, `weighted_beta_mpd()`, `beta_mntd()`,
+  `weighted_beta_mntd()` (beta METRICS rows, aliases `bmpd`, `wbmpd`,
+  `bmntd`, `wbmntd`; `beta_div()` gains `taxa_dm`), `beta_nti()`,
+  `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` with
+  `print()` and `plot()` (bars or `type = "scatter"`); `plot()` of
+  `beta_nti()` / `raup_crick_bray()` uses a diverging key with the
+  thresholds marked. Files: `R/assembly_processes.r`, `src/assembly.c`,
+  `tests/tinytests/test-assembly_processes.r` (204 results),
+  `data-raw/expected/assembly_processes.r` and its 62 KB `.rds`.
+- **Tests:** 39,597 at home and 566 in CRAN mode before the merge
+  (baseline 39,354 / 547); 41,686 / 596 on the merged tree, all OK.
+  `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  pre-existing).
+- **References:** observed βMNTD / βMPD vs picante 1.8.4's `comdistnt()` /
+  `comdist()`, both weightings, tree and `taxa_dm` routes: ≤ 9e-16 on the
+  fixture (≤ 7.6e-14 on a 100 × 2,000 benchmark table); iCAMP's `bmntd()`
+  agrees. Given picante-style shuffles, βNTI null means, sds and indices
+  equal picante's `comdistnt()` on the shuffled matrices to ≤ 1e-12
+  (tests use 1e-12); iCAMP's `bNTIn.p()` and `RC.pc()` indices equal the
+  documented formulas on their own null values exactly. Given vegan's
+  null tables (rebuilt from `oecosimu()`), `raup_crick_null()` equals
+  `raupcrick()` exactly. Statistically: βNTI null mean and sd (9,999
+  draws) within 4.5 SE of iCAMP's (2,000), RC_bray within 4.5 SE of
+  iCAMP's, the incidence RC within 4.5 SE of vegan's (1,999); RC_bray on a
+  3-taxon table within 4 SE of its exactly enumerated value. `qpen()`'s
+  classes reproduced on a crafted case with values at the thresholds.
+- **Speed** (100 samples × 2,000 taxa, ~810 per sample, 999 draws, 4-core
+  container): `beta_nti()` 7.4 s on 1 thread, 2.1 s on 4 (iCAMP
+  `bNTIn.p()` ≈ 32 min with 1 worker, 14 min with 4, extrapolated from 20
+  draws); `raup_crick_bray()` 6.9 s / 2.4 s (iCAMP `RC.pc()` ≈ 3.4 min with
+  1 or 4 workers; fresh-per-pair draws had taken 326 s / 86 s);
+  `raup_crick_null()` 3.3 s / 1.4 s (vegan `raupcrick()` 54 s);
+  `weighted_beta_mntd()` 0.014 s and `weighted_beta_mpd()` 0.30 s (picante
+  121 s and 136 s, plus a 0.3 s cophenetic matrix).
+- **Open:** NST was installed but not needed (iCAMP's outputs settled
+  every point); Stegen's scripts were not run (the user's choice). The
+  iCAMP phase (binning, βNRI per bin) remains a separate item; the C code
+  already supports βMPD null draws and pair subsets.
