@@ -333,6 +333,29 @@
   expect_true(inherits(z, 'ecodive_da_sensitivity') && nrow(z) == 48L && identical(sort(unique(z$run)), 0:3))
   expect_true(is.data.frame(attr(z, 'summary')) && nrow(attr(z, 'summary')) == 12L && is.logical(attr(z, 'summary')$passed))
 
+  # Alpha diversity tests.
+  adiv <- cbind(shannon = alpha_div(counts, 'shannon', cpus = cpus), simpson = alpha_div(counts, 'simpson', cpus = cpus))
+  ameta <- data.frame(
+    row.names = rownames(counts), grp = meta$grp, x = meta$x,
+    a3 = rep(c('u', 'v', 'w', 'u'), 5), subj = rep(sprintf('s%d', 1:5), 4) )
+  z <- alpha_test(adiv, 'alpha_kruskal', 'a3', ameta, pairwise = TRUE, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_kruskal') && nrow(z) == 2L && nrow(attr(z, 'pairwise')) == 6L)
+  expect_true(all(z$p_value >= 0 & z$p_value <= 1) && all(attr(z, 'pairwise')$p_adjusted <= 1))
+  expect_true(is.data.frame(list_alpha_tests()) && 'alpha_cor' %in% list_alpha_tests('id'))
+  expect_identical(match_alpha_test('Kruskal-Wallis')$id, 'alpha_kruskal')
+  z <- alpha_wilcoxon(adiv, 'grp', meta, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_wilcoxon') && nrow(z) == 2L && all(z$ci_lower <= z$location_shift & z$location_shift <= z$ci_upper))
+  z <- alpha_ttest(adiv, 'a3', ameta, pairwise = TRUE, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_ttest') && nrow(z) == 6L && all(is.finite(z$t)) && all(z$p_adjusted >= z$p_value))
+  z <- alpha_kruskal(adiv, 'a3', ameta, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_kruskal') && all(z$h >= 0) && all(z$dof == 2))
+  z <- alpha_lm(adiv, ~ grp + x, meta, by = 'onedf', cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_lm') && nrow(z) == 6L && all(is.finite(z$se)))
+  z <- suppressWarnings(alpha_lm(adiv, ~ a3 + x + (1 | subj), ameta, groups = 'a3', pairwise = TRUE, cpus = cpus))
+  expect_true(inherits(z, 'ecodive_alpha_lm') && nrow(z) == 4L && all(z$den_df > 0) && nrow(attr(z, 'pairwise')) == 6L)
+  z <- alpha_cor(adiv, 'x', meta, method = 'pearson', cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_cor') && all(abs(z$estimate) <= 1) && all(z$ci_lower <= z$estimate))
+
   # Zero replacement.
   cz <- counts; cz[cz < 4] <- 0L
   for (m in list_zero_replacements('id')) {
@@ -568,6 +591,11 @@
   expect_true(drawn(fastancom(counts, ~ grp + x, meta, groups = 'grp', cpus = cpus)))
   expect_true(drawn(fastancom(counts, 'grp', meta, cpus = cpus), type = 'volcano'))
   expect_true(drawn(maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)))
+  expect_true(drawn(alpha_kruskal(adiv, 'a3', ameta, pairwise = TRUE, cpus = cpus)))
+  expect_true(drawn(alpha_wilcoxon(adiv, 'grp', meta, cpus = cpus), type = 'forest'))
+  expect_true(drawn(alpha_ttest(adiv, 'grp', meta, cpus = cpus)))
+  expect_true(drawn(alpha_lm(adiv, ~ grp + x, meta, groups = 'grp', pairwise = TRUE, cpus = cpus)))
+  expect_true(drawn(alpha_cor(adiv, 'x', meta, cpus = cpus)))
   for (nm in names(tests)) {
     expect_true(drawn(tests[[nm]]), info = nm)
     expect_true(drawn(tests[[nm]], type = 'null'), info = nm)
