@@ -137,6 +137,34 @@
 - **Steven W. Kembel**. Contributor, copyright holder.  
   phylocom's independent and trial swaps (mpd_ses(), mntd_ses())
 
+- **Ralf Banisch**. Contributor, copyright holder.  
+  the Gaussian kernel, bandwidth choice and density normalization of
+  diffusion_map(), from 'pydiffmap'
+
+- **Erik Henning Thiede**. Contributor, copyright holder.  
+  the Gaussian kernel, bandwidth choice and density normalization of
+  diffusion_map(), from 'pydiffmap'
+
+- **Zofia Trstanova**. Contributor, copyright holder.  
+  the Gaussian kernel, bandwidth choice and density normalization of
+  diffusion_map(), from 'pydiffmap'
+
+- **F. Alexander Wolf**. Contributor, copyright holder.  
+  the adaptive kernel and transition matrix of diffusion_map(), from
+  'scanpy'
+
+- **P. Angerer**. Contributor, copyright holder.  
+  the adaptive kernel and transition matrix of diffusion_map(), from
+  'scanpy'
+
+- **Theis Lab**. Contributor, copyright holder.  
+  the adaptive kernel and transition matrix of diffusion_map(), from
+  'scanpy'
+
+- **scverse**. Contributor, copyright holder.  
+  the adaptive kernel and transition matrix of diffusion_map(), from
+  'scanpy'
+
 - **Alkek Center for Metagenomics and Microbiome Research**. Copyright
   holder, funder.
 

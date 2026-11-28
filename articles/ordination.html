@@ -188,83 +188,90 @@ little.</td>
 t-SNE.</td>
 </tr>
 <tr class="odd">
+<td align="left"><code><a href="../reference/diffusion_map.html">diffusion_map()</a></code></td>
+<td align="left">Diffusion Map</td>
+<td align="left"><code>dm</code></td>
+<td align="left">Gradients and trajectories, by a random walk among near
+neighbours.</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="../reference/dbrda.html">dbrda()</a></code></td>
 <td align="left">Distance-based Redundancy Analysis (db-RDA)</td>
 <td align="left"><code>dm</code></td>
 <td align="left">Axes that sample metadata explain (a constrained
 ordination).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/capscale.html">capscale()</a></code></td>
 <td align="left">Constrained Analysis of Principal Coordinates</td>
 <td align="left"><code>dm</code></td>
 <td align="left">The same, as <code>vegan::capscale()</code> computes
 it.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/capda.html">capda()</a></code></td>
 <td align="left">Discriminant CAP (Anderson &amp; Willis)</td>
 <td align="left"><code>dm</code></td>
 <td align="left">Axes that best separate known groups, from any
 distances (supervised).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/rda.html">rda()</a></code></td>
 <td align="left">Redundancy Analysis (RDA)</td>
 <td align="left">counts</td>
 <td align="left">Axes of (transformed) counts that sample metadata
 explain.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/cca.html">cca()</a></code></td>
 <td align="left">Canonical Correspondence Analysis (CCA)</td>
 <td align="left">counts</td>
 <td align="left">The same in the chi-square metric, for species with
 unimodal responses.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/pca.html">pca()</a></code></td>
 <td align="left">Principal Component Analysis (PCA)</td>
 <td align="left">counts</td>
 <td align="left">Euclidean geometry of (transformed) counts, with
 feature loadings.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/ca.html">ca()</a></code></td>
 <td align="left">Correspondence Analysis (CA)</td>
 <td align="left">counts</td>
 <td align="left">The chi-square geometry of species profiles, for
 unimodal responses.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/rpca.html">rpca()</a></code></td>
 <td align="left">Robust Aitchison PCA</td>
 <td align="left">counts</td>
 <td align="left">Sparse compositional data, such as microbiome
 counts.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/dpcoa.html">dpcoa()</a></code></td>
 <td align="left">Double Principal Coordinate Analysis (DPCoA)</td>
 <td align="left">counts</td>
 <td align="left">Samples and taxa together, in a space shaped by the
 phylogeny.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/lda.html">lda()</a></code></td>
 <td align="left">Linear Discriminant Analysis (LDA)</td>
 <td align="left">counts</td>
 <td align="left">Axes that best separate known groups, from a few
 features (supervised).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="../reference/plsda.html">plsda()</a></code></td>
 <td align="left">Partial Least Squares Discriminant Analysis</td>
 <td align="left">counts</td>
 <td align="left">Axes that best separate known groups (a supervised
 ordination).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="../reference/oplsda.html">oplsda()</a></code></td>
 <td align="left">Orthogonal PLS Discriminant Analysis (OPLS-DA)</td>
 <td align="left">counts</td>
@@ -362,16 +369,17 @@ run them all.</p>
 names shown by <code>list_dist_ords('id')</code>.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dist_ords.html">list_dist_ords</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                                                       name       id</span></span>
-<span><span class="co">#&gt; 1 Discriminant Canonical Analysis of Principal Coordinates    capda</span></span>
-<span><span class="co">#&gt; 2            Constrained Analysis of Principal Coordinates capscale</span></span>
-<span><span class="co">#&gt; 3                       Distance-based Redundancy Analysis    dbrda</span></span>
-<span><span class="co">#&gt; 4                                Isometric Feature Mapping   isomap</span></span>
-<span><span class="co">#&gt; 5                          Metric Multidimensional Scaling      mds</span></span>
-<span><span class="co">#&gt; 6                      Non-metric Multidimensional Scaling     nmds</span></span>
-<span><span class="co">#&gt; 7                           Principal Coordinates Analysis     pcoa</span></span>
-<span><span class="co">#&gt; 8              t-distributed Stochastic Neighbor Embedding     tsne</span></span>
-<span><span class="co">#&gt; 9            Uniform Manifold Approximation and Projection     umap</span></span></code></pre></div>
+<span><span class="co">#&gt;                                                        name            id</span></span>
+<span><span class="co">#&gt; 1  Discriminant Canonical Analysis of Principal Coordinates         capda</span></span>
+<span><span class="co">#&gt; 2             Constrained Analysis of Principal Coordinates      capscale</span></span>
+<span><span class="co">#&gt; 3                        Distance-based Redundancy Analysis         dbrda</span></span>
+<span><span class="co">#&gt; 4                                             Diffusion Map diffusion_map</span></span>
+<span><span class="co">#&gt; 5                                 Isometric Feature Mapping        isomap</span></span>
+<span><span class="co">#&gt; 6                           Metric Multidimensional Scaling           mds</span></span>
+<span><span class="co">#&gt; 7                       Non-metric Multidimensional Scaling          nmds</span></span>
+<span><span class="co">#&gt; 8                            Principal Coordinates Analysis          pcoa</span></span>
+<span><span class="co">#&gt; 9               t-distributed Stochastic Neighbor Embedding          tsne</span></span>
+<span><span class="co">#&gt; 10            Uniform Manifold Approximation and Projection          umap</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="non-euclidean-distances">Non-Euclidean distances<a class="anchor" aria-label="anchor" href="#non-euclidean-distances"></a>

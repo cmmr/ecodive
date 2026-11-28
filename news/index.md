@@ -274,8 +274,9 @@
   [`pca()`](https://cmmr.github.io/ecodive/reference/pca.md),
   [`rpca()`](https://cmmr.github.io/ecodive/reference/rpca.md),
   [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md),
-  [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md)
-  and [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md);
+  [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md),
+  [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md) and
+  [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md);
   2 for [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
   [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
   [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md) and
@@ -365,6 +366,24 @@
   `n_axes` is the number of axes). The neighbor and shortest-path
   searches run in parallel without an n-by-n matrix, and results are
   identical for any number of `cpus`.
+
+- New
+  [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md)
+  runs a diffusion map (Coifman & Lafon 2006): a random walk among each
+  sample’s `n_neighbors` nearest neighbours, whose transition matrix’s
+  leading eigenvectors, scaled by their eigenvalues to the power `t`,
+  place samples so that Euclidean distances on the map are diffusion
+  distances. It suits gradients and trajectories. Three kernels:
+  pydiffmap’s fixed-bandwidth Gaussian (the default, with Berry, Harlim
+  & Giannakis’s automatic `epsilon = "bgh"`), and scanpy’s adaptive
+  Gaussian (Haghverdi et al. 2016) and UMAP fuzzy graph; `alpha` sets
+  Coifman & Lafon’s density normalization. It matches pydiffmap 0.2.0.1
+  and scanpy 1.13.0 (eigenvalues to about 1e-15, components to about
+  1e-10, up to sign) given the same neighbours. A disconnected neighbour
+  graph gives a warning and well-defined components that separate its
+  pieces. Parallel C from the packed distances, with a sparse kernel and
+  block Lanczos, the same for any `cpus`;
+  `dist_ord(dm, "diffusion_map")` (or `"diffmap"`) runs it.
 
 - New [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md) runs
   t-distributed stochastic neighbor embedding (t-SNE) on a `dist`

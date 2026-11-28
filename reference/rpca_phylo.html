@@ -288,14 +288,15 @@ sample is dropped:</p>
 
 
 <p>Every ordination function (<code><a href="pcoa.html">pcoa()</a></code>, <code><a href="pca.html">pca()</a></code>, <code><a href="rpca.html">rpca()</a></code>, <code><a href="dbrda.html">dbrda()</a></code>, <code><a href="capda.html">capda()</a></code>,
-<code><a href="capscale.html">capscale()</a></code>, <code><a href="mds.html">mds()</a></code>, <code><a href="nmds.html">nmds()</a></code>, <code><a href="isomap.html">isomap()</a></code>, <code><a href="tsne.html">tsne()</a></code>, <code><a href="umap.html">umap()</a></code>, and so
+<code><a href="capscale.html">capscale()</a></code>, <code><a href="mds.html">mds()</a></code>, <code><a href="nmds.html">nmds()</a></code>, <code><a href="isomap.html">isomap()</a></code>, <code><a href="tsne.html">tsne()</a></code>, <code><a href="umap.html">umap()</a></code>,
+<code><a href="diffusion_map.html">diffusion_map()</a></code>, and so
 <code><a href="dist_ord.html">dist_ord()</a></code>) returns the same kind of
 object: a numeric matrix with one row per sample and one column per
 axis, so that it can go straight into a data frame. Rows are
 named after the samples, when the input has names. Columns are named
 after the method: <code>"PCoA1"</code>, <code>"PC1"</code>, <code>"RPCA1"</code>, <code>"dbRDA1"</code> or <code>"CAP1"</code>
 (then <code>"MDS1"</code> for unconstrained axes), <code>"MDS1"</code>, <code>"NMDS1"</code>,
-<code>"Isomap1"</code>, <code>"TSNE1"</code>, <code>"UMAP1"</code>, and so on.</p>
+<code>"Isomap1"</code>, <code>"TSNE1"</code>, <code>"UMAP1"</code>, <code>"DC1"</code>, and so on.</p>
 <p>Its attributes always begin with these three, in this order, each with
 one value per column:</p><ul><li><p><code>method</code>: The method's ID, e.g. <code>"pcoa"</code> or <code>"nmds"</code>.</p></li>
 <li><p><code>eig</code>: Each axis's eigenvalue, on the method's own scale: <code><a href="pcoa.html">pcoa()</a></code>
@@ -303,7 +304,8 @@ and <code><a href="isomap.html">isomap()</a></code> give the eigenvalues of Gowe
 of squares); <code><a href="pca.html">pca()</a></code> and <code><a href="rpca.html">rpca()</a></code> give variances, which are <code><a href="pcoa.html">pcoa()</a></code>'s
 divided by \(n - 1\) for \(n\) samples; and <code><a href="dbrda.html">dbrda()</a></code> and
 <code><a href="capscale.html">capscale()</a></code> follow <code>vegan</code>, which also divides by \(n - 1\) when any
-distance is 4 or more. <code>NA</code> for <code><a href="mds.html">mds()</a></code>, <code><a href="nmds.html">nmds()</a></code>, <code><a href="tsne.html">tsne()</a></code>, and
+distance is 4 or more. <code><a href="diffusion_map.html">diffusion_map()</a></code> gives the eigenvalues of
+its transition matrix. <code>NA</code> for <code><a href="mds.html">mds()</a></code>, <code><a href="nmds.html">nmds()</a></code>, <code><a href="tsne.html">tsne()</a></code>, and
 <code><a href="umap.html">umap()</a></code>, which have no eigenvalues.</p></li>
 <li><p><code>prop</code>: The proportion of the total variance (or inertia) that each
 axis explains. Unlike <code>eig</code>, it is comparable between methods, so use

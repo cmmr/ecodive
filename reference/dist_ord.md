@@ -30,8 +30,9 @@ dist_ord(dm, method, ...)
 - method:
 
   The name of an ordination method: `"capda"`, `"capscale"`, `"dbrda"`,
-  `"isomap"`, `"mds"`, `"nmds"`, `"pcoa"`, `"tsne"`, or `"umap"`.
-  Flexible matching is supported (see below). Programmatic access via
+  `"diffusion_map"`, `"isomap"`, `"mds"`, `"nmds"`, `"pcoa"`, `"tsne"`,
+  or `"umap"`. Flexible matching is supported (see below). Programmatic
+  access via
   [`list_dist_ords()`](https://cmmr.github.io/ecodive/reference/dist_ords.md).
 
 - ...:
@@ -45,6 +46,7 @@ dist_ord(dm, method, ...)
   `dist_ord(dm, 'dbrda', 'treatment', meta)`),
   [`capda()`](https://cmmr.github.io/ecodive/reference/capda.md) (which
   needs `groups`, and `data` if `groups` names a column of it),
+  [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md),
   [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
   [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
   [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
@@ -52,8 +54,8 @@ dist_ord(dm, method, ...)
   [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md), and
   [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md). `seed`
   is ignored by the methods that have no random parts (`capscale`,
-  `dbrda`, `isomap` and `pcoa`), so the same arguments can be given to
-  every method.
+  `dbrda`, `diffusion_map`, `isomap` and `pcoa`), so the same arguments
+  can be given to every method.
 
 ## Value
 
@@ -70,6 +72,7 @@ The method's result, as described in "Ordination result" below.
 | `capda` | Discriminant Canonical Analysis of Principal Coordinates (CAP), supervised |
 | `capscale` | Constrained Analysis of Principal Coordinates |
 | `dbrda` | Distance-based Redundancy Analysis (db-RDA) |
+| `diffusion_map` | Diffusion Map |
 | `isomap` | Isometric Feature Mapping (Isomap) |
 | `mds` | Metric Multidimensional Scaling (MDS) |
 | `nmds` | Non-metric Multidimensional Scaling (NMDS) |
@@ -94,12 +97,12 @@ and ecodive's other tests are run by
 [`dist_test()`](https://cmmr.github.io/ecodive/reference/dist_test.md).
 
 Default numbers of axes differ: `n_axes = 3` for the methods whose axes
-have eigenvalues (`capscale`, `dbrda`, `isomap`, `pcoa`, and
-[`pca()`](https://cmmr.github.io/ecodive/reference/pca.md) and
-[`rpca()`](https://cmmr.github.io/ecodive/reference/rpca.md); `capda`
-returns up to 3, and at most one fewer than the number of groups), and
-`n_axes = 2` for those that fit a layout in a fixed number of dimensions
-(`mds`, `nmds`, `tsne`, and `umap`).
+have eigenvalues (`capscale`, `dbrda`, `diffusion_map`, `isomap`,
+`pcoa`, and [`pca()`](https://cmmr.github.io/ecodive/reference/pca.md)
+and [`rpca()`](https://cmmr.github.io/ecodive/reference/rpca.md);
+`capda` returns up to 3, and at most one fewer than the number of
+groups), and `n_axes = 2` for those that fit a layout in a fixed number
+of dimensions (`mds`, `nmds`, `tsne`, and `umap`).
 
 **Flexible name matching**
 
@@ -109,9 +112,10 @@ other names also work: `'PCO'`, `'cmdscale'`, or `'classical MDS'` for
 `pcoa`; `'MDS'` or `'metric MDS'` for `mds`; `'non-metric MDS'`,
 `'metaMDS'`, `'monoMDS'`, or `'isoMDS'` for `nmds`;
 `'isometric mapping'` for `isomap`; `'Rtsne'`, `'bhtsne'`, or
-`'Barnes-Hut t-SNE'` for `tsne`; and `'uwot'` for `umap`. `'dbRDA'` or
-`'distance-based RDA'` select `dbrda`, and `'CAP'` selects `capscale`
-(but `'CA'` names
+`'Barnes-Hut t-SNE'` for `tsne`; `'uwot'` for `umap`; and
+`'diffusion map'`, `'diffmap'` (scanpy's name) or `'dmap'` for
+`diffusion_map`. `'dbRDA'` or `'distance-based RDA'` select `dbrda`, and
+`'CAP'` selects `capscale` (but `'CA'` names
 [`ca()`](https://cmmr.github.io/ecodive/reference/ca.md), which takes a
 count table). `'CAPdiscrim'` (BiodiversityR's name) or
 `'discriminant CAP'` select `capda`, Anderson & Willis's discriminant
@@ -142,14 +146,15 @@ Every ordination function
 [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
 [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
 [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md),
-[`umap()`](https://cmmr.github.io/ecodive/reference/umap.md), and so
-`dist_ord()`) returns the same kind of object: a numeric matrix with one
-row per sample and one column per axis, so that it can go straight into
-a data frame. Rows are named after the samples, when the input has
-names. Columns are named after the method: `"PCoA1"`, `"PC1"`,
+[`umap()`](https://cmmr.github.io/ecodive/reference/umap.md),
+[`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md),
+and so `dist_ord()`) returns the same kind of object: a numeric matrix
+with one row per sample and one column per axis, so that it can go
+straight into a data frame. Rows are named after the samples, when the
+input has names. Columns are named after the method: `"PCoA1"`, `"PC1"`,
 `"RPCA1"`, `"dbRDA1"` or `"CAP1"` (then `"MDS1"` for unconstrained
-axes), `"MDS1"`, `"NMDS1"`, `"Isomap1"`, `"TSNE1"`, `"UMAP1"`, and so
-on.
+axes), `"MDS1"`, `"NMDS1"`, `"Isomap1"`, `"TSNE1"`, `"UMAP1"`, `"DC1"`,
+and so on.
 
 Its attributes always begin with these three, in this order, each with
 one value per column:
@@ -168,7 +173,9 @@ one value per column:
   [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md) and
   [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md)
   follow `vegan`, which also divides by \\n - 1\\ when any distance is 4
-  or more. `NA` for
+  or more.
+  [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md)
+  gives the eigenvalues of its transition matrix. `NA` for
   [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
   [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
   [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md), and
@@ -203,6 +210,7 @@ plain matrix or data frame without the attributes.
 [`capda()`](https://cmmr.github.io/ecodive/reference/capda.md),
 [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md),
 [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md),
+[`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md),
 [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
 [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
 [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),

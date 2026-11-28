@@ -204,14 +204,16 @@ Every ordination function (`pcoa()`,
 [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
 [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
 [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md),
-[`umap()`](https://cmmr.github.io/ecodive/reference/umap.md), and so
+[`umap()`](https://cmmr.github.io/ecodive/reference/umap.md),
+[`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md),
+and so
 [`dist_ord()`](https://cmmr.github.io/ecodive/reference/dist_ord.md))
 returns the same kind of object: a numeric matrix with one row per
 sample and one column per axis, so that it can go straight into a data
 frame. Rows are named after the samples, when the input has names.
 Columns are named after the method: `"PCoA1"`, `"PC1"`, `"RPCA1"`,
 `"dbRDA1"` or `"CAP1"` (then `"MDS1"` for unconstrained axes), `"MDS1"`,
-`"NMDS1"`, `"Isomap1"`, `"TSNE1"`, `"UMAP1"`, and so on.
+`"NMDS1"`, `"Isomap1"`, `"TSNE1"`, `"UMAP1"`, `"DC1"`, and so on.
 
 Its attributes always begin with these three, in this order, each with
 one value per column:
@@ -228,7 +230,9 @@ one value per column:
   [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md) and
   [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md)
   follow `vegan`, which also divides by \\n - 1\\ when any distance is 4
-  or more. `NA` for
+  or more.
+  [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md)
+  gives the eigenvalues of its transition matrix. `NA` for
   [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
   [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
   [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md), and

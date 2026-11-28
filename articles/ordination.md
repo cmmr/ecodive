@@ -66,6 +66,7 @@ plot(dm, 'Species', iris)
 | [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md) | Isometric Feature Mapping (Isomap) | `dm` | Long gradients that PCoA bends into an arch. |
 | [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md) | t-distributed Stochastic Neighbor Embedding | `dm` | Separating clusters; distances between clusters mean little. |
 | [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md) | Uniform Manifold Approximation and Projection | `dm` | Clusters, with more of the global layout kept than t-SNE. |
+| [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md) | Diffusion Map | `dm` | Gradients and trajectories, by a random walk among near neighbours. |
 | [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md) | Distance-based Redundancy Analysis (db-RDA) | `dm` | Axes that sample metadata explain (a constrained ordination). |
 | [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md) | Constrained Analysis of Principal Coordinates | `dm` | The same, as `vegan::capscale()` computes it. |
 | [`capda()`](https://cmmr.github.io/ecodive/reference/capda.md) | Discriminant CAP (Anderson & Willis) | `dm` | Axes that best separate known groups, from any distances (supervised). |
@@ -189,16 +190,17 @@ by `list_dist_ords('id')`.
 ``` r
 
 list_dist_ords()
-#>                                                       name       id
-#> 1 Discriminant Canonical Analysis of Principal Coordinates    capda
-#> 2            Constrained Analysis of Principal Coordinates capscale
-#> 3                       Distance-based Redundancy Analysis    dbrda
-#> 4                                Isometric Feature Mapping   isomap
-#> 5                          Metric Multidimensional Scaling      mds
-#> 6                      Non-metric Multidimensional Scaling     nmds
-#> 7                           Principal Coordinates Analysis     pcoa
-#> 8              t-distributed Stochastic Neighbor Embedding     tsne
-#> 9            Uniform Manifold Approximation and Projection     umap
+#>                                                        name            id
+#> 1  Discriminant Canonical Analysis of Principal Coordinates         capda
+#> 2             Constrained Analysis of Principal Coordinates      capscale
+#> 3                        Distance-based Redundancy Analysis         dbrda
+#> 4                                             Diffusion Map diffusion_map
+#> 5                                 Isometric Feature Mapping        isomap
+#> 6                           Metric Multidimensional Scaling           mds
+#> 7                       Non-metric Multidimensional Scaling          nmds
+#> 8                            Principal Coordinates Analysis          pcoa
+#> 9               t-distributed Stochastic Neighbor Embedding          tsne
+#> 10            Uniform Manifold Approximation and Projection          umap
 ```
 
 ## Non-Euclidean distances
