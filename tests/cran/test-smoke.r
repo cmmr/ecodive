@@ -16,7 +16,8 @@
   meta <- data.frame(
     row.names = rownames(counts),
     grp       = rep(c('a', 'b'), each = 10),
-    x         = seq(0, 1, length.out = 20) )
+    x         = seq(0, 1, length.out = 20),
+    stringsAsFactors = FALSE )   # R < 4.0 makes factors
   dm <- bray(counts, cpus = cpus)
 
 

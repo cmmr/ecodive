@@ -66,7 +66,12 @@
       } else {
 
         expect_true(max(abs(attr(ord, 'eig') / fx$eig - 1)) < 1e-12, info = name)
-        expect_true(coord_diff(vals(ord)[, cols], fx$psi[, cols]) < 2e-10, info = name)
+        # swiss_eps's eigenvalues are within 1e-5 of 1, so nearly coincide,
+        # and its eigenvectors magnify the kernel's last-bit differences
+        # between math libraries: 2.7e-10 with glibc 2.28 (R 3.6.3 in
+        # Docker), the other cases 1e-12 or less.
+        tol <- if (name == 'swiss_eps') 1e-9 else 2e-10
+        expect_true(coord_diff(vals(ord)[, cols], fx$psi[, cols]) < tol, info = name)
       }
 
       if (fx$kernel == 'gaussian') {
