@@ -7,16 +7,21 @@
 #'
 #' Lists the pairs of features whose correlation is at least `threshold` in
 #' absolute value, and optionally significant, from a [sparcc()] or
-#' [rho_p()] result: one row per pair, strongest first.
+#' [rho_p()] result, or the edges of a [spiec_easi_mb()] or
+#' [spiec_easi_glasso()] network: one row per pair, strongest first.
 #'
-#' @param x  Correlations between features: a result of [sparcc()] or
-#'        [rho_p()], or a symmetric matrix of correlations with 1 on the
-#'        diagonal (such as from [stats::cor()]).
+#' @param x  Correlations between features: a result of [sparcc()],
+#'        [rho_p()], [spiec_easi_mb()] or [spiec_easi_glasso()], or a
+#'        symmetric matrix of correlations with 1 on the diagonal (such as
+#'        from [stats::cor()]).
 #'
 #' @param threshold  Keep the pairs whose correlation is at least this in
 #'        absolute value (\eqn{|r| \ge} `threshold`), both positive and
-#'        negative ones. Default `0.3`, the SparCC paper's cutoff for a
-#'        network. `0` keeps every pair.
+#'        negative ones. `NULL` (the default) is the result's own cutoff
+#'        when its method chooses one, as for [assoc_network()]: the
+#'        non-zero entries of a selected network ([spiec_easi_mb()],
+#'        [spiec_easi_glasso()]); otherwise `0.3`, the SparCC paper's
+#'        cutoff for a network. `0` keeps every pair.
 #'
 #' @param alpha  Also keep only the pairs whose adjusted p-value is at most
 #'        this. `NULL` (the default) for no p-value filter. Needs p-values:
@@ -63,7 +68,12 @@
 #' (smaller means more proportional), so "above a cutoff" doesn't apply to
 #' them: use [rho_p()], their correlation-scale counterpart.
 #'
-#' @seealso [sparcc()], [rho_p()], [stats::p.adjust()].
+#' With a [spiec_easi_mb()] or [spiec_easi_glasso()] network, the pairs
+#' have a column `stability` after `association`: the fraction of StARS's
+#' subsamples in which they are linked (see the `stability` attribute),
+#' which Kurtz et al. (2015) use to rank the edges.
+#'
+#' @seealso [sparcc()], [rho_p()], [spiec_easi_mb()], [stats::p.adjust()].
 #'
 #' @export
 #' @examples
@@ -89,14 +99,14 @@
 #'     # Correlations from elsewhere
 #'     assoc_pairs(cor(log(counts + 1)), threshold = 0.5)
 #'
-assoc_pairs <- function (x, threshold = 0.3, alpha = NULL, p_adjust = 'BH') {
+assoc_pairs <- function (x, threshold = NULL, alpha = NULL, p_adjust = 'BH') {
 
   #--------------------------------------------------------
   # Arguments.
   #--------------------------------------------------------
-  if (!is.numeric(threshold) || length(threshold) != 1L || !is.finite(threshold) || threshold < 0)
-    stop('`threshold` must be a single non-negative number.', call. = FALSE)
-  threshold <- as.double(threshold)
+  if (!is.null(threshold) &&
+      (!is.numeric(threshold) || length(threshold) != 1L || !is.finite(threshold) || threshold < 0))
+    stop('`threshold` must be NULL or a single non-negative number.', call. = FALSE)
 
   if (!is.null(alpha) && (!is.numeric(alpha) || length(alpha) != 1L || is.na(alpha) || alpha <= 0 || alpha > 1))
     stop('`alpha` must be NULL or a single number above 0 and at most 1.', call. = FALSE)
@@ -114,13 +124,16 @@ assoc_pairs <- function (x, threshold = 0.3, alpha = NULL, p_adjust = 'BH') {
       'Run sparcc() with `permutations` to get them.', call. = FALSE )
 
 
-  sel <- assoc_select(a, threshold, alpha, p_adjust)
+  cut       <- assoc_threshold(x, a$method, threshold)
+  threshold <- cut$threshold
+  sel <- assoc_select(a, threshold, alpha, p_adjust, strict = cut$strict)
   res <- sel$pairs
   res$pos_from <- res$pos_to <- NULL
 
   class(res) <- c('ecodive_assoc_pairs', 'data.frame')
   if (!is.null(a$method))   attr(res, 'method')    <- a$method
   attr(res, 'threshold') <- threshold
+  if (cut$strict)           attr(res, 'strict')    <- TRUE
   if (!is.null(alpha))      attr(res, 'alpha')     <- as.double(alpha)
   if (!is.null(a$p_value))  attr(res, 'p_adjust')  <- p_adjust
   res
@@ -133,7 +146,8 @@ assoc_pairs <- function (x, threshold = 0.3, alpha = NULL, p_adjust = 'BH') {
 # given, a p-value adjusted by `p_adjust` over all pairs of at most alpha.
 # Returns list(pairs, p_adjusted): `pairs` is a data frame with `from`, `to`
 # (labels; `from` is the one first in the input table), `association`,
-# `p_value` and `p_adjusted` (when `a` has p-values), and `pos_from`,
+# `stability` (when `a` has it), `p_value` and `p_adjusted` (when `a` has
+# p-values), and `pos_from`,
 # `pos_to` (the two features' input positions), strongest first, ties in
 # packed order; `p_adjusted` holds every pair's adjusted p-value (packed
 # order), or NULL. Shared by assoc_pairs() and assoc_network().
@@ -165,6 +179,7 @@ assoc_select <- function (a, threshold, alpha = NULL, p_adjust = 'BH', strict = 
     to          = as.character(ifelse(first, a$labels[j], a$labels[i])),
     association = v[k],
     stringsAsFactors = FALSE )
+  if (!is.null(a$stability)) res$stability <- a$stability[k]
   if (!is.null(a$p_value)) {
     res$p_value    <- a$p_value[k]
     res$p_adjusted <- p_adj[k]
@@ -180,7 +195,8 @@ assoc_select <- function (a, threshold, alpha = NULL, p_adjust = 'BH', strict = 
 
 # The correlations of `x` for assoc_pairs(): the packed values (as a dist
 # stores them), the number of features `n`, their labels and input
-# positions (in x's order), the method, and the parallel p-values (or NULL).
+# positions (in x's order), the method, and the parallel p-values and
+# stability (or NULL).
 assoc_pairs_input <- function (x) {
 
   msg <- paste0(
@@ -204,14 +220,17 @@ assoc_pairs_input <- function (x) {
     if (is.null(lab)) lab <- as.character(pos)
     p   <- attr(x, 'p_value', exact = TRUE)
     if (!is.numeric(p) || length(p) != length(x)) p <- NULL
+    st  <- attr(x, 'stability', exact = TRUE)
+    if (!is.numeric(st) || length(st) != length(x)) st <- NULL
 
     return (list(
-      values   = as.vector(unclass(x)),
-      n        = n,
-      labels   = as.character(lab),
-      position = pos,
-      method   = m,
-      p_value  = p ))
+      values    = as.vector(unclass(x)),
+      n         = n,
+      labels    = as.character(lab),
+      position  = pos,
+      method    = m,
+      p_value   = p,
+      stability = st ))
   }
 
   if (is.matrix(x) && is.numeric(x) && nrow(x) == ncol(x) && nrow(x) >= 2L) {
@@ -239,13 +258,34 @@ assoc_pairs_input <- function (x) {
 
 
 
+# The cutoff of assoc_pairs() and assoc_network(): `threshold` when given;
+# else the method's own (`x` from a method `m` of FEATURE_ASSOCS): its
+# non-zero entries for a `sparse` method (|r| > 0), its `threshold`
+# attribute when it has one (with `>` for a `strict` method); else 0.3.
+# Returns list(threshold, strict).
+assoc_threshold <- function (x, m, threshold) {
+  if (!is.null(threshold))
+    return (list(threshold = as.double(threshold), strict = FALSE))
+  info <- feature_assoc_info(m)
+  own  <- attr(x, 'threshold', exact = TRUE)
+  if (!is.null(info) && isTRUE(info$sparse))
+    return (list(threshold = 0, strict = TRUE))
+  if (!is.null(info) && is.numeric(own) && length(own) == 1L && is.finite(own))
+    return (list(threshold = as.double(own), strict = isTRUE(info$strict)))
+  list(threshold = 0.3, strict = FALSE)
+}
+
+
+
 # The header of print(): e.g. "SparCC Correlation: 12 pairs with |r| >= 0.3".
 assoc_pairs_label <- function (x) {
   thr <- attr(x, 'threshold', exact = TRUE)
   if (is.null(thr)) return (NULL)   # rows subset with `[` drop attributes
   m    <- attr(x, 'method', exact = TRUE)
   name <- if (is.null(m)) 'Correlations' else FEATURE_ASSOCS$name[match(m, FEATURE_ASSOCS$id)]
-  out  <- sprintf('%s: pairs with |r| >= %s', name, format(thr))
+  out  <- sprintf(
+    '%s: pairs with |r| %s %s', name,
+    if (isTRUE(attr(x, 'strict', exact = TRUE))) '>' else '>=', format(thr) )
   a    <- attr(x, 'alpha', exact = TRUE)
   if (!is.null(a))
     out <- sprintf('%s and %s-adjusted p <= %s', out, attr(x, 'p_adjust', exact = TRUE), format(a))

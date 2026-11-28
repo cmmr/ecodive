@@ -229,7 +229,7 @@ License:
 
 Files: src/nmds.c src/tsne.c src/isomap.c src/plsda.c src/lda.c R/nmds.r
    R/mds.r R/tsne.r R/isomap.r R/plsda.r R/lda.r src/random_forest.c
-   R/random_forest.r
+   R/random_forest.r src/spiec_easi.c
 Copyright: 2007-2026 The scikit-learn developers
 Comment: Ported from scikit-learn 1.9.1: the SMACOF iteration (metric and
    non-metric) and isotonic regression in src/nmds.c (sklearn/manifold/_mds.py,
@@ -255,8 +255,12 @@ Comment: Ported from scikit-learn 1.9.1: the SMACOF iteration (metric and
    recursive feature elimination) ports RFE and RFECV
    (sklearn/feature_selection/_rfe.py) with r2_score()
    (sklearn/metrics/_regression.py); R/feature_volatility.r follows
-   train_test_split() and ShuffleSplit (sklearn/model_selection/_split.py). The
-   R files follow the same algorithms. The rest of these files is Copyright
+   train_test_split() and ShuffleSplit (sklearn/model_selection/_split.py);
+   and the graphical lasso and the lasso on a Gram matrix in src/spiec_easi.c
+   (_graphical_lasso() and _dual_gap() in sklearn/covariance/_graph_lasso.py,
+   enet_coordinate_descent_gram() and gap_enet_gram() in
+   sklearn/linear_model/_cd_fast.pyx), with an optional penalty on the
+   diagonal. The R files follow the same algorithms. The rest of these files is Copyright
    2026 ecodive authors, under the MIT license above.
 License:
    BSD 3-Clause License

@@ -285,21 +285,9 @@ assoc_network <- function (
   #--------------------------------------------------------
   # The cutoff: given, the method's own, or 0.3.
   #--------------------------------------------------------
-  strict <- FALSE
-  if (is.null(threshold)) {
-    info <- feature_assoc_info(a$method)
-    own  <- attr(x, 'threshold', exact = TRUE)
-    if (!is.null(info) && isTRUE(info$sparse)) {
-      threshold <- 0
-      strict    <- TRUE
-    }
-    else if (!is.null(info) && is.numeric(own) && length(own) == 1L && is.finite(own)) {
-      threshold <- own
-      strict    <- isTRUE(info$strict)
-    }
-    else threshold <- 0.3
-  }
-  threshold <- as.double(threshold)
+  cut       <- assoc_threshold(x, a$method, threshold)
+  threshold <- cut$threshold
+  strict    <- cut$strict
 
 
   #--------------------------------------------------------

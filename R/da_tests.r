@@ -341,6 +341,92 @@ da_pwilcox <- function (q, m, n, lower.tail) {
 }
 
 
+# The two-sided p-values of wilcox.test(x, y) from C_da_tests()'s
+# Wilcoxon columns (n1, n2, W, ties, ..., the exact tied tails): exact
+# without ties when both sides are under 50, exact given the ties (R >=
+# 4.6.0) with ties, else normal with tie and continuity corrections.
+# Returns list(w (NaN where a side is empty), p, exact (the exact
+# no-ties branch), approx (the normal branch)).
+da_wilcox_p <- function (res) {
+
+  m1   <- res[, 1]
+  m2   <- res[, 2]
+  W    <- res[, 3]
+  ties <- res[, 4]
+  none <- m1 == 0 | m2 == 0
+  W[none] <- NaN
+
+  p     <- rep(NaN, nrow(res))
+  exact <- !none & m1 < 50 & m2 < 50 & ties == 0
+  if (any(exact)) {
+    w  <- W[exact]; a <- m1[exact]; b <- m2[exact]
+    up <- w > a * b / 2
+    pe <- ifelse(up, da_pwilcox(w - 1, a, b, FALSE), da_pwilcox(w, a, b, TRUE))
+    p[exact] <- pmin(2 * pe, 1)
+  }
+  # With ties: exact too, from the conditional distribution given the
+  # ties (computed in C), as wilcox.test() from R 4.6.0 on.
+  tied <- !none & !exact & m1 < 50 & m2 < 50 & !is.na(res[, 7])
+  if (any(tied))
+    p[tied] <- pmin(1, 2 * pmin(res[tied, 7], res[tied, 8]))
+  approx <- !none & !exact & !tied
+  if (any(approx)) {
+    w  <- W[approx]; a <- m1[approx]; b <- m2[approx]; tt <- ties[approx]
+    z  <- w - a * b / 2
+    sg <- sqrt((a * b / 12) * ((a + b + 1) - tt / ((a + b) * (a + b - 1))))
+    z  <- (z - sign(z) * 0.5) / sg
+    p[approx] <- 2 * pmin(stats::pnorm(z), stats::pnorm(z, lower.tail = FALSE))
+  }
+
+  list(w = W, p = p, exact = exact, approx = approx)
+}
+
+
+# t.test(x, y, var.equal, conf.level) from C_da_tests()'s t-test columns
+# (n1, n2, mean1, mean2, var1, var2). NaN where t.test() stops: a side
+# without values, no variance, or "data are essentially constant".
+# Returns list(t, dof, p, ci_lower, ci_upper, pooled_sd).
+da_ttest_values <- function (res, var_equal, conf_level) {
+
+  m1 <- res[, 1]; m2 <- res[, 2]
+  mx <- res[, 3]; my <- res[, 4]; vx <- res[, 5]; vy <- res[, 6]
+  q1 <- ifelse(m1 > 1, (m1 - 1) * vx, 0)
+  q2 <- ifelse(m2 > 1, (m2 - 1) * vy, 0)
+
+  if (var_equal) {
+    df     <- m1 + m2 - 2
+    stderr <- sqrt((q1 + q2) / df * (1 / m1 + 1 / m2))
+  }
+  else {
+    sx     <- sqrt(vx / m1)
+    sy     <- sqrt(vy / m2)
+    stderr <- sqrt(sx^2 + sy^2)
+    df     <- stderr^4 / (sx^4 / (m1 - 1) + sy^4 / (m2 - 1))
+  }
+
+  # t.test() stops with "data are essentially constant".
+  const <- !is.na(stderr) & stderr < 10 * .Machine$double.eps * pmax(abs(mx), abs(my))
+  bad   <- const | is.na(stderr) | stderr == 0 | m1 < 1 | m2 < 1 | !(df > 0)
+  stderr[bad] <- NaN
+  df[bad]     <- NaN
+
+  tstat <- (mx - my) / stderr
+  p     <- 2 * stats::pt(-abs(tstat), df)
+  cint  <- stats::qt(1 - (1 - conf_level) / 2, df)
+
+  pooled <- sqrt((q1 + q2) / (m1 + m2 - 2))
+  pooled[!(m1 + m2 > 2)] <- NaN
+
+  list(
+    t         = tstat,
+    dof       = df,
+    p         = p,
+    ci_lower  = (tstat - cint) * stderr,
+    ci_upper  = (tstat + cint) * stderr,
+    pooled_sd = pooled )
+}
+
+
 # p.adjust() over the non-NaN p-values; reject where p_adjusted <= alpha.
 da_adjust <- function (p, p_adjust, alpha) {
   padj <- p
@@ -390,32 +476,9 @@ da_two_sample <- function (env, id) {
     # wilcox.test(x, y): exact without ties when both sides
     # are under 50, else normal with continuity correction.
     #--------------------------------------------------------
-    W    <- res[, 3]
-    ties <- res[, 4]
-    none <- m1 == 0 | m2 == 0
-    W[none] <- NaN
-
-    p     <- rep(NaN, info$D)
-    exact <- !none & m1 < 50 & m2 < 50 & ties == 0
-    if (any(exact)) {
-      w  <- W[exact]; a <- m1[exact]; b <- m2[exact]
-      up <- w > a * b / 2
-      pe <- ifelse(up, da_pwilcox(w - 1, a, b, FALSE), da_pwilcox(w, a, b, TRUE))
-      p[exact] <- pmin(2 * pe, 1)
-    }
-    # With ties: exact too, from the conditional distribution given the
-    # ties (computed in C), as wilcox.test() from R 4.6.0 on.
-    tied <- !none & !exact & m1 < 50 & m2 < 50 & !is.na(res[, 7])
-    if (any(tied))
-      p[tied] <- pmin(1, 2 * pmin(res[tied, 7], res[tied, 8]))
-    approx <- !none & !exact & !tied
-    if (any(approx)) {
-      w  <- W[approx]; a <- m1[approx]; b <- m2[approx]; tt <- ties[approx]
-      z  <- w - a * b / 2
-      sg <- sqrt((a * b / 12) * ((a + b + 1) - tt / ((a + b) * (a + b - 1))))
-      z  <- (z - sign(z) * 0.5) / sg
-      p[approx] <- 2 * pmin(stats::pnorm(z), stats::pnorm(z, lower.tail = FALSE))
-    }
+    wp <- da_wilcox_p(res)
+    W  <- wp$w
+    p  <- wp$p
 
     adj <- da_adjust(p, env$p_adjust, env$alpha)
 
@@ -436,44 +499,20 @@ da_two_sample <- function (env, id) {
     #--------------------------------------------------------
     # t.test(x, y, var.equal, conf.level).
     #--------------------------------------------------------
-    mx <- res[, 3]; my <- res[, 4]; vx <- res[, 5]; vy <- res[, 6]
-    q1 <- ifelse(m1 > 1, (m1 - 1) * vx, 0)
-    q2 <- ifelse(m2 > 1, (m2 - 1) * vy, 0)
-
-    if (env$var_equal) {
-      df     <- m1 + m2 - 2
-      stderr <- sqrt((q1 + q2) / df * (1 / m1 + 1 / m2))
-    }
-    else {
-      sx     <- sqrt(vx / m1)
-      sy     <- sqrt(vy / m2)
-      stderr <- sqrt(sx^2 + sy^2)
-      df     <- stderr^4 / (sx^4 / (m1 - 1) + sy^4 / (m2 - 1))
-    }
-
-    # t.test() stops with "data are essentially constant".
-    const <- !is.na(stderr) & stderr < 10 * .Machine$double.eps * pmax(abs(mx), abs(my))
-    bad   <- const | is.na(stderr) | stderr == 0 | m1 < 1 | m2 < 1 | !(df > 0)
-    stderr[bad] <- NaN
-    df[bad]     <- NaN
-
-    tstat <- (mx - my) / stderr
-    p     <- 2 * stats::pt(-abs(tstat), df)
-    cint  <- stats::qt(1 - (1 - env$conf_level) / 2, df)
+    mx <- res[, 3]; my <- res[, 4]
+    tt <- da_ttest_values(res, env$var_equal, env$conf_level)
+    p  <- tt$p
 
     adj <- da_adjust(p, env$p_adjust, env$alpha)
-
-    pooled <- sqrt((q1 + q2) / (m1 + m2 - 2))
-    pooled[!(m1 + m2 > 2)] <- NaN
 
     out <- data.frame(
       feature    = info$features,
       diff       = mx - my,
-      ci_lower   = (tstat - cint) * stderr,
-      ci_upper   = (tstat + cint) * stderr,
-      t          = tstat,
-      dof        = df,
-      pooled_sd  = pooled,
+      ci_lower   = tt$ci_lower,
+      ci_upper   = tt$ci_upper,
+      t          = tt$t,
+      dof        = tt$dof,
+      pooled_sd  = tt$pooled_sd,
       mean       = res[, 7],
       p_value    = p,
       p_adjusted = adj$p_adjusted,

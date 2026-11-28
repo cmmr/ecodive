@@ -213,6 +213,81 @@ sapply(c('observed', 'shannon', 'pielou', 'goods_coverage'), alpha_div, counts =
 ```
 
 
+## Testing Alpha Diversity
+
+`alpha_test()` tests whether a grouping, or a numeric variable, explains
+differences in alpha diversity, testing each metric (column) separately:
+Wilcoxon's rank-sum test (`alpha_wilcoxon()`), Welch's t-test
+(`alpha_ttest()`), the Kruskal-Wallis test with Dunn's post-hoc tests
+(`alpha_kruskal()`), linear and mixed models (`alpha_lm()`), and Spearman's
+or Pearson's correlation (`alpha_cor()`). Test values that are comparable
+across samples: rarefied (`alpha_div_rarefied()`), standardized to one
+coverage (`hill_standardize()`), or with log depth in the model.
+
+```r
+set.seed(1)
+counts <- matrix(rpois(24 * 30, 3), 24, 30)
+counts[17:24, 1:8] <- 0
+meta <- data.frame(
+  diet    = rep(c('A', 'B', 'C'), each = 8),
+  subject = rep(paste0('P', 1:8), 3) )
+adiv <- sapply(c('shannon', 'observed'), alpha_div, counts = counts)
+
+alpha_test(adiv, 'kruskal', 'diet', meta, pairwise = TRUE)
+#> # A data.frame: 2 x 7
+#> # Kruskal-Wallis Test
+#>   metric       n n_groups     h   dof epsilon_squared  p_value
+#>   <chr>    <int>    <int> <dbl> <dbl>           <dbl>    <dbl>
+#> 1 shannon     24        3  18.2     2           0.793 0.000109
+#> 2 observed    24        3  16.6     2           0.723 0.000245
+#> # Attributes: method, posthoc, p_adjust, pairwise, values
+#> 
+#> # A data.frame: 6 x 10
+#> # Dunn's tests (p-values adjusted by Holm's method)
+#>   metric   group1 group2    n1    n2 mean_rank1 mean_rank2      z  p_value
+#>   <chr>    <chr>  <chr>  <int> <int>      <dbl>      <dbl>  <dbl>    <dbl>
+#> 1 shannon  A      B          8     8       13.5       19.5 -1.7     0.0897
+#> 2 shannon  A      C          8     8       13.5        4.5  2.55    0.0109
+#> 3 shannon  B      C          8     8       19.5        4.5  4.24  2.21e-05
+#> 4 observed A      B          8     8       15.3       17.7 -0.689    0.491
+#> 5 observed A      C          8     8       15.3        4.5  3.14   0.00171
+#> 6 observed B      C          8     8       17.7        4.5  3.83  0.000131
+#> # ... 1 more column: p_adjusted <dbl>
+```
+
+Each subject here was sampled on every diet. Repeated samples of a subject
+aren't independent, so give the subject a random intercept, as `lme4::lmer()`
+does; `pairwise = TRUE` compares the diets within the one model, as emmeans'
+`pairs()`, with Satterthwaite's degrees of freedom:
+
+```r
+alpha_lm(adiv, ~ diet + (1 | subject), meta, groups = 'diet', pairwise = TRUE)
+#> # A data.frame: 2 x 8
+#> # Linear Mixed Model: F-tests of each term (marginal)
+#>   metric   term     df  sum_sq mean_sq     f den_df  p_value
+#>   <chr>    <chr> <int>   <dbl>   <dbl> <dbl>  <dbl>    <dbl>
+#> 1 shannon  diet      2   0.514   0.257   203     21 1.87e-14
+#> 2 observed diet      2 321     161       241     14 1.43e-11
+#> # Attributes: method, formula, groups, by, conf_level, p_adjust, pairwise,
+#> #   random, random_sd, resid_sd, values
+#> 
+#> # A data.frame: 6 x 11
+#> # Pairwise contrasts (p-values adjusted by Holm's method)
+#>   metric   group1 group2 estimate     se   dof     t ci_lower ci_upper  p_value
+#>   <chr>    <chr>  <chr>     <dbl>  <dbl> <dbl> <dbl>    <dbl>    <dbl>    <dbl>
+#> 1 shannon  A      B        -0.04  0.0178    21 -2.24   -0.077 -0.00292   0.0358
+#> 2 shannon  A      C         0.289 0.0178    21 16.2     0.252  0.326   2.41e-13
+#> 3 shannon  B      C         0.329 0.0178    21 18.4     0.292  0.366   1.88e-14
+#> 4 observed A      B        -0.5   0.408     14 -1.22   -1.38   0.376      0.241
+#> 5 observed A      C         7.5   0.408     14 18.4     6.62   8.38    3.39e-11
+#> 6 observed B      C         8     0.408     14 19.6     7.12   8.88    1.42e-11
+#> # ... 1 more column: p_adjusted <dbl>
+```
+
+`plot()` draws a metric's values by group, with brackets labelled by the
+pairs' p-values (`type = "forest"` for the pairs' effects and intervals).
+
+
 ## Phylogenetic Metrics
 
 Phylogenetic metrics use a phylogenetic tree to incorporate evolutionary distance. **Faith's Phylogenetic Diversity (PD)** calculates the total branch length spanned by the features present in a sample.

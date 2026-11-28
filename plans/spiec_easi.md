@@ -249,3 +249,168 @@ Follows [README.md](README.md) § "Result attributes and plots".
   *NeurIPS 23*. arXiv:1006.3316 (no DOI)
 - Pedregosa, F., et al. (2011). Scikit-learn: machine learning in Python.
   *JMLR*, 12, 2825–2830 (no DOI).
+
+
+## Decisions made while implementing (item 65, 2026-11-28)
+
+Asked of the user at the start:
+
+- **Zero-variance features** (all clr values equal): kept as **isolated
+  nodes** (no edges, same labels as the input, so networks of two groups
+  line up), with a warning naming them. In a subsample they are isolated
+  silently. Detected as a range within 64 ulps of the largest |clr value|.
+- **MB weights: match SpiecEasi.** Its `symBeta(mode = "ave")` is
+  \eqn{(B + B^\top)/2}, so an OR-only edge gets **half** its single β, not
+  the plan's "single non-zero β". With `rule = 'and'`, the weights are
+  masked to the AND edges (SpiecEasi's `symBeta(getOptBeta())` keeps the
+  OR-only entries; the fixtures mask them with `getRefit()`).
+- **`plot(type = 'stability')` now:** added to `plot.ecodive_dist()` as
+  `type = c('heatmap', 'stability')`, reading only the result's
+  attributes (`lambda`, `instability`, `lambda_selected`,
+  `max_instability`); an error for a `dist` without them.
+
+Settled from SpiecEasi's outputs (black box; see the exposure record):
+
+- **The pipeline:** \eqn{\mathrm{clr}(x + 1)} per sample (SpiecEasi's
+  `est$data` equals it exactly), then the **correlation** matrix
+  (`cor()`); the λ path is `exp(seq(log(λmax), log(ratio · λmax),
+  length.out = n))` with λmax the largest off-diagonal |correlation|
+  (matches to 1e-15).
+- **huge's graphical lasso penalizes the diagonal** (its covariance's
+  diagonal is 1 + λ), so `pen_diag = TRUE` in the pipeline; the internal
+  switch stays for the scikit-learn fixtures (`FALSE`). The dual gap then
+  counts the diagonal in the l1 norm.
+- **MB's λ** is on the \eqn{\frac{1}{2n}} scale on the standardized data
+  (the lasso on the Gram matrix \eqn{S}, with \eqn{\|y\|^2 = S_{ii} = 1});
+  huge's `beta[[k]]` has node i's regression in **column** i.
+- **StARS:** pulsar's `summary` is \eqn{\sum_{i \ne j} 2\theta(1-\theta) /
+  \binom{D}{2}}, **twice** Liu et al.'s D (both triangles), already
+  monotonized; `opt.ind` is the largest index with summary ≤ `thresh`.
+  ecodive uses pulsar's scale, so `max_instability = 0.05` means what
+  SpiecEasi's `thresh = 0.05` means; documented. Computed from the exact
+  integer sum \eqn{\sum c (B - c)}, the same double in C and R.
+- **Subsample size:** `floor(n * ratio)`, ratio 0.8 for n ≤ 144 and
+  \eqn{10\sqrt n / n} above (pulsar's default; SpiecEasi doesn't pass
+  `subsample.ratio`, although its `pulsar.params` page says 0.8): observed
+  29, 79, 115, 120, 122, 141, 316 for n = 37, 99, 144, 145, 150, 200, 1000.
+- **Edges at λmax:** huge reports the pair at exactly λmax with a weight
+  of ~1e-16; ecodive's soft threshold gives an exact 0. The tests skip
+  λ1 for the full-data edges.
+
+Made while implementing:
+
+- **Registry:** both join `FEATURE_ASSOCS` (the plan) as similarities,
+  range [-1, 1], `fisher_z = FALSE`, `sparse = TRUE`. Aliases `semb`,
+  `meinshausenbuhlmann`, `neighbourhoodselection`, `neighborhoodselection`
+  (MB) and `seglasso`, `glasso`, `graphicallasso` (glasso), checked against
+  every registry (test-assoc_network.r, also for the prefixes `spi`,
+  `semb`, `glasso`, `graphical`, `neighbo`, `meinshausen`); `spiec_easi`
+  alone matches both and is an error.
+- **`tol` defaults to 1e-6**, not scikit-learn's 1e-4: at 1e-4 the glasso
+  weights were 4.5e-4 from SpiecEasi's and MB's top-of-path edge counts
+  drifted (d60: 3, 4, 22 pairs at λ1–3, against 1, 0, 1), for ~10% more
+  time.
+- **The glasso's column lassos stop at `tol / 100`** (`SE_ENET_TOL` in
+  src/spiec_easi.c). With scikit-learn's equal tolerances a warm-started
+  column often returns without moving and the outer gap drifts or cycles
+  (scikit-learn's own `graphical_lasso(S, 0.3)` on the d20 fixture runs all
+  100 iterations, its gap growing from -1.6e-4 to beyond -3.7e-4); a
+  hundredth converged everywhere tried, in fewer sweeps. `C_se_glasso`
+  takes `enet_tol` separately so the scikit-learn fixtures compare
+  iteration for iteration. Friedman's update of \eqn{\Theta_{ii}} from the
+  updated column was tried and was worse; scikit-learn's is kept.
+- **Glasso failure:** scikit-learn's rule exactly: fail when the precision
+  is not finite, or, after the first sweep without convergence, its
+  determinant is not positive (`fast_logdet` = -Inf makes the cost
+  non-finite); the cost itself isn't computed, only the sign of det(P) (LU
+  with partial pivoting). An earlier, stricter check (any
+  \eqn{\Theta_{ii} \le 0} during a sweep) was dropped: those are transient
+  and recover. The clr correlation matrix is always singular, so failures
+  happen near λ = 0 (d60: from λ14); a subsample's path stops there, StARS
+  selects among the λs before the first failure, with a warning if the
+  selection lands at the cut, and λ = 0 on a singular S is an error.
+- **StARS stops early, exactly.** \eqn{\bar D} never decreases, so no λ after
+  the first one above the cap can be selected. The subsamples are fitted
+  by rounds (one λ each, in parallel, each keeping its warm start and
+  correlation matrix between rounds: 2D² doubles, or D² with the
+  correlations recomputed) and StARS stops after that λ; `instability` is
+  `NA` after it. The badly conditioned end of the path took >99% of the
+  time (200 × 150: 0.14 s to the cut, 51 s for the whole glasso path on 4
+  threads). When the states would need more than 2 GB, each subsample's
+  whole path runs on one thread instead and the same cut is applied, with
+  identical results (tested with `state_bytes`). `spiec_easi_details()`
+  fits the whole path, for the fixtures.
+- **Non-convergence** is warned about only for fits at or above the
+  selected λ; below it, the near-unpenalized fits on the collinear clr are
+  slow by nature and don't shape the result.
+- **Weights beyond ±1** (MB's coefficients of collinear features, or a
+  non-converged glasso) are **kept, with a warning**, not clipped (the plan
+  said clip): as `sparcc()` does, and SpiecEasi returns them unclipped.
+- **`assoc_pairs()`:** `threshold` now defaults to `NULL`, the same rule as
+  `assoc_network()` (factored out as `assoc_threshold()`): a sparse
+  method's non-zero entries, a method's own `threshold` attribute, else 0.3
+  (unchanged for sparcc and rho_p). A SPIEC-EASI result's pairs get a
+  `stability` column; the header says `|r| > 0` for the strict cutoff.
+- **Starting precision:** the Cholesky inverse of the shrunk starting
+  covariance (positive definite) instead of scikit-learn's `pinvh()`;
+  sums are plain loops in index order. Results match scikit-learn to
+  3e-15 relative (5e-14 at tol 1e-10), and 1.4e-8 for the one fixture where
+  scikit-learn itself doesn't converge (100 cycling iterations).
+- **Threads:** one task per subsample per round, edge counts added with
+  integer atomics (exact in any order). Threads are capped so that their
+  scratch (~4 D² + m D doubles each) stays under 2 GB.
+- **Arguments:** at least 3 features and 4 samples; `n_subsamples ≥ 2`;
+  `2 ≤ subsample_size < n`; `lambda` decreasing and non-negative;
+  `0 < max_instability ≤ 1`; `pseudocount` through the shared log-ratio
+  rule (positive; `NULL` = half the smallest non-zero value, with a
+  warning).
+- **References: run, output only.** SpiecEasi 1.1.2 (the jsDelivr
+  mirror's tag `1.1.1` of github.com/zdk123/SpiecEasi, whose `DESCRIPTION`
+  says 1.1.2; Bioconductor 3.18 has no SpiecEasi, and the current master,
+  1.99.0, needs R ≥ 4.5 and phyloseq), built against RcppArmadillo with
+  `CXX11STD = -std=gnu++14` in a user Makevars; huge 2.0.1, pulsar 0.3.14,
+  glmnet 5.2, VGAM 1.1-14 from CRAN; scikit-learn 1.9.1 in a virtualenv. **Exposure record:** no source file of SpiecEasi, huge or
+  pulsar was opened. Read: SpiecEasi's `DESCRIPTION` (tag 1.1.1 and master),
+  its Rd pages for `spiec.easi`, `pulsar.params`, `sparseiCov`, `symBeta`,
+  `getOptInd`, `neighborhood.net`, `clr` and `norm_pseudo`, pulsar's for
+  `pulsar`, `getLamPath` and `getMaxCov` (all via `tools::Rd2txt`), the
+  file listing, `str()` of the returned objects, and the outputs.
+  pulsar's subsamples were recorded by passing it a wrapper of SpiecEasi's
+  exported `sparseiCov()` as `fun` (the arguments `spiec.easi()` shows in
+  `se$select$call`), and checked by an identical StARS summary.
+  scikit-learn's `_graph_lasso.py` and `_cd_fast.pyx` (BSD-3) were read
+  and ported.
+- **Fixtures:** `data-raw/expected/spiec_easi_refs.r` (tables d20: 100 × 20
+  and d60: 40 × 60; five SpiecEasi runs: glasso and MB on both, MB 'and' on
+  d20; SpiecEasi's timings), `data-raw/expected/spiec_easi.py`
+  (scikit-learn's `graphical_lasso()` at 3 α × 2 tolerances on d20 and one
+  on the singular 45-feature corner of d60; `Lasso` node-wise on d20 at 3
+  α), folded by `data-raw/expected/spiec_easi.r` into
+  `tests/tinytests/expected/spiec_easi.rds` (165 kB).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 65, done 2026-11-28.** Commit `32506b5` (work), then this tick.
+
+- Tests: 40,583 at home and 561 in CRAN mode before the merge with item 48
+  (baseline 39,354 and 547); `R CMD check --no-manual --ignore-vignettes`
+  OK but for the existing installed-size NOTE.
+- scikit-learn 1.9.1: `graphical_lasso()` iteration for iteration, 3e-15
+  relative (5e-14 at tol 1e-10; 1.4e-8 where scikit-learn itself cycles
+  for 100 iterations); `Lasso` node-wise 1e-13.
+- SpiecEasi 1.1.2 (huge 2.0.1, pulsar 0.3.14), given pulsar's recorded
+  subsamples, 5 runs (d20 glasso/MB/MB-and, d60 glasso/MB): λ path 3e-16
+  relative; the same selected λ in all 5; StARS edge counts equal but for
+  ≤ 4 pair-λ cells per run (one subsample each, at huge's tolerance) where
+  the problem is well posed; full-data edges identical along the path
+  (but for huge's 1e-16 edge at λmax); selected weights within 6.1e-6
+  (glasso 1.8e-8). With p > n, MB's edge counts differ from huge's below
+  λ8, where the lasso solution is not unique.
+- Speed, one core, against `spiec.easi()` (StARS / bounded StARS):
+  100 × 20: MB 0.004 s (SpiecEasi 1.18 / 0.75 s), glasso 0.003 s (0.51 /
+  0.55 s); 40 × 60: MB 0.005 s (2.7 / 1.1 s), glasso 0.017 s (71 / 10.7 s);
+  200 × 150: MB 0.10 s (75 / 13.6 s), glasso 0.45 s (166 / 20.4 s). Most
+  of it is the exact early stop; along the whole path the solvers run at
+  1 to 7 times SpiecEasi's speed. Identical results for `cpus` 1, 2, 3, 4,
+  sparse and dense input, and both StARS modes.
