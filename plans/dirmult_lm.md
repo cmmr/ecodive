@@ -336,7 +336,7 @@ with `scale_sd > 0` the shifts differ (one per design column here, one per
 contrast there).
 
 Reference results (`data-raw/expected/dirmult_lm.r`, fixture
-`tests/tinytests/expected/dirmult_lm.rds`, 160 KB; ALDEx3 1.4.0, lme4
+`tests/full/expected/dirmult_lm.rds`, 160 KB; ALDEx3 1.4.0, lme4
 1.1-35.1, lmerTest 3.2-1, ALDEx2 1.34.0, R 4.3.3):
 
 - **ALDEx3 on the same draws** (15 samples × 20 features, 16 draws; ALDEx3's

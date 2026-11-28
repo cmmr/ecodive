@@ -297,7 +297,7 @@ Follows [README.md](README.md) § "Result attributes and plots".
 ## Outcome (from the implementing session's final report)
 
 - **Commit:** `468d309` (`R/ternary_plot.r`, `src/ternary_plot.c`,
-  `tests/tinytests/test-ternary_plot.r`, `man/ternary_plot.Rd`, and the
+  `tests/full/test-ternary_plot.r`, `man/ternary_plot.Rd`, and the
   shared files).
 - **Tests:** 160 new in `test-ternary_plot.r`, plus 1 smoke line. Full
   suite on an `-O2` install (R 4.3.3): 33,020 at home (baseline 32,859)

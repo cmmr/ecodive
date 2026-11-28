@@ -193,7 +193,7 @@ Made while implementing:
     than 3 samples, a single treatment level, an unknown `control`, NAs and
     conflicting permutation options are errors.
 14. **Fixtures:** `data-raw/expected/principal_response_curves.r` →
-    `tests/tinytests/expected/principal_response_curves.rds` (108 kB, xz):
+    `tests/full/expected/principal_response_curves.rds` (108 kB, xz):
     vegan's `pyrifos` with 9 cases (whole-plot, free and within-week
     `shuffleSet()` permutations; Hellinger; CLR of back-transformed counts
     with pseudocount 1; a control that is not the first level; two doses;

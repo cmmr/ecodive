@@ -392,7 +392,7 @@ sample's sum over trees in tree order.
   and 1,000 values of `our_rand_r()` from a five-line Python copy of the
   BSD-3 function (it is pure; the tree-parity tests then confirm it in
   place). Text outputs under `data-raw/expected/random_forest/`,
-  folded into `tests/tinytests/expected/random_forest.rds` by
+  folded into `tests/full/expected/random_forest.rds` by
   `data-raw/expected/random_forest.r`.
 - Cases: binary classification (60 samples × 40 taxa, counts with many
   zeros, ties, a constant feature), three classes, regression (age-like

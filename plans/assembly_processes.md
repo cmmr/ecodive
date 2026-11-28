@@ -546,7 +546,7 @@ My own calls:
   `print()` and `plot()` (bars or `type = "scatter"`); `plot()` of
   `beta_nti()` / `raup_crick_bray()` uses a diverging key with the
   thresholds marked. Files: `R/assembly_processes.r`, `src/assembly.c`,
-  `tests/tinytests/test-assembly_processes.r` (204 results),
+  `tests/full/test-assembly_processes.r` (204 results),
   `data-raw/expected/assembly_processes.r` and its 62 KB `.rds`.
 - **Tests:** 39,597 at home and 566 in CRAN mode before the merge
   (baseline 39,354 / 547); 41,686 / 596 on the merged tree, all OK.

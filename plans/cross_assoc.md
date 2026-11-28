@@ -222,7 +222,7 @@ matrix of any column (`'p_adjusted'`, ...), rows `x_features`, columns
   `data-raw/expected/cross_assoc.py`.
 - Fixtures: `data-raw/expected/cross_assoc.r` (40 samples × 25 taxa from
   `ex_counts`-like data, × 6 environmental variables with some `NA`, a
-  constant column, ties), stored in `tests/tinytests/expected/cross_assoc.rds`.
+  constant column, ties), stored in `tests/full/expected/cross_assoc.rds`.
   Match values at 1e-12 and p-values at 1e-10.
 
 
@@ -344,7 +344,7 @@ Made while implementing:
    opened. Fixtures: `data-raw/expected/cross_assoc.r` (40 samples × 25
    taxa, negative-binomial with many zeros and one all-zero taxon; 6
    variables: one planted association, ties, two different NA patterns, a
-   constant column; 2 covariates) → `tests/tinytests/expected/cross_assoc.rds`
+   constant column; 2 covariates) → `tests/full/expected/cross_assoc.rds`
    (17 KB). Largest differences:
 
    | Reference | Values | p-values |

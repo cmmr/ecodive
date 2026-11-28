@@ -216,7 +216,7 @@ coverage, not just Hill numbers.
 - **Fixtures:** `data-raw/expected/rarefaction_curve.r` (vegan, iNEXT) and
   `rarefaction_curve.py` (NumPy's grid for a few `(min, max, steps)`),
   text under `data-raw/expected/rarefaction_curve/`, into
-  `tests/tinytests/expected/rarefaction_curve.rds`. Data: `ex_counts`, and
+  `tests/full/expected/rarefaction_curve.rds`. Data: `ex_counts`, and
   one deep sample (\eqn{N \approx 10^5}) to test the products' range.
 
 
@@ -249,7 +249,7 @@ plot(x, metric = NULL, groups = NULL, data = NULL,
   through `plot_do()` (R/plot.r), so `main`, `col`, `lty` ... override.
 
 
-## Tests (`tests/tinytests/test-rarefaction_curve.r`)
+## Tests (`tests/full/test-rarefaction_curve.r`)
 
 - **Closed forms:** `value` and `sd` for `'observed'` equal vegan's
   `rarefy(se = TRUE)` fixture at 1e-10 (✱ Heck's pair terms cancel; relax

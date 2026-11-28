@@ -304,7 +304,7 @@ method):", as `print.ecodive_test()` does.
 - **Fixtures:** `data-raw/expected/alpha_test.r` (dunn.test, FSA, lme4,
   lmerTest, emmeans) and `alpha_test.py` (scikit-posthocs; q2's calls
   replayed with scipy and statsmodels), text under
-  `data-raw/expected/alpha_test/`, into `tests/tinytests/expected/alpha_test.rds`.
+  `data-raw/expected/alpha_test/`, into `tests/full/expected/alpha_test.rds`.
   Data: `ex_counts`-derived Shannon / observed / Pielou for 3–4 groups with
   ties; a repeated-measures design (15 subjects × 2–3 visits, unbalanced,
   one singular-fit metric).
@@ -330,7 +330,7 @@ Follows [README.md](README.md) § "Result attributes and plots". The input
   `groups` again, as `plot(ord, groups, data)` does, if asked for.
 
 
-## Tests (`tests/tinytests/test-alpha_test.r`)
+## Tests (`tests/full/test-alpha_test.r`)
 
 - Each test equals base R per metric at 1e-12: Wilcoxon (exact without
   ties, n 5 vs 6; normal, 60 vs 60; ties), the Hodges-Lehmann estimate and
@@ -555,7 +555,7 @@ Made while implementing:
   Plotting; a "Testing Alpha Diversity" section in `vignette("adiv")`;
   NEWS; README row "Alpha diversity tests".
 - **Fixtures:** `data-raw/expected/alpha_test.r` (three steps: inputs,
-  Python, references) and `alpha_test.py` → `tests/tinytests/expected/
+  Python, references) and `alpha_test.py` → `tests/full/expected/
   alpha_test.rds` (dunn.test 1.4.3, FSA 0.10.2, lme4 2.1.0, lmerTest
   3.2.1, emmeans 2.0.5; scikit-posthocs 0.18.0, SciPy 1.18.1, statsmodels
   0.15.0).

@@ -90,8 +90,8 @@ particular), **the per-method plans and this README win.**
 | Reference index | `pkgdown/_pkgdown.yml` (the Ordination or Hypothesis Tests section) |
 | News | `NEWS.md`, under the version being developed |
 | Fixture generators | `data-raw/expected/<name>.r`, plus `<name>.py` for Python references, whose text outputs are committed under `data-raw/expected/<name>/` |
-| Fixtures | `tests/tinytests/expected/<name>.rds`, written with `saveRDS(version = 2)` and kept small |
-| Tests | `tests/tinytests/test-<name>.r`, plus one line per new export in `test-smoke.r` |
+| Fixtures | `tests/full/expected/<name>.rds`, written with `saveRDS(version = 2)` and kept small |
+| Tests | `tests/full/test-<name>.r`, plus one line per new export in `tests/cran/test-smoke.r` |
 
 
 ## Internals worth reusing
@@ -299,7 +299,7 @@ plots read.
   `formula`. Tests may take a `method` argument (as
   `mantel()` does, for the correlation), because `dist_test()` names its
   selector `test`. Plain functions with no wrapper are free of this
-  constraint. `tests/tinytests/test-wrapper_args.r` enforces the rule for
+  constraint. `tests/full/test-wrapper_args.r` enforces the rule for
   every registered method, so adding a registry row whose function breaks
   it fails the tests.
 - **Pairwise tests** take `pairwise = FALSE` and `p_adjust = 'holm'`
@@ -409,27 +409,41 @@ for (reg in c('METRICS', 'ORDINATIONS', 'COUNT_ORDS', 'DIST_TESTS', 'ZERO_REPLAC
 
 ## Tests
 
-- **Two tiers** (`tests/tinytest.r`):
-  - At home and on CI (`NOT_CRAN=true`): every test file.
-  - On CRAN: only `test-smoke.r`, with at most 2 threads, no comparisons
-    against stored or BLAS-computed references, and only class, shape and
-    finiteness checks.
-- Every method needs:
+- **Two suites** (set by the user, 2026-11-28), run by `tests/tinytest.r`:
+  - **CRAN suite**, `tests/cran/test-smoke.r`: the only tests in the
+    package tarball. Very lightweight: every exported function runs without
+    error on a small dataset, with at most 2 threads. Class, shape and
+    finiteness checks at most; no comparisons with stored or BLAS-computed
+    values. It runs everywhere.
+  - **Full suite**, `tests/full/` (`helper.r`, `test-<name>.r`, fixtures in
+    `expected/`): `^tests/full$` in `.Rbuildignore` keeps it out of the
+    tarball, so CRAN never has it. The runner runs it whenever the
+    directory exists: from a source checkout, and on GitHub CI, whose
+    R-CMD-check, R-hub, Alpine and coverage workflows delete that
+    `.Rbuildignore` line before building (so R-hub's sanitizers and
+    valgrind run it too). Aim for 100% coverage of `R/` and `src/`; mark
+    what tests can't reasonably reach with `# nocov start` / `# nocov end`
+    (in C, inside a comment: `// # nocov start`).
+  - If you rename `tests/full`, change `.Rbuildignore` and every
+    "Include the full test suite" step in `.github/workflows/` together.
+- Every method needs, in the full suite:
   - fixtures from the reference (matched at about 1e-10 where
     deterministic);
   - edge cases (n = 2 or 3, ties, duplicates, zero rows or columns, a
     singleton group, NA handling, invalid arguments with their messages);
   - a check that results are `identical()` for `cpus` 1, 2 and 4 (more at
     home);
-  - a smoke-test line.
-- Run the suite against an `-O2` install, not `load_all()`:
+  - and a smoke-test line in the CRAN suite.
+- Run the suites against an `-O2` install, not `load_all()`:
 
   ```sh
   rm -f src/*.o src/*.dll src/*.so
   R CMD INSTALL --preclean --library=<scratch lib> .
-  cd tests && NOT_CRAN=true R_LIBS=<scratch lib> Rscript tinytest.r   # at home
-  cd tests && R_LIBS=<scratch lib> Rscript tinytest.r                 # CRAN mode
+  cd tests && R_LIBS=<scratch lib> Rscript tinytest.r   # CRAN suite, then full suite
   ```
+
+  For the CRAN suite alone, run `tinytest.r` from the `tests/` directory of
+  an extracted `R CMD build` tarball, which has no `full/`.
 
 - `devtools::test()` runs nothing: ecodive uses tinytest.
 

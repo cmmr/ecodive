@@ -412,7 +412,7 @@ is a count table with no title, so there is no `display`.
 - Base graphics through `plot_do()`; reads only columns and attributes.
 
 
-## Tests (`tests/tinytests/test-species_accumulation.r`)
+## Tests (`tests/full/test-species_accumulation.r`)
 
 - Every vegan fixture at 1e-12 (closed forms and `random` given vegan's
   own permutation matrix), iNEXT's Chao2 and interval at 1e-10.

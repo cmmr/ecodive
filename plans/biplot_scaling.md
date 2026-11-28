@@ -195,7 +195,7 @@ Follows [README.md](README.md) § "Result attributes and plots".
 - Tests: the link check follows `method`, `norm` and `scale`, not the
   result's column names.
 
-## Tests (`tests/tinytests/test-plot.r`, section "Biplot scalings")
+## Tests (`tests/full/test-plot.r`, section "Biplot scalings")
 
 Numeric helpers, exactly (at 1e-12):
 
@@ -336,7 +336,7 @@ Made while implementing:
     `rpca()`'s and `rpca_phylo()`'s scores are column-centred, so their
     rows have unit variance too (tested).
 14. **Fixtures** (`data-raw/expected/biplot_scaling.r` →
-    `tests/tinytests/expected/biplot_scaling.rds`, 95 kB), all output-only:
+    `tests/full/expected/biplot_scaling.rds`, 95 kB), all output-only:
     `vegan` 2.7.8 `scores(scaling = 1, 2, 3)` of an RDA of clr values and of
     `rda()` (partial, and unconstrained), `cca()` and `ca()` of `dune`;
     easyCODA 0.50's unweighted `PCA(CLR(x))`; compositions 2.0-9's

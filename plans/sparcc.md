@@ -577,7 +577,7 @@ correlation matrix; `vlr()` and `phi_s()` give an error pointing to
   so few features), so a pair with r = 0.89 got p = 0.002, not 0.001; with
   20 features the nulls' largest |r| was 0.55. The method's behaviour, not
   a bug; the docs already warn about few features.
-- Tests: `tests/tinytests/test-assoc_pairs.r` (63) and two smoke lines.
+- Tests: `tests/full/test-assoc_pairs.r` (63) and two smoke lines.
 
 
 ## Outcome (from the implementing session's final report)

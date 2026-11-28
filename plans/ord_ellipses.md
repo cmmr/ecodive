@@ -219,7 +219,7 @@ averaged in the plane), and the docs say so.
 ## Reference implementations
 
 Output-only fixtures (`data-raw/expected/ord_ellipses.r`; saved to
-`tests/tinytests/expected/ord_ellipses.rds`): on `pcoa(bray(iris[, 1:4]))`
+`tests/full/expected/ord_ellipses.rds`): on `pcoa(bray(iris[, 1:4]))`
 axes 1–2, on `rda(iris[, 1:4])` in vegan's scaling 1 (scores from
 `vegan::scores(scaling = 1)`), and on a small table with a 3-sample group
 and a 2-sample group:

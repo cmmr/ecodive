@@ -370,7 +370,7 @@ its turn comes**; this section records the scope only.
   (`estimateGLMCommonDisp`, `estimateGLMTagwiseDisp`, `glmFit`
   coefficients and fitted values) for the clean-room parts.
 - ConQuR: see above.
-- Fixtures under `tests/tinytests/expected/<name>.rds`, small.
+- Fixtures under `tests/full/expected/<name>.rds`, small.
 
 
 ## Plotting
@@ -588,13 +588,13 @@ Settled while implementing:
   (`PLOT_HIGHLIGHT`, offset 1% of the largest overall mean to the right,
   or 2% on a log x axis, as MMUPHin's figure offsets it); the 1:1 line in
   both. `mean_only` results say so in the subtitle.
-- **Fixtures:** `tests/tinytests/expected/batch_mmuphin.rds` (159 KB, xz):
+- **Fixtures:** `tests/full/expected/batch_mmuphin.rds` (159 KB, xz):
   MMUPHin's CRC data cut to 75 samples (15 per study) and the 40 most
   prevalent species, and a simulated count table (48 × 30, three batches,
   planted shifts, features absent from a batch, present in one batch only,
   and nearly absent), eight cases (zero inflation on/off, with and without
   covariates, a given pseudocount), with MMUPHin's internal estimates.
-  `tests/tinytests/expected/batch_combat.rds` (77 KB): eleven cases of
+  `tests/full/expected/batch_combat.rds` (77 KB): eleven cases of
   `ComBat()` (parametric and not, with and without `mod`, `mean.only`,
   `ref.batch`, a one-sample batch, features constant within a batch, and
   clr values).
@@ -604,7 +604,7 @@ Settled while implementing:
 
 - **Commit:** 442ed7c (`batch_mmuphin()`, `batch_combat()`), merged with
   item 50's `indicator_species()` without conflicts.
-- **Tests:** `tests/tinytests/test-batch_correct.r` (238 results) and
+- **Tests:** `tests/full/test-batch_correct.r` (238 results) and
   eight smoke-test lines. Full suite on the merged tree, `-O2` install:
   30,393 results at home, 440 in CRAN mode, all passing. `R CMD check
   --no-manual --ignore-vignettes` (LANG=C.UTF-8): 1 NOTE, the existing

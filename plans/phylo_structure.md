@@ -483,7 +483,7 @@ My own calls:
   (METRICS rows; `alpha_div()` gains `taxa_dm`), `mpd_ses()`,
   `mntd_ses()`, with `print()` and `plot()` methods. Files:
   `R/phylo_structure.r`, `src/phylo_structure.c`,
-  `tests/tinytests/test-phylo_structure.r` (645 results),
+  `tests/full/test-phylo_structure.r` (645 results),
   `data-raw/expected/phylo_structure.r` and its 31 KB `.rds`.
 - **Tests:** 36,141 at home and 539 in CRAN mode before the merge
   (baseline 35,483 / 526); 37,093 / 541 on the merged tree, all OK.

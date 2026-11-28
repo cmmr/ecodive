@@ -186,7 +186,7 @@ Follows [README.md](README.md) § "Result attributes and plots".
   read "Principal Coordinates Analysis of Bray-Curtis Dissimilarity
   (rarefied 100×)". Test that.
 
-## Tests (`tests/tinytests/test-rarefied_diversity.r`)
+## Tests (`tests/full/test-rarefied_diversity.r`)
 
 - `times = 1`: `identical()` (values and labels) to
   `beta_div(rarefy(counts, depth, seed), metric)`, and the same for alpha.

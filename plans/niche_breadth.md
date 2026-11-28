@@ -305,7 +305,7 @@ Follows [README.md](README.md) § "Result attributes and plots" (no
 - Base graphics through `plot_do()`; reads only columns and attributes.
 
 
-## Tests (`tests/tinytests/test-niche_breadth.r`)
+## Tests (`tests/full/test-niche_breadth.r`)
 
 - Indices against spaa, MicroNiche and EcoNiche fixtures at 1e-12 (with
   the matching `norm` and grouping); against a plain-R computation in the

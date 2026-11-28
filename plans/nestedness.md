@@ -314,7 +314,7 @@ is a count table, so there is no `display` beyond the test's title.
   columns sorted by totals, presences dark (vegan's `plot.nestednodf()`).
 
 
-## Tests (`tests/tinytests/test-nestedness.r`)
+## Tests (`tests/full/test-nestedness.r`)
 
 - `nodf()` and `weighted_nodf()` equal vegan's `nestednodf()` (both
   `order` settings) and FALCON's functions at 1e-12 on every fixture

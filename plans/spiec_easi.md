@@ -386,7 +386,7 @@ Made while implementing:
   (scikit-learn's `graphical_lasso()` at 3 α × 2 tolerances on d20 and one
   on the singular 45-feature corner of d60; `Lasso` node-wise on d20 at 3
   α), folded by `data-raw/expected/spiec_easi.r` into
-  `tests/tinytests/expected/spiec_easi.rds` (165 kB).
+  `tests/full/expected/spiec_easi.rds` (165 kB).
 
 
 ## Outcome (from the implementing session's final report)

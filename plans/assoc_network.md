@@ -403,7 +403,7 @@ Made while implementing. Every NetCoMi convention below was read from its
    `.calcJaccard()` and `.sigTestRand()`, for their outputs only. No R
    source was opened or printed; no error message showed code.
 6. **Agreement.** Fixtures: `data-raw/expected/assoc_network.r` →
-   `tests/tinytests/expected/assoc_network.rds` (75 KB): 12 pairs of
+   `tests/full/expected/assoc_network.rds` (75 KB): 12 pairs of
    correlation matrices (8–30 features) over all three signs, both degree
    kinds, five hub settings and thresholds 0.2–0.4; edge cases; the
    Jaccard grid; `diffnet()`; igraph on five hand-built graphs. Plus a

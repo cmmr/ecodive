@@ -376,7 +376,7 @@ Made while implementing:
     combination × with/without batches, one- and two-value thresholds, one
     input only (`'auto'`), `normalize = FALSE`; `isNotContaminant()` at two
     thresholds. Hex floats in `data-raw/expected/decontam/`,
-    `tests/tinytests/expected/decontam.rds` (29 KB).
+    `tests/full/expected/decontam.rds` (29 KB).
 
 
 ## Outcome (from the implementing session's final report)

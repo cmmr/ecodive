@@ -186,7 +186,7 @@ Printing: `print_table_result`, header "Indicator species (IndVal.g)".
   (r, r.g); a permutation matrix from `C_perm_indices()`'s convention
   passed as `permutations =`; `strassoc()` for every index on unequal group
   sizes (to pin the ✱ formulas); the probe above. Text or small `.rds`
-  under `tests/tinytests/expected/`.
+  under `tests/full/expected/`.
 - **Clean-room record:** list in this plan, when implementing, each ✱ and
   the output that settled it (as linda's plan does).
 
@@ -413,8 +413,8 @@ in the session's scratch scripts; the decisive ones are re-run by
   then this one (ticks and outcome).
 - **Files:** `R/indicator_species.r`, `src/indicator_species.c`,
   `data-raw/expected/indicator_species.r`,
-  `tests/tinytests/expected/indicator_species.rds` (34 KB),
-  `tests/tinytests/test-indicator_species.r` (512 tests); a `DA_TESTS`
+  `tests/full/expected/indicator_species.rds` (34 KB),
+  `tests/full/test-indicator_species.r` (512 tests); a `DA_TESTS`
   row, NAMESPACE, print label, NEWS, pkgdown, smoke line,
   `parameter_names.md`.
 - **Reference agreement** (indicspecies 1.8.0, labdsv 2.3.1; 33 multipatt

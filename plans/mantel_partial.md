@@ -40,7 +40,7 @@ released API.
 
 ## Tests
 
-- Move the partial cases in `tests/tinytests/test-mantel.r` (those using
+- Move the partial cases in `tests/full/test-mantel.r` (those using
   `ex$z` / `given =`) to `mantel_partial()`.
 - Keep the vegan `mantel.partial()` fixture comparisons, which cover
   Pearson, Spearman, Kendall, ties and `y | z`, at their current
@@ -88,7 +88,7 @@ correlation extensions of the Mantel test of matrix correspondence.
   says to use `mantel()` for a simple test; `dist_test(dm,
   'mantel_partial', ...)` without `given` gives the same error.
 - **Tests:** the partial cases moved to a new
-  `tests/tinytests/test-mantel_partial.r`, which shares the
+  `tests/full/test-mantel_partial.r`, which shares the
   `expected/mantel.rds` fixture with `test-mantel.r`.
 - **Reference check:** besides the stored fixtures, 54 fresh cases (n = 12
   to 60; Pearson, Spearman, Kendall; tied and untied distances) against

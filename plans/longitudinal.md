@@ -250,7 +250,7 @@ volatility chart of a chosen feature. Write its signature when
   imported directly: `_first_differences()`, `_nmit()` take pandas
   objects): `data-raw/expected/longitudinal.py` writes text outputs under
   `data-raw/expected/longitudinal/`, folded into
-  `tests/tinytests/expected/longitudinal.rds` by
+  `tests/full/expected/longitudinal.rds` by
   `data-raw/expected/longitudinal.r`.
 - Data: q2-longitudinal's tutorial data (ECAM subset) are large; use a
   small simulated design: 12 subjects × 5 states, 2 groups, a subject

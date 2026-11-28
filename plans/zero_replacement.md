@@ -553,7 +553,7 @@ Made while implementing:
     runs five zero replacements instead of one; its lefse test was updated
     to expect them (NEWS says so).
 13. **Fixtures:** `data-raw/expected/replace_zeros_cmult.r` →
-    `tests/tinytests/expected/replace_zeros_cmult.rds` (86 kB): 8 tables
+    `tests/full/expected/replace_zeros_cmult.rds` (86 kB): 8 tables
     (four probe tables, a 2-sample table, a non-integer table, `ex_counts`,
     and a sparse random 25 × 60 table with 72% zeros), every method ×
     `adjust` (GBM skipped where it refuses), plus non-default `frac` /

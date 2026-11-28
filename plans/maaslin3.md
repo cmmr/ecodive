@@ -407,7 +407,7 @@ Made while implementing:
   R model per feature.
 
 Reference results (`data-raw/expected/maaslin3.r`, fixture
-`tests/tinytests/expected/maaslin3.rds`, 53 KB; 10 cases on 5 tables: two
+`tests/full/expected/maaslin3.rds`, 53 KB; 10 cases on 5 tables: two
 groups; a three-level factor + numeric + character with a feature absent
 at the reference level, one only at the reference level and a rare one
 (holm); CLR/NONE; NONE/LOG; TSS/NONE; both median comparisons with

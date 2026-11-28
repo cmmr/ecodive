@@ -326,7 +326,7 @@ Made while implementing:
   dirmult_ttest()". `overlap` / `aitchison.mean()` were not ported, as the
   plan says.
 - **References** (`data-raw/expected/da_plots.r`, fixture
-  `tests/tinytests/expected/da_plots.rds`, 120 KB):
+  `tests/full/expected/da_plots.rds`, 120 KB):
   - ALDEx3 1.4.0, on its own Dirichlet draws given to
     `dirmult_ttest_details(gamma_draws = 2^logComp)` (32 draws, 12
     samples × 20 features): `estimate`, `pooled.SD` and `cohens.d` match

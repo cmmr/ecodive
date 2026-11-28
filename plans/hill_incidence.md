@@ -301,7 +301,7 @@ classes with `rc_absence()`), and each plan's tests check the agreement
 as item 64's ("Sample-size-based ..." stays: iNEXT uses it for both).
 
 
-## Tests (added to `tests/tinytests/test-hill_extrapolation.r`)
+## Tests (added to `tests/full/test-hill_extrapolation.r`)
 
 - Every iNEXT incidence fixture at 1e-10 (point estimates, coverage,
   asymptotes, `DataInfo`), `estimateD()` at 1e-10 (and item 64's 1e-5

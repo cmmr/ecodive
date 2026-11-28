@@ -244,7 +244,7 @@ Follows [README.md](README.md) § "Result attributes and plots".
   attributes: `norm`, plus the computed values in the table above
   (`norm_factors`, `quantile`, `lib_size`, `reference`).
 
-## Tests (`tests/tinytests/test-normalization_factors.r`)
+## Tests (`tests/full/test-normalization_factors.r`)
 
 - Factors and normalized tables match the fixtures at 1e-12 (relative);
   CSS's p identical.

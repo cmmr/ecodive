@@ -386,7 +386,7 @@ fit (with or without `groups`):
 - The tests compare `coef`, `var`, `vcov` (grouping block), `dof` and
   `estimable` with scikit-bio's `_beta_hat`, `_var_hat`, `_vcov_hat`,
   `_dof`, `_estimable` for every fixture case with a grouping (in
-  `tests/tinytests/expected/ancombc.rds`, `$skbio[[case]]$coef` etc.), so
+  `tests/full/expected/ancombc.rds`, `$skbio[[case]]$coef` etc.), so
   item 23's fixtures can start from the same cases (`data-raw/expected/
   ancombc.py` builds them; the post-hoc calls can be added there).
 
@@ -521,7 +521,7 @@ Decided along the way:
 
 ### Open
 
-- `tests/tinytests/expected/ancombc.rds` is now 266 KB (xz), the largest
+- `tests/full/expected/ancombc.rds` is now 266 KB (xz), the largest
   fixture: scikit-bio's post-hoc tables and the recorded null draws of
   three cases. It could be trimmed (fewer cases with draws) if CRAN's
   tarball size matters.
@@ -530,7 +530,7 @@ Decided along the way:
 
 ## Fixtures slimmed (2026-11-19, the user's request)
 
-The tests should be small and quick, so `tests/tinytests/expected/ancombc.rds`
+The tests should be small and quick, so `tests/full/expected/ancombc.rds`
 went from 266 KB to 73 KB (xz), and `data-raw/expected/ancombc/` from 1.8 MB
 to 0.6 MB:
 

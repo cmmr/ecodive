@@ -311,7 +311,7 @@ plot(x, type = 'size', q = NULL, samples = NULL, ...)
   Nothing recomputed. Base graphics through `plot_do()`.
 
 
-## Tests (`tests/tinytests/test-hill_extrapolation.r`)
+## Tests (`tests/full/test-hill_extrapolation.r`)
 
 - Point estimates (all knots, every \eqn{q}, coverage, asymptotes,
   `info`) equal iNEXT's fixtures at 1e-10; `hill_standardize()` equals

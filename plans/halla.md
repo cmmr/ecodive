@@ -205,7 +205,7 @@ the first blocks with their members abbreviated, as HAllA's
 - **SciPy** `cluster.hierarchy.linkage(method='average')`: tree fixtures,
   including tied distances.
 - Fixtures: `data-raw/expected/halla.py` writes text outputs under
-  `data-raw/expected/halla/`, folded into `tests/tinytests/expected/halla.rds`
+  `data-raw/expected/halla/`, folded into `tests/full/expected/halla.rds`
   by `data-raw/expected/halla.r`. Data: HAllA's own synthetic generator
   (`scripts/synthetic_data.py`, MIT: blocks of associated features with
   known truth) at small sizes (e.g. 50 samples, 30 × 30 features, 3

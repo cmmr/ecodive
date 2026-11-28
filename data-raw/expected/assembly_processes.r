@@ -1,9 +1,9 @@
-# Expected results for tests/tinytests/test-assembly_processes.r. Run from
+# Expected results for tests/full/test-assembly_processes.r. Run from
 # the package root:
 #
 #     Rscript data-raw/expected/assembly_processes.r
 #
-# Writes tests/tinytests/expected/assembly_processes.rds, so that the tests
+# Writes tests/full/expected/assembly_processes.rds, so that the tests
 # need no reference package.
 #
 # picante 1.8.4, iCAMP 1.9.1 and vegan 2.6-4 (all GPL-2) are output only:
@@ -188,4 +188,4 @@ saveRDS(
     counts = counts, tree = plain_tree(tree), groups = grp, obs = obs,
     perms = perms, null = null, icamp_bnti = icamp_bnti, icamp_rc = icamp_rc,
     vegan_rc = vegan_rc, qpen = qpen_res ),
-  'tests/tinytests/expected/assembly_processes.rds', version = 2 )
+  'tests/full/expected/assembly_processes.rds', version = 2 )

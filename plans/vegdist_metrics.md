@@ -230,7 +230,7 @@ Rd pages state each index's range instead).
   `weighted_kulczynski_second`), binomial deviance, Cao (its log10 values
   × ln 10, if the 0.1 rule matches) and altGower; SciPy's `mahalanobis()`
   with `VI = inv(cov)` (`data-raw/expected/vegdist_metrics.py`).
-- **Existing tests** (`tests/tinytests/test-beta_div.r`) keep reference
+- **Existing tests** (`tests/full/test-beta_div.r`) keep reference
   values inline; add the new metrics to the same file or a new
   `test-vegdist_metrics.r` reading the stored fixtures.
 
@@ -409,7 +409,7 @@ opened).
   `cao()`, `chao_jaccard()` take no `norm` (per the plan), so vegan's
   binary forms of those aren't offered.
 - Fixtures: `data-raw/expected/vegdist_metrics.r` (+ `.py` for SciPy) →
-  `tests/tinytests/expected/vegdist_metrics.rds` (94 KB): ex_counts, an
+  `tests/full/expected/vegdist_metrics.rds` (94 KB): ex_counts, an
   edge table (two empty samples, identical, nested, disjoint, singletons),
   a sparse 30 × 200 table, dune, varespec (not integers), proportions; the
   Mountford grid (a, b ≤ 12, with empty samples) and the Raup grid (S ∈

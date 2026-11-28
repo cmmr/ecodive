@@ -102,7 +102,7 @@ inflate FDR (Mallick et al. 2021). The docs say both, and point to
   letters-only aliases (see below).
 - **`match_da_test()` changes** (R/da_test.r, `match_da_test()`, the
   `grepl('^maaslin[0-24-9]', digits)` line, ~line 395; and
-  `tests/tinytests/test-maaslin3.r` line 186, `expect_error(match_da_test('MaAsLin2'), 'MaAsLin 3')`):
+  `tests/full/test-maaslin3.r` line 186, `expect_error(match_da_test('MaAsLin2'), 'MaAsLin 3')`):
   - The digit-exact step already resolves `'MaAsLin2'`, `'MaAsLin 2'` and
     `'maaslin2'` once the row exists (its id and name both reduce to
     `maaslin2` with digits kept). Narrow the error to `^maaslin[014-9]`

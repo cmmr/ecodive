@@ -305,7 +305,7 @@ Made while implementing:
    section.
 
 Reference results (`data-raw/expected/ca.r` and `ca.py`, fixtures in
-`tests/tinytests/expected/ca.rds`, 53 kB):
+`tests/full/expected/ca.rds`, 53 kB):
 
 - **vegan 2.7.8** `ca()`, 9 cases (dune; dune with every axis; an all-zero
   feature; `n_axes` > n − 1; n = 3; varespec with 6 and with all 23 axes; a

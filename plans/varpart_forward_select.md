@@ -227,7 +227,7 @@ Made while implementing:
     fraction), and pkgdown's Ordination section (after `bioenv`).
 15. **Fixtures use vegan 2.7.8 and permute 0.10.0** (scratch library);
     `data-raw/expected/varpart.r` writes
-    `tests/tinytests/expected/varpart.rds` (58 kB, with the data, since
+    `tests/full/expected/varpart.rds` (58 kB, with the data, since
     tests can't load vegan's datasets).
 
 Reference results:
@@ -342,7 +342,7 @@ Made while implementing:
     (after `varpart`).
 15. **Fixtures** use vegan 2.7.8, permute 0.10.0 and adespatial 0.3-30
     (scratch library); `data-raw/expected/forward_select.r` writes
-    `tests/tinytests/expected/forward_select.rds` (48 kB).
+    `tests/full/expected/forward_select.rds` (48 kB).
 
 Reference results:
 

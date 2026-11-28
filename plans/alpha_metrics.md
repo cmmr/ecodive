@@ -218,7 +218,7 @@ existing metrics, no attributes.
   `strong`; a table with extra all-zero features for `gini_index`), and
   `hill` / `renyi` / `tsallis` at \eqn{q \in \{0, 0.5, 1, 2, 3, \infty\}}.
   `data-raw/expected/alpha_metrics.r` reads them into
-  `tests/tinytests/expected/alpha_metrics.rds`.
+  `tests/full/expected/alpha_metrics.rds`.
 - **Cross-checks (no fixture needed):** vegan's `renyi(x, scales, hill =
   TRUE)` and `diversity()` (GPL-2, 2.7-8; output-only) agree with `hill` /
   `renyi` and `pielou` where both are defined; hillR 0.5.2 (MIT;
@@ -231,7 +231,7 @@ existing metrics, no attributes.
 None: the results are plain vectors, as for the existing metrics.
 
 
-## Tests (`tests/tinytests/test-alpha_div.r`, extended)
+## Tests (`tests/full/test-alpha_div.r`, extended)
 
 - Every new metric equals the scikit-bio fixture at 1e-12 (relative), dense
   input, `margin = 1` and `2`, `Matrix` and `slam` input.
