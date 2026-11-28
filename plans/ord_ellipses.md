@@ -521,3 +521,37 @@ Made while implementing:
     examples; `ternary_plot()`'s params and return value; `weights` in
     `?cca` and `?ca`; the spider example in `?enterotype`; NEWS; README;
     `parameter_names.md`.
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 68, done 2026-11-28.** Commits `557cb71` (work), `fe7936e` (merge
+with items 43 and 61: README Plotting row and smoke tests, both sides
+kept), and the tick.
+
+- `plot.ecodive_ord(ellipses =, conf_level =, hulls =, spiders =, fill =)`:
+  seven ellipse kinds (`confidence`, `prediction`, `data`, `data_t`,
+  `sd`, `se`, `ehull`), convex hulls, centroid and spatial-median spiders,
+  translucent fills, in the plotted `scaling`; intervals on one-axis
+  strip charts. `cca()` / `ca()` gain `weights`, used as vegan does.
+  `ternary_plot()` takes the same kinds, `hulls`, `spiders` and `fill` in
+  ilr coordinates. New file `R/plot_overlays.r`; `C_spatial_median()`
+  (weighted) in `src/permdisp.c`.
+- Tests: CRAN suite 607 and full suite 42,788 on the merged tree (596 and
+  41,090 at the start; 750 new in `test-ord_ellipses.r`, 6 smoke lines).
+  `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size, as
+  before).
+- References (largest differences): vegan 2.7-8 sd/se ellipses, weighted
+  `cca` in scalings 1-3 included, ~3e-15 relative; `ehull` 3e-14; hulls
+  exact (1e-12); centroid spiders 2e-15; median spiders up to 9.5e-5
+  (vegan stops early; ecodive's sums of distances are never larger);
+  ggplot2 4.0.4 `stat_ellipse()` norm and t and car 3.1-5
+  `dataEllipse()` plain and robust, quadratic form ~1e-15; MASS
+  `cov.trob()` on 30 simulated planes ~1e-15. `ternary_plot()`'s old
+  ellipses unchanged bit for bit.
+- No GPL code read: `cov.trob()`'s and `ellipsoidhull()`'s iterations and
+  vegan's weighting were settled from documentation and outputs.
+- Open: `'ehull'` copies vegan's 0.01 tolerance rather than the exact
+  minimum-area ellipse; an exported function returning the overlays and
+  their areas (vegan's `summary()`), and `ordiareatest()`, remain under
+  "Later".
