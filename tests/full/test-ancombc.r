@@ -400,4 +400,42 @@
   xna <- x; xna[1, 1] <- NA
   expect_error(ancombc(xna, ~ status, meta), 'NA')
 
+
+
+  # -----------------------------------------------------------------------
+  # Few or degenerate features
+  # -----------------------------------------------------------------------
+
+  tb   <- ref$tables$doc3
+  x3   <- tb$counts + 1L
+  m3   <- tb$data
+  # Two features: no coefficient lies between the quartiles, so the EM
+  # starts from the mean.
+  r2 <- ancombc(x3[, 1:2], ~ status, m3, cpus = 1L)
+  expect_true(all(is.finite(r2$log_fc)))
+  # Identical features: zero variances, so the bias EM's weights are NaN;
+  # NaN results, not a crash. Three of them: equal coefficients, with no
+  # outliers among them.
+  xi <- x3[, c(1, 1)]; colnames(xi) <- c('A', 'B')
+  ri <- ancombc(xi, ~ status, m3, cpus = 1L)
+  expect_true(all(is.nan(ri$log_fc)))
+  expect_true(all(is.nan(ancombc2(xi, ~ status, m3, sensitivity = FALSE, cpus = 1L)$log_fc)))
+  xi <- x3[, c(1, 1, 1)]; colnames(xi) <- c('A', 'B', 'C')
+  ri <- ancombc(xi, ~ status, m3, cpus = 1L)
+  expect_true(all(abs(ri$log_fc) < 1e-12))
+  # Each feature seen in one group only: nothing is estimable.
+  lv <- unique(m3$status)
+  xs <- sapply(lv, function (l) ifelse(m3$status == l, 5 + seq_len(15) %% 3, 0))
+  dimnames(xs) <- list(rownames(x3), c('A', 'B', 'C'))
+  expect_error(ancombc2(xs, ~ status, m3, sensitivity = FALSE, cpus = 1L),
+               'No estimable features remain for covariate')
+
+  # numpy's nanquantile(): no values, and q = 1.
+  expect_identical(np_quantile(c(NA, NA), 0.5), NaN)
+  expect_identical(np_quantile(c(3, 1, 2), 1), 3)
+  # Plot titles name the method, or any other as given.
+  expect_identical(ancombc_plot_name(structure(1, method = 'ancombc')), 'ANCOM-BC')
+  expect_identical(ancombc_plot_name(structure(1, method = 'ancombc2')), 'ANCOM-BC2')
+  expect_identical(ancombc_plot_name(structure(1, method = 'other')), 'OTHER')
+
 #})

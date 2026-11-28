@@ -382,7 +382,7 @@ rf_run <- function (env, numpy_random_state = NULL, sparse = NULL, details = FAL
   n <- as.integer(dims[[1]])
   p <- as.integer(dims[[2]])
   if (n < 2) stop('`counts` must have at least two samples.', call. = FALSE)
-  if (p < 1) stop('`counts` must have at least one feature.', call. = FALSE)
+  if (p < 1) stop('`counts` must have at least one feature.', call. = FALSE) # nocov (validate_counts() requires a column)
   feats <- if (is.null(dn[[2]])) sprintf('F%d', seq_len(p)) else dn[[2]]
   sams  <- dn[[1]]
 

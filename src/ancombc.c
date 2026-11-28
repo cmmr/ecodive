@@ -262,6 +262,7 @@ static int cmp_dbl (const void *a, const void *b) {
 }
 
 static double np_quantile_sorted (const double *x, int m, double q) {
+  if (ISNAN(q)) return R_NaN;   // an EM that diverged to NaN weights
   double vi = (m - 1) * q;
   double lo = floor(vi);
   int    i0, i1;
@@ -340,7 +341,7 @@ static double nm_minimize (const nm_obj_t *o, double x0) {
         else           { sim[1] = xr; fsim[1] = fxr; }
       }
       else if (fxr < fsim[0]) {           // fsim[-2] is fsim[0] for N = 1.
-        sim[1] = xr; fsim[1] = fxr;
+        sim[1] = xr; fsim[1] = fxr;       // # nocov (SciPy's branch, the same test as the one above)
       }
       else {
         if (fxr < fsim[1]) {

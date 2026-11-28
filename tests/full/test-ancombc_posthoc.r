@@ -389,5 +389,47 @@
   expect_error(structural_zeros(x, grp, neg_lb = NA), '`neg_lb`')
   xna <- x; xna[1, 1] <- NA
   expect_error(structural_zeros(xna, grp), 'NA')
+  expect_identical(structural_zeros(x > 0, grp), structural_zeros((x > 0) + 0, grp))
+  expect_error(structural_zeros(matrix('a', 2, 2), c('a', 'b')), '`counts` must be numeric')
+
+  # `patterns` as one matrix, or an unnamed list; `nodes` named.
+  inc <- diag(2); inc[2, 1] <- -1
+  t1 <- ancombc_trend(fit, patterns = inc, n_bootstraps = 10L, cpus = 1L)
+  expect_identical(t1, ancombc_trend(fit, patterns = list(inc), n_bootstraps = 10L, cpus = 1L))
+  expect_identical(names(attr(t1, 'patterns')), 'pattern1')
+  t2 <- ancombc_trend(fit, patterns = list(up = inc, down = -inc), nodes = c(down = 1, up = 2),
+                      n_bootstraps = 10L, cpus = 1L)
+  expect_identical(attr(t2, 'nodes'), c(up = 2L, down = 1L))
+
+  # Coefficients that are all estimable; and ones that aren't finite (a fit
+  # of identical features, with zero variances) are left out.
+  fe <- fit_of('sparse_bc2')
+  est <- attr(fe, 'estimable'); est[] <- TRUE
+  fa <- fe; attr(fa, 'estimable') <- est
+  fn <- fe; attr(fn, 'estimable') <- NULL
+  expect_identical(ancombc_global(fa), ancombc_global(fn))
+  xi <- ref$tables$doc3$counts[, c(1, 1)] + 1L; colnames(xi) <- c('A', 'B')
+  fi <- ancombc2(xi, ~ status, ref$tables$doc3$data, groups = 'status', sensitivity = FALSE, cpus = 1L)
+  for (r in list(ancombc_global(fi), ancombc_trend(fi, n_bootstraps = 10L, cpus = 1L)))
+    expect_true(all(is.nan(r$w)) && all(r$p_value == 1) && !any(r$reject))
+
+  # The trend test's solver on degenerate inputs (C_ancombc_trend()
+  # directly): a covariance that isn't positive definite is inverted after
+  # a ridge, or not at all (then no constrained estimate: 0); a NaN
+  # coefficient or bootstrap draw has no solution either.
+  inc  <- diag(2); inc[2, 1] <- -1
+  cf   <- rbind(c(1, 2), c(NaN, 1), c(0.5, 1), c(1, 3), c(2, 1))
+  vr   <- matrix(1, 5, 2)
+  vc   <- array(0, c(5, 2, 2))
+  vc[1, , ] <- diag(2)
+  vc[2, , ] <- diag(2)
+  vc[3, , ] <- matrix(1, 2, 2)          # singular: inverted after the ridge
+  vc[4, , ] <- -1e-8 * diag(2)          # zero after the ridge: no inverse
+  vc[5, , ] <- matrix(c(0, 1, 1, 0), 2) # indefinite: inverted with pivoting
+  dr   <- array(stats::rnorm(5 * 2 * 3), c(5, 2, 3))
+  dr[1, 1, 2] <- NaN
+  tr <- .Call(C_ancombc_trend, cf, vr, vc, NULL, list(inc), 1L, 3L, 1L, dr, 1L)
+  expect_identical(tr$W[[4]], 0)
+  expect_true(all(is.finite(tr$W[c(3, 5)])))
 
 #})

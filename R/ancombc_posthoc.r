@@ -451,9 +451,12 @@ posthoc_setup <- function (env, boot = FALSE) {
     stop('`groups` must have at least three observed levels.', call. = FALSE)
   gi <- which(attr(design, 'assign') == term)
   if (length(gi) < 2L)
+    # nocov start (the fits' designs code a factor of three or more levels
+    # in two or more columns, by treatment or full coding)
     stop(
       '`groups` (', name_list(groups), ') gives fewer than two design columns: ',
       'it must be categorical.', call. = FALSE )
+    # nocov end
 
   # Treatment coding (with an intercept): the levels after the first, each
   # against the first. Full coding: every level, as itself.
@@ -474,11 +477,11 @@ posthoc_setup <- function (env, boot = FALSE) {
 
   coef <- attr(fit, 'coef')
   est  <- attr(fit, 'estimable')
-  valid <- NULL
-  if (!is.null(est)) {
-    valid <- apply(est[, gi, drop = FALSE], 1L, all)
-    if (all(valid)) valid <- NULL
-  }
+  # Features whose coefficients are not estimable, or not finite (as from
+  # a fit of zero variance), are left out as non-estimable.
+  valid <- apply(is.finite(coef[, gi, drop = FALSE]), 1L, all)
+  if (!is.null(est)) valid <- valid & apply(est[, gi, drop = FALSE], 1L, all)
+  if (all(valid)) valid <- NULL
 
   out <- list(
     D        = nrow(coef),

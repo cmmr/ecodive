@@ -543,7 +543,7 @@ zero_pattern <- function (counts, margin = 1L) {
   n <- as.integer(dims[[margin]])
   D <- as.integer(dims[[3L - margin]])
   if (n < 1L || D < 1L)
-    stop('`counts` must have at least 1 sample and 1 feature.', call. = FALSE)
+    stop('`counts` must have at least 1 sample and 1 feature.', call. = FALSE) # nocov (validate_counts() requires both)
   snames <- if (length(dn[[margin]])) as.character(dn[[margin]])
   fnames <- if (length(dn[[3L - margin]])) as.character(dn[[3L - margin]])
 
