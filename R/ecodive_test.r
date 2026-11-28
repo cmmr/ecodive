@@ -233,7 +233,7 @@ test_details.default <- function (x, digits) character(0)
 #' @export
 print.ecodive_test <- function (x, digits = max(3L, getOption('digits') - 3L), ...) {
 
-  fmt <- function (v) if (is.na(v)) 'NA' else formatC(v, digits = digits, format = 'g')
+  fmt <- function (v) if (is.na(v)) 'NA' else trimws(formatC(v, digits = digits, format = 'g'))
 
   title <- display_title(x)
   if (is.null(title)) title <- class(x)[[1]]
