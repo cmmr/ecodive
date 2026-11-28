@@ -74,12 +74,18 @@
   # Random intercepts: anything but a formula is left as it is.
   expect_identical(formula_random(NULL), list(fixed = NULL, random = NULL))
   expect_identical(formula_random(~ g + (1 | h))$random, 'h')
+  expect_error(formula_random(~ g + x | h), 'one random intercept')
+
+  # match_da_test()'s argument.
+  expect_error(match_da_test(c('ancom', 'linda')), '`method` must be length 1')
+  expect_error(match_da_test(NA_character_), '`method` must not be NA')
 
 
 
   # dist_vector(): an integer matrix becomes doubles.
   dv <- dist_vector(matrix(c(0L, 1L, 2L, 1L, 0L, 3L, 2L, 3L, 0L), 3))
   expect_identical(dv$dm, c(1, 2, 3))
+  expect_error(dist_vector(structure(c('a', 'b', 'c'), Size = 3L, class = 'dist')), '`dm` must be numeric')
 
 
 

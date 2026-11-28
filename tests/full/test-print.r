@@ -168,4 +168,12 @@
   expect_identical(capture.output(print(one)), '# A dist: 1 sample (lower triangle)')
   expect_identical(capture.output(print(structure(numeric(0), Size = 0L, class = c('ecodive_dist', 'dist')))), '# A dist: 0 samples (lower triangle)')
 
+  # A test result of a class with no title and no details of its own: its
+  # class names it.
+  bare <- structure(
+    list(statistic = c(F = 2), p_value = 0.5, z = 0.1, n_perm = 9L),
+    class = c('ecodive_mytest', 'ecodive_test') )
+  out <- capture.output(print(bare))
+  expect_identical(out, c('ecodive_mytest', '', 'F = 2, p = 0.5, z = 0.1', 'Permutations: 9'))
+
 #})

@@ -362,6 +362,7 @@
   # No feature rejected in any run: the traces of the largest effects.
   r6 <- da_sensitivity(x, 'da_ttest', 'grp', meta, pseudocount = 1, pseudocounts = 2, alpha = 1e-9, cpus = 1)
   expect_false(any(r6$reject))
+  expect_silent(plot(r6))
   expect_silent(plot(r6, 'traces'))
   grDevices::dev.off()
 
@@ -387,5 +388,7 @@
   expect_identical(da_term_covariate(f), 'age')
   attr(f, 'groups') <- NULL
   expect_identical(da_term_covariate(f), 'grpb')
+  f$covariate <- '(Intercept)'
+  expect_identical(da_term_covariate(f), '(Intercept)')
 
 #})

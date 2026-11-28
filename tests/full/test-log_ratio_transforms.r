@@ -281,6 +281,7 @@
   expect_identical(alr(lx, denominator = factor('F2')), alr(lx, denominator = 'F2'))
   expect_error(alr(lx, denominator = character(0)), '`denominator` must be one feature')
   expect_error(alr(lx, denominator = NA), '`denominator` must be one feature')
+  expect_error(alr(lx, denominator = c('F1', 'F2')), '`denominator` must be one feature')
   hb <- ilr_basis(NULL, 6, colnames(lx))$basis
   expect_identical(ilr(lx, basis = as.data.frame(hb)), ilr(lx, basis = hb))
 

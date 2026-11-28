@@ -839,6 +839,7 @@
   expect_error(plot(ord0), '`x` has no axes to plot')
   expect_error(plot(ord, 'Species', data = list(Species = iris$Species)), '`data` must be a data.frame')
   expect_identical(ord_method_name('my_method'), 'my_method')
+  expect_null(ord_method_name(NULL))
   expect_identical(ord_axis_labels(matrix(0, 2, 2)), c('Axis 1', 'Axis 2'))
   look <- ord_plot_look(list(f = NULL, values = c(1, 1 + 1e-15)), NULL, NULL)
   expect_identical(length(look$legend), 2L)

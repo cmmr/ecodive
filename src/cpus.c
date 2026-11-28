@@ -217,9 +217,11 @@ static int cgroup_dir(const char *ctrl, char *dir, char *mnt, size_t len) {
   // The path relative to the mount's root.
   const char *rel  = path;
   size_t      rlen = strlen(root);
+  // # nocov start: a cgroup namespace's mount below the root
   if (strcmp(root, "/") != 0 && strncmp(path, root, rlen) == 0 &&
       (path[rlen] == '/' || path[rlen] == '\0'))
-    rel = path + rlen; // # nocov: a cgroup namespace's mount below the root
+    rel = path + rlen;
+  // # nocov end
   if (strcmp(rel, "/") == 0) rel = "";
 
   if ((size_t) snprintf(dir, len, "%s%s", mnt, rel) >= len) return 0;
