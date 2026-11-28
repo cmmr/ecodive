@@ -281,13 +281,87 @@ call it for each:</p>
 <span><span class="co">#&gt; Stool         5 0.07927797 0.04925817      0.9884058</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="testing-alpha-diversity">Testing Alpha Diversity<a class="anchor" aria-label="anchor" href="#testing-alpha-diversity"></a>
+</h3>
+<p><code><a href="../reference/alpha_test.html">alpha_test()</a></code> tests whether a grouping, or a numeric
+variable, explains differences in alpha diversity, testing each metric
+(column) separately: Wilcoxon’s rank-sum test
+(<code><a href="../reference/alpha_wilcoxon.html">alpha_wilcoxon()</a></code>), Welch’s t-test
+(<code><a href="../reference/alpha_wilcoxon.html">alpha_ttest()</a></code>), the Kruskal-Wallis test with Dunn’s
+post-hoc tests (<code><a href="../reference/alpha_wilcoxon.html">alpha_kruskal()</a></code>), linear and mixed models
+(<code><a href="../reference/alpha_wilcoxon.html">alpha_lm()</a></code>), and Spearman’s or Pearson’s correlation
+(<code><a href="../reference/alpha_wilcoxon.html">alpha_cor()</a></code>). Test values that are comparable across
+samples: rarefied (<code><a href="../reference/rarefied_diversity.html">alpha_div_rarefied()</a></code>), standardized to
+one coverage (<code><a href="../reference/hill_extrapolation.html">hill_standardize()</a></code>), or with log depth in the
+model.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">24</span> <span class="op">*</span> <span class="fl">30</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">24</span>, <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="va">counts</span><span class="op">[</span><span class="fl">17</span><span class="op">:</span><span class="fl">24</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  diet    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'A'</span>, <span class="st">'B'</span>, <span class="st">'C'</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
+<span>  subject <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'P'</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span> <span class="op">)</span></span>
+<span><span class="va">adiv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'shannon'</span>, <span class="st">'observed'</span><span class="op">)</span>, <span class="va">alpha_div</span>, counts <span class="op">=</span> <span class="va">counts</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/alpha_test.html">alpha_test</a></span><span class="op">(</span><span class="va">adiv</span>, <span class="st">'kruskal'</span>, <span class="st">'diet'</span>, <span class="va">meta</span>, pairwise <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A data.frame: 2 x 7</span></span>
+<span><span class="co">#&gt; # Kruskal-Wallis Test</span></span>
+<span><span class="co">#&gt;   metric       n n_groups     h   dof epsilon_squared  p_value</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;int&gt;    &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;           &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 shannon     24        3  18.2     2           0.793 0.000109</span></span>
+<span><span class="co">#&gt; 2 observed    24        3  16.6     2           0.723 0.000245</span></span>
+<span><span class="co">#&gt; # Attributes: method, posthoc, p_adjust, pairwise, values</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; # A data.frame: 6 x 10</span></span>
+<span><span class="co">#&gt; # Dunn's tests (p-values adjusted by Holm's method)</span></span>
+<span><span class="co">#&gt;   metric   group1 group2    n1    n2 mean_rank1 mean_rank2      z  p_value</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;  &lt;chr&gt;  &lt;int&gt; &lt;int&gt;      &lt;dbl&gt;      &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 shannon  A      B          8     8       13.5       19.5 -1.7     0.0897</span></span>
+<span><span class="co">#&gt; 2 shannon  A      C          8     8       13.5        4.5  2.55    0.0109</span></span>
+<span><span class="co">#&gt; 3 shannon  B      C          8     8       19.5        4.5  4.24  2.21e-05</span></span>
+<span><span class="co">#&gt; 4 observed A      B          8     8       15.3       17.7 -0.689    0.491</span></span>
+<span><span class="co">#&gt; 5 observed A      C          8     8       15.3        4.5  3.14   0.00171</span></span>
+<span><span class="co">#&gt; 6 observed B      C          8     8       17.7        4.5  3.83  0.000131</span></span>
+<span><span class="co">#&gt; # ... 1 more column: p_adjusted &lt;dbl&gt;</span></span></code></pre></div>
+<p>Each subject here was sampled on every diet. Repeated samples of a
+subject aren’t independent, so give the subject a random intercept, as
+<code>lme4::lmer()</code> does; <code>pairwise = TRUE</code> compares
+the diets within the one model, as emmeans’ <code><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs()</a></code>, with
+Satterthwaite’s degrees of freedom:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_wilcoxon.html">alpha_lm</a></span><span class="op">(</span><span class="va">adiv</span>, <span class="op">~</span> <span class="va">diet</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span>, <span class="va">meta</span>, groups <span class="op">=</span> <span class="st">'diet'</span>, pairwise <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A data.frame: 2 x 8</span></span>
+<span><span class="co">#&gt; # Linear Mixed Model: F-tests of each term (marginal)</span></span>
+<span><span class="co">#&gt;   metric   term     df  sum_sq mean_sq     f den_df  p_value</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt; &lt;int&gt;   &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 shannon  diet      2   0.514   0.257   203     21 1.87e-14</span></span>
+<span><span class="co">#&gt; 2 observed diet      2 321     161       241     14 1.43e-11</span></span>
+<span><span class="co">#&gt; # Attributes: method, formula, groups, by, conf_level, p_adjust, pairwise,</span></span>
+<span><span class="co">#&gt; #   random, random_sd, resid_sd, values</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; # A data.frame: 6 x 11</span></span>
+<span><span class="co">#&gt; # Pairwise contrasts (p-values adjusted by Holm's method)</span></span>
+<span><span class="co">#&gt;   metric   group1 group2 estimate     se   dof     t ci_lower ci_upper  p_value</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;  &lt;chr&gt;     &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 shannon  A      B        -0.04  0.0178    21 -2.24   -0.077 -0.00292   0.0358</span></span>
+<span><span class="co">#&gt; 2 shannon  A      C         0.289 0.0178    21 16.2     0.252  0.326   2.41e-13</span></span>
+<span><span class="co">#&gt; 3 shannon  B      C         0.329 0.0178    21 18.4     0.292  0.366   1.88e-14</span></span>
+<span><span class="co">#&gt; 4 observed A      B        -0.5   0.408     14 -1.22   -1.38   0.376      0.241</span></span>
+<span><span class="co">#&gt; 5 observed A      C         7.5   0.408     14 18.4     6.62   8.38    3.39e-11</span></span>
+<span><span class="co">#&gt; 6 observed B      C         8     0.408     14 19.6     7.12   8.88    1.42e-11</span></span>
+<span><span class="co">#&gt; # ... 1 more column: p_adjusted &lt;dbl&gt;</span></span></code></pre></div>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws a metric’s values by group, with brackets
+labelled by the pairs’ p-values (<code>type = "forest"</code> for the
+pairs’ effects and intervals).</p>
+</div>
+<div class="section level3">
 <h3 id="phylogenetic-metrics">Phylogenetic Metrics<a class="anchor" aria-label="anchor" href="#phylogenetic-metrics"></a>
 </h3>
 <p>Phylogenetic metrics use a phylogenetic tree to incorporate
 evolutionary distance. <strong>Faith’s Phylogenetic Diversity
 (PD)</strong> calculates the total branch length spanned by the features
 present in a sample.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ex_tree:</span></span>
 <span><span class="co">#</span></span>
 <span><span class="co">#       +----------44---------- Haemophilus</span></span>
@@ -325,7 +399,7 @@ to rarefy to. <code><a href="../reference/rarefaction_curve.html">rarefaction_cu
 standard deviation), and any other metric by rarefying
 <code>times</code> times at each depth. Every row also has the expected
 sample coverage at that depth. Use the unrarefied counts:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rarefaction_curve.html">rarefaction_curve</a></span><span class="op">(</span><span class="va">ex_counts</span>, n_depths <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A data.frame: 17 × 6</span></span>
 <span><span class="co">#&gt; # Rarefaction curves</span></span>

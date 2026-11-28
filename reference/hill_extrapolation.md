@@ -10,7 +10,7 @@ estimates (Chao et al. 2014), as `iNEXT::iNEXT()` does.
 `hill_standardize()` gives the Hill numbers of every sample at one
 common depth or, by default, one common coverage (as
 `iNEXT::estimateD()`): values that can be compared, and tested with
-`alpha_test()`.
+[`alpha_test()`](https://cmmr.github.io/ecodive/reference/alpha_test.md).
 
 ## Usage
 

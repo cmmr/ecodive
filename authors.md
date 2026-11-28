@@ -93,7 +93,9 @@
   volatility (first_differences(), first_distances(), volatility(),
   nmit(), feature_volatility()), ported from 'q2-longitudinal'; the
   cross-validation workflow of random_forest() and the train/test
-  workflow of feature_volatility(), from 'q2-sample-classifier'
+  workflow of feature_volatility(), from 'q2-sample-classifier'; the
+  pairwise Kruskal-Wallis tests of alpha_kruskal(posthoc = 'kruskal'),
+  following 'q2-diversity'
 
 - **University of Washington Interactive Data Lab**. Copyright holder.  
   Vega's bootstrap confidence interval, followed by volatility()

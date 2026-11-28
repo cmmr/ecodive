@@ -1977,6 +1977,52 @@
   per replicate, so results are the same for any `cpus`, and is a few
   hundred times faster than iNEXT per thread at microbiome depths.
 
+- New `alpha_test(x, test, groups, data, formula, ...)` tests alpha
+  diversity values by name, as
+  [`dist_test()`](https://cmmr.github.io/ecodive/reference/dist_test.md)
+  tests distances: does a grouping, or a numeric variable, explain
+  differences in alpha diversity? `x` is a vector of values (one
+  metric), or a matrix or data frame with a column per metric, such as
+  [`sapply()`](https://rdrr.io/r/base/lapply.html) over
+  [`alpha_div()`](https://cmmr.github.io/ecodive/reference/alpha_div.md)
+  or
+  [`hill_standardize()`](https://cmmr.github.io/ecodive/reference/hill_extrapolation.md)
+  builds, and every metric is tested separately.
+  [`list_alpha_tests()`](https://cmmr.github.io/ecodive/reference/alpha_tests.md)
+  and
+  [`match_alpha_test()`](https://cmmr.github.io/ecodive/reference/alpha_tests.md)
+  browse the tests:
+
+  - [`alpha_wilcoxon()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md):
+    Wilcoxon’s rank-sum test, with the Hodges-Lehmann estimate and its
+    interval (`wilcox.test(conf.int = TRUE)`);
+  - [`alpha_ttest()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md):
+    Welch’s or Student’s t-test, with Cohen’s d;
+  - [`alpha_kruskal()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md):
+    the Kruskal-Wallis test, with Dunn’s post-hoc tests
+    (`pairwise = TRUE`, as FSA and scikit-posthocs) or QIIME 2’s
+    Kruskal-Wallis test of each pair (`posthoc = 'kruskal'`);
+  - [`alpha_lm()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md):
+    linear models by sequential or marginal F-tests
+    ([`anova()`](https://rdrr.io/r/stats/anova.html),
+    [`drop1()`](https://rdrr.io/r/stats/add1.html)), the model’s F-test
+    or each coefficient, and mixed models with a random intercept,
+    `~ treatment + (1 | subject)`, for repeated measures, as lmerTest
+    (REML, Satterthwaite’s degrees of freedom); `pairwise = TRUE`
+    compares the levels of `groups` within the one model, as emmeans’
+    [`pairs()`](https://rdrr.io/r/graphics/pairs.html);
+  - [`alpha_cor()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md):
+    Spearman’s or Pearson’s correlation test, as QIIME 2’s
+    `alpha-correlation`. The two-group tests take `contrast` or
+    `pairwise = TRUE`; pairs’ p-values are adjusted (`p_adjust`, Holm’s
+    by default) within each metric. Results equal base R’s tests,
+    lmerTest’s and emmeans’ to rounding, computed in parallel C (the
+    same for any `cpus`), and
+    [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws
+    boxplots of a metric by group with brackets labelled by the pairs’
+    p-values, a forest plot of the pairs’ effects, or the values against
+    a numeric variable.
+
 - New
   [`composition_barplot()`](https://cmmr.github.io/ecodive/reference/composition_barplot.md)
   draws stacked bars of relative abundance, one per sample and never

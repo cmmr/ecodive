@@ -613,7 +613,9 @@ permanova().
 
 ## Hypothesis Tests
 
-Test whether sample metadata explain beta diversity distances.
+Test whether sample metadata explain beta diversity distances, or alpha
+diversity values. dist_test() runs any test of a distance matrix by
+name, and alpha_test() any test of alpha diversity.
 
 - [`dist_test()`](https://cmmr.github.io/ecodive/reference/dist_test.md)
   : Distance Test Wrapper Function
@@ -636,6 +638,17 @@ Test whether sample metadata explain beta diversity distances.
 - [`list_dist_tests()`](https://cmmr.github.io/ecodive/reference/dist_tests.md)
   [`match_dist_test()`](https://cmmr.github.io/ecodive/reference/dist_tests.md)
   : Find and Browse Distance Tests
+- [`alpha_test()`](https://cmmr.github.io/ecodive/reference/alpha_test.md)
+  : Alpha Diversity Testing
+- [`alpha_wilcoxon()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md)
+  [`alpha_ttest()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md)
+  [`alpha_kruskal()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md)
+  [`alpha_lm()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md)
+  [`alpha_cor()`](https://cmmr.github.io/ecodive/reference/alpha_wilcoxon.md)
+  : Tests of Alpha Diversity
+- [`list_alpha_tests()`](https://cmmr.github.io/ecodive/reference/alpha_tests.md)
+  [`match_alpha_test()`](https://cmmr.github.io/ecodive/reference/alpha_tests.md)
+  : Find and Browse Alpha Diversity Tests
 
 ## Spatial
 
@@ -681,6 +694,12 @@ than every value.
   [`plot(`*`<ecodive_permdisp>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_procrustes_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   : Plot a permutation test
+- [`plot(`*`<ecodive_alpha_wilcoxon>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_alpha_test.md)
+  [`plot(`*`<ecodive_alpha_ttest>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_alpha_test.md)
+  [`plot(`*`<ecodive_alpha_kruskal>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_alpha_test.md)
+  [`plot(`*`<ecodive_alpha_lm>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_alpha_test.md)
+  [`plot(`*`<ecodive_alpha_cor>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_alpha_test.md)
+  : Plot an Alpha Diversity Test
 - [`plot(`*`<ecodive_simper>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_simper.md)
   : Plot a SIMPER result
 - [`plot(`*`<ecodive_dirmult_ttest>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_dirmult_ttest.md)
