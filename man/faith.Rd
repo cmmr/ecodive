@@ -65,6 +65,7 @@ Faith, D. P. (1992). Conservation evaluation and phylogenetic diversity. \emph{B
 \code{alpha_div()}, \code{vignette('adiv')}
 
 Other Phylogenetic metrics:
+\code{\link[=beta_mpd]{beta_mpd()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
 \code{\link[=mpd]{mpd()}},
 \code{\link[=mpd_ses]{mpd_ses()}},

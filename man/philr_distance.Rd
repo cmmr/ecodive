@@ -140,6 +140,7 @@ microbiota data. \emph{eLife}, 6, e21887. \doi{10.7554/eLife.21887}
 \code{\link[=philr]{philr()}}, \code{beta_div()}, \code{\link[=aitchison]{aitchison()}}, \code{\link[=weighted_unifrac]{weighted_unifrac()}}
 
 Other Phylogenetic metrics:
+\code{\link[=beta_mpd]{beta_mpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
 \code{\link[=mpd]{mpd()}},
