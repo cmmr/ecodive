@@ -250,8 +250,8 @@ umap <- function (
   if (as.double(n) * k > .Machine$integer.max)
     stop('`n_axes` is too large: ', n, ' samples times `n_axes` dimensions must be ',
          'at most ', .Machine$integer.max, '.', call. = FALSE)
-  if (2 * as.double(n) * (min(n_neighbors, n) - 1) > .Machine$integer.max)
-    stop('`n_neighbors` is too large for ', n, ' samples.', call. = FALSE)
+  if (2 * as.double(n) * (min(n_neighbors, n) - 1) > .Machine$integer.max)  # nocov start: needs over 32,768 samples
+    stop('`n_neighbors` is too large for ', n, ' samples.', call. = FALSE)  # nocov end
 
   if (is.null(n_epochs))
     n_epochs <- if (n <= 10000) 500L else 200L

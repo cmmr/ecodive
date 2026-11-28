@@ -70,9 +70,8 @@
     structure(v, Size = as.integer(n), Diag = FALSE, Upper = FALSE, class = 'dist')
   }
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  home <- at_home()
-  many <- if (home) 4L else 2L
+  # Threads for direct .Call()s.
+  many <- 4L
 
 
   set.seed(1)
@@ -82,149 +81,147 @@
 
 
 
-  # Against scikit-learn 1.9.1 and Rtsne: stored results, so at home only. ====
-
-  if (home) {
-
-    # Frozen reference values, from data-raw/expected/tsne.r: a list of
-    # numeric vectors per dataset.
-    ref      <- readRDS('expected/tsne.rds')
-    fx_blobs <- ref$blobs
-    fx_bray  <- ref$bray
+  # Against scikit-learn 1.9.1 and Rtsne: stored results. ====
 
 
-    # Affinities match scikit-learn's _joint_probabilities(_nn).
+  # Frozen reference values, from data-raw/expected/tsne.r: a list of
+  # numeric vectors per dataset.
+  ref      <- readRDS('expected/tsne.rds')
+  fx_blobs <- ref$blobs
+  fx_bray  <- ref$bray
 
-    # scikit-learn rounds squared distances to single precision (relative
-    # error up to 2^-24, about 6e-8) before the binary search, which changes
-    # p_ij by about that times beta * d^2, a few units for the neighbors that
-    # matter. With the same rounding (f32 = TRUE), the results agree to the
-    # fixtures' 10 digits; in double precision, to about 1e-7.
 
-    for (fx in list(fx_blobs, fx_bray)) {
+  # Affinities match scikit-learn's _joint_probabilities(_nn).
 
-      d <- fx$dist
-      n <- (1 + sqrt(1 + 8 * length(d))) / 2
-      K <- min(n - 1, floor(3 * fx$perp_nn + 1))
+  # scikit-learn rounds squared distances to single precision (relative
+  # error up to 2^-24, about 6e-8) before the binary search, which changes
+  # p_ij by about that times beta * d^2, a few units for the neighbors that
+  # matter. With the same rounding (f32 = TRUE), the results agree to the
+  # fixtures' 10 digits; in double precision, to about 1e-7.
 
-      for (f32 in c(TRUE, FALSE)) {
-        tol <- if (f32) 1e-9 else 1e-6
-        P   <- tsne_p(d, n, fx$perp, 0L, f32)
-        S   <- tsne_p(d, n, fx$perp_nn, K, f32)
-        expect_true(rel(P, fx$P_dense) < tol)
-        expect_identical(S$ptr, as.integer(fx$P_ptr))
-        expect_identical(S$col, as.integer(fx$P_col))
-        expect_true(rel(S$val, fx$P_val) < tol)
-      }
+  for (fx in list(fx_blobs, fx_bray)) {
+
+    d <- fx$dist
+    n <- (1 + sqrt(1 + 8 * length(d))) / 2
+    K <- min(n - 1, floor(3 * fx$perp_nn + 1))
+
+    for (f32 in c(TRUE, FALSE)) {
+      tol <- if (f32) 1e-9 else 1e-6
+      P   <- tsne_p(d, n, fx$perp, 0L, f32)
+      S   <- tsne_p(d, n, fx$perp_nn, K, f32)
+      expect_true(rel(P, fx$P_dense) < tol)
+      expect_identical(S$ptr, as.integer(fx$P_ptr))
+      expect_identical(S$col, as.integer(fx$P_col))
+      expect_true(rel(S$val, fx$P_val) < tol)
+    }
+  }
+
+
+  # Objective and gradient match scikit-learn's _kl_divergence(_bh).
+
+  # With the same affinities, the exact KL divergence and gradient agree to
+  # the fixtures' 12 digits. scikit-learn's Barnes-Hut runs in single
+  # precision, so agrees to about 1e-7 (relative; KL to ~1e-6 absolute).
+
+  for (fx in list(fx_blobs, fx_bray)) {
+
+    d <- fx$dist
+    n <- (1 + sqrt(1 + 8 * length(d))) / 2
+    K <- min(n - 1, floor(3 * fx$perp_nn + 1))
+    P <- tsne_p(d, n, fx$perp, 0L, TRUE)
+    S <- tsne_p(d, n, fx$perp_nn, K, TRUE)
+
+    for (k in 1:3) {
+
+      Y <- rows(fx[[paste0('Y', k)]], n)
+
+      g <- tsne_run(P, Y)
+      expect_equal(g$kl, fx[[paste0('exact', k, '_kl')]], tolerance = 1e-10)
+      expect_true(rel(g$grad, rows(fx[[paste0('exact', k, '_grad')]], n)) < 1e-10)
+
+      b <- tsne_run(S, Y, theta = 0.5)
+      expect_true(abs(b$kl - fx[[paste0('bh', k, '_kl')]]) < 1e-5)
+      expect_true(rel(b$grad, rows(fx[[paste0('bh', k, '_grad')]], n)) < 1e-6)
     }
 
-
-    # Objective and gradient match scikit-learn's _kl_divergence(_bh).
-
-    # With the same affinities, the exact KL divergence and gradient agree to
-    # the fixtures' 12 digits. scikit-learn's Barnes-Hut runs in single
-    # precision, so agrees to about 1e-7 (relative; KL to ~1e-6 absolute).
-
-    for (fx in list(fx_blobs, fx_bray)) {
-
-      d <- fx$dist
-      n <- (1 + sqrt(1 + 8 * length(d))) / 2
-      K <- min(n - 1, floor(3 * fx$perp_nn + 1))
-      P <- tsne_p(d, n, fx$perp, 0L, TRUE)
-      S <- tsne_p(d, n, fx$perp_nn, K, TRUE)
-
-      for (k in 1:3) {
-
-        Y <- rows(fx[[paste0('Y', k)]], n)
-
-        g <- tsne_run(P, Y)
-        expect_equal(g$kl, fx[[paste0('exact', k, '_kl')]], tolerance = 1e-10)
-        expect_true(rel(g$grad, rows(fx[[paste0('exact', k, '_grad')]], n)) < 1e-10)
-
-        b <- tsne_run(S, Y, theta = 0.5)
-        expect_true(abs(b$kl - fx[[paste0('bh', k, '_kl')]]) < 1e-5)
-        expect_true(rel(b$grad, rows(fx[[paste0('bh', k, '_grad')]], n)) < 1e-6)
-      }
-
-      Y <- rows(fx$Y2, n)
-      for (theta in c(0, 0.2, 0.8)) {
-        b   <- tsne_run(S, Y, theta = theta)
-        ref <- rows(fx[[sprintf('bh2_t%g_grad', theta)]], n)
-        expect_true(rel(b$grad, ref) < 1e-6)
-      }
+    Y <- rows(fx$Y2, n)
+    for (theta in c(0, 0.2, 0.8)) {
+      b   <- tsne_run(S, Y, theta = theta)
+      ref <- rows(fx[[sprintf('bh2_t%g_grad', theta)]], n)
+      expect_true(rel(b$grad, ref) < 1e-6)
     }
+  }
 
 
-    # The optimizer follows scikit-learn's trajectory.
+  # The optimizer follows scikit-learn's trajectory.
 
-    # From the same start and affinities, positions agree to ~1e-12 after 10
-    # iterations and ~1e-8 after 25. t-SNE's early iterations amplify
-    # differences by about 2x per iteration (scikit-learn diverges from
-    # itself at the same rate when its start is perturbed by 1e-15), so by
-    # iteration ~45 rounding differences have grown to the size of the layout.
+  # From the same start and affinities, positions agree to ~1e-12 after 10
+  # iterations and ~1e-8 after 25. t-SNE's early iterations amplify
+  # differences by about 2x per iteration (scikit-learn diverges from
+  # itself at the same rate when its start is perturbed by 1e-15), so by
+  # iteration ~45 rounding differences have grown to the size of the layout.
 
-    for (fx in list(fx_blobs, fx_bray)) {
-      d  <- fx$dist
-      n  <- (1 + sqrt(1 + 8 * length(d))) / 2
-      P  <- tsne_p(d, n, fx$perp, 0L, TRUE)
-      Y0 <- rows(fx$Y0, n)
-      expect_true(rel(tsne_run(P, Y0, 10L, no_progress = 250L)$points, rows(fx$traj10, n)) < 1e-10)
-      expect_true(rel(tsne_run(P, Y0, 25L, no_progress = 250L)$points, rows(fx$traj25, n)) < 1e-6)
+  for (fx in list(fx_blobs, fx_bray)) {
+    d  <- fx$dist
+    n  <- (1 + sqrt(1 + 8 * length(d))) / 2
+    P  <- tsne_p(d, n, fx$perp, 0L, TRUE)
+    Y0 <- rows(fx$Y0, n)
+    expect_true(rel(tsne_run(P, Y0, 10L, no_progress = 250L)$points, rows(fx$traj10, n)) < 1e-10)
+    expect_true(rel(tsne_run(P, Y0, 25L, no_progress = 250L)$points, rows(fx$traj25, n)) < 1e-6)
 
-      # The second phase (no exaggeration, momentum 0.8) from a spread-out
-      # layout, which isn't chaotic: 30 iterations agree to ~1e-12.
-      r <- tsne_run(P, rows(fx$p2_start, n), 30L, exag_iter = 0L)
-      expect_true(rel(r$points, rows(fx$p2_30, n)) < 1e-10)
-      expect_identical(r$n_iter, 30L)
-      expect_false(r$diverged)
-    }
+    # The second phase (no exaggeration, momentum 0.8) from a spread-out
+    # layout, which isn't chaotic: 30 iterations agree to ~1e-12.
+    r <- tsne_run(P, rows(fx$p2_start, n), 30L, exag_iter = 0L)
+    expect_true(rel(r$points, rows(fx$p2_30, n)) < 1e-10)
+    expect_identical(r$n_iter, 30L)
+    expect_false(r$diverged)
+  }
 
 
-    # Final quality is as good as scikit-learn's and Rtsne's.
+  # Final quality is as good as scikit-learn's and Rtsne's.
 
-    # Same affinities (perplexity `qperp`), exact gradients. The fixtures
-    # hold scikit-learn's KL divergence, trustworthiness (5 neighbors), and
-    # 5-NN label accuracy for seeds 0-9 with a random start, and for the
-    # PCoA start; and the same for Rtsne(theta = 0), seeds 0-9. Each run
-    # ends in one of many local minima, and which one is chaotic (the last
-    # bits of the arithmetic decide it), so medians over 10 random starts
-    # are compared; and a single PCoA start is checked to be within the
-    # range of scikit-learn's random starts, with a margin.
+  # Same affinities (perplexity `qperp`), exact gradients. The fixtures
+  # hold scikit-learn's KL divergence, trustworthiness (5 neighbors), and
+  # 5-NN label accuracy for seeds 0-9 with a random start, and for the
+  # PCoA start; and the same for Rtsne(theta = 0), seeds 0-9. Each run
+  # ends in one of many local minima, and which one is chaotic (the last
+  # bits of the arithmetic decide it), so medians over 10 random starts
+  # are compared; and a single PCoA start is checked to be within the
+  # range of scikit-learn's random starts, with a margin.
 
-    check_quality <- function (fx, d) {
+  check_quality <- function (fx, d) {
 
-      q <- vapply(0:9, function (s) {
-        o <- tsne(d, perplexity = fx$qperp, init = 'random', seed = s, cpus = 1)
-        c(attr(o, 'kl_divergence'), trust(d, o), knn_acc(o, fx$labels))
-      }, numeric(3))
-      med <- apply(q, 1, stats::median)
+    q <- vapply(0:9, function (s) {
+      o <- tsne(d, perplexity = fx$qperp, init = 'random', seed = s, cpus = 1)
+      c(attr(o, 'kl_divergence'), trust(d, o), knn_acc(o, fx$labels))
+    }, numeric(3))
+    med <- apply(q, 1, stats::median)
 
-      expect_true(med[[1]] <= 1.05 * min(stats::median(fx$q_random_kl), stats::median(fx$rtsne$kl)))
-      expect_true(med[[2]] >= max(stats::median(fx$q_random_trust), stats::median(fx$rtsne$trust)) - 0.005)
-      expect_true(min(q[3, ]) >= min(fx$q_random_knn, fx$rtsne$knn))
+    expect_true(med[[1]] <= 1.05 * min(stats::median(fx$q_random_kl), stats::median(fx$rtsne$kl)))
+    expect_true(med[[2]] >= max(stats::median(fx$q_random_trust), stats::median(fx$rtsne$trust)) - 0.005)
+    expect_true(min(q[3, ]) >= min(fx$q_random_knn, fx$rtsne$knn))
 
-      o <- tsne(d, perplexity = fx$qperp, cpus = 1)
-      expect_true(attr(o, 'kl_divergence') <= 1.1 * max(fx$q_random_kl, fx$q_pcoa_kl))
-      expect_true(trust(d, o) >= min(fx$q_random_trust, fx$q_pcoa_trust) - 0.005)
-      expect_true(knn_acc(o, fx$labels) >= min(fx$q_random_knn, fx$q_pcoa_knn))
-    }
+    o <- tsne(d, perplexity = fx$qperp, cpus = 1)
+    expect_true(attr(o, 'kl_divergence') <= 1.1 * max(fx$q_random_kl, fx$q_pcoa_kl))
+    expect_true(trust(d, o) >= min(fx$q_random_trust, fx$q_pcoa_trust) - 0.005)
+    expect_true(knn_acc(o, fx$labels) >= min(fx$q_random_knn, fx$q_pcoa_knn))
+  }
 
-    check_quality(fx_blobs, dist_of(fx_blobs$dist))
-    check_quality(fx_bray,  bray(rows(fx_bray$counts, fx_bray$counts_dim[[1]])))
+  check_quality(fx_blobs, dist_of(fx_blobs$dist))
+  check_quality(fx_bray,  bray(rows(fx_bray$counts, fx_bray$counts_dim[[1]])))
 
-    # Well-separated clusters stay separate.
-    ord <- tsne(dist_of(fx_blobs$dist), perplexity = 10, cpus = 1)
-    expect_identical(knn_acc(ord, fx_blobs$labels), 1)
-    expect_identical(as.vector(table(fx_blobs$labels, kmeans(ord, unclass(ord)[c(1, 16, 31), ])$cluster) > 0),
-                     as.vector(diag(3) > 0))
+  # Well-separated clusters stay separate.
+  ord <- tsne(dist_of(fx_blobs$dist), perplexity = 10, cpus = 1)
+  expect_identical(knn_acc(ord, fx_blobs$labels), 1)
+  expect_identical(as.vector(table(fx_blobs$labels, kmeans(ord, unclass(ord)[c(1, 16, 31), ])$cluster) > 0),
+                   as.vector(diag(3) > 0))
 
-    # The scale of the distances doesn't matter (see below); far-off scales
-    # still separate the clusters.
-    d <- dist_of(fx_blobs$dist)
-    for (s in c(1e-30, 1e100)) {
-      expect_identical(knn_acc(tsne(d * s, perplexity = 10, cpus = 1), fx_blobs$labels), 1)
-      expect_identical(knn_acc(tsne(d * s, perplexity = 10, init = 'random', cpus = 1), fx_blobs$labels), 1)
-    }
+  # The scale of the distances doesn't matter (see below); far-off scales
+  # still separate the clusters.
+  d <- dist_of(fx_blobs$dist)
+  for (s in c(1e-30, 1e100)) {
+    expect_identical(knn_acc(tsne(d * s, perplexity = 10, cpus = 1), fx_blobs$labels), 1)
+    expect_identical(knn_acc(tsne(d * s, perplexity = 10, init = 'random', cpus = 1), fx_blobs$labels), 1)
   }
 
 
@@ -410,7 +407,7 @@
 
   for (k in 1:3) {
     for (g in c('exact', 'barnes_hut')) {
-      cps <- if (home && k == 2) c(2L, 3L, 4L, 1500L) else many
+      cps <- if (k == 2) c(2L, 3L, 4L, 1500L) else many
       x1  <- tsne(db, n_axes = k, gradient = g, max_iters = 30, cpus = 1)
       for (cp in cps)
         expect_identical(tsne(db, n_axes = k, gradient = g, max_iters = 30, cpus = cp), x1)
@@ -440,32 +437,30 @@
   # The child loads this same installation of ecodive. (Nothing that feeds
   # the result uses R's long double arithmetic, whose precision varies,
   # e.g. under valgrind.)
-  if (home) {
-    fresh <- function (d, cpus) {
-      runs <- list(ecodive::tsne(d, init = 'random', max_iters = 30, cpus = cpus))
-      for (k in 1:3) for (g in c('exact', 'barnes_hut'))
-        runs <- c(runs, list(ecodive::tsne(d, n_axes = k, gradient = g, max_iters = 30, cpus = cpus)))
-      runs
-    }
-    environment(fresh) <- globalenv()  # Don't save this test's objects.
-    pkg  <- getNamespaceInfo('ecodive', 'path')
-    f    <- gsub('\\', '/', tempfile(fileext = '.rds'), fixed = TRUE)
-    saveRDS(list(d = db, fresh = fresh, lib = dirname(pkg)), f)
-    code <- sprintf(paste(
-      'x <- readRDS("%s"); .libPaths(c(x$lib, .libPaths()));',
-      'loadNamespace("ecodive", lib.loc = x$lib);',
-      'saveRDS(list(path = getNamespaceInfo("ecodive", "path"), runs = x$fresh(x$d, 3L)), "%s")' ),
-      f, f )
-    out <- system2(file.path(R.home('bin'), 'Rscript'), c('--vanilla', '-e', shQuote(code)),
-                   stdout = FALSE, stderr = FALSE)
-    expect_identical(out, 0L)  # (A failure here is reported, not skipped.)
-    if (identical(out, 0L)) {
-      child <- readRDS(f)
-      expect_identical(normalizePath(child$path), normalizePath(pkg))
-      expect_identical(child$runs, fresh(db, 1L))
-    }
-    unlink(f)
+  fresh <- function (d, cpus) {
+    runs <- list(ecodive::tsne(d, init = 'random', max_iters = 30, cpus = cpus))
+    for (k in 1:3) for (g in c('exact', 'barnes_hut'))
+      runs <- c(runs, list(ecodive::tsne(d, n_axes = k, gradient = g, max_iters = 30, cpus = cpus)))
+    runs
   }
+  environment(fresh) <- globalenv()  # Don't save this test's objects.
+  pkg  <- getNamespaceInfo('ecodive', 'path')
+  f    <- gsub('\\', '/', tempfile(fileext = '.rds'), fixed = TRUE)
+  saveRDS(list(d = db, fresh = fresh, lib = dirname(pkg)), f)
+  code <- sprintf(paste(
+    'x <- readRDS("%s"); .libPaths(c(x$lib, .libPaths()));',
+    'loadNamespace("ecodive", lib.loc = x$lib);',
+    'saveRDS(list(path = getNamespaceInfo("ecodive", "path"), runs = x$fresh(x$d, 3L)), "%s")' ),
+    f, f )
+  out <- system2(file.path(R.home('bin'), 'Rscript'), c('--vanilla', '-e', shQuote(code)),
+                 stdout = FALSE, stderr = FALSE)
+  expect_identical(out, 0L)  # (A failure here is reported, not skipped.)
+  if (identical(out, 0L)) {
+    child <- readRDS(f)
+    expect_identical(normalizePath(child$path), normalizePath(pkg))
+    expect_identical(child$runs, fresh(db, 1L))
+  }
+  unlink(f)
 
 
 

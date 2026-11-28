@@ -414,4 +414,13 @@
     suppressWarnings(sparcc(x[, 1:5], n_draws = 3L, max_exclusions = .Machine$integer.max)),
     suppressWarnings(sparcc(x[, 1:5], n_draws = 3L, max_exclusions = 10L)) )
 
+
+
+  # Logical counts are 0/1 counts.
+  set.seed(1)
+  lg <- matrix(stats::rpois(60, 5), 10) > 3
+  expect_identical(
+    suppressWarnings(sparcc(lg, n_draws = 3L, cpus = 1L)),
+    suppressWarnings(sparcc(lg * 1, n_draws = 3L, cpus = 1L)) )
+
 #})

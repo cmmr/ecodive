@@ -81,13 +81,9 @@
   }
 
 
-  # Comparisons with uwot's stored results run at home only; the stored
-  # distances are also used as inputs everywhere.
-  home <- at_home()
-
   # Threads for the determinism checks below, which call the C code directly
-  # (past validate_cpus()): at most 2 on CRAN.
-  many <- if (home) 4L else 2L
+  # (past validate_cpus()).
+  many <- 4L
 
 
   #--------------------------------------------------
@@ -95,15 +91,13 @@
   #--------------------------------------------------
   g1 <- graph(c1$d, c1$n_neighbors)
 
-  if (home) {
-    expect_identical(g1$idx,   c1$nn_idx)
-    expect_identical(g1$dist,  c1$nn_dist)
-    expect_identical(g1$sigma, c1$sigma)
-    expect_identical(g1$rho,   c1$rho)
-    expect_identical(g1$p,     c1$graph$p)
-    expect_identical(g1$j,     c1$graph$i)
-    expect_equal(g1$x, c1$graph$x, tolerance = 1e-14)  # exp() differs by an ulp across libms
-  }
+  expect_identical(g1$idx,   c1$nn_idx)
+  expect_identical(g1$dist,  c1$nn_dist)
+  expect_identical(g1$sigma, c1$sigma)
+  expect_identical(g1$rho,   c1$rho)
+  expect_identical(g1$p,     c1$graph$p)
+  expect_identical(g1$j,     c1$graph$i)
+  expect_equal(g1$x, c1$graph$x, tolerance = 1e-14)  # exp() differs by an ulp across libms
   expect_identical(g1$n_failures,   0L)
   expect_identical(g1$n_components, 1L)
 
@@ -113,15 +107,13 @@
   # Ties, duplicate samples, partial local connectivity, mixed union.
   g2 <- graph(c2$d, c2$n_neighbors, local = c2$local_connectivity, mix = c2$set_op_mix_ratio)
 
-  if (home) {
-    expect_identical(g2$idx,   c2$nn_idx)
-    expect_identical(g2$dist,  c2$nn_dist)
-    expect_identical(g2$sigma, c2$sigma)
-    expect_identical(g2$rho,   c2$rho)
-    expect_identical(g2$p,     c2$graph$p)
-    expect_identical(g2$j,     c2$graph$i)
-    expect_equal(g2$x, c2$graph$x, tolerance = 1e-14)  # exp() differs by an ulp across libms
-  }
+  expect_identical(g2$idx,   c2$nn_idx)
+  expect_identical(g2$dist,  c2$nn_dist)
+  expect_identical(g2$sigma, c2$sigma)
+  expect_identical(g2$rho,   c2$rho)
+  expect_identical(g2$p,     c2$graph$p)
+  expect_identical(g2$j,     c2$graph$i)
+  expect_equal(g2$x, c2$graph$x, tolerance = 1e-14)  # exp() differs by an ulp across libms
 
   # Pure fuzzy intersection keeps only mutual neighbours.
   g3 <- graph(c2$d, c2$n_neighbors, mix = 0)
@@ -131,18 +123,16 @@
 
   # Other numbers of neighbours, bandwidths and local connectivity; and
   # Bray-Curtis distances between 600 samples.
-  if (home) {
-    for (ref_g in ref$more$graphs) {
-      a <- ref_g$args
-      g <- graph(
-        c1$d, ref_g$n_neighbors,
-        local = if (is.null(a$local_connectivity)) 1 else a$local_connectivity,
-        bw    = if (is.null(a$bandwidth)) 1 else a$bandwidth )
-      graph_matches(g, ref_g, paste(ref_g$n_neighbors, unlist(a), collapse = ' '))
-    }
-    g600 <- graph(bray(ref$more$counts600), 15L, cpus = 2L)
-    graph_matches(g600, ref$more$graph600, 'bray 600')
+  for (ref_g in ref$more$graphs) {
+    a <- ref_g$args
+    g <- graph(
+      c1$d, ref_g$n_neighbors,
+      local = if (is.null(a$local_connectivity)) 1 else a$local_connectivity,
+      bw    = if (is.null(a$bandwidth)) 1 else a$bandwidth )
+    graph_matches(g, ref_g, paste(ref_g$n_neighbors, unlist(a), collapse = ' '))
   }
+  g600 <- graph(bray(ref$more$counts600), 15L, cpus = 2L)
+  graph_matches(g600, ref$more$graph600, 'bray 600')
 
 
   #--------------------------------------------------
@@ -150,10 +140,8 @@
   #--------------------------------------------------
   # ecodive's Levenberg-Marquardt fit against uwot's nls() fit of the same
   # curve, which stops at a relative tolerance of 1e-5.
-  if (home) {
-    expect_equal(umap_ab(1, 0.01),    c1$ab,      tolerance = 1e-6)
-    expect_equal(umap_ab(1.5, 0.3),   c1$sgd2$ab, tolerance = 1e-6)
-  }
+  expect_equal(umap_ab(1, 0.01),    c1$ab,      tolerance = 1e-6)
+  expect_equal(umap_ab(1.5, 0.3),   c1$sgd2$ab, tolerance = 1e-6)
   expect_error(umap_ab(1, 1e10))
 
 
@@ -163,10 +151,8 @@
   #--------------------------------------------------
   sp <- .Call(C_umap_spectral, g1, 2L, 1L)
   expect_true(sp$converged)
-  if (home) {
-    expect_equal(sp$vectors, c1$spectral$vectors, tolerance = 1e-8)
-    expect_equal(sp$values,  c1$spectral$values,  tolerance = 1e-8)
-  }
+  expect_equal(sp$vectors, c1$spectral$vectors, tolerance = 1e-8)
+  expect_equal(sp$values,  c1$spectral$values,  tolerance = 1e-8)
   expect_identical(.Call(C_umap_spectral, g1, 2L, many), sp)
 
 
@@ -184,7 +170,7 @@
   # everywhere. Results across `cpus` are always
   # exactly identical.
   #--------------------------------------------------
-  same_platform <- home && .Platform$OS.type == 'windows' && R.version$arch == 'x86_64'
+  same_platform <- .Platform$OS.type == 'windows' && R.version$arch == 'x86_64'
   short_tol     <- if (same_platform) 0 else 1e-5
   # 32-bit builds compute on the x87 unit, whose rounding of exp() and pow()
   # the SGD amplifies to ~1% within 5 epochs: compare on 64-bit only.
@@ -194,7 +180,7 @@
   seeds <- batch_seeds(s1$seed, n1, 5)
   xs    <- .Call(C_umap_sgd, g1, s1$init, 5L, c(c1$ab, 1, 1, 5, adam), seeds, 1L)
   expect_identical(.Call(C_umap_sgd, g1, s1$init, 5L, c(c1$ab, 1, 1, 5, adam), seeds, many), xs)
-  if (home && x64) expect_equal(center_like(xs, s1$short), s1$short, tolerance = short_tol)
+  if (x64) expect_equal(center_like(xs, s1$short), s1$short, tolerance = short_tol)
 
   seeds <- batch_seeds(s1$seed, n1, s1$n_epochs)
   x1    <- .Call(C_umap_sgd, g1, s1$init, as.integer(s1$n_epochs), c(c1$ab, 1, 1, 5, adam), seeds, 1L)
@@ -215,7 +201,7 @@
   s3    <- ref$more$sgd3
   seeds <- batch_seeds(s3$seed, 40L, 5L)
   x3    <- .Call(C_umap_sgd, g2, s3$init, 5L, c(s3$ab, 1, 1, 5, adam), seeds, 1L)
-  if (home && x64) expect_equal(center_like(x3, s3$epochs5), s3$epochs5, tolerance = short_tol)
+  if (x64) expect_equal(center_like(x3, s3$epochs5), s3$epochs5, tolerance = short_tol)
   seeds <- batch_seeds(s3$seed, 40L, 50L)
   x3    <- .Call(C_umap_sgd, g2, s3$init, 50L, c(s3$ab, 1, 1, 5, adam), seeds, 2L)
   if (same_platform) expect_equal(center_like(x3, s3$epochs50), s3$epochs50, tolerance = 0)
@@ -238,19 +224,17 @@
   # with a similar cross-entropy.
   #--------------------------------------------------
   qb <- c1$quality['batch', ]
-  if (home) {
-    uq <- umap(c1$d, init = c1$init_q, min_dist = 0.01)
-    expect_true(nn_preservation(c1$d, uq) > qb[['preservation']] - 0.05)
-    expect_true(trustworthiness(c1$d, uq) > qb[['trustworthiness']] - 0.02)
-    expect_true(cross_entropy(c1$graph, uq, c1$ab) < qb[['cross_entropy']] * 1.1)
-  }
+  uq <- umap(c1$d, init = c1$init_q, min_dist = 0.01)
+  expect_true(nn_preservation(c1$d, uq) > qb[['preservation']] - 0.05)
+  expect_true(trustworthiness(c1$d, uq) > qb[['trustworthiness']] - 0.02)
+  expect_true(cross_entropy(c1$graph, uq, c1$ab) < qb[['cross_entropy']] * 1.1)
 
 
   #--------------------------------------------------
   # Defaults.
   #--------------------------------------------------
   u <- umap(c1$d)
-  if (home) expect_true(nn_preservation(c1$d, u) > qb[['preservation']] - 0.1)
+  expect_true(nn_preservation(c1$d, u) > qb[['preservation']] - 0.1)
 
   expect_identical(dim(u), c(n1, 2L))
   expect_identical(colnames(u), c('UMAP1', 'UMAP2'))
@@ -305,10 +289,8 @@
   # The PCoA start scaled to standard deviation 1: uwot's "spca" fallback.
   uf <- umap(dist(ref$more$far), n_neighbors = 5, n_epochs = 0)
   expect_identical(attr(uf, 'init'), 'pcoa')
-  if (home) {
-    y <- unname(scale(ref$more$far0, scale = FALSE)[, ])
-    expect_true(max(abs(center_like(unclass(uf)[, ], y) - y)) / max(abs(y)) < 1e-10)
-  }
+  y <- unname(scale(ref$more$far0, scale = FALSE)[, ])
+  expect_true(max(abs(center_like(unclass(uf)[, ], y) - y)) / max(abs(y)) < 1e-10)
 
   # No optimization: the (centered) start.
   u0 <- umap(c1$d, init = s1$init, n_epochs = 0)
@@ -357,5 +339,16 @@
   un <- umap(c2$d, n_neighbors = 10, n_epochs = 5, negative_sample_rate = 1e-9)
   expect_true(all(is.finite(un)))
   expect_error(umap(c2$d, n_neighbors = 10, n_epochs = 5, learning_rate = 1e300), 'UMAP diverged')
+
+
+
+  # Edges of the arguments: a and b out of float range, more local
+  # connectivity than non-zero neighbours, too many axes, and a PCoA start
+  # with fewer axes than asked for (collinear samples).
+  expect_error(umap_ab(1e30, 0.1), 'Cannot fit a and b for spread = 1e\\+30')
+  expect_true(all(is.finite(umap(c2$d, n_neighbors = 5, local_connectivity = 20, n_epochs = 5))))
+  expect_error(umap(c2$d, n_axes = 1e8, n_epochs = 5), '`n_axes` is too large')
+  dl <- stats::dist(c(1:10, 1:10))
+  expect_true(all(is.finite(umap(dl, n_epochs = 5, init = 'pcoa'))))
 
 #})

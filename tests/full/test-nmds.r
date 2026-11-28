@@ -1,7 +1,6 @@
 #test_that("nmds", {
 
-  home <- at_home()
-  many <- if (home) 4L else 2L  # threads for direct .Call()s
+  many <- 4L  # threads for direct .Call()s
 
   # Reproducible test data.
   set.seed(1)
@@ -134,69 +133,65 @@
 
 
 
-  # Stored results from scikit-learn, so at home only. ====
+  # Stored results from scikit-learn. ====
   # Same iterations as scikit-learn's non-metric smacof(), from the same
   # starting configuration. From data-raw/expected/nmds.r.
 
-  if (home) {
 
-    fx <- readRDS('expected/nmds.rds')
+  fx <- readRDS('expected/nmds.rds')
 
-    for (i in seq_len(nrow(fx$cases))) {
+  for (i in seq_len(nrow(fx$cases))) {
 
-      cs  <- fx$cases[i, ]
-      fv  <- fx$values[[i]]
-      d   <- fx$dists[[cs$dist]]
-      res <- engine(d, array(fv$init, c(dim(fv$init), 1)))
+    cs  <- fx$cases[i, ]
+    fv  <- fx$values[[i]]
+    d   <- fx$dists[[cs$dist]]
+    res <- engine(d, array(fv$init, c(dim(fv$init), 1)))
 
-      expect_identical(res$iters, cs$n_iter, info = cs$case)
-      expect_true(max(abs(res$trace[fv$trace$iter] / fv$trace$stress - 1)) < 1e-10, info = cs$case)
-      expect_true(rel_diff(res$x_all[, , 1], fv$x) < 1e-8, info = cs$case)
+    expect_identical(res$iters, cs$n_iter, info = cs$case)
+    expect_true(max(abs(res$trace[fv$trace$iter] / fv$trace$stress - 1)) < 1e-10, info = cs$case)
+    expect_true(rel_diff(res$x_all[, , 1], fv$x) < 1e-8, info = cs$case)
 
-      # Final quality: no worse than scikit-learn's own best, from 8 random
-      # starts or from classical MDS, with the same stress measure.
-      if (cs$k >= 2) {
-        ord <- nmds(d, n_axes = cs$k, ties = 'secondary', cpus = 1)
-        expect_true(attr(ord, 'stress') <= min(cs$skl_random, cs$skl_cmds) * (1 + 1e-3), info = cs$case)
-      }
+    # Final quality: no worse than scikit-learn's own best, from 8 random
+    # starts or from classical MDS, with the same stress measure.
+    if (cs$k >= 2) {
+      ord <- nmds(d, n_axes = cs$k, ties = 'secondary', cpus = 1)
+      expect_true(attr(ord, 'stress') <= min(cs$skl_random, cs$skl_cmds) * (1 + 1e-3), info = cs$case)
     }
-
-    # The plain R version agrees too.
-    d    <- fx$dists$bray30
-    init <- fx$values[[1]]$init
-    ref  <- smacof_r(d, init, max_iters = 60L)
-    res  <- engine(d, array(init, c(dim(init), 1)), max_iters = 60L)
-    expect_true(max(abs(res$trace / ref$trace - 1)) < 1e-10)
-
-    # Tied dissimilarities and zeros are recognized.
-    d   <- fx$dists$ties50
-    res <- engine(d, max_iters = 1L, k = 2L, n_starts = 1L)
-    expect_identical(res$n_zero,   as.double(sum(d == 0)))
-    expect_identical(res$n_groups, as.double(length(unique(d[d > 0]))))
-
-    # The primary approach to ties matches plain R.
-    init <- array(runif(50 * 2), c(50, 2, 1))
-    res  <- engine(d, init, ties = 'primary', max_iters = 40L)
-    ref  <- smacof_r(d, init[, , 1], ties = 'primary', max_iters = 40L)
-    expect_identical(res$iters, length(ref$trace))
-    expect_true(max(abs(res$trace[seq_len(res$iters)] / ref$trace - 1)) < 1e-9)
-    expect_true(rel_diff(res$x_all[, , 1], ref$x) < 1e-8)
   }
+
+  # The plain R version agrees too.
+  d    <- fx$dists$bray30
+  init <- fx$values[[1]]$init
+  ref  <- smacof_r(d, init, max_iters = 60L)
+  res  <- engine(d, array(init, c(dim(init), 1)), max_iters = 60L)
+  expect_true(max(abs(res$trace / ref$trace - 1)) < 1e-10)
+
+  # Tied dissimilarities and zeros are recognized.
+  d   <- fx$dists$ties50
+  res <- engine(d, max_iters = 1L, k = 2L, n_starts = 1L)
+  expect_identical(res$n_zero,   as.double(sum(d == 0)))
+  expect_identical(res$n_groups, as.double(length(unique(d[d > 0]))))
+
+  # The primary approach to ties matches plain R.
+  init <- array(runif(50 * 2), c(50, 2, 1))
+  res  <- engine(d, init, ties = 'primary', max_iters = 40L)
+  ref  <- smacof_r(d, init[, , 1], ties = 'primary', max_iters = 40L)
+  expect_identical(res$iters, length(ref$trace))
+  expect_true(max(abs(res$trace[seq_len(res$iters)] / ref$trace - 1)) < 1e-9)
+  expect_true(rel_diff(res$x_all[, , 1], ref$x) < 1e-8)
 
 
 
   # Stored results from vegan::metaMDS(), which also uses the primary ====
   # approach to ties: the same solution quality, and the same stress-1
-  # for the same configuration (when dm has no zeros), so at home only.
+  # for the same configuration (when dm has no zeros).
   # From data-raw/expected/nmds_vegan.r.
 
-  if (home) {
-    for (vg in readRDS('expected/nmds_vegan.rds')) {
-      ord <- nmds(vg$dm, n_starts = 10, cpus = 2)
-      expect_equal(vg$stress, stress_r(vg$dm, vg$points, 'primary'), tolerance = 1e-6)
-      expect_true(attr(ord, 'stress') <= vg$stress * (1 + 1e-3) + 1e-4)
-      expect_true(pro_rmse(ord, vg$points) < 0.01)
-    }
+  for (vg in readRDS('expected/nmds_vegan.rds')) {
+    ord <- nmds(vg$dm, n_starts = 10, cpus = 2)
+    expect_equal(vg$stress, stress_r(vg$dm, vg$points, 'primary'), tolerance = 1e-6)
+    expect_true(attr(ord, 'stress') <= vg$stress * (1 + 1e-3) + 1e-4)
+    expect_true(pro_rmse(ord, vg$points) < 0.01)
   }
 
 
@@ -247,9 +242,9 @@
 
   # The returned configuration is a fixed point of the Guttman ====
   # transform, and its stress is the one plain steps reach from the same
-  # start. Tight tolerances take a while, so for k = 1, 2, 3 at home.
+  # start, for k = 1, 2, 3.
 
-  for (k in if (home) 1:3 else 2L) for (ties in c('primary', 'secondary')) {
+  for (k in 1:3) for (ties in c('primary', 'secondary')) {
     ord <- nmds(d_bray, n_axes = k, ties = ties, n_starts = 0, tol = 1e-12, max_iters = 1e5, cpus = 1)
     expect_true(attr(ord, 'converged'))
     expect_true(stationarity(d_bray, ord, ties) < 1e-5, info = paste(k, ties))
@@ -347,7 +342,7 @@
 
 
 
-  # Identical across runs and thread counts (and, at home, sessions). ====
+  # Identical across runs, thread counts and sessions. ====
 
   for (args in list(
       list(dm = d_bray),                                  # several starts at once
@@ -373,26 +368,24 @@
 
   # A new R session, on the library of this one, gives the same results
   # for nmds() and mds().
-  if (home) {
-    rscript <- file.path(R.home('bin'), 'Rscript')
-    lib     <- dirname(getNamespaceInfo('ecodive', 'path'))
-    out     <- tempfile(fileext = '.rds')
-    src     <- tempfile(fileext = '.R')
-    src_d   <- tempfile(fileext = '.rds')
-    saveRDS(d_bray, src_d)
-    writeLines(c(
-      sprintf('.libPaths(c(%s, .libPaths()))', deparse(lib)),
-      sprintf('d <- readRDS(%s)', deparse(src_d)),
-      sprintf('saveRDS(list(getNamespaceInfo("ecodive", "path"), ecodive::nmds(d, cpus = 3), ecodive::mds(d, cpus = 3)), %s)', deparse(out)) ),
-      src )
-    status <- system2(rscript, c('--vanilla', shQuote(src)), stdout = FALSE, stderr = FALSE)
-    expect_identical(status, 0L)
-    child <- readRDS(out)
-    expect_identical(normalizePath(child[[1]]), normalizePath(getNamespaceInfo('ecodive', 'path')))
-    expect_identical(child[[2]], nmds(d_bray, cpus = 1))
-    expect_identical(child[[3]], mds(d_bray, cpus = 1))
-    unlink(c(out, src, src_d))
-  }
+  rscript <- file.path(R.home('bin'), 'Rscript')
+  lib     <- dirname(getNamespaceInfo('ecodive', 'path'))
+  out     <- tempfile(fileext = '.rds')
+  src     <- tempfile(fileext = '.R')
+  src_d   <- tempfile(fileext = '.rds')
+  saveRDS(d_bray, src_d)
+  writeLines(c(
+    sprintf('.libPaths(c(%s, .libPaths()))', deparse(lib)),
+    sprintf('d <- readRDS(%s)', deparse(src_d)),
+    sprintf('saveRDS(list(getNamespaceInfo("ecodive", "path"), ecodive::nmds(d, cpus = 3), ecodive::mds(d, cpus = 3)), %s)', deparse(out)) ),
+    src )
+  status <- system2(rscript, c('--vanilla', shQuote(src)), stdout = FALSE, stderr = FALSE)
+  expect_identical(status, 0L)
+  child <- readRDS(out)
+  expect_identical(normalizePath(child[[1]]), normalizePath(getNamespaceInfo('ecodive', 'path')))
+  expect_identical(child[[2]], nmds(d_bray, cpus = 1))
+  expect_identical(child[[3]], mds(d_bray, cpus = 1))
+  unlink(c(out, src, src_d))
 
   # R's random number generator is neither used nor changed.
   set.seed(5); r1 <- runif(1)

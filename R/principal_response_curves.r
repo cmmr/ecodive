@@ -538,8 +538,8 @@ prc_plot_perms <- function (plots, tim, n_perm, seed) {
     stop(
       '`plots` must give each plot one sample at each time point, so that ',
       'whole plots can be permuted.', call. = FALSE )
-  if (np < 2)
-    stop('`plots` must have at least two plots to permute.', call. = FALSE)
+  if (np < 2)  # nocov start: one plot's treatments vary only with time, so the fit fails first
+    stop('`plots` must have at least two plots to permute.', call. = FALSE)  # nocov end
 
   if (n_perm == 0) return (list(n_perm = 0L, perms = NULL))
 
