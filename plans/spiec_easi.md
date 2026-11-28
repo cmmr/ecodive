@@ -387,3 +387,30 @@ Made while implementing:
   on the singular 45-feature corner of d60; `Lasso` node-wise on d20 at 3
   α), folded by `data-raw/expected/spiec_easi.r` into
   `tests/tinytests/expected/spiec_easi.rds` (165 kB).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 65, done 2026-11-28.** Commit `32506b5` (work), then this tick.
+
+- Tests: 40,583 at home and 561 in CRAN mode before the merge with item 48
+  (baseline 39,354 and 547); `R CMD check --no-manual --ignore-vignettes`
+  OK but for the existing installed-size NOTE.
+- scikit-learn 1.9.1: `graphical_lasso()` iteration for iteration, 3e-15
+  relative (5e-14 at tol 1e-10; 1.4e-8 where scikit-learn itself cycles
+  for 100 iterations); `Lasso` node-wise 1e-13.
+- SpiecEasi 1.1.2 (huge 2.0.1, pulsar 0.3.14), given pulsar's recorded
+  subsamples, 5 runs (d20 glasso/MB/MB-and, d60 glasso/MB): λ path 3e-16
+  relative; the same selected λ in all 5; StARS edge counts equal but for
+  ≤ 4 pair-λ cells per run (one subsample each, at huge's tolerance) where
+  the problem is well posed; full-data edges identical along the path
+  (but for huge's 1e-16 edge at λmax); selected weights within 6.1e-6
+  (glasso 1.8e-8). With p > n, MB's edge counts differ from huge's below
+  λ8, where the lasso solution is not unique.
+- Speed, one core, against `spiec.easi()` (StARS / bounded StARS):
+  100 × 20: MB 0.004 s (SpiecEasi 1.18 / 0.75 s), glasso 0.003 s (0.51 /
+  0.55 s); 40 × 60: MB 0.005 s (2.7 / 1.1 s), glasso 0.017 s (71 / 10.7 s);
+  200 × 150: MB 0.10 s (75 / 13.6 s), glasso 0.45 s (166 / 20.4 s). Most
+  of it is the exact early stop; along the whole path the solvers run at
+  1 to 7 times SpiecEasi's speed. Identical results for `cpus` 1, 2, 3, 4,
+  sparse and dense input, and both StARS modes.
