@@ -134,7 +134,8 @@ elsewhere in ecodive; q2 has no rule for it.
       subject = rep(c('a', 'b', 'c', 'd'), each = 3),
       day     = rep(c(0, 7, 14), 4),
       row.names = sprintf('s\%02d', 1:12) )
-    shannon <- setNames(c(2.1, 2.4, 2.2, 1.8, 2.0, 2.3, 2.5, 2.2, 2.6, 1.9, 2.1, 2.0), rownames(meta))
+    shannon <- c(2.1, 2.4, 2.2, 1.8, 2.0, 2.3, 2.5, 2.2, 2.6, 1.9, 2.1, 2.0)
+    names(shannon) <- rownames(meta)
 
     first_differences(shannon, 'subject', 'day', meta)
 

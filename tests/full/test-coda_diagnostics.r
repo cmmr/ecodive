@@ -157,10 +157,10 @@
 
   # Arithmetic and subsetting give plain matrices; print(). ====
 
-  expect_identical(class(va * 2), c('matrix', 'array'))
+  expect_identical(class(va * 2), class(matrix(0)))
   expect_null(attr(va * 2, 'clr_var'))
-  expect_identical(class(sqrt(abs(va))), c('matrix', 'array'))
-  expect_identical(class(va[1:2, 1:2]), c('matrix', 'array'))
+  expect_identical(class(sqrt(abs(va))), class(matrix(0)))
+  expect_identical(class(va[1:2, 1:2]), class(matrix(0)))
 
   out <- utils::capture.output(res <- withVisible(print(va)))
   expect_false(res$visible)

@@ -171,7 +171,7 @@
   expect_identical(normalize(base, 'percent'), normalize(plain(base), 'percent'))
 
   # `[` drops the class and attributes.
-  expect_identical(class(base[1:3, ]), c('matrix', 'array'))
+  expect_identical(class(base[1:3, ]), class(matrix(0)))
   expect_null(attr(base[1:3, ], 'batch_effects'))
 
 
