@@ -324,4 +324,36 @@
   grDevices::dev.off()
   expect_identical(.Random.seed, seed)
 
+  # A long title is wrapped to the device; NA is kept.
+  expect_false(attr(drawn(zp, main = paste(rep('A long title', 40), collapse = ' ')), 'visible'))
+  expect_false(attr(drawn(zp, main = NA_character_), 'visible'))
+  # Without feature names; and errors.
+  expect_false(attr(drawn(zu), 'visible'))
+  expect_stdout(print(zu), "zeros in '2'")
+  expect_error(drawn(zp, n_features = 0), '`n_features` must be at least 1')
+  expect_error(drawn(structure(1L, class = 'ecodive_zero_pattern')), 'must be a result of zero_pattern')
+
+
+
+  # More variation_array() and zero_pattern() inputs. ====
+
+  # Unary minus keeps the plain matrix.
+  expect_identical(-va, -unclass(va)[seq_len(nrow(va)), ])
+  # A plot without labels, and of identical features (all values 0).
+  v0 <- va; dimnames(v0) <- NULL
+  expect_false(attr(drawn(v0), 'visible'))
+  same <- matrix(rep(1:5, 3), 5, 3)
+  expect_false(attr(drawn(variation_array(same)), 'visible'))
+  expect_error(plot(structure(matrix(0, 1, 1), class = 'ecodive_variation_array')),
+               'variation array of at least 2 features')
+  # Over 2000 features: a warning about the dense result's size.
+  wide <- matrix(rep(1:2, 2001) + rep(c(0, 1), each = 2001), 2, 2001)
+  expect_warning(vw <- variation_array(wide, cpus = 2), 'dense 2001 x 2001 matrix')
+  expect_identical(dim(vw), c(2001L, 2001L))
+  remove('vw')
+  # zero_pattern(): logical tables, as numbers; non-numeric and non-finite ones.
+  expect_identical(zero_pattern(hand > 0), zp)
+  expect_error(zero_pattern(matrix('a', 2, 2)), '`counts` must be numeric')
+  expect_error(zero_pattern(replace(hand, 1, NA)), 'NA, NaN, or infinite')
+
 #})

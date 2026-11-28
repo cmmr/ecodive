@@ -1163,7 +1163,7 @@ static void *grow_worker (void *arg) {
   if (!s.samples || !s.fv || !s.features || !s.constant_features ||
       !s.index_to_samples || !s.sorted_samples || !s.crit.sum_total ||
       !s.crit.sum_left || !s.crit.sum_right || !w || !cdf) {
-    RF_FAIL();
+    RF_FAIL();  // # nocov (malloc() failed)
   }
   else {
 #if defined(__GNUC__) || defined(__clang__)
@@ -1260,9 +1260,9 @@ SEXP C_rf_grow (
 
   rf_x_t x;
   if (read_x(sexp_x, INTEGER(sexp_rows), n_rows, &x)) {
-    free_x(&x);
+    free_x(&x);  // # nocov start (malloc() failed)
     error("Unable to allocate memory for the forest's table.");
-  }
+  }              // # nocov end
 
   memset(&gf, 0, sizeof(gf));
   gf.x                 = &x;
@@ -1487,9 +1487,9 @@ SEXP C_rf_predict (
 
   rf_rows_t R;
   if (read_rows(sexp_x, INTEGER(sexp_rows), n_rows, &R)) {
-    free_rows(&R);
+    free_rows(&R);  // # nocov start (malloc() failed)
     error("Unable to allocate memory for predictions.");
-  }
+  }                 // # nocov end
 
   const char *names[] = { "value", "n_trees", "" };
   SEXP res = PROTECT(mkNamed(VECSXP, names));
@@ -1701,9 +1701,9 @@ SEXP C_rf_permutation (
 
   rf_rows_t R;
   if (read_rows(sexp_x, INTEGER(sexp_rows), n_rows, &R)) {
-    free_rows(&R);
+    free_rows(&R);  // # nocov start (malloc() failed)
     error("Unable to allocate memory for permutation importance.");
-  }
+  }                 // # nocov end
 
   memset(&gp, 0, sizeof(gp));
   gp.F    = &F;
@@ -1716,9 +1716,9 @@ SEXP C_rf_permutation (
   gp.d    = (double **) calloc((size_t) (F.n_trees > 0 ? F.n_trees : 1), sizeof(double *));
   gp.u    = (int **)    calloc((size_t) (F.n_trees > 0 ? F.n_trees : 1), sizeof(int *));
   if (!gp.d || !gp.u) {
-    free(gp.d); free(gp.u); free_rows(&R);
+    free(gp.d); free(gp.u); free_rows(&R);  // # nocov start (calloc() failed)
     error("Unable to allocate memory for permutation importance.");
-  }
+  }                                         // # nocov end
 
   int n_threads = asInteger(sexp_n_threads);
   if (n_threads > F.n_trees) n_threads = F.n_trees;

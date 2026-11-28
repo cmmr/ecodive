@@ -5,7 +5,7 @@
 ref <- readRDS(file.path('expected', 'random_forest.rds'))
 rf_details <- ecodive:::random_forest_details
 
-max_cpus <- if (at_home()) 4L else 2L
+max_cpus <- 4L
 
 rel_ok <- function (a, b, tol = 1e-12) {
   a <- as.vector(a); b <- as.vector(b)
@@ -50,6 +50,10 @@ for (n in names(ref$rng$randint))
   expect_identical(draws(1L, 1, as.numeric(n), 1000L), ref$rng$randint[[n]], info = n)
 expect_identical(draws(3L, 7, 0, 1000L), ref$rng$tree_seeds)
 expect_identical(draws(2L, 12345, 0, 1000L), ref$rng$our_rand_r)
+# random_interval()'s Fisher-Yates shuffle: a permutation, the same each time.
+sh <- draws(5L, 3, 0, 50L)
+expect_identical(sort(sh), as.double(0:49))
+expect_identical(draws(5L, 3, 0, 50L), sh)
 for (z in ref$rng$np_sum)
   expect_identical(.Call(ecodive:::C_rf_rng_test, 4L, 0, z$x, 0L), z$sum)
 
@@ -57,78 +61,74 @@ for (z in ref$rng$np_sum)
 
 # Identical trees to scikit-learn's, given its draws. ====
 
-if (at_home()) {
-  for (nm in names(ref$cases)) {
-    cs  <- ref$cases[[nm]]
-    fit <- suppressWarnings(do.call(rf_details, case_args(cs, max_cpus)))
-    f   <- fit$forests[[1]]
-    tr  <- cs$trees
-    expect_identical(f$inbag, cs$inbag, info = nm)
-    expect_identical(f$offsets, tr$offsets, info = nm)
-    expect_identical(f$left, tr$left, info = nm)
-    expect_identical(f$right, tr$right, info = nm)
-    expect_identical(f$feature, tr$feature, info = nm)
-    expect_identical(f$n_node_samples, tr$n_node_samples, info = nm)
-    expect_true(rel_ok(f$threshold, tr$threshold), info = nm)
-    expect_true(rel_ok(f$value, tr$value), info = nm)
-    expect_true(rel_ok(f$impurity, tr$impurity), info = nm)
-    expect_true(rel_ok(f$weighted_n_node_samples, tr$weighted_n_node_samples), info = nm)
+for (nm in names(ref$cases)) {
+  cs  <- ref$cases[[nm]]
+  fit <- suppressWarnings(do.call(rf_details, case_args(cs, max_cpus)))
+  f   <- fit$forests[[1]]
+  tr  <- cs$trees
+  expect_identical(f$inbag, cs$inbag, info = nm)
+  expect_identical(f$offsets, tr$offsets, info = nm)
+  expect_identical(f$left, tr$left, info = nm)
+  expect_identical(f$right, tr$right, info = nm)
+  expect_identical(f$feature, tr$feature, info = nm)
+  expect_identical(f$n_node_samples, tr$n_node_samples, info = nm)
+  expect_true(rel_ok(f$threshold, tr$threshold), info = nm)
+  expect_true(rel_ok(f$value, tr$value), info = nm)
+  expect_true(rel_ok(f$impurity, tr$impurity), info = nm)
+  expect_true(rel_ok(f$weighted_n_node_samples, tr$weighted_n_node_samples), info = nm)
 
-    feats <- colnames(ref[[cs$data]]$x)
-    imp   <- fit$importance
-    expect_true(rel_ok(imp$impurity[match(feats, imp$feature)], cs$importance), info = nm)
+  feats <- colnames(ref[[cs$data]]$x)
+  imp   <- fit$importance
+  expect_true(rel_ok(imp$impurity[match(feats, imp$feature)], cs$importance), info = nm)
 
-    # OOB predictions (where any tree left the sample out) and score.
-    ok <- !is.na(fit$oob_value[1, ])
-    expect_true(rel_ok(fit$oob_value[, ok], cs$oob[, ok]), info = nm)
-    if (all(ok)) {
-      sc <- fit$performance[[if (cs$data == 'reg') 'oob_r_squared' else 'oob_accuracy']]
-      expect_true(rel_ok(sc, cs$oob_score, 1e-10), info = nm)
-    }
-
-    # Predictions of the training table, through predict().
-    x  <- ref[[cs$data]]$x
-    pr <- if (cs$data == 'reg') predict(fit, x, cpus = 1) else t(predict(fit, x, 'prob', cpus = 1))
-    expect_true(rel_ok(unname(pr), cs$pred), info = nm)
+  # OOB predictions (where any tree left the sample out) and score.
+  ok <- !is.na(fit$oob_value[1, ])
+  expect_true(rel_ok(fit$oob_value[, ok], cs$oob[, ok]), info = nm)
+  if (all(ok)) {
+    sc <- fit$performance[[if (cs$data == 'reg') 'oob_r_squared' else 'oob_accuracy']]
+    expect_true(rel_ok(sc, cs$oob_score, 1e-10), info = nm)
   }
+
+  # Predictions of the training table, through predict().
+  x  <- ref[[cs$data]]$x
+  pr <- if (cs$data == 'reg') predict(fit, x, cpus = 1) else t(predict(fit, x, 'prob', cpus = 1))
+  expect_true(rel_ok(unname(pr), cs$pred), info = nm)
 }
 
 
 
 # q2-sample-classifier's nested cross-validation, given its folds. ====
 
-if (at_home()) {
-  q <- ref$q2_cls
-  fit <- rf_details(slam_or_matrix(ref$three$x), ref$three$y, norm = 'none',
-                    n_trees = 20, folds = q$folds, numpy_random_state = 5,
-                    sparse = TRUE, cpus = max_cpus)
-  pr <- fit$predictions
-  expect_identical(as.character(pr$predicted), q$predictions)
-  expect_true(rel_ok(as.matrix(pr[, paste0('prob_', q$classes)]), q$probabilities))
-  expect_true(rel_ok(fit$importance$impurity_cv_mean[match(names(q$importances), fit$importance$feature)],
-                     q$importances))
-  acc <- vapply(1:5, function (f) mean(pr$predicted[pr$fold == f] == pr$observed[pr$fold == f]), 0)
-  expect_true(rel_ok(acc, q$scores))
-  expect_true(rel_ok(fit$performance[['accuracy_fold_mean']], mean(q$scores)))
-  for (cl in c(q$classes, 'micro', 'macro')) {
-    r <- fit$roc[fit$roc$class == cl, ]
-    expect_true(rel_ok(r$fpr, q$roc[[cl]]$fpr), info = cl)
-    expect_true(rel_ok(r$tpr, q$roc[[cl]]$tpr), info = cl)
-  }
-  expect_true(rel_ok(fit$performance[['auc_micro']], q$roc$micro$auc))
-  expect_true(rel_ok(fit$performance[['auc_macro']], q$roc$macro$auc))
-
-  q <- ref$q2_reg
-  fit <- rf_details(slam_or_matrix(ref$reg$x), ref$reg$y, norm = 'none',
-                    n_trees = 20, folds = q$folds, numpy_random_state = 5,
-                    sparse = TRUE, cpus = max_cpus)
-  expect_true(rel_ok(fit$predictions$predicted, q$predictions))
-  expect_true(rel_ok(fit$importance$impurity_cv_mean[match(names(q$importances), fit$importance$feature)],
-                     q$importances))
-  mse <- vapply(1:5, function (f) with(fit$predictions[fit$predictions$fold == f, ],
-                                       mean((predicted - observed)^2)), 0)
-  expect_true(rel_ok(mse, q$scores))
+q <- ref$q2_cls
+fit <- rf_details(slam_or_matrix(ref$three$x), ref$three$y, norm = 'none',
+                  n_trees = 20, folds = q$folds, numpy_random_state = 5,
+                  sparse = TRUE, cpus = max_cpus)
+pr <- fit$predictions
+expect_identical(as.character(pr$predicted), q$predictions)
+expect_true(rel_ok(as.matrix(pr[, paste0('prob_', q$classes)]), q$probabilities))
+expect_true(rel_ok(fit$importance$impurity_cv_mean[match(names(q$importances), fit$importance$feature)],
+                   q$importances))
+acc <- vapply(1:5, function (f) mean(pr$predicted[pr$fold == f] == pr$observed[pr$fold == f]), 0)
+expect_true(rel_ok(acc, q$scores))
+expect_true(rel_ok(fit$performance[['accuracy_fold_mean']], mean(q$scores)))
+for (cl in c(q$classes, 'micro', 'macro')) {
+  r <- fit$roc[fit$roc$class == cl, ]
+  expect_true(rel_ok(r$fpr, q$roc[[cl]]$fpr), info = cl)
+  expect_true(rel_ok(r$tpr, q$roc[[cl]]$tpr), info = cl)
 }
+expect_true(rel_ok(fit$performance[['auc_micro']], q$roc$micro$auc))
+expect_true(rel_ok(fit$performance[['auc_macro']], q$roc$macro$auc))
+
+q <- ref$q2_reg
+fit <- rf_details(slam_or_matrix(ref$reg$x), ref$reg$y, norm = 'none',
+                  n_trees = 20, folds = q$folds, numpy_random_state = 5,
+                  sparse = TRUE, cpus = max_cpus)
+expect_true(rel_ok(fit$predictions$predicted, q$predictions))
+expect_true(rel_ok(fit$importance$impurity_cv_mean[match(names(q$importances), fit$importance$feature)],
+                   q$importances))
+mse <- vapply(1:5, function (f) with(fit$predictions[fit$predictions$fold == f, ],
+                                     mean((predicted - observed)^2)), 0)
+expect_true(rel_ok(mse, q$scores))
 
 
 
@@ -171,7 +171,7 @@ expect_false(identical(ecodive:::rf_folds(ref$reg$y, FALSE, 7L, 1L), fr))
 xb <- ref$bin$x; yb <- ref$bin$y
 base <- random_forest(xb, yb, n_trees = 40, importance = 'both',
                       max_features = c('sqrt', 0.3), min_samples_leaf = 1:2, seed = 3, cpus = 1)
-for (cp in unique(c(2L, max_cpus, if (at_home()) c(3L, 8L))))
+for (cp in unique(c(2L, max_cpus, c(3L, 8L))))
   expect_identical(
     random_forest(xb, yb, n_trees = 40, importance = 'both', max_features = c('sqrt', 0.3),
                   min_samples_leaf = 1:2, seed = 3, cpus = cp), base, info = cp )
@@ -203,28 +203,26 @@ expect_identical(a$threshold, b$threshold[seq_along(a$threshold)])
 
 # Like scikit-learn's forests over many seeds (distributional). ====
 
-if (at_home()) {
-  acc <- imp <- NULL
-  for (s in 0:19) {
-    f <- random_forest(xb, yb, n_trees = 500, n_folds = 0, norm = 'none', seed = s, cpus = max_cpus)
-    acc <- c(acc, f$performance[['oob_accuracy']])
-    imp <- cbind(imp, f$importance$impurity[match(colnames(xb), f$importance$feature)])
-  }
-  sk  <- ref$dist$sklearn_oob_accuracy
-  ski <- ref$dist$sklearn_importance
-  expect_true(abs(mean(acc) - mean(sk)) < 3 * sqrt(stats::var(acc) / 20 + stats::var(sk) / 20))
-  se <- sqrt(apply(imp, 1, stats::var) / 20 + apply(ski, 1, stats::var) / 20)
-  expect_true(all(abs(rowMeans(imp) - rowMeans(ski)) <= 3 * pmax(se, 1e-12)))
-  # randomForest's and ranger's OOB error (500 trees, 20 seeds) is similar.
-  rf_err <- c(ref$dist$randomForest_oob_error, ref$dist$ranger_oob_error)
-  expect_true(abs(mean(1 - acc) - mean(rf_err)) < 0.03)
-  # Permutation importances rank like randomForest's and ranger's.
-  pm <- random_forest(xb, yb, n_trees = 2000, n_folds = 0, norm = 'none',
-                      importance = 'permutation', seed = 1, cpus = max_cpus)$importance
-  pmv <- pm$permutation[match(colnames(xb), pm$feature)]
-  expect_true(stats::cor(pmv, ref$dist$randomForest_perm, method = 'spearman') > 0.8)
-  expect_true(stats::cor(pmv, ref$dist$ranger_perm, method = 'spearman') > 0.8)
+acc <- imp <- NULL
+for (s in 0:19) {
+  f <- random_forest(xb, yb, n_trees = 500, n_folds = 0, norm = 'none', seed = s, cpus = max_cpus)
+  acc <- c(acc, f$performance[['oob_accuracy']])
+  imp <- cbind(imp, f$importance$impurity[match(colnames(xb), f$importance$feature)])
 }
+sk  <- ref$dist$sklearn_oob_accuracy
+ski <- ref$dist$sklearn_importance
+expect_true(abs(mean(acc) - mean(sk)) < 3 * sqrt(stats::var(acc) / 20 + stats::var(sk) / 20))
+se <- sqrt(apply(imp, 1, stats::var) / 20 + apply(ski, 1, stats::var) / 20)
+expect_true(all(abs(rowMeans(imp) - rowMeans(ski)) <= 3 * pmax(se, 1e-12)))
+# randomForest's and ranger's OOB error (500 trees, 20 seeds) is similar.
+rf_err <- c(ref$dist$randomForest_oob_error, ref$dist$ranger_oob_error)
+expect_true(abs(mean(1 - acc) - mean(rf_err)) < 0.03)
+# Permutation importances rank like randomForest's and ranger's.
+pm <- random_forest(xb, yb, n_trees = 2000, n_folds = 0, norm = 'none',
+                    importance = 'permutation', seed = 1, cpus = max_cpus)$importance
+pmv <- pm$permutation[match(colnames(xb), pm$feature)]
+expect_true(stats::cor(pmv, ref$dist$randomForest_perm, method = 'spearman') > 0.8)
+expect_true(stats::cor(pmv, ref$dist$ranger_perm, method = 'spearman') > 0.8)
 
 # A planted signal: two informative features among 50 rank first.
 sig <- local({
@@ -499,5 +497,149 @@ expect_error(plot(res, 'predictions'), 'regression forests')
 expect_error(plot(res, 'tuning'), 'grid')
 expect_error(plot(res, importance = 'permutation'), 'no permutation importances')
 expect_error(plot(res, n_features = 0), 'at least 1')
+# Every importance 0: the axis still spans 0 to 1.
+grDevices::pdf(NULL)
+expect_true(drawn(cf))
+grDevices::dev.off()
+# A binary forest prints its CV AUC.
+expect_true(any(grepl('# CV AUC: [0-9]', capture.output(print(rb2)))))
+
+
+
+# More arguments and inputs. ====
+
+expect_error(rf_details(xb, cpus = 1), '`y` is required')
+expect_error(random_forest(xb[1, , drop = FALSE], 'A', cpus = 1), 'at least two samples')
+expect_error(random_forest(xb, 'y', data = list(y = yb), cpus = 1), '`data` must be a data.frame')
+expect_identical(
+  random_forest(xb, 'y', data = data.frame(y = yb, row.names = rownames(xb)), n_trees = 5, cpus = 1)$predictions,
+  random_forest(xb, yb, n_trees = 5, cpus = 1)$predictions )
+y1 <- rep(NA, 60); y1[[1]] <- 'A'
+expect_error(suppressWarnings(random_forest(xb, y1, cpus = 1)), 'Fewer than two samples')
+# An NA level that no sample has is dropped.
+expect_identical(
+  random_forest(xb, addNA(factor(yb)), n_trees = 5, cpus = 1)$predictions,
+  random_forest(xb, factor(yb), n_trees = 5, cpus = 1)$predictions )
+expect_error(random_forest(xr, replace(yr, 3, Inf), cpus = 1), '`y` must be finite')
+expect_error(random_forest(xb, as.complex(seq_len(60)), cpus = 1), '`y` must be a factor')
+expect_error(random_forest(xb, yb, folds = c(NA, rep(1:2, length.out = 59)), cpus = 1), 'must not contain NAs')
+expect_error(random_forest(xb, yb, n_folds = 1.5, cpus = 1), '`n_folds` must be a whole number')
+expect_error(random_forest(xb, yb, n_folds = -1, cpus = 1), '`n_folds` must be a whole number')
+expect_error(random_forest(xb, yb, max_features = list(1), cpus = 1), "`max_features` must be counts")
+expect_error(random_forest(xb, yb, max_features = '0', cpus = 1), 'must be positive')
+expect_identical(
+  attr(random_forest(xb, yb, max_features = '2', n_trees = 5, cpus = 1), 'max_features'), 2L )
+expect_error(random_forest(xb, yb, criterion = c('gini', 'entropy'), cpus = 1), '`criterion` must be one string')
+expect_identical(
+  random_forest(xr, yr, criterion = 'mse', n_trees = 5, cpus = 1)$predictions,
+  random_forest(xr, yr, n_trees = 5, cpus = 1)$predictions )
+expect_error(predict(f3, cpus = 1), '`counts` is required')
+bad <- newx; bad[1, 1] <- Inf
+expect_error(predict(f3, bad, cpus = 1), 'NA, NaN, or infinite')
+# Without feature names, columns are taken in the forest's order.
+expect_identical(unname(predict(f3, unname(newx), 'prob', cpus = 1)), unname(p3))
+expect_error(predict(f3, unname(newx[, -1]), cpus = 1), 'no feature names, and 29 features where the forest has 30')
+
+# Logical tables, as 0 and 1.
+lt <- xb > stats::median(xb)
+expect_identical(
+  random_forest(lt, yb, norm = 'none', n_trees = 5, cpus = 1)$predictions,
+  random_forest(lt + 0, yb, norm = 'none', n_trees = 5, cpus = 1)$predictions )
+expect_identical(predict(f3, newx > 0, cpus = 1), predict(f3, (newx > 0) + 0, cpus = 1))
+
+# CLR is never sparse: a sparse table then grows the dense forest.
+sx <- slam_or_matrix(xb)
+expect_identical(
+  rf_details(sx, yb, norm = 'clr', pseudocount = 1, sparse = TRUE, n_trees = 5, cpus = 1)$predictions,
+  rf_details(xb, yb, norm = 'clr', pseudocount = 1, n_trees = 5, cpus = 1)$predictions )
+
+# A Matrix table, or samples in columns, as a sparse table.
+sp0 <- rf_details(sx, yb, n_trees = 5, n_folds = 2, cpus = 1)
+sp2 <- rf_details(slam_or_matrix(t(xb)), yb, margin = 2, n_trees = 5, n_folds = 2, cpus = 1)
+expect_identical(sp2$forests, sp0$forests)
+if (requireNamespace('Matrix', quietly = TRUE)) {
+  mx <- Matrix::Matrix(xb, sparse = TRUE)
+  expect_identical(rf_details(mx, yb, n_trees = 5, n_folds = 2, cpus = 1)$forests, sp0$forests)
+  expect_identical(predict(f3, Matrix::Matrix(newx, sparse = TRUE), 'prob', cpus = 1), p3)
+}
+
+# Negative values, sparse, all stored, so that the sparse partitioner sorts
+# both signs: F1 is -1 or 1 (a split between them has threshold 0), F2
+# continuous. A large table and nodes of few samples, so that some nodes
+# find their values by binary search. The same trees as from the dense table.
+set.seed(1)
+N  <- 2000
+dv <- cbind(F1 = sample(c(-1, 1), N, TRUE), F2 = stats::rnorm(N))
+yn <- 10 * dv[, 1] + dv[, 2]
+sv <- slam_or_matrix(dv)
+fs <- suppressWarnings(rf_details(sv, yn, n_trees = 2, n_folds = 0, norm = 'none', sparse = TRUE, cpus = 1))
+fd <- suppressWarnings(rf_details(dv, yn, n_trees = 2, n_folds = 0, norm = 'none', sparse = FALSE, cpus = 1))
+expect_identical(fs$forests[[1]]$threshold, fd$forests[[1]]$threshold)
+expect_identical(fs$forests[[1]]$feature, fd$forests[[1]]$feature)
+expect_true(any(fs$forests[[1]]$threshold == 0))
+
+# Feature values that defeat the median-of-three pivot (McIlroy's adversary,
+# as libc's qsort() killer): the sort falls back to heapsort, and still sorts.
+# The values go to the first tree's in-bag samples, in their order.
+killer <- function (n) {
+  gas <- n + 1; val <- rep(gas, n); nsolid <- 0; cand <- 0
+  lt <- function (a, b) {
+    if (val[a] == gas && val[b] == gas) {
+      nsolid <<- nsolid + 1
+      if (a == cand) val[a] <<- nsolid else val[b] <<- nsolid
+    }
+    if (val[a] == gas) cand <<- a else if (val[b] == gas) cand <<- b
+    val[a] < val[b]
+  }
+  sw <- function (v, a, b) { t <- v[a]; v[a] <- v[b]; v[b] <- t; v }
+  part <- function (v) {
+    while (length(v) > 15) {
+      m <- length(v)
+      a <- v[1]; b <- v[m %/% 2 + 1]; c <- v[m]
+      p <- if (lt(a, b)) { if (lt(b, c)) b else if (lt(a, c)) c else a }
+           else if (lt(b, c)) { if (lt(a, c)) a else c } else b
+      i <- 1; l <- 1; r <- m + 1
+      while (i < r) {
+        if (lt(v[i], p))      { v <- sw(v, i, l); i <- i + 1; l <- l + 1 }
+        else if (lt(p, v[i])) { r <- r - 1; v <- sw(v, i, r) }
+        else i <- i + 1
+      }
+      if (l > 1) part(v[seq_len(l - 1)])
+      v <- v[seq_len(m - r + 1) + r - 1]
+    }
+  }
+  part(seq_len(n))
+  val
+}
+n  <- 200
+x0 <- matrix(as.double(seq_len(n)), n, 1, dimnames = list(NULL, 'F1'))
+ib <- suppressWarnings(rf_details(x0, x0[, 1], n_trees = 1, n_folds = 0, seed = 1, norm = 'none', cpus = 1))
+ib <- which(ib$forests[[1]]$inbag[, 1] > 0)
+xk <- x0; xk[ib, 1] <- killer(length(ib)); xk[-ib, 1] <- 0
+fk <- suppressWarnings(random_forest(xk, xk[, 1], n_trees = 1, n_folds = 0, seed = 1, norm = 'none', cpus = 1))
+expect_identical(unname(predict(fk, xk, cpus = 1)[ib]), xk[ib, 1])
+
+# Recursive feature elimination (feature_volatility()'s), here on one
+# feature, which it keeps; a test fold with a constant `y` scores 0, or 1
+# when predicted exactly.
+rfe_env <- function (x, y) list2env(list(
+  counts = x, y = y, data = NULL, margin = 1L, norm = 'none', pseudocount = NULL,
+  n_trees = 5L, max_features = NULL, min_samples_leaf = 1L, min_samples_split = 2L,
+  max_depth = NULL, criterion = NULL, class_weight = NULL, max_samples = NULL,
+  importance = 'impurity', n_folds = 0L, folds = NULL, keep_forest = TRUE,
+  seed = 0L, cpus = 1L ))
+yc <- c(rep(1, 10), seq_len(10))
+fe <- suppressWarnings(rf_run(rfe_env(xr[1:20, 1, drop = FALSE], yc), rfe = list(step = 1, n_folds = 2L)))
+expect_identical(fe$rfe$ranking, 1L)
+expect_identical(fe$rfe$scores$fold_1, 0)
+fe <- suppressWarnings(rf_run(rfe_env(xr[1:20, 1, drop = FALSE], rep(1, 20)), rfe = list(step = 1, n_folds = 2L)))
+expect_identical(fe$rfe$scores$fold_1, 1)
+
+# The scoring helpers' edge cases.
+expect_identical(rf_r2(c(2, 2), c(2, 2)), 1)
+expect_identical(rf_r2(c(2, 2), c(1, 3)), 0)
+expect_identical(rf_auc(0, 1), NA_real_)
+expect_identical(rf_auc(c(0, NA), c(0, 1)), NA_real_)
+expect_identical(rf_interp(c(-1, 0.5, 2), c(0, 1), c(10, 20)), c(10, 15, 20))
 
 #})

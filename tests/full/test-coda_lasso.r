@@ -4,7 +4,7 @@
 # (zeroSum 2.0.7, coda4microbiome 0.2.4, glmnet).
 ref <- readRDS(file.path('expected', 'coda_lasso.rds'))
 
-max_cpus <- if (at_home()) 4L else 2L
+max_cpus <- 4L
 
 # Largest absolute difference, relative to the reference's scale.
 close_to <- function (a, b, tol) {
@@ -38,123 +38,119 @@ zs_args <- function (cs, cpus = 2L) {
 
 # --- zeroSum: coefficients, costs, CV errors and the chosen lambda -----------
 
-if (at_home()) {
-  for (nm in names(ref$zs)) {
-    cs  <- ref$zs[[nm]]
-    fit <- do.call(coda_lasso, zs_args(cs))
-    d   <- ref[[cs$data]]
-    p   <- ncol(d$x)
-    cp  <- attr(fit, 'coef_path')
-    path <- attr(fit, 'path')
-    zb  <- cs$coef[2:(p + 1), , drop = FALSE]
+for (nm in names(ref$zs)) {
+  cs  <- ref$zs[[nm]]
+  fit <- do.call(coda_lasso, zs_args(cs))
+  d   <- ref[[cs$data]]
+  p   <- ncol(d$x)
+  cp  <- attr(fit, 'coef_path')
+  path <- attr(fit, 'path')
+  zb  <- cs$coef[2:(p + 1), , drop = FALSE]
 
-    # The coefficients agree to zeroSum's convergence (precision 1e-8 on the
-    # cost): the solution is flat in some directions.
-    expect_true(close_to(cp, zb, if (cs$family == 'binomial') 5e-3 else 2e-3), info = nm)
-    expect_true(max(abs(colSums(cp))) < 1e-10, info = nm)
-    expect_equal(path$lambda, cs$lambda, tolerance = 1e-14, info = nm)
-    expect_true(close_to(path$cv_error, cs$cv[, 3], 5e-3), info = nm)
-    expect_true(close_to(path$cv_se, cs$cv[, 4], 5e-3), info = nm)
-    if (nm != 'big') expect_equal(path$n_selected, colSums(zb != 0), info = nm)
-    expect_equal(which(path$lambda == attr(fit, 'lambda')), cs$lambda_min_index, info = nm)
+  # The coefficients agree to zeroSum's convergence (precision 1e-8 on the
+  # cost): the solution is flat in some directions.
+  expect_true(close_to(cp, zb, if (cs$family == 'binomial') 5e-3 else 2e-3), info = nm)
+  expect_true(max(abs(colSums(cp))) < 1e-10, info = nm)
+  expect_equal(path$lambda, cs$lambda, tolerance = 1e-14, info = nm)
+  expect_true(close_to(path$cv_error, cs$cv[, 3], 5e-3), info = nm)
+  expect_true(close_to(path$cv_se, cs$cv[, 4], 5e-3), info = nm)
+  if (nm != 'big') expect_equal(path$n_selected, colSums(zb != 0), info = nm)
+  expect_equal(which(path$lambda == attr(fit, 'lambda')), cs$lambda_min_index, info = nm)
 
-    # Both reach the same cost, to far tighter than the coefficients agree.
-    if (!cs$given) {
-      X  <- log(d$x + cs$pseudocount)
-      yy <- if (cs$family == 'binomial') d$yb else d$y
-      v  <- if (cs$standardize) sqrt(colMeans(sweep(X, 2, colMeans(X))^2)) else rep(1, p)
-      for (l in unique(c(1L, cs$lambda_min_index, length(cs$lambda)))) {
-        f1 <- do.call(coda_lasso, utils::modifyList(zs_args(cs), list(lambda = cs$lambda[l], folds = NULL, n_folds = 0)))
-        ce <- zs_cost(X, yy, attr(f1, 'intercept'), f1$coefficient, cs$lambda[l], cs$alpha, cs$family, v)
-        cz <- zs_cost(X, yy, cs$coef[1, l], zb[, l], cs$lambda[l], cs$alpha, cs$family, v)
-        expect_true(abs(ce - cz) < 1e-6 * abs(cz), info = paste(nm, l))
-      }
+  # Both reach the same cost, to far tighter than the coefficients agree.
+  if (!cs$given) {
+    X  <- log(d$x + cs$pseudocount)
+    yy <- if (cs$family == 'binomial') d$yb else d$y
+    v  <- if (cs$standardize) sqrt(colMeans(sweep(X, 2, colMeans(X))^2)) else rep(1, p)
+    for (l in unique(c(1L, cs$lambda_min_index, length(cs$lambda)))) {
+      f1 <- do.call(coda_lasso, utils::modifyList(zs_args(cs), list(lambda = cs$lambda[l], folds = NULL, n_folds = 0)))
+      ce <- zs_cost(X, yy, attr(f1, 'intercept'), f1$coefficient, cs$lambda[l], cs$alpha, cs$family, v)
+      cz <- zs_cost(X, yy, cs$coef[1, l], zb[, l], cs$lambda[l], cs$alpha, cs$family, v)
+      expect_true(abs(ce - cz) < 1e-6 * abs(cz), info = paste(nm, l))
     }
   }
-
-  # '1se': zeroSum's rule (the lambda no smaller than the best whose CV error
-  # is closest to the best plus its SD).
-  cs  <- ref$zs$gaussian
-  fit <- do.call(coda_lasso, c(zs_args(cs), list(select = '1se')))
-  expect_equal(which(attr(fit, 'path')$lambda == attr(fit, 'lambda')), cs$lambda_1se_index)
-  cs  <- ref$zs$gaussian_given
-  fit <- do.call(coda_lasso, c(zs_args(cs), list(select = '1se')))
-  expect_equal(which(attr(fit, 'path')$lambda == attr(fit, 'lambda')), cs$lambda_1se_index)
-
-  # The covariates' coefficients (unpenalized, outside the constraint).
-  for (nm in c('gaussian_given', 'binomial_given')) {
-    cs  <- ref$zs[[nm]]
-    fit <- do.call(coda_lasso, zs_args(cs))
-    s   <- cs$lambda_min_index
-    expect_true(close_to(attr(fit, 'covariates'), cs$coef[32:33, s], 5e-3), info = nm)
-    expect_equal(names(attr(fit, 'covariates')), c('age', 'sexm'), info = nm)
-    expect_true(close_to(attr(fit, 'intercept'), cs$coef[1, s], 5e-3), info = nm)
-  }
-
-  # zeroSum's default lambda path (n >= p: down to 1e-4).
-  fit <- coda_lasso(ref$small$x, ref$small$y, folds = ref$small$foldid, cpus = 2)
-  expect_equal(attr(fit, 'path')$lambda, ref$zs_path, tolerance = 1e-12)
-
-  # Without the constraint, the same solver is glmnet's lasso.
-  L   <- log(ref$small$x)
-  gn  <- ref$glmnet_nozs
-  out <- ecodive:::cl_zerosum(L, ref$small$y, NULL, ref$small$foldid, 5L, FALSE, 1, gn$lambda,
-                              100L, NULL, FALSE, 'min', 1e-13, 100L, 2L, zero_sum = FALSE)
-  expect_true(close_to(out$coef_path, gn$coef[-1, ], 1e-5))
-  expect_true(close_to(out$intercept, gn$coef[1, ], 1e-5))
 }
+
+# '1se': zeroSum's rule (the lambda no smaller than the best whose CV error
+# is closest to the best plus its SD).
+cs  <- ref$zs$gaussian
+fit <- do.call(coda_lasso, c(zs_args(cs), list(select = '1se')))
+expect_equal(which(attr(fit, 'path')$lambda == attr(fit, 'lambda')), cs$lambda_1se_index)
+cs  <- ref$zs$gaussian_given
+fit <- do.call(coda_lasso, c(zs_args(cs), list(select = '1se')))
+expect_equal(which(attr(fit, 'path')$lambda == attr(fit, 'lambda')), cs$lambda_1se_index)
+
+# The covariates' coefficients (unpenalized, outside the constraint).
+for (nm in c('gaussian_given', 'binomial_given')) {
+  cs  <- ref$zs[[nm]]
+  fit <- do.call(coda_lasso, zs_args(cs))
+  s   <- cs$lambda_min_index
+  expect_true(close_to(attr(fit, 'covariates'), cs$coef[32:33, s], 5e-3), info = nm)
+  expect_equal(names(attr(fit, 'covariates')), c('age', 'sexm'), info = nm)
+  expect_true(close_to(attr(fit, 'intercept'), cs$coef[1, s], 5e-3), info = nm)
+}
+
+# zeroSum's default lambda path (n >= p: down to 1e-4).
+fit <- coda_lasso(ref$small$x, ref$small$y, folds = ref$small$foldid, cpus = 2)
+expect_equal(attr(fit, 'path')$lambda, ref$zs_path, tolerance = 1e-12)
+
+# Without the constraint, the same solver is glmnet's lasso.
+L   <- log(ref$small$x)
+gn  <- ref$glmnet_nozs
+out <- ecodive:::cl_zerosum(L, ref$small$y, NULL, ref$small$foldid, 5L, FALSE, 1, gn$lambda,
+                            100L, NULL, FALSE, 'min', 1e-13, 100L, 2L, zero_sum = FALSE)
+expect_true(close_to(out$coef_path, gn$coef[-1, ], 1e-5))
+expect_true(close_to(out$intercept, gn$coef[1, ], 1e-5))
 
 
 # --- coda4microbiome and glmnet ---------------------------------------------
 
-if (at_home()) {
-  for (nm in names(ref$c4m)) {
-    cs <- ref$c4m[[nm]]
-    if (cs$family == 'binomial') { x <- ref$c4m_bin$x; y <- factor(ref$c4m_bin$yb) }
-    else                         { x <- ref$small$x;   y <- ref$small$y }
-    fit  <- coda_lasso_pairwise(x, y, given = cs$covar, folds = cs$foldid, cpus = 2)
-    path <- attr(fit, 'path')
-    r    <- cs$result
+for (nm in names(ref$c4m)) {
+  cs <- ref$c4m[[nm]]
+  if (cs$family == 'binomial') { x <- ref$c4m_bin$x; y <- factor(ref$c4m_bin$yb) }
+  else                         { x <- ref$small$x;   y <- ref$small$y }
+  fit  <- coda_lasso_pairwise(x, y, given = cs$covar, folds = cs$foldid, cpus = 2)
+  path <- attr(fit, 'path')
+  r    <- cs$result
 
-    # glmnet's path (including where it stops early), CV curve and choice.
-    expect_equal(path$lambda, cs$lambda, tolerance = 1e-12, info = nm)
-    expect_true(close_to(path$cv_error, cs$cvm, 2e-2), info = nm)
-    expect_true(close_to(path$cv_se, cs$cvsd, 2e-2), info = nm)
-    expect_equal(attr(fit, 'lambda'), cs$lambda_1se, tolerance = 1e-12, info = nm)
-    expect_equal(attr(fit, 'cv_measure'),
-                 if (cs$family == 'binomial') 'auc' else 'mse', info = nm)
+  # glmnet's path (including where it stops early), CV curve and choice.
+  expect_equal(path$lambda, cs$lambda, tolerance = 1e-12, info = nm)
+  expect_true(close_to(path$cv_error, cs$cvm, 2e-2), info = nm)
+  expect_true(close_to(path$cv_se, cs$cvsd, 2e-2), info = nm)
+  expect_equal(attr(fit, 'lambda'), cs$lambda_1se, tolerance = 1e-12, info = nm)
+  expect_equal(attr(fit, 'cv_measure'),
+               if (cs$family == 'binomial') 'auc' else 'mse', info = nm)
 
-    # The coefficients: glmnet at thresh = 1e-14, and at its default 1e-7.
-    cp <- attr(fit, 'coef_path')
-    expect_true(close_to(cp, cs$beta_tight, 1e-2), info = nm)
-    expect_true(close_to(cp, cs$beta, 1e-2), info = nm)
-    expect_true(max(abs(colSums(cp))) < 1e-12, info = nm)
+  # The coefficients: glmnet at thresh = 1e-14, and at its default 1e-7.
+  cp <- attr(fit, 'coef_path')
+  expect_true(close_to(cp, cs$beta_tight, 1e-2), info = nm)
+  expect_true(close_to(cp, cs$beta, 1e-2), info = nm)
+  expect_true(max(abs(colSums(cp))) < 1e-12, info = nm)
 
-    # coda_glmnet()'s summary: taxa, rescaled coefficients, predictions.
-    b   <- fit$coefficient
-    sel <- which(b != 0)
-    expect_identical(sel, r$taxa.num, info = nm)
-    expect_true(close_to(2 * b[sel] / sum(abs(b[sel])), r$`log-contrast coefficients`, 2e-3), info = nm)
-    expect_true(close_to(attr(fit, 'fitted')$link, r$predictions, 1e-2), info = nm)
-    perf <- attr(fit, 'performance')
-    if (cs$family == 'binomial') {
-      expect_equal(perf[['auc']],       r$`apparent AUC`, tolerance = 1e-6, info = nm)
-      expect_equal(perf[['cv_auc']],    r$`mean cv-AUC`,  tolerance = 1e-6, info = nm)
-      expect_equal(perf[['cv_auc_se']], r$`sd cv-AUC`,    tolerance = 1e-6, info = nm)
-    }
-    else {
-      expect_equal(perf[['r_squared']], r$`apparent Rsq`, tolerance = 1e-3, info = nm)
-      expect_equal(perf[['cv_mse']],    r$`mean cv-MSE`,  tolerance = 2e-2, info = nm)
-      expect_equal(perf[['cv_mse_se']], r$`sd cv-MSE`,    tolerance = 2e-2, info = nm)
-    }
+  # coda_glmnet()'s summary: taxa, rescaled coefficients, predictions.
+  b   <- fit$coefficient
+  sel <- which(b != 0)
+  expect_identical(sel, r$taxa.num, info = nm)
+  expect_true(close_to(2 * b[sel] / sum(abs(b[sel])), r$`log-contrast coefficients`, 2e-3), info = nm)
+  expect_true(close_to(attr(fit, 'fitted')$link, r$predictions, 1e-2), info = nm)
+  perf <- attr(fit, 'performance')
+  if (cs$family == 'binomial') {
+    expect_equal(perf[['auc']],       r$`apparent AUC`, tolerance = 1e-6, info = nm)
+    expect_equal(perf[['cv_auc']],    r$`mean cv-AUC`,  tolerance = 1e-6, info = nm)
+    expect_equal(perf[['cv_auc_se']], r$`sd cv-AUC`,    tolerance = 1e-6, info = nm)
   }
-
-  # The covariates' offset model is coda4microbiome's lm() / glm().
-  cs  <- ref$c4m$gaussian_covar
-  fit <- coda_lasso_pairwise(ref$small$x, ref$small$y, given = cs$covar, folds = cs$foldid, cpus = 1)
-  expect_equal(unname(attr(fit, 'covariates')),
-               unname(stats::coef(stats::lm(ref$small$y ~ age + sex, cs$covar))), tolerance = 1e-10)
+  else {
+    expect_equal(perf[['r_squared']], r$`apparent Rsq`, tolerance = 1e-3, info = nm)
+    expect_equal(perf[['cv_mse']],    r$`mean cv-MSE`,  tolerance = 2e-2, info = nm)
+    expect_equal(perf[['cv_mse_se']], r$`sd cv-MSE`,    tolerance = 2e-2, info = nm)
+  }
 }
+
+# The covariates' offset model is coda4microbiome's lm() / glm().
+cs  <- ref$c4m$gaussian_covar
+fit <- coda_lasso_pairwise(ref$small$x, ref$small$y, given = cs$covar, folds = cs$foldid, cpus = 1)
+expect_equal(unname(attr(fit, 'covariates')),
+             unname(stats::coef(stats::lm(ref$small$y ~ age + sex, cs$covar))), tolerance = 1e-10)
 
 
 # --- The two functions agree in one case -------------------------------------
@@ -306,6 +302,95 @@ expect_error(coda_lasso(x, y, family = 'binomial', cpus = 1), 'binomial')
 expect_error(coda_lasso(x, yb, family = 'gaussian', cpus = 1), 'numeric')
 expect_error(coda_lasso(x[, 1, drop = FALSE], y, cpus = 1), 'two features')
 expect_error(coda_lasso(x, y, select = 'max', cpus = 1))
+expect_error(coda_lasso_pairwise(x, cpus = 1), '`y` is required')
+expect_error(coda_lasso(x[1:2, ], y[1:2], cpus = 1), 'at least three samples')
+expect_error(coda_lasso(x, y, standardize = NA, cpus = 1), '`standardize` must be TRUE or FALSE')
+expect_error(coda_lasso(x, y, tol = 0, cpus = 1), '`tol` must be a positive number')
+expect_error(coda_lasso(x, y, lambda_min_ratio = 1, cpus = 1), '`lambda_min_ratio` must be a number between 0 and 1')
+expect_error(coda_lasso(x, y, lambda = -1, cpus = 1), '`lambda` must be non-negative numbers')
+expect_error(coda_lasso(x, y, max_iters = 0, cpus = 1), '`max_iters` must be a whole number of at least 1')
+expect_error(coda_lasso(x, y, n_folds = 2.5, cpus = 1), '`n_folds` must be a whole number[.]')
+expect_error(coda_lasso(x, 'out', data = list(out = y), cpus = 1), '`data` must be a data.frame')
+expect_error(suppressWarnings(coda_lasso(x, c(y[1:2], rep(NA, 38)), cpus = 1)), 'Fewer than three samples')
+expect_error(coda_lasso(x, y, folds = c(NA, rep(1:3, length.out = 39)), cpus = 1), '`folds` must not contain NAs')
+expect_error(coda_lasso(x, y, folds = rep(1, 40), cpus = 1), 'at least two folds')
+expect_error(coda_lasso(x, factor(rep('a', 40)), cpus = 1), '`y` must have two classes')
+expect_error(coda_lasso(x, rep(0, 40), family = 'binomial', cpus = 1), '`y` must have two classes')
+expect_error(coda_lasso(x, replace(y, 1, Inf), cpus = 1), '`y` must be finite')
+expect_error(coda_lasso(x, as.complex(y), cpus = 1), '`y` must be numeric, or a factor')
+# Folds that train on fewer than two samples, or on one class.
+expect_error(coda_lasso(x[1:3, ], y[1:3], n_folds = 2, cpus = 1), 'at least two samples to train on')
+expect_error(coda_lasso(x, yb, folds = ifelse(yb == 'case', 1, rep(2:3, 20)), cpus = 1),
+             'training samples of fold 1 all have one class')
+# n_folds = 1 means no cross-validation: then a single lambda.
+f0 <- coda_lasso(x, y, lambda = 0.1, n_folds = 1, cpus = 1)
+expect_identical(f0, coda_lasso(x, y, lambda = 0.1, n_folds = 0, cpus = 1))
+# A character y is binomial, its classes sorted.
+fch <- coda_lasso(x, as.character(yb), n_folds = 5, n_lambdas = 5, cpus = 1)
+expect_identical(levels(attr(fch, 'y')), c('case', 'control'))
+# No dimnames: features F1, F2, ...
+expect_identical(coda_lasso(unname(x), y, lambda = 0.1, n_folds = 0, cpus = 1)$feature,
+                 sprintf('F%d', seq_len(ncol(x))))
+
+# `given`, in every form, and its errors.
+z <- ref$small$z
+expect_error(coda_lasso(x, y, given = ~ age, cpus = 1), 'formula, but `data` is not given')
+expect_error(coda_lasso(x, y, data = z, given = y ~ age, cpus = 1), 'one-sided formula')
+expect_error(coda_lasso(x, y, given = 'age', cpus = 1), 'names columns, but `data` is not given')
+expect_error(coda_lasso(x, y, data = z, given = c('age', 'bmi', 'ht'), cpus = 1), "names 'bmi', 'ht', not columns of `data`")
+expect_error(coda_lasso(x, y, data = z, given = 'bmi', cpus = 1), "names 'bmi', not column of `data`")
+expect_error(coda_lasso(x, y, given = list(1), cpus = 1), '`given` must be a formula, column names')
+expect_error(coda_lasso(x, y, data = z, given = ~ 1, cpus = 1), '`given` has no covariates')
+# (Results compared without given_model, whose terms keep their environment.)
+nogm <- function (f) { attr(f, 'given_model') <- NULL; f }
+fgm <- nogm(coda_lasso(x, y, given = as.matrix(z['age']), lambda = 0.1, n_folds = 0, cpus = 1))
+expect_identical(fgm, nogm(coda_lasso(x, y, data = z, given = 'age', lambda = 0.1, n_folds = 0, cpus = 1)))
+# Duplicated row names are ignored: rows are then matched by position.
+zd <- z['age']; attr(zd, 'row.names') <- rep('s', 40)
+expect_identical(nogm(coda_lasso(x, y, given = zd, lambda = 0.1, n_folds = 0, cpus = 1)), fgm)
+zn <- z; zn$age[c(2, 7)] <- NA
+expect_warning(fna <- coda_lasso(x, y, data = zn, given = 'age', lambda = 0.1, n_folds = 0, cpus = 1),
+               'Left out 2 samples with NA in `given`')
+expect_identical(nrow(attr(fna, 'fitted')), 38L)
+
+# A constant y without cross-validation; standardize on and off.
+fc0 <- suppressWarnings(coda_lasso(x, rep(2, 40), lambda = 1, n_folds = 0, cpus = 1))
+expect_identical(attr(fc0, 'path')$cv_error, NA_real_)
+fs1 <- coda_lasso(x, y, standardize = TRUE, n_folds = 5, n_lambdas = 10, cpus = 1)
+expect_true(abs(sum(fs1$coefficient)) < 1e-10)
+fs2 <- coda_lasso_pairwise(x, y, standardize = FALSE, n_folds = 5, n_lambdas = 10, cpus = 1)
+expect_true(abs(sum(fs2$coefficient)) < 1e-10)
+# One lambda, cross-validated.
+fl <- coda_lasso_pairwise(x, y, lambda = 0.05, n_folds = 4, cpus = 1)
+expect_identical(nrow(attr(fl, 'path')), 1L)
+expect_true(is.finite(attr(fl, 'path')$cv_error))
+# max_iters reached: the path stops there, or fails at its first lambda.
+expect_warning(coda_lasso_pairwise(x, y, max_iters = 3, n_folds = 4, n_lambdas = 10, cpus = 1),
+               '`max_iters` was reached before convergence')
+expect_error(suppressWarnings(coda_lasso_pairwise(x, y, lambda = 0.001, max_iters = 1, n_folds = 4, cpus = 1)),
+             '`max_iters` was reached at the first `lambda`')
+
+# Without the zero-sum constraint (the glmnet cross-check), lambda_max is
+# glmnet's: max |g_j| / alpha.
+L  <- log(x)
+g  <- drop(crossprod(L, (y - mean(y)) / nrow(L)))
+expect_equal(cl_zs_lambda_max(L, y, NULL, FALSE, 0.5, FALSE, FALSE), max(abs(g)) / 0.5, tolerance = 1e-12)
+
+# predict(): samples in columns; its errors.
+expect_equal(predict(fit, t(x), margin = 2), predict(fit, x), tolerance = 1e-12)
+expect_error(predict(fit), '`counts` [(]the new samples[)] is required')
+expect_error(predict(fit, unname(x[, -1])), 'no feature names and 29 features; the fit has 30')
+fpc <- coda_lasso(x, y, lambda = 0.01, n_folds = 0, cpus = 1)
+x0 <- x; x0[, fpc$feature[fpc$selected][1]] <- 0
+expect_error(predict(fpc, x0), 'zeros in selected features')
+expect_error(predict(fg, x, given = z[1:3, ]), 'one row per new sample')
+
+# print() and plot() of a result that lost its method, and of a fit with
+# nothing selected.
+part <- fit; attr(part, 'method') <- NULL
+expect_stdout(print(part), 'feature')
+expect_error(plot(part), 'not a whole coda_lasso[(][)] result')
+expect_stdout(print(coda_lasso(x, y, lambda = 100, n_folds = 0, cpus = 1)), 'Numerator .*: none')
 
 
 # --- Plots ---------------------------------------------------------------------

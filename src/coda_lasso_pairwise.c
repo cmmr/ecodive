@@ -490,9 +490,9 @@ SEXP C_coda_lasso_pairwise (
   int failed = 0;
   for (int f = 0; f <= K; f++) if (pw.n_done[f] < 0) failed = 1;
   if (failed) {
-    free(pw.pr_l); free(pw.pr_j); free(pw.pr_k); free(pw.pr_t);
-    error("Memory allocation failed.");  // # nocov
-  }
+    free(pw.pr_l); free(pw.pr_j); free(pw.pr_k); free(pw.pr_t);  // # nocov start (malloc() failed)
+    error("Memory allocation failed.");
+  }                                                             // # nocov end
 
   // Move the full fit's done count first.
   SEXP sexp_pairs = PROTECT(allocVector(VECSXP, 4));

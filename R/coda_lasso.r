@@ -702,6 +702,9 @@ cl_zerosum <- function (L, y, Z, fold, K, binom, alpha, lambda, n_lambdas, lmr,
       1L, as.integer(zero_sum), as.integer(cpus) )
     if (out$n_fit < nl) {
       if (out$n_fit < 1) stop('The fit failed at the first `lambda`.', call. = FALSE) # nocov
+      # nocov start (zeroSum's guard: an error that becomes NaN or infinite
+      # only after the first lambda; the binomial link is bounded, and a
+      # gaussian y large enough to overflow does so at the first lambda)
       warning(sprintf('The fit diverged at lambda %d of %d; the path stops there.',
                       out$n_fit + 1L, nl), call. = FALSE)
       keep <- seq_len(out$n_fit)
@@ -709,6 +712,7 @@ cl_zerosum <- function (L, y, Z, fold, K, binom, alpha, lambda, n_lambdas, lmr,
       out$beta <- out$beta[, keep, drop = FALSE]; out$intercept <- out$intercept[keep]
       out$cv_error <- out$cv_error[keep]; out$cv_sd <- out$cv_sd[keep]
       out$cv_link <- out$cv_link[, keep, drop = FALSE]
+      # nocov end
     }
   }
 
