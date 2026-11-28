@@ -38,7 +38,7 @@ with large datasets. `ecodive` addresses this by providing:
 | :----------------------- | :---------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Alpha diversity          | `alpha_div()`     | `shannon()`, `simpson()`, `chao1()`, `faith()`, `pielou()`, `hill()`, `mpd()`, `mntd()`, and 21 more; `hill_extrapolation()`, `hill_standardize()`       |
 | Beta diversity           | `beta_div()`      | `bray()`, `jaccard()`, `aitchison()`, `weighted_unifrac()`, and 51 more                                                                                   |
-| Ordination               | `dist_ord()`      | `pcoa()`, `mds()`, `nmds()`, `isomap()`, `tsne()`, `umap()`, `dbrda()`, `capscale()`, `capda()`                                                           |
+| Ordination               | `dist_ord()`      | `pcoa()`, `mds()`, `nmds()`, `isomap()`, `tsne()`, `umap()`, `diffusion_map()`, `dbrda()`, `capscale()`, `capda()`                                        |
 | Ordination of counts     | `count_ord()`     | `pca()`, `rpca()`, `rpca_phylo()`, `dpcoa()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()`                                                    |
 | Biplots                  |                   | `pcoa_biplot()`, `envfit()`                                                                                                                               |
 | Comparing ordinations    |                   | `procrustes()`, `procrustes_test()`                                                                                                                       |
@@ -291,8 +291,9 @@ list_metrics('beta', 'id')
 
 # Ordination methods that take distances
 list_dist_ords('id')
-#> [1] "capda"    "capscale" "dbrda"    "isomap"   "mds"      "nmds"     "pcoa"    
-#> [8] "tsne"     "umap"
+#>  [1] "capda"         "capscale"      "dbrda"         "diffusion_map"
+#>  [5] "isomap"        "mds"           "nmds"          "pcoa"         
+#>  [9] "tsne"          "umap"         
 
 # Statistical tests
 list_dist_tests('id')

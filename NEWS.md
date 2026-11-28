@@ -152,7 +152,8 @@
 
 * Every ordination function takes the number of axes to return as `n_axes`
   (3 by default for the methods whose axes have eigenvalues: `pcoa()`,
-  `pca()`, `rpca()`, `dbrda()`, `capscale()` and `isomap()`; 2 for `mds()`,
+  `pca()`, `rpca()`, `dbrda()`, `capscale()`, `isomap()` and
+  `diffusion_map()`; 2 for `mds()`,
   `nmds()`, `tsne()` and `umap()`). The name says what it counts; `k`, as
   `cmdscale()` and vegan call it, often means a number of neighbours in
   these methods.
@@ -204,6 +205,22 @@
   of neighbors, while `isomap()`'s `n_axes` is the number of axes). The neighbor
   and shortest-path searches run in parallel without an n-by-n matrix, and
   results are identical for any number of `cpus`.
+
+* New `diffusion_map()` runs a diffusion map (Coifman & Lafon 2006): a
+  random walk among each sample's `n_neighbors` nearest neighbours, whose
+  transition matrix's leading eigenvectors, scaled by their eigenvalues to
+  the power `t`, place samples so that Euclidean distances on the map are
+  diffusion distances. It suits gradients and trajectories. Three kernels:
+  pydiffmap's fixed-bandwidth Gaussian (the default, with Berry, Harlim &
+  Giannakis's automatic `epsilon = "bgh"`), and scanpy's adaptive Gaussian
+  (Haghverdi et al. 2016) and UMAP fuzzy graph; `alpha` sets Coifman &
+  Lafon's density normalization. It matches pydiffmap 0.2.0.1 and scanpy
+  1.13.0 (eigenvalues to about 1e-15, components to about 1e-10, up to
+  sign) given the same neighbours. A disconnected neighbour graph gives a
+  warning and well-defined components that separate its pieces. Parallel C
+  from the packed distances, with a sparse kernel and block Lanczos, the
+  same for any `cpus`; `dist_ord(dm, "diffusion_map")` (or `"diffmap"`)
+  runs it.
 
 * New `tsne()` runs t-distributed stochastic neighbor embedding (t-SNE) on a
   `dist` object, as a port of scikit-learn's `TSNE` to parallel C.

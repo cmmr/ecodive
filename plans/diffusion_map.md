@@ -93,3 +93,74 @@ reference index, and NEWS.
 - Haghverdi, L., Büttner, M., Wolf, F. A., Buettner, F., & Theis, F. J.
   (2016). Diffusion pseudotime robustly reconstructs lineage branching.
   *Nature Methods*, 13, 845–848.
+
+
+## Decisions made while implementing
+
+Asked up front (the user's answers, 2026-11-28):
+
+- **Coordinates: Coifman–Lafon.** Each component is \(\lambda^t \psi\), with
+  \(\psi\) the transition matrix's right eigenvector scaled so that
+  \(\sum_i \pi_i \psi_i^2 = 1\) (\(\pi\) the stationary distribution), so
+  that Euclidean distance on the map is diffusion distance. pydiffmap's
+  scaling (\(\sqrt{-1/\text{eval}_L}\) on unit vectors) and scanpy's raw
+  unit eigenvectors of \(T\) are converted in the tests, not offered.
+- **Kernels: all three.** `kernel = 'gaussian'` (pydiffmap's, the
+  default), `'adaptive'` (scanpy's `method = 'gauss'`, Haghverdi et al.)
+  and `'umap'` (scanpy's default, built by `C_umap_graph()` from
+  `src/umap.c`, i.e. uwot's double-precision fuzzy graph).
+- **`n_neighbors` excludes the sample itself** (as `isomap()`); pydiffmap's
+  `k` and scanpy's `n_neighbors` are `n_neighbors + 1`. The Gaussian kernel
+  always keeps \(K_{ii} = 1\), even among duplicates (pydiffmap would drop
+  the sample's own entry if `k` duplicates came first).
+- **Disconnected graphs: warn and continue.** With \(c\) components the
+  eigenvalue 1 repeats \(c\) times; the \(c - 1\) non-trivial eigenvectors
+  are built explicitly (Gram-Schmidt of the component indicators 2, 3, ...
+  against the constant vector, in the basis \(u_m = \sqrt{d}\) on component
+  \(m\)), so they are well defined and exactly constant on each component.
+  Attributes `components` and `membership`, as `isomap()`.
+
+Made while implementing:
+
+- **Signature:** `diffusion_map(dm, n_axes = 3L, n_neighbors = 15L,
+  kernel = 'gaussian', epsilon = 'bgh', alpha = 0.5, t = 1, cpus =
+  n_cpus())`. `epsilon` with another kernel is an error; `alpha` must be in
+  [0, 1]; `t >= 0` (real). Components with non-positive eigenvalues are
+  dropped with `ord_keep()`'s warning.
+- **Result attributes:** `method`, `eig` (the transition matrix's
+  eigenvalues), `prop` (`NA`), `kernel`, `epsilon` (`NA` unless Gaussian),
+  `alpha`, `t`, `n_neighbors`, `components`, `membership`. BGH's intrinsic
+  dimension estimate is computed in C but not returned.
+- **`epsilon = 'bgh'`** is the exact power of 2. pydiffmap returns
+  `exp(log(2^e))`, which can be 1 ulp off; irrelevant at 1e-15.
+  `'bgh_generous'`, variable bandwidths, weight/density functions,
+  bandwidth normalization and out-of-sample extension are not ported.
+- **Adaptive kernel with \(\sigma_i = \sigma_j = 0\)** (more than half of
+  both samples' neighbours are duplicates) gives 0/0 in scanpy; here it
+  is an error.
+- **Eigensolver.** \(T = D^{-1/2} K_\alpha D^{-1/2}\), with the eigenvalue-1
+  vectors \(u_m\) moved to \(s\): \(B = T - (1 - s) \sum u_m u_m'\). Dense QL
+  (`lz_sym_eigen`) up to 64 samples (\(s = -1\)). Above that, block
+  Lanczos (`lanczos.c`, unchanged) on \(f(B) = ((2B - (1+s)I)/(1-s))^5\),
+  with \(s\) a tenth of the band below Gershgorin's bound
+  \(\min_i (2T_{ii} - 1)\) (\(-1\) without a diagonal), a basis of up to
+  100 vectors (64 MB cap per block), Rayleigh-Ritz every 4 steps, then a
+  Rayleigh-Ritz step with \(B\) itself. Diffusion-map eigenvalues cluster
+  just below 1 (tiny gaps), where plain Lanczos needed hundreds of steps:
+  the odd quintic keeps their order and spreads them, which made the
+  default runs 2-4x faster than plain Lanczos, and a larger basis than the
+  default 60 also improved accuracy (swiss roll with eigenvalues 0.999998,
+  0.999995: 6e-10 to 6e-11).
+- **Aliases** `diffusionmap` (the same letters as the name), `diffmap`
+  (scanpy's) and `dmap`, checked against every registry: no clashes.
+- **References.** scanpy is fed ecodive's exact neighbours through its own
+  `_connectivity.gauss(knn = True)` (the default sparse, median path) and
+  `_connectivity.umap()`; its `compute_transitions()` matrix is
+  eigendecomposed in double precision (scanpy's `tl.diffmap()` rounds to
+  single precision, compared at 1e-4 only). For `alpha != 1`, scanpy's
+  kernels go through pydiffmap's normalization and eigensolver. umap-learn
+  computes the fuzzy graph in single precision, so `kernel = 'umap'`
+  matches scanpy at about 1e-7; ecodive's eigen stage is also checked on
+  scanpy's own kernel (n <= 100) at 1e-10.
+- **destiny** was not run: it is optional, and its kernel differs.
+- **Masking:** none.

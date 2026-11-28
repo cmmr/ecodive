@@ -137,14 +137,15 @@ NULL
 #'
 #' @section Ordination result:
 #'   Every ordination function ([pcoa()], [pca()], [rpca()], [dbrda()], [capda()],
-#'   [capscale()], [mds()], [nmds()], [isomap()], [tsne()], [umap()], and so
+#'   [capscale()], [mds()], [nmds()], [isomap()], [tsne()], [umap()],
+#'   [diffusion_map()], and so
 #'   [dist_ord()]) returns the same kind of
 #'   object: a numeric matrix with one row per sample and one column per
 #'   axis, so that it can go straight into a data frame. Rows are
 #'   named after the samples, when the input has names. Columns are named
 #'   after the method: `"PCoA1"`, `"PC1"`, `"RPCA1"`, `"dbRDA1"` or `"CAP1"`
 #'   (then `"MDS1"` for unconstrained axes), `"MDS1"`, `"NMDS1"`,
-#'   `"Isomap1"`, `"TSNE1"`, `"UMAP1"`, and so on.
+#'   `"Isomap1"`, `"TSNE1"`, `"UMAP1"`, `"DC1"`, and so on.
 #'
 #'   Its attributes always begin with these three, in this order, each with
 #'   one value per column:
@@ -155,7 +156,8 @@ NULL
 #'     of squares); [pca()] and [rpca()] give variances, which are [pcoa()]'s
 #'     divided by \eqn{n - 1} for \eqn{n} samples; and [dbrda()] and
 #'     [capscale()] follow `vegan`, which also divides by \eqn{n - 1} when any
-#'     distance is 4 or more. `NA` for [mds()], [nmds()], [tsne()], and
+#'     distance is 4 or more. [diffusion_map()] gives the eigenvalues of
+#'     its transition matrix. `NA` for [mds()], [nmds()], [tsne()], and
 #'     [umap()], which have no eigenvalues.
 #'   * `prop`: The proportion of the total variance (or inertia) that each
 #'     axis explains. Unlike `eig`, it is comparable between methods, so use

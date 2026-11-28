@@ -40,6 +40,7 @@ same thing.
 | `max_<unit>` | **a cap** (it may stop earlier) | `max_iters` |
 | `tol` | a convergence tolerance | `mds`, `nmds`, `rpca`, `coda_lasso` (zeroSum's `precision`), `coda_lasso_pairwise` (glmnet's `thresh`); planned `splsda` |
 | `init`, `learning_rate` | starting layout, step size | `tsne`, `umap`; planned `pacmap`, `largevis` |
+| `kernel`, `epsilon`, `t` | **(new, 2026-11-28, item 70)** how a neighbour graph's links are weighted (`'gaussian'`, `'adaptive'`, `'umap'`), a Gaussian kernel's bandwidth in squared distance units (a number, or `'bgh'` to choose it; pydiffmap's name), and the diffusion time (each component scaled by its eigenvalue to the power `t`) | `diffusion_map` |
 | `space` | **(new)** sample positions: coordinates, geographic distances, or spatial weights. In `moran_i()` (2026-11-25, item 59): a square matrix is spatial weights, a `dist` is distances and other tables (or column names of `data`) are coordinates; distances and coordinates become inverse-distance weights. In `dbmem()` (2026-11-26, item 78): coordinates or a `dist` only (a square matrix of weights is an error) | `moran_i`, `dbmem` |
 | `autocor` | **(new, 2026-11-26, item 78)** which Moran's eigenvector maps to keep, by the sign of their Moran's I: `'positive'`, `'negative'`, `'non-null'`, `'all'` (adespatial's `MEM.autocor`; replaces the plan's `moran_positive`) | `dbmem` |
 | `style` | **(new, 2026-11-25, item 59)** how spatial weights are transformed: `'row'` (row-standardised), `'binary'`, `'variance'` (variance-stabilising), `'none'` (spdep's `style`, esda's `transformation`; not `standardize` or `transform`, which mean other things in `linda()` and `maaslin3()`) | `moran_i` |
@@ -200,7 +201,7 @@ don't** (layouts optimised in a fixed number of dimensions).
   released on CRAN, and reordering would break positional calls; the
   names are already consistent.
 - **`alpha`** means UniFrac's α in `generalized_unifrac()` and
-  `beta_div()`, and would mean Coifman–Lafon's density normalisation in
+  `beta_div()`, and Coifman–Lafon's density normalisation in
   `diffusion_map()`. Both are the standard names in their literatures, the
   functions are unrelated, and `diffusion_map()` never passes through
   `beta_div()`. The docs say which α is meant. In the differential

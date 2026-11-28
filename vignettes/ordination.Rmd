@@ -73,6 +73,7 @@ plot(dm, 'Species', iris)
 | `isomap()`   | Isometric Feature Mapping (Isomap)             | `dm`   | Long gradients that PCoA bends into an arch.                            |
 | `tsne()`     | t-distributed Stochastic Neighbor Embedding    | `dm`   | Separating clusters; distances between clusters mean little.            |
 | `umap()`     | Uniform Manifold Approximation and Projection  | `dm`   | Clusters, with more of the global layout kept than t-SNE.               |
+| `diffusion_map()` | Diffusion Map                             | `dm`   | Gradients and trajectories, by a random walk among near neighbours.     |
 | `dbrda()`    | Distance-based Redundancy Analysis (db-RDA)    | `dm`   | Axes that sample metadata explain (a constrained ordination).           |
 | `capscale()` | Constrained Analysis of Principal Coordinates  | `dm`   | The same, as `vegan::capscale()` computes it.                           |
 | `capda()`    | Discriminant CAP (Anderson & Willis)           | `dm`   | Axes that best separate known groups, from any distances (supervised).  |

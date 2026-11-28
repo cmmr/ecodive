@@ -221,6 +221,7 @@ reference:
   - isomap
   - tsne
   - umap
+  - diffusion_map
   - dbrda
   - capscale
   - rda

@@ -1,0 +1,13 @@
+case,data,kernel,n_neighbors,epsilon,alpha,n_axes
+swiss_bgh,swiss,gaussian,15,NA,0.5,4
+swiss_eps,swiss,gaussian,10,0.5,1,4
+swiss_adaptive,swiss,adaptive,15,NA,1,4
+swiss_umap,swiss,umap,15,NA,1,4
+bray100_bgh,bray100,gaussian,15,NA,0.5,4
+bray100_alpha0,bray100,gaussian,10,NA,0,4
+bray100_adaptive,bray100,adaptive,10,NA,0.5,4
+bray100_umap,bray100,umap,10,NA,1,4
+bray40_bgh,bray40,gaussian,8,NA,1,5
+bray40_adaptive,bray40,adaptive,8,NA,1,5
+bray40_umap,bray40,umap,8,NA,0.5,5
+clusters_eps,clusters,gaussian,5,2,0.5,4

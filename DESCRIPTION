@@ -153,6 +153,34 @@ Authors@R: c(
       role    = c("ctb", "cph"),
       comment = "phylocom's independent and trial swaps (mpd_ses(), mntd_ses())"),
     person(
+      "Ralf", "Banisch",
+      role    = c("ctb", "cph"),
+      comment = "the Gaussian kernel, bandwidth choice and density normalization of diffusion_map(), from 'pydiffmap'"),
+    person(
+      "Erik Henning", "Thiede",
+      role    = c("ctb", "cph"),
+      comment = "the Gaussian kernel, bandwidth choice and density normalization of diffusion_map(), from 'pydiffmap'"),
+    person(
+      "Zofia", "Trstanova",
+      role    = c("ctb", "cph"),
+      comment = "the Gaussian kernel, bandwidth choice and density normalization of diffusion_map(), from 'pydiffmap'"),
+    person(
+      "F. Alexander", "Wolf",
+      role    = c("ctb", "cph"),
+      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
+    person(
+      "P.", "Angerer",
+      role    = c("ctb", "cph"),
+      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
+    person(
+      "Theis Lab",
+      role    = c("ctb", "cph"),
+      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
+    person(
+      "scverse",
+      role    = c("ctb", "cph"),
+      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
+    person(
       "Alkek Center for Metagenomics and Microbiome Research", 
       role = c("cph", "fnd") ))
 Description: Computes alpha and beta diversity metrics in a parallel,
