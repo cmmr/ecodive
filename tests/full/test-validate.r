@@ -313,13 +313,54 @@
 
 
   # validate_counts() with rbiom, phyloseq and (Tree)SummarizedExperiment
-  # objects, each only where its package is installed (at home only).
+  # objects: small stand-ins with the same slots, then the real objects
+  # where their packages are installed.
 
   env$tree   <- NULL
   env$counts <- 1:10
   expect_silent(validate_counts(env))
 
-  if (at_home() && requireNamespace('rbiom', quietly = TRUE)) {
+  mc  <- matrix(c(0, 1, 2, 3, 0, 5, 4, 4), 2, dimnames = list(c('a', 'b'), paste0('OTU', 1:4)))
+  mt  <- read_tree('((OTU1:1,OTU2:1):1,(OTU3:1,OTU4:1):1);')
+  cls <- new.env()
+  mock <- function (name, ...) new(getClass(name, where = cls), ...)
+  setClass('mock_otu', contains = 'matrix', representation(taxa_are_rows = 'logical'), where = cls)
+  setClass('mock_list', representation(data = 'list'), where = cls)
+  setClass('phyloseq', representation(otu_table = 'ANY', phy_tree = 'ANY'), where = cls)
+  setClass('SummarizedExperiment', representation(assays = 'ANY'), where = cls)
+  setClass('TreeSummarizedExperiment', representation(assays = 'ANY', rowTree = 'list'), where = cls)
+
+  ref_f <- faith(mc, tree = mt)
+  ref_s <- shannon(mc)
+  ps_rows <- mock('phyloseq', otu_table = mock('mock_otu', t(mc), taxa_are_rows = TRUE),  phy_tree = mt)
+  ps_cols <- mock('phyloseq', otu_table = mock('mock_otu', mc,    taxa_are_rows = FALSE), phy_tree = mt)
+  expect_identical(faith(ps_rows), ref_f)    # the tree from the object
+  expect_identical(faith(ps_cols), ref_f)
+  se  <- mock('SummarizedExperiment', assays = mock('mock_list', data = list(t(mc))))
+  tse <- mock('TreeSummarizedExperiment', assays = mock('mock_list', data = list(t(mc))), rowTree = list(mt))
+  expect_identical(shannon(se), ref_s)
+  expect_identical(faith(tse), ref_f)
+  rb  <- structure(list(counts = t(mc), tree = mt), class = 'rbiom')
+  expect_identical(faith(rb), ref_f)
+  expect_identical(faith(structure(mc, tree = mt)), ref_f)  # a `tree` attribute
+  # An rbiom object holding a data frame.
+  rb$counts <- as.data.frame(t(mc))
+  expect_identical(shannon(rb), ref_s)
+  remove('cls')
+
+  # Repeated (i, j) entries of a triplet matrix are summed before the
+  # checks for negative values.
+  if (requireNamespace('slam', quietly = TRUE)) {
+    sd <- matrix(c(3, 1, 2, 3, 0, 5, 4, 4), 2)
+    st <- slam::as.simple_triplet_matrix(sd)
+    st$i <- c(st$i, 1L); st$j <- c(st$j, 1L); st$v <- c(st$v, -1)
+    sd[1, 1] <- 2
+    expect_equal(as.vector(bray(st, norm = 'hellinger')), as.vector(bray(sd, norm = 'hellinger')))
+    st$v[length(st$v)] <- -4
+    expect_error(bray(st, norm = 'hellinger'), 'negative values')
+  }
+
+  if (requireNamespace('rbiom', quietly = TRUE)) {
 
     hmp50 <- do.call(`::`, list('rbiom', 'hmp50'))
 

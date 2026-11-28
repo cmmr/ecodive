@@ -208,4 +208,13 @@
   # An all-zero table has no stored values to look at.
   expect_identical(normalize(matrix(0, 2, 3), 'percent', cpus = 1), matrix(0, 2, 3))
 
+
+  # A dense result from a huge sparse table is warned about. (Stopped at the
+  # warning: the matrix isn't made.)
+  if (requireNamespace('slam', quietly = TRUE)) {
+    big <- slam::simple_triplet_matrix(1:2, 1:2, c(1, 2), nrow = 20000L, ncol = 10000L)
+    msg <- tryCatch(normalize(big, 'clr', pseudocount = 1), warning = conditionMessage)
+    expect_true(startsWith(msg, 'normalize(norm = "clr") gives a dense 20000 x 10000 matrix (1.6 GB).'))
+  }
+
 #})

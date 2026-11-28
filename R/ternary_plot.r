@@ -617,8 +617,9 @@ tp_features <- function (counts, margin, n, D, snames, fnames, groups, data, col
   M    <- res$means
   tot  <- rowSums(M)
   keep <- which(tot > 0)
-  if (length(keep) == 0L)
+  if (length(keep) == 0L)  # nocov start: each group has a sample with counts (checked above)
     stop('No feature has counts in the 3 groups, so there is nothing to draw.', call. = FALSE)
+  # nocov end
   P   <- M[keep, , drop = FALSE] / tot[keep]
   ab  <- res$overall[keep]
   nms <- tp_feature_name(keep, fnames)

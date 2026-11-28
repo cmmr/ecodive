@@ -5,6 +5,8 @@
 # The thread pool's threads are also stopped when R exits, so that tools
 # such as valgrind don't report their memory as possibly lost. The finalizer
 # does nothing once .onUnload() has stopped the pool and unloaded the DLL.
+# nocov start: these run as the namespace loads and unloads, outside covr's
+# tracing (which instruments the namespace after .onLoad()).
 .onLoad <- function (libname, pkgname) {
   guard <- new.env(parent = emptyenv())
   guard$unloaded <- FALSE
@@ -23,3 +25,4 @@
   if (is.environment(guard)) guard$unloaded <- TRUE
   library.dynam.unload('ecodive', libpath)
 }
+# nocov end

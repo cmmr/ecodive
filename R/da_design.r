@@ -204,14 +204,14 @@ da_design <- function (formula, data, groups, labels, n, what, standardize = FAL
   factors   <- list()
 
   for (v in names(mf)[is_fac]) {
-    if (!v %in% rownames(fac)) next
+    if (!v %in% rownames(fac)) next  # nocov: mf's columns are tt's variables
     main <- which(fac[v, ] > 0 & colSums(fac > 0) == 1L)
     if (length(main) != 1L) next
     cols <- which(asg == main) - 1L
     L    <- nlevels(mf[[v]])
     if      (length(cols) == L - 1L) { standard <- 1L; lcol <- c(-1L, cols) }
     else if (length(cols) == L)      { standard <- 0L; lcol <- cols }
-    else next
+    else next  # nocov: a main effect has L - 1 or L treatment columns
     in_ia  <- any(fac[v, ] > 0 & ord > 1L)
     rebase <- as.integer(standard == 1L && !in_ia && intercept >= 0L)
     factors[[length(factors) + 1L]] <- as.integer(c(

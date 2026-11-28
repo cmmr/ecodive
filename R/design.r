@@ -135,7 +135,7 @@ model_design <- function (
     error = function (e) stop('Invalid `formula`: ', conditionMessage(e), call. = FALSE) )
 
   if (attr(tt, 'response') > 0)
-    tt <- stats::delete.response(tt)
+    tt <- stats::delete.response(tt)  # nocov: the response was dropped above
 
   # Every variable must be a column of `data` (or a constant), so that it
   # lines up with the samples.

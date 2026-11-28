@@ -266,7 +266,7 @@ alpha_plot_box <- function (y, g, pairs, title, mname, sub, ...) {
   # The points, spread across each box by rank (no random jitter).
   for (k in seq_along(lev)) {
     v <- y[g == lev[[k]]]
-    if (!length(v)) next
+    if (!length(v)) next  # nocov: g has no unused levels (droplevels() above)
     off <- if (length(v) > 1) seq(-0.15, 0.15, length.out = length(v))[rank(v, ties.method = 'first')] else 0
     graphics::points(k + off, v, pch = 16, cex = 0.6, col = '#00000099')
   }
@@ -294,7 +294,7 @@ alpha_plot_forest <- function (pairs, title, mname, ...) {
   ci   <- !all(is.na(pairs$lower))
   xs   <- c(pairs$effect, if (ci) c(pairs$lower, pairs$upper), 0)
   xs   <- xs[is.finite(xs)]
-  if (!length(xs)) xs <- 0
+  if (!length(xs)) xs <- 0  # nocov: 'forest' needs a finite effect
   sig  <- !is.na(pairs$p) & pairs$p <= 0.05
   yy   <- rev(seq_len(k))
 

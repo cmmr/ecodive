@@ -467,11 +467,12 @@ ord_centroid_labels <- function (nms, g, look) {
 # The method's name for the title: from the tables behind list_dist_ords()
 # and list_count_ords().
 ord_method_name <- function (method) {
+  if (is.null(method)) return (NULL)
   tab <- rbind(ORDINATIONS[c('id', 'name')], COUNT_ORDS[c('id', 'name')])
   i   <- match(method, tab$id)
   if (!is.na(i)) return (tab$name[[i]])
   if (identical(method, 'procrustes')) return ('Procrustes Rotation')
-  if (is.null(method)) NULL else as.character(method)
+  as.character(method)
 }
 
 

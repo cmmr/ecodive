@@ -810,6 +810,107 @@
 
 
 
+  # Edge cases. ====
+
+  grDevices::pdf(NULL)
+
+  # Alpha diversity tests: no variable to plot by; many pairs, of which only
+  # the significant ones get brackets; a constant metric; one group against
+  # the rest; an F-test of the whole model.
+  set.seed(1)
+  am <- data.frame(g = rep(letters[1:6], each = 4), age = 1:24)
+  ax <- cbind(shannon = stats::rnorm(24) + rep(1:6, each = 4) * 3, observed = rep(5, 24))
+  expect_error(plot(alpha_lm(ax, ~ 1, am, cpus = cpus)), 'no variable to plot the values by')
+  ak <- alpha_kruskal(ax, 'g', am, pairwise = TRUE, cpus = cpus)
+  expect_true(invisibly(ak))
+  expect_true(invisibly(ak, metric = 'observed'))
+  expect_true(invisibly(alpha_wilcoxon(ax, 'g', am, contrast = c('a', NA), cpus = cpus)))
+  al <- alpha_lm(ax, ~ age, am, by = 'overall', cpus = cpus)
+  expect_true(invisibly(al))
+  expect_identical(alpha_plot_sub(al, 'alpha_lm', 'shannon'), 'F = 411, p < 0.001')
+  expect_null(alpha_plot_sub(al, 'alpha_lm', 'nope'))
+  expect_identical(alpha_fmt_p(NA), 'p = NA')
+
+  # Ordinations: argument checks; no axes; unnamed axes and loadings; a
+  # gradient too narrow for round legend values; Isomap's radius.
+  expect_error(plot(ord, type = 'rank', axes = 'a'), '`axes` must be an axis number')
+  ord0 <- matrix(numeric(0), 150, 0)
+  attributes(ord0) <- c(list(dim = c(150L, 0L)), attributes(ord)[setdiff(names(attributes(ord)), c('dim', 'dimnames'))])
+  expect_error(plot(ord0), '`x` has no axes to plot')
+  expect_error(plot(ord, 'Species', data = list(Species = iris$Species)), '`data` must be a data.frame')
+  expect_identical(ord_method_name('my_method'), 'my_method')
+  expect_null(ord_method_name(NULL))
+  expect_identical(ord_axis_labels(matrix(0, 2, 2)), c('Axis 1', 'Axis 2'))
+  look <- ord_plot_look(list(f = NULL, values = c(1, 1 + 1e-15)), NULL, NULL)
+  expect_identical(length(look$legend), 2L)
+  iso <- isomap(dm, radius = 0.5, cpus = cpus)
+  expect_identical(ord_subtitle(iso), 'Neighbours within a radius of 0.5')
+  pcn <- pca(iris[, 1:4], cpus = cpus)
+  dimnames(attr(pcn, 'loadings')) <- NULL
+  expect_true(invisibly(pcn))
+  colnames(pcn) <- NULL
+  expect_identical(rank_source(pcn, axes = 2)$what, 'Axis 2')
+  expect_identical(rank_source(pcn)$feature, 1:4)
+  expect_true(invisibly(pcn, type = 'rank'))
+  zero <- matrix(0, 3, 2)
+  expect_null(ord_plot_rays(zero, 'red', rep(TRUE, 3)))
+
+  # The shared helpers.
+  expect_identical(plot_p(NA), 'NA')
+  expect_identical(plot_p(numeric(0)), 'NA')
+  expect_identical(plot_arrow_mul(zero, c(1, 1)), 1)
+  expect_null(plot_arrows(zero, 'red'))
+  expect_null(plot_label(numeric(0), numeric(0), character(0), 'red'))
+  expect_identical(plot_pct(NA), '')
+  expect_error(plot(envfit(ord, iris, permutations = 0, cpus = cpus), p_max = 'a'), '`p_max` must be a number')
+  fs_db <- structure(list(), method = 'dbrda')
+  expect_identical(forward_select_how(fs_db), 'db-RDA')
+
+  # Differential abundance labels without a norm or log base.
+  expect_identical(da_norm_units(structure(list(), norm = 1)), 'none')
+  expect_identical(da_effect_label(structure(list(), norm = NULL), 'Difference'), 'Difference')
+  expect_identical(
+    da_rank_contrast(structure(list(), contrast = c('a', NA), n = c(3L, 4L))),
+    'a (n = 3) vs all others (n = 4)' )
+  expect_null(da_rank_contrast(structure(list(), contrast = 'a')))
+
+  # Distance matrices: all zero; reordered with numeric groups.
+  expect_true(invisibly(bray(matrix(1, 3, 2), cpus = cpus)))
+  g <- dist_plot_groups(structure(1, order = c(3L, 1L, 2L)), 3L, NULL, c(10, 20, 30), NULL)
+  expect_identical(g$values, c(30, 10, 20))
+
+  # varpart(): a fraction that is NA; not 2 to 4 sets.
+  vp_na <- vp
+  vp_na[nrow(vp_na), 'adj_r_squared'] <- NA
+  expect_true(invisibly(vp_na))
+  vp_1 <- vp
+  attr(vp_1, 'set_labels') <- attr(vp, 'set_labels')[1]
+  expect_error(plot(vp_1), '`x` must partition 2, 3 or 4 sets')
+
+  # log_ratio() with no samples.
+  lr  <- log_ratio(iris[, 1:4], 'Petal.Width', 'Sepal.Length')
+  lr0 <- structure(numeric(0), class = class(lr))
+  expect_error(plot(lr0), '`x` has no samples to plot')
+
+  # Networks: sized by degree when hubs aren't known; the layout checked.
+  set.seed(1)
+  nb  <- matrix(stats::rnorm(40 * 8), 40, 8)
+  nb[, 2:4] <- nb[, 2:4] + nb[, 1]
+  nc  <- matrix(stats::rpois(320, exp(nb + 3)), 40, 8, dimnames = list(NULL, paste0('F', 1:8)))
+  net <- assoc_network(suppressWarnings(sparcc(nc, n_draws = 5, seed = 1, cpus = cpus)))
+  attr(net, 'hubs') <- NA
+  expect_true(invisibly(net))
+  expect_error(plot(net, isolated = NA), '`isolated` must be TRUE or FALSE')
+  expect_error(plot(net, layout = matrix(1:4, 2)), '`layout` must be a numeric matrix')
+
+  # A rank plot with nothing finite.
+  attr(pcn, 'loadings')[] <- NaN
+  expect_error(plot(pcn, type = 'rank'), 'No feature has a finite effect')
+
+  grDevices::dev.off()
+
+
+
   # R's random number generator is untouched. ====
 
   grDevices::pdf(NULL)
