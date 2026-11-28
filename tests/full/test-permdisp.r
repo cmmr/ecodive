@@ -372,4 +372,13 @@
   rm2 <- permdisp(stats::dist(sq), rep(c('a', 'b'), c(5, 4)), type = 'median', permutations = 9)
   expect_equal(unname(rm2$distances[1:5]), c(rep(sqrt(2), 4), 0), tolerance = 1e-8)
 
+  sq4 <- rbind(c(0, 0), c(0, 1), c(1, 0), c(1, 1), c(0.5, 0.2))
+
+  # A median at a sample whose pull balances exactly: Weiszfeld's steps
+  # converge too slowly.
+  cross <- rbind(c(0, 0), c(1, 0), c(-1, 0), c(0, 1)) + 50
+  expect_warning(
+    permdisp(stats::dist(rbind(cross, sq4)), rep(c('a', 'b'), c(4, 5)), type = 'median', permutations = 9),
+    'did not converge in 1000 iterations' )
+
 #})

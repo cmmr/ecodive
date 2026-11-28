@@ -290,5 +290,7 @@
   # Missing values.
   cna <- matrix(c(1:29, NA), 6)
   expect_error(pca(cna), '`counts` must not contain NA, NaN, or infinite values')
+  # Values whose sums of squares overflow.
+  expect_error(pca(matrix(c(1:29, 30) * 1e200, 6)), '`counts` must not contain NA, NaN, or infinite values')
 
 #})

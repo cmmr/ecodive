@@ -164,7 +164,7 @@ static int spatial_median(const double *Y, int m, int r, double *dsq, double *ws
         dd[j]   = sqrt(s);
         sum_dd += dd[j];
         if (dd[j] > 0) sum_w += 1 / dd[j];
-        else           n_zero++;
+        else           n_zero++;  // # nocov: see below
       }
       if (sum_dd == 0) break; // All points at the median.
 
@@ -180,6 +180,8 @@ static int spatial_median(const double *Y, int m, int r, double *dsq, double *ws
 
       // At a data point: move only if the pull of the
       // others outweighs it (Vardi & Zhang 2000).
+      // # nocov start: an iterate exactly at a sample's PCoA coordinates is
+      // a floating-point coincidence that no test input reliably gives.
       if (n_zero > 0) {
         double rn = 0;
         for (int k = 0; k < r; k++) {
@@ -192,6 +194,7 @@ static int spatial_median(const double *Y, int m, int r, double *dsq, double *ws
         for (int k = 0; k < r; k++)
           nxt[k] = (1 - gam) * nxt[k] + gam * med[k];
       }
+      // # nocov end
 
       double step = 0;
       for (int k = 0; k < r; k++) {
