@@ -387,7 +387,7 @@ can't be mistaken for one another:
 | Power analysis | `permanova_power`, `alpha_power`, `dirmult_power` |
 | Trees | ✓ `read_tree`, `root_midpoint` |
 
-The names added on 2026-11-28 (items 91–107) are proposals: several are
+The names added on 2026-11-28 (the second gap review's items) are proposals: several are
 open questions in their plans (`hill_phylo` or `phylo_hill`,
 `assoc_cohesion`, `block_splsda` or `diablo`, `metagenomeseq`).
 

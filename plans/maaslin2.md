@@ -1,6 +1,6 @@
 # `maaslin2()`: per-feature linear models on log-TSS abundances (MaAsLin 2)
 
-**Priority:** 95 (added 2026-11-28). **Tier:** port (Maaslin2 1.28.0,
+**Priority:** 71 (added 2026-11-28). **Tier:** port (Maaslin2 1.28.0,
 MIT) for the method; the model fitting it delegates to GPL packages
 (glm, lme4/lmerTest, MASS, cplm, pscl, glmmTMB) is **output-only**, and
 ecodive already reproduces the LM parts from `maaslin3()`'s work (item 49).
@@ -20,8 +20,8 @@ References checked 2026-11-28:
 | Reference | Licence (how verified) | Use |
 |:----------|:-----------------------|:----|
 | **Maaslin2 1.28.0** (Bioconductor 3.24, `Maaslin2_1.28.0.tar.gz`, git commit 8c2a856, 2026-11-23) | **MIT**: `DESCRIPTION` "License: MIT + file LICENSE"; `LICENSE` "YEAR: 2018 / COPYRIGHT HOLDER: Harvard School of Public Health"; the full MIT text in the header of `R/Maaslin2.R` ("Copyright (c) 2018 Harvard School of Public Health"). The GitHub repo (biobakery/Maaslin2, `master` at 1.15.1) has the same `LICENSE` | **port source** (`R/Maaslin2.R`, `R/fit.R`, `R/utility_scripts.R`; read in full for this plan) |
-| metagenomeSeq 1.56.0 `cumNormStat()`, `MRcounts()` (what MaAsLin 2's CSS calls) | **Artistic-2.0** (`DESCRIPTION`) | port source for CSS, via item 43 (see "Normalization") |
-| edgeR 5.0.0 `calcNormFactors(method = "TMM")` (MaAsLin 2's TMM) | GPL (>= 2) (`DESCRIPTION`) | output-only; item 43 writes TMM clean room |
+| metagenomeSeq 1.56.0 `cumNormStat()`, `MRcounts()` (what MaAsLin 2's CSS calls) | **Artistic-2.0** (`DESCRIPTION`) | port source for CSS, via item 75 (see "Normalization") |
+| edgeR 5.0.0 `calcNormFactors(method = "TMM")` (MaAsLin 2's TMM) | GPL (>= 2) (`DESCRIPTION`) | output-only; item 75 writes TMM clean room |
 | vegan `decostand("total")`, chemometrics `clr()`, car `logit()` (TSS, CLR, LOGIT) | GPL (vegan GPL-2, chemometrics GPL (>= 3), car GPL (>= 2); CRAN) | not needed: one-line formulas, written from MaAsLin 2's own MIT code and the Rd pages |
 | `stats::glm(family = gaussian)`, lme4 2.1-0 / lmerTest 3.2-1 (LM, LM with random effects) | GPL | output-only; already matched by `src/feature_lm.c` and `src/feature_lmm.c` (items 29, 49) |
 | MASS 7.3-66 `glm.nb()`, cplm 0.7-12.1 `cpglm()`, pscl 1.5.9 `zeroinfl()`, glmmTMB 1.1.15.2 (NEGBIN, CPLM, ZINB, their random-effects versions) | MASS GPL-2 \| 3, cplm GPL (>= 2), pscl GPL-2, glmmTMB **AGPL-3** (CRAN DESCRIPTIONs, checked 2026-11-28) | output-only; later phases only (clean room) |
@@ -156,24 +156,24 @@ maaslin2(counts, formula = NULL, data = NULL, groups = NULL, margin = 1L,
   - `'css'` = metagenomeSeq CSS as MaAsLin 2 calls it:
     `cumNorm(p = cumNormStat(obj))` then `MRcounts(norm = TRUE, sl =
     1000)`. **Note:** MaAsLin 2 uses `cumNormStat()`, the slow original,
-    not `cumNormStatFast()`, which item 43 ports and `cumNorm()` uses by
+    not `cumNormStatFast()`, which item 75 ports and `cumNorm()` uses by
     default; they can choose different percentiles (`cumNormStat()`
     builds its reference from every feature's sorted values, zeros
     included, and takes quantiles of the non-zero values at as many points
     as the reference has positive entries). Port `cumNormStat()` (with
-    `qFlag = TRUE`) as an internal variant of item 43's CSS code (same
-    Artistic-2.0 file, same notices); whichever of item 43 and this plan
+    `qFlag = TRUE`) as an internal variant of item 75's CSS code (same
+    Artistic-2.0 file, same notices); whichever of item 75 and this plan
     lands first writes `src/norm_css.c`, and this plan adds the variant.
   - `'tmm'` = MaAsLin 2's **TMM**: `edgeR::calcNormFactors(method =
     "TMM")` on the kept features, effective library sizes \eqn{E_i = N_i
     f_i}, then \eqn{x_{if} \bar E / E_i} (\eqn{\bar E} = mean effective
-    library size). Uses item 43's TMM factors (`size_factors(norm =
+    library size). Uses item 75's TMM factors (`size_factors(norm =
     'tmm')`'s `norm_factors` and `lib_size`), rescaled to MaAsLin 2's
     scale (the constant shifts only intercepts with LOG, but matters for
     the count models).
   - `'none'`.
-  - `'css'` and `'tmm'` wait for item 43; until then they error with
-    "needs item 43" wording ("not available yet").
+  - `'css'` and `'tmm'` wait for item 75; until then they error with
+    "needs item 75" wording ("not available yet").
 - **`transform`** (MaAsLin 2's names, lowercase):
   - `'log'` (default): per feature, zeros replaced by **half the
     feature's smallest positive normalized value**, then \eqn{\log_2}
@@ -283,7 +283,7 @@ reports `NA`s, and the docs say so.
   kept features (long double, feature order, as `src/maaslin3.c` does for
   TSS) and per-feature prevalence and variance for the filters; CLR's
   per-sample mean of \eqn{\ln(x + 1)} over kept features; CSS / TMM
-  divisors from item 43's code.
+  divisors from item 75's code.
 - Threads over blocks of features: normalize, transform (the LOG minimum
   is per feature, so local to the task), then the OLS or LMM fit.
   Each feature is independent; nothing is accumulated across features, so
@@ -327,7 +327,7 @@ p_value, p_adjusted, reject, flag`.
   `theta.ml()` and IRLS, Wald z p-values conditional on theta) and
   `glmmTMB(family = nbinom2)` with random intercepts (Laplace). Clean
   room from the MASS book / Rd and outputs; the NB log-likelihood and
-  IRLS can share item 61's (`deseq2()`) or item 81's (edgeR `glmFit`)
+  IRLS can share item 83's (`deseq2()`) or item 99's (edgeR `glmFit`)
   per-feature NB code, whichever lands first. Inputs are normalized
   values, usually non-integer (CSS, TMM), so the likelihood must take
   continuous y (lgamma form).
@@ -364,7 +364,7 @@ p_value, p_adjusted, reject, flag`.
   three-level factor with `reference`, a numeric covariate and a 0/1
   numeric (standardized), filters at 0; (c) CLR + NONE, NONE + AST, TSS +
   LOGIT; (d) a random intercept (12 subjects × 4); (e) CSS + LOG and TMM +
-  LOG (after item 43), including a table where `cumNormStat()` and
+  LOG (after item 75), including a table where `cumNormStat()` and
   `cumNormStatFast()` choose different percentiles; (f) `standardize =
   FALSE`, `correction = 'holm'`. Make sure every case keeps more features
   than covariates and has no exact ties at the transform's minimum.

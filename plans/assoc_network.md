@@ -521,7 +521,7 @@ Made while implementing. Every NetCoMi convention below was read from its
     compare result is `nodes`, `global`, `jaccard`, `ari` (named vector
     `value`, `p_value`), `clusters`, `edges_x`, `edges_y`.
 
-### What `spiec_easi_*` (item 65) and `secom_*` (item 75) need to add
+### What `spiec_easi_*` (item 65) and `secom_*` (item 96) need to add
 
 - A `FEATURE_ASSOCS` row each (the function name as `id`): spiec_easi_*
   with `kind = similarity`, `lower = -1`, `upper = 1`, `fisher_z = FALSE`,

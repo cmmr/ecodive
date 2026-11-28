@@ -1,6 +1,6 @@
 # `abundance_heatmap()`: the most abundant features across samples, clustered
 
-**Priority:** 91 (added 2026-11-28). **Tier:** formula + ecodive's own
+**Priority:** 43 (added 2026-11-28). **Tier:** formula + ecodive's own
 code (proportions, `beta_div()`, `stats::hclust()`); pheatmap, phyloseq,
 ampvis2 and microViz are output-only, ComplexHeatmap and seaborn were read
 for their defaults. References checked 2026-11-28:

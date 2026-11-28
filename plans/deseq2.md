@@ -1,6 +1,6 @@
 # `deseq2()`: negative-binomial GLMs for differential abundance (DESeq2)
 
-**Priority:** 61. **Tier:** port (**PyDESeq2 0.6.0**, MIT: `LICENSE` "MIT
+**Priority:** 83. **Tier:** port (**PyDESeq2 0.6.0**, MIT: `LICENSE` "MIT
 License / Copyright (c) 2022 Owkin", PyPI 0.6.0 `license` field the same
 text, `pyproject.toml` `license = { file = "LICENSE" }`; verified
 2026-11-20; the repository now lives under scverse) + **clean room** for
@@ -136,10 +136,10 @@ references), not an error.
    These settle three of normalization_factors.md's "settle from outputs"
    points for RLE (median of log ratios; zeros leave each sample's median;
    rescaling for poscounts only). ✱ Confirm against DESeq2's
-   `estimateSizeFactorsForMatrix()` outputs; if they agree, RLE in item 43
+   `estimateSizeFactorsForMatrix()` outputs; if they agree, RLE in item 75
    becomes a **port from PyDESeq2** rather than clean room (update that
    plan's tier when implementing). The C lives in `src/size_factors.c`
-   (item 43); whichever item lands first writes it.
+   (item 75); whichever item lands first writes it.
 2. **Initial means and rough dispersions** (`_fit_MoM_dispersions()`,
    `fit_rough_dispersions()`, `fit_moments_dispersions()`): normalized
    counts \eqn{K/s}; rough \eqn{\hat\alpha_{rde}} from a least-squares fit

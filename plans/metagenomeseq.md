@@ -1,12 +1,12 @@
 # `metagenomeseq()` (zero-inflated log-normal, `fitFeatureModel()`) and `metagenomeseq_zig()` (zero-inflated Gaussian, `fitZig()`)
 
-**Priority:** 106 (added 2026-11-28). **Tier:** port (metagenomeSeq
+**Priority:** 94 (added 2026-11-28). **Tier:** port (metagenomeSeq
 1.56.0, **Artistic-2.0**: keep its notice, document how the port differs)
 + **clean room** for the GPL functions it calls (limma's `lmFit()`,
 `eBayes()`, `squeezeVar()`; glmnet's ridge; R's `glm.fit()` and
 `density()`). Read [README.md](README.md) (the Artistic-2.0 rules),
 [da_test.md](da_test.md), [normalization_factors.md](normalization_factors.md)
-(item 43: CSS) and [edger.md](edger.md) (the shared empirical-Bayes code,
+(item 75: CSS) and [edger.md](edger.md) (the shared empirical-Bayes code,
 `src/ebayes.c`) first.
 
 References checked 2026-11-28:
@@ -19,7 +19,7 @@ References checked 2026-11-28:
 | R's `glm.fit(family = binomial())`, `density()`, `quantile()`, `p.adjust()` | R is GPL | output-only; `glm.fit()`'s IRLS is already matched by `src/maaslin3.c` (`m3_glm()`, item 49) |
 | Matrix `bdiag()` | GPL-2 \| 3 | not needed (a block-diagonal matrix) |
 | gss (what `fitTimeSeries()` calls) | GPL (>= 2) | not used (see "Later") |
-| Wrench 1.30.0 (normalization Yang & Chen paired with fitFeatureModel) | Artistic-2.0 (normalization_factors.md) | not planned (item 43) |
+| Wrench 1.30.0 (normalization Yang & Chen paired with fitFeatureModel) | Artistic-2.0 (normalization_factors.md) | not planned (item 75) |
 
 
 ## What it is
@@ -55,7 +55,7 @@ By model: `(fitZIG OR "zero-inflated Gaussian") AND (microbiome OR
 microbiota) AND PUB_YEAR:[2022 TO 2026]` 161; `(fitFeatureModel OR
 "zero-inflated log-normal") AND ...` 84; `(fitTimeSeries) AND ...` 6. Many
 mentions are CSS normalization only (`("cumulative sum scaling" OR CSS)
-AND metagenomeSeq AND PUB_YEAR:[2022 TO 2026]`: 321), which item 43
+AND metagenomeSeq AND PUB_YEAR:[2022 TO 2026]`: 321), which item 75
 covers.
 
 **Benchmark standing (for the docs).** The two models differ sharply:
@@ -129,11 +129,11 @@ large groups in Wirbel's benchmark).
 
 - Raw counts (non-negative; non-integers allowed: metagenomeSeq doesn't
   check), NA an error.
-- **CSS** from item 43 (`size_factors(norm = 'css')`, whose
+- **CSS** from item 75 (`size_factors(norm = 'css')`, whose
   `norm_factors` attribute is metagenomeSeq's `normFactors`, from
   `cumNormStatFast()`'s percentile, as `cumNorm()`'s default). Library
   sizes are the sample totals (`libSize()` of a new `MRexperiment`). Both
-  functions wait for item 43.
+  functions wait for item 75.
 - Samples are those of `counts`; to compare two levels of a larger
   grouping, the user subsets (or uses `contrast`, below).
 
@@ -264,7 +264,7 @@ metagenomeseq_zig(counts, formula = NULL, data = NULL, groups = NULL,
   any design: covariates are allowed).
 - `css_offset` (`useCSSoffset = TRUE`): add the column
   \eqn{\log_2(s_j/1000 + 1)} ("scalingFactor") to the count design, with
-  CSS factors on metagenomeSeq's scale (`normFactors`, item 43's
+  CSS factors on metagenomeSeq's scale (`normFactors`, item 75's
   `norm_factors`). With `FALSE`, no normalization enters the count model
   (metagenomeSeq expects the user to add their own factors to the design;
   in ecodive, put them in `data` and `formula`).
@@ -367,9 +367,9 @@ QR of \eqn{W^{1/2}X} (`src/feature_lm.c`). No random numbers.
   other notice), and "C port of fitFeatureModel(), fitZeroLogNormal() and
   fitZig() from metagenomeSeq 1.56.0; restructured for ecodive (the limma,
   glmnet and glm.fit steps they call rewritten from documentation), see
-  plans/metagenomeseq.md". `inst/COPYRIGHTS` stanza (as item 43's for
+  plans/metagenomeseq.md". `inst/COPYRIGHTS` stanza (as item 75's for
   CSS: one stanza can cover both); `Authors@R`: the metagenomeSeq authors
-  (`ctb`, `cph`) if item 43 hasn't added them.
+  (`ctb`, `cph`) if item 75 hasn't added them.
 - **Clean room inside the port:** the bodies of `lmFit()`, `eBayes()`,
   `squeezeVar()` (limma), `glmnet()` and R's `density()` / `glm.fit()`
   are not read; their documented behaviour and outputs define ecodive's

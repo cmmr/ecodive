@@ -1,6 +1,6 @@
 # `hill_phylo()`, `shannon_phylo()`, `bwpd()`: phylogenetic diversity of order q, phylogenetic entropy, balance-weighted PD, and Rao's Q
 
-**Priority:** 104 (added 2026-11-28). **Tier:** formula (Chao, Chiu &
+**Priority:** 90 (added 2026-11-28). **Tier:** formula (Chao, Chiu &
 Jost 2010; Allen et al. 2009) + port (scikit-bio `phydiv()`, BSD-3, for
 BWPD and unrooted PD). The R references are GPL and output-only. Checked
 2026-11-28:

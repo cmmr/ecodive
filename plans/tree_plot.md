@@ -1,7 +1,7 @@
 # `tree_plot()`: a base-R phylogenetic tree with values on nodes and tips
 
-**Priority:** 83 (demand to be re-scored: LEfSe cladogram added
-2026-11-28). **Tier:** first principles (ape, ggtree, phytools,
+**Priority:** 92 (rescored 2026-11-28 for the LEfSe cladogram:
+demand 4, effort 5). **Tier:** first principles (ape, ggtree, phytools,
 philr and metacoder are GPL or LGPL: none of their code is read; the
 rectangular layout is textbook). *Correction (2026-11-28): ggtree 4.5.0 is
 `License: Artistic-2.0` (its `DESCRIPTION`), not GPL; its layouts build on
@@ -152,7 +152,7 @@ lay$y, ...)`).
 
 ### Reuse
 
-`coda_dendrogram()` (item 85) needs a preorder walk and child lists for
+`coda_dendrogram()` (item 102) needs a preorder walk and child lists for
 SBPs built from trees; whichever item is built first writes `tree_check()`
 and the walk in `R/plot_tree.r`, and the other reuses them.
 `coda_dendrogram()`'s variance-driven x positions are its own.
@@ -256,7 +256,7 @@ legends. D − E = −1 (was −2).
 1. `lefse(taxonomy = )` and the internal `taxonomy_tree()` ((a) and (b)).
    Low-to-medium effort (about 2) and useful without any drawing: running
    LEfSe over every rank at once is how LEfSe is usually run. It could be
-   its own TODO item ahead of 83 (**Ask the user**).
+   its own TODO item ahead of 92 (**Ask the user**).
 2. The rectangular `tree_plot()` as planned above.
 3. The circular layout, categorical values, shading and clade labels ((c));
    needs 1 and 2.

@@ -1,6 +1,6 @@
 # `rademu()`: fold-difference estimation with robust score tests (radEmu)
 
-**Priority:** 88. **Tier:** port (radEmu 2.3.2.0, CRAN, **MIT**:
+**Priority:** 105. **Tier:** port (radEmu 2.3.2.0, CRAN, **MIT**:
 `DESCRIPTION` "MIT + file LICENSE", `LICENSE` "YEAR: 2023 / COPYRIGHT
 HOLDER: radEmu authors"; verified 2026-11-20; pure R, no compiled code,
 `Depends: MASS, Matrix, methods, magrittr, rlang`). Read
@@ -22,7 +22,7 @@ smoothed median** is zero (`constraint_param = 0.1`). "An estimate of 1
 typical fold-differences in abundances of taxa" (`emuFit()` docs). It is
 the Willis lab's successor to corncob (GPL).
 
-**Why it is last (priority 67):**
+**Why it is last (priority 105):**
 
 - **Low uptake:** 15 OpenAlex / 3 Crossref citations, 6 Europe PMC
   mentions 2023–26 (retrieved 2026-11-19; OpenAlex includes the arXiv

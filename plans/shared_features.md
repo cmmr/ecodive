@@ -1,6 +1,6 @@
 # `shared_features()`: features shared by groups, with Venn and UpSet plots
 
-**Priority:** 93 (added 2026-11-28). **Tier:** formula (set counting) +
+**Priority:** 67 (added 2026-11-28). **Tier:** formula (set counting) +
 port of layout ideas (UpSetR MIT, UpSetPlot BSD-3, ComplexUpset MIT);
 MicEco, VennDiagram, ggVennDiagram and ampvis2 are output-only. References
 checked 2026-11-28:

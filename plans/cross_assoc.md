@@ -442,7 +442,7 @@ Made while implementing:
     0.21 s (`cor()` with R's reference BLAS: 0.12 s, but it computes no
     p-values). 200 × 200 × 50 with 999 permutations: 0.31 s on 4 threads.
 
-### What item 84 (`halla()`) can rely on
+### What item 101 (`halla()`) can rely on
 
 - `cross_assoc(x, y, data, method, margin, norm, y_norm, pseudocount, ...,
   alpha, p_adjust)` validates and transforms both tables, matches samples
@@ -485,4 +485,4 @@ outcome in the commit after it.
   (kernel ≈ 0.25 s; the rest is R's `pt()`/`p.adjust()`); 200 × 200 × 50
   with 999 permutations in 0.3 s.
 - Open: no bipartite network of the significant pairs (a follow-up, as
-  planned); `halla()` (item 84) can reuse the internals listed above.
+  planned); `halla()` (item 101) can reuse the internals listed above.

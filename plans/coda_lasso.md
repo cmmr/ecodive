@@ -628,7 +628,7 @@ Implemented in `1104dfd` on 2026-11-27/28.
 - **Open issues:** c-lasso and FLORAL cross-checks not done; Cox and
   multinomial families not done; binomial `coda_lasso()` is only on par
   with zeroSum on one thread (its per-move exp() refresh, kept).
-- **For item 81 (ConQuR):** its "logistic lasso with CV" for presence is
+- **For item 99 (ConQuR):** its "logistic lasso with CV" for presence is
   `coda_lasso()`'s binomial solver without the constraint:
   `ecodive:::cl_zerosum(L, y, Z, fold, K, binom = TRUE, alpha, lambda,
   n_lambdas, lmr, standardize, select, tol, max_iters, cpus, zero_sum =

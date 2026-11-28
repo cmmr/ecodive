@@ -1,6 +1,6 @@
 # `coda_dendrogram()`: balances of a sequential binary partition, as a tree
 
-**Priority:** 85. **Tier:** clean room (`compositions::CoDaDendrogram()` is
+**Priority:** 102. **Tier:** clean room (`compositions::CoDaDendrogram()` is
 GPL ≥ 2: its documentation was read, its code was not). Read
 [README.md](README.md) first, [compositional.md](compositional.md), and
 [log_ratio_transforms.md](log_ratio_transforms.md) for `ilr(basis =)`.

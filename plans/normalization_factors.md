@@ -1,6 +1,6 @@
 # Library-size normalizations as `norm` choices: CSS, TMM, RLE, GMPR; `size_factors()`
 
-**Priority:** 43. **Tier:** port for CSS (metagenomeSeq 1.54.0,
+**Priority:** 75. **Tier:** port for CSS (metagenomeSeq 1.54.0,
 Artistic-2.0: keep its notice) + clean room for TMM (edgeR, GPL ≥ 2), RLE
 (DESeq2, LGPL ≥ 3) and GMPR (GUniFrac, GPL-3), from the papers, the
 manuals, and outputs. Read [README.md](README.md) and
@@ -106,7 +106,7 @@ normalization"). It returns a numeric vector named by sample, attribute
 Read on GitHub master (1.49.1, Artistic-2.0); port from the Bioconductor
 release **1.54.0** after checking these files are unchanged.
 
-**Also port `cumNormStat()` (added 2026-11-28).** `maaslin2()` (item 95)
+**Also port `cumNormStat()` (added 2026-11-28).** `maaslin2()` (item 71)
 calls the slow original `cumNormStat()`, not `cumNormStatFast()`, and the
 two can choose different percentiles; see "Normalization" in
 [maaslin2.md](maaslin2.md). Write both as variants of the percentile step.

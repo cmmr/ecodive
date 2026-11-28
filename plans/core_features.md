@@ -1,6 +1,6 @@
 # `core_features()`: the core microbiome by prevalence and detection
 
-**Priority:** 92 (added 2026-11-28). **Tier:** port (q2-feature-table
+**Priority:** 61 (added 2026-11-28). **Tier:** port (q2-feature-table
 `core-features`, BSD-3; microbiome, BSD-2) + formula. References checked
 2026-11-28:
 

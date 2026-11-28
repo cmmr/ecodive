@@ -1,6 +1,6 @@
 # `niche_breadth()`, `niche_breadth_test()`, `niche_breadth_community()`: Levins' niche breadth and generalist / specialist classification
 
-**Priority:** 99 (added 2026-11-28). **Tier:** port (EcoNiche, MIT) +
+**Priority:** 81 (added 2026-11-28). **Tier:** port (EcoNiche, MIT) +
 formula (Levins 1968; Hurlbert 1978; Feinsinger et al. 1981) for the
 indices; clean room for the null model (vegan's `permatswap(method =
 'quasiswap')`, GPL-2, docs only; Patefield 1981 for the random table).
@@ -18,7 +18,7 @@ References checked 2026-11-28:
 
 Read [README.md](README.md) first, [nestedness.md](nestedness.md) (the
 shared null-model C file) and [assembly_processes.md](assembly_processes.md)
-(item 73, which these results are reported beside).
+(item 91, which these results are reported beside).
 
 
 ## What it is
@@ -52,18 +52,18 @@ neutral. Papers also report a **community-level** breadth, the
 (abundance-weighted) mean B of a sample's taxa, along gradients
 (EcoNiche's `levins_calc_group()`; "B_com").
 
-**Pairing with item 73.** Environmental microbiome papers report niche
+**Pairing with item 91.** Environmental microbiome papers report niche
 breadth alongside βNTI and RC_bray (Stegen's framework,
 [assembly_processes.md](assembly_processes.md)) and the neutral model
 (item 51): broader community niche breadth is read as more stochastic
 assembly, and generalists and specialists are often run through
 `assembly_processes()` separately. Europe PMC finds 133 microbiome papers
 2022–26 mentioning niche breadth together with βNTI or Raup-Crick (query
-below). **There is no code dependency on item 73**: niche breadth needs
+below). **There is no code dependency on item 91**: niche breadth needs
 neither a tree nor βNTI, and users subset features by the classification
 themselves (`counts[, cls == 'generalist']`). This plan can land before
-or after item 73; the docs and vignette cross-link them, and an example
-combining them waits for item 73.
+or after item 91; the docs and vignette cross-link them, and an example
+combining them waits for item 91.
 
 **Demand** (retrieved 2026-11-28). Levins (1968) is a book, so the
 counts use the papers that brought niche breadth into microbial ecology.
@@ -338,7 +338,7 @@ matters (`norm`), the generalist / specialist null model and what it
 keeps fixed, B versus B_A versus MicroNiche's B/K, that classes depend on
 the null model and on filtering rare taxa (a taxon seen in two samples
 can't be called a generalist), and how to feed classes to
-`neutral_model()` and `assembly_processes()` (item 73). "Differences
+`neutral_model()` and `assembly_processes()` (item 91). "Differences
 from EcolUtils / spaa" (`norm`, ecodive's null tables and RNG, NA rows).
 pkgdown: Community Assembly, beside `neutral_model`. NEWS.
 parameter_names.md: `resources`, and the count `null_model` values.

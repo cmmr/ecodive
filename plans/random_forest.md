@@ -645,8 +645,8 @@ Decided while implementing (my judgement; none needed the user):
   input). `print()` is its own short method (a list result).
 - **MT19937, numpy's masked `randint`, `random_sample`, `our_rand_r()` and
   numpy's pairwise sum** are written in `src/random_forest.c` (static).
-  TODO.md says items 62 and 86 share "the MT19937 test code": `ctf()` (item
-  86) can move `mt_seed()`, `mt_gen()`, `mt_next()`, `mt_randint()` and
+  TODO.md says items 62 and 103 share "the MT19937 test code": `ctf()` (item
+  103) can move `mt_seed()`, `mt_gen()`, `mt_next()`, `mt_randint()` and
   `mt_double()` to a shared header; `C_rf_rng_test()` and the fixtures in
   `random_forest.rds$rng` test them against numpy.
 - **Fixtures:** `data-raw/expected/random_forest/` holds 1.6 MB of text

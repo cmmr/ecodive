@@ -1,6 +1,6 @@
 # `halla()`: hierarchical all-against-all association testing (HAllA)
 
-**Priority:** 84. **Tier:** port (HAllA 0.8.40, Python, **MIT**: the
+**Priority:** 101. **Tier:** port (HAllA 0.8.40, Python, **MIT**: the
 repository's `LICENSE` "The HAllA software is licensed under the MIT
 license. Copyright (c) 2019 Harvard School of Public Health", and PyPI's
 metadata for 0.8.40, `license = MIT`; checked 2026-11-20. The GitHub `master`

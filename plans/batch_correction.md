@@ -1,6 +1,6 @@
 # Batch correction: `batch_mmuphin()`, `batch_combat()`, `batch_combat_seq()`, `batch_conqur()`
 
-**Priority:** 53 (`batch_mmuphin()`, `batch_combat()`) and 81 (`batch_combat_seq()`, `batch_conqur()`); see "Order". **Tiers:**
+**Priority:** 53 (`batch_mmuphin()`, `batch_combat()`) and 99 (`batch_combat_seq()`, `batch_conqur()`); see "Order". **Tiers:**
 
 | Function | Tier | Source and licence (checked 2026-11-20) |
 |:---------|:-----|:----------------------------------------|
@@ -483,12 +483,12 @@ diagnostic figure (`diagnostic_adjust_batch()`), in base graphics:
 Asked of the user at the start:
 
 - **Names:** the `batch_` family and the planned `batch_correct()`
-  wrapper (item 81) with aliases `mmuphin` / `zicombat`, `combat`,
+  wrapper (item 99) with aliases `mmuphin` / `zicombat`, `combat`,
   `combatseq` are confirmed. The wrapper, `list_batch_corrections()` and
-  `match_batch_correction()` are left to item 81; item 53 adds only an
+  `match_batch_correction()` are left to item 99; item 53 adds only an
   internal `BATCH_CORRECTIONS` table (`name`, `id`, `means`) in
   `R/batch_correct.r`, which `plot()` and `print()` read for the display
-  name and the "means" axis label. Item 81 adds its rows, an `alt_ids`
+  name and the "means" axis label. Item 99 adds its rows, an `alt_ids`
   column and the wrapper. Neither function takes `method`, `m`, `c`, `co`
   or other prefixes of the wrapper's arguments.
 - **MMUPHin's quirks** (standard deviation as \eqn{\hat\delta}, pooled
@@ -509,7 +509,7 @@ Settled while implementing:
   result `batch_result()`, `print()` and `plot()`), `R/batch_mmuphin.r` +
   `src/batch_mmuphin.c` (MMUPHin's MIT notice), `R/batch_combat.r` +
   `src/batch_combat.c` (sva's Artistic-2.0 notice and "how it differs").
-  Item 81's methods can call `batch_input()`, `batch_design()`
+  Item 99's methods can call `batch_input()`, `batch_design()`
   (`min_size` sets the smallest batch) and `batch_result()` (any
   per-feature × batch `gamma_hat` ... `delta_star`, means before and
   after) unchanged.
@@ -621,7 +621,7 @@ Settled while implementing:
   `adjust_batch()` 1.23 s, `batch_mmuphin()` 0.057 s (1 thread) / 0.030 s
   (4); non-parametric `ComBat()` 15.3 s, `batch_combat()` 0.30 s / 0.089 s;
   parametric `ComBat()` 0.09 s, `batch_combat()` 0.021 s.
-- **For item 81:** reuse `batch_input()`, `batch_design()` (`min_size`)
+- **For item 99:** reuse `batch_input()`, `batch_design()` (`min_size`)
   and `batch_result()` from `R/batch_correct.r`; add rows (and an
   `alt_ids` column) to `BATCH_CORRECTIONS` with the wrapper and its
   `list_*` / `match_*` functions; `plot.ecodive_batch()` and

@@ -1,6 +1,6 @@
 # Group overlays on ordination plots: `plot(ord, ellipses =, hulls =, spiders =)`
 
-**Priority:** 94 (added 2026-11-28). **Tier:** formula (textbook
+**Priority:** 68 (added 2026-11-28). **Tier:** formula (textbook
 normal-theory regions and convex hulls; no reference code is ported). R
 plotting only, no C. References checked 2026-11-28:
 

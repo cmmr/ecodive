@@ -1,6 +1,6 @@
 # `nodf()`, `weighted_nodf()`, `nodf_test()`: nestedness of a community table (NODF, WNODF) with null models
 
-**Priority:** 103 (added 2026-11-28). **Tier:** port (FALCON, MIT; Mika
+**Priority:** 89 (added 2026-11-28). **Tier:** port (FALCON, MIT; Mika
 Straka's `nestedness_calculator`, MIT) for NODF, WNODF and the curveball
 null model; clean room (vegan GPL-2, docs only) for vegan's conventions
 and its named null models, which are written from the papers (Wright et
