@@ -23,6 +23,9 @@ ternary_plot(
   legend = "topright",
   col = NULL,
   pch = NULL,
+  hulls = FALSE,
+  spiders = FALSE,
+  fill = FALSE,
   ...
 )
 ```
@@ -94,13 +97,18 @@ ternary_plot(
 
   Samples mode: `"none"` (the default), `"confidence"` for a confidence
   region of each group's mean, or `"prediction"` for a region that holds
-  a new sample of the group, at `conf_level` (see **Ellipses**). Without
-  `groups`, one for all the samples.
+  a new sample of the group, at `conf_level` (see **Ellipses**); or any
+  other kind that
+  [`plot.ecodive_ord()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.md)
+  draws: `"data"`, `"data_t"`, `"sd"`, `"se"` or `"ehull"`. Names may be
+  abbreviated. Without `groups`, one for all the samples.
 
 - conf_level:
 
-  The confidence level of `ellipses`, strictly between 0 and 1. Default
-  `0.95`.
+  The confidence level of `ellipses`, strictly between 0 and 1, or
+  `NULL` with `"sd"` and `"se"` for one standard deviation or error (see
+  [`plot.ecodive_ord()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.md)).
+  Default `0.95`.
 
 - grid:
 
@@ -138,6 +146,24 @@ ternary_plot(
   (open circles), or `16` (filled circles) with `groups` and in features
   mode.
 
+- hulls:
+
+  Samples mode: whether to draw each group's convex hull, in ilr
+  coordinates (see **Ellipses**). Default `FALSE`.
+
+- spiders:
+
+  Samples mode: whether to join each sample to its group's centre, in
+  ilr coordinates: `FALSE` (the default), `TRUE` or `"centroid"` for the
+  centre of the log ratios (the closed geometric mean), or `"median"`
+  for their spatial median.
+
+- fill:
+
+  Samples mode: whether to fill the ellipses and hulls with their
+  group's colour, under the points: `FALSE` (the default), `TRUE`
+  (opacity 0.25), or an opacity from 0 to 1.
+
 - ...:
 
   Passed on to
@@ -164,6 +190,12 @@ attributes:
 - `ellipses`: a list with one matrix per drawn region, named by group
   (`"all"` without `groups`): 200 points with the three proportions, `x`
   and `y` as columns. Empty without ellipses.
+
+- `hulls`: the same for the drawn hulls: 50 points per edge (a hull of
+  two points is 51 points along its one edge).
+
+- `spiders`: a list with a one-row matrix per group, the centre its
+  spiders join, with the same five columns.
 
 ## Details
 
@@ -232,6 +264,14 @@ in the triangle, so the regions are closed curves, not ellipses, there.
 The choice of ilr basis does not change them. A group with fewer than 3
 samples, or whose log ratios are collinear, gets none, with one warning
 naming them.
+
+The other kinds of `ellipses` are those of
+[`plot.ecodive_ord()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.md),
+drawn in the same ilr coordinates. So are `hulls` (the convex hull of
+each group's ilr points) and `spiders` (lines from each point to the
+group's centre); their edges are straight lines in ilr coordinates,
+which are curves in the triangle, as are the ellipses. They need logs,
+so they use `pseudocount` as `ellipses` do.
 
 ggtern's `geom_confidence_tern()` draws a different curve: the
 \\\chi^2_2\\ contour of the samples, \\r^2 =\\ `qchisq(level, 2)`

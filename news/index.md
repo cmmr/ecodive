@@ -2206,6 +2206,27 @@
   [`pca()`](https://cmmr.github.io/ecodive/reference/pca.md)’s result
   gains `norm` and `scale` attributes, which qualify its loadings.
 
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of an
+  ordination outlines each group: `ellipses =` `"confidence"`
+  (Hotelling’s region for the mean), `"prediction"`, `"data"` (most of
+  the group’s samples, as `ggplot2::stat_ellipse(type = "norm")` and
+  `car::dataEllipse()`), `"data_t"` (the robust version,
+  `stat_ellipse()`‘s default), `"sd"`, `"se"` or `"ehull"` (as
+  `vegan::ordiellipse()`), at `conf_level`; `hulls = TRUE` (convex
+  hulls, as `vegan::ordihull()`); and `spiders = "centroid"` or
+  `"median"` (as `vegan::ordispider()`, with exact spatial medians),
+  with `fill` for translucent ellipses and hulls. They are drawn in the
+  plotted `scaling`, match the references’ centres, covariances, areas
+  and vertices to rounding, and on a one-axis strip chart become
+  intervals beside each strip.
+  [`cca()`](https://cmmr.github.io/ecodive/reference/cca.md) and
+  [`ca()`](https://cmmr.github.io/ecodive/reference/ca.md) results gain
+  the sites’ `weights`, which, as in `vegan`, weight the groups’ centres
+  and covariances.
+  [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md)
+  takes the same kinds, `hulls`, `spiders` and `fill`, in ilr
+  coordinates.
+
 - [`rarefy()`](https://cmmr.github.io/ecodive/reference/rarefy.md) takes
   a new last argument, `coverage`, to rarefy each sample to the smallest
   depth whose expected coverage reaches it (coverage-based rarefaction,

@@ -9,8 +9,9 @@ or any other of ecodive's ordination methods, with the title, axis
 labels and subtitle taken from the result's attributes. The overlays the
 result holds are drawn on top of the samples: feature loadings, the
 arrows of numeric constraints, factor or group centroids, and the target
-of a Procrustes rotation. Nothing is recomputed: this is a quick look at
-results already in hand.
+of a Procrustes rotation. Groups of samples can be outlined with
+ellipses, convex hulls or spiders. Nothing else is recomputed: this is a
+quick look at results already in hand.
 
 ## Usage
 
@@ -33,6 +34,11 @@ plot(
   type = "samples",
   numerator = NULL,
   denominator = NULL,
+  ellipses = "none",
+  conf_level = 0.95,
+  hulls = FALSE,
+  spiders = FALSE,
+  fill = FALSE,
   ...
 )
 ```
@@ -222,6 +228,44 @@ plot(
   [`log_ratio()`](https://cmmr.github.io/ecodive/reference/log_ratio.md).
   They must not overlap.
 
+- ellipses:
+
+  An ellipse around each group of samples (see "Ellipses, hulls and
+  spiders" below): `"none"` (the default), `"confidence"` (a region for
+  the group's mean), `"prediction"` (for one new sample), `"data"` (most
+  of the group's samples: what most papers call "95% confidence
+  ellipses"), `"data_t"` (the same, robust), `"sd"` or `"se"` (`vegan`'s
+  standard deviation and standard error ellipses), or `"ehull"` (the
+  smallest ellipse holding them all). Names may be abbreviated
+  (`"conf"`, `"pred"`). On a strip chart (one axis), an interval of the
+  same kind beside each strip.
+
+- conf_level:
+
+  The level of `ellipses`, strictly between 0 and 1: the confidence
+  level of `"confidence"` and `"prediction"` regions, the share of the
+  samples within a `"data"`, `"data_t"` or `"sd"` ellipse (a coverage
+  level, under normality), and of the means within an `"se"` one. `NULL`
+  with `"sd"` or `"se"` draws one standard deviation or error, as
+  `vegan` does without `conf`. Not used by `"ehull"`. Default `0.95`.
+
+- hulls:
+
+  Whether to draw each group's convex hull, the smallest convex polygon
+  holding its samples. Default `FALSE`.
+
+- spiders:
+
+  Whether to join each sample to its group's centre: `FALSE` (the
+  default), `TRUE` or `"centroid"` for the mean, or `"median"` for the
+  spatial median.
+
+- fill:
+
+  Whether to fill the ellipses and hulls with their group's colour,
+  under the samples: `FALSE` (the default), `TRUE` (opacity 0.25), or an
+  opacity from 0 to 1.
+
 - ...:
 
   Passed on to
@@ -379,6 +423,104 @@ arrows can be added on top. Use
 [`envfit()`](https://cmmr.github.io/ecodive/reference/envfit.md)'s plot
 method, `plot(fit, add = TRUE)`, to add fitted variables.
 
+**Ellipses, hulls and spiders**
+
+`ellipses`, `hulls` and `spiders` outline each group of `groups` (or,
+without groups, all the samples) on the plotted axes, in the plotted
+`scaling`, in the group's colour. Samples whose group is `NA` get none,
+nor do unused factor levels or numeric `groups` (a gradient, with a
+warning). Spiders are drawn first, then hulls, then ellipses; `fill`
+puts translucent ellipses and hulls under the samples. The subtitle says
+which were drawn.
+
+For a group of \\m\\ samples \\z_i\\ on the two axes, with mean \\\bar
+z\\ and covariance \\S\\ (divisor \\m - 1\\), each ellipse is the curve
+\\(z - \bar z)^\top S^{-1} (z - \bar z) = r^2\\, where, with \\\gamma\\
+= `conf_level`, \\F\_{a,b}\\ the \\\gamma\\ quantile of the F
+distribution and \\\chi^2_2\\ that of the chi-square distribution on 2
+degrees of freedom:
+
+|  |  |  |  |
+|----|----|----|----|
+| `ellipses` | \\r^2\\ | The region | As |
+| `"confidence"` | \\\frac{2(m-1)}{m(m-2)} F\_{2,m-2}\\ | Hotelling's \\T^2\\ region for the group's mean | [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md) |
+| `"prediction"` | \\\frac{2(m+1)(m-1)}{m(m-2)} F\_{2,m-2}\\ | holds a new sample of the group with probability \\\gamma\\ | [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md) |
+| `"data"` | \\2 F\_{2,m-1}\\ | holds about \\\gamma\\ of the group's samples | `ggplot2::stat_ellipse(type = "norm")`, `car::dataEllipse()` |
+| `"data_t"` | \\2 F\_{2,m-1}\\ | the same, about a robust centre and scatter | `ggplot2::stat_ellipse()` (its default, `type = "t"`), `car::dataEllipse(robust = TRUE)` |
+| `"sd"` | \\\chi^2_2\\, or 1 with `conf_level = NULL` | the large-sample form of `"data"` | `vegan::ordiellipse(kind = "sd")` |
+| `"se"` | \\\chi^2_2 / m\\, or \\1/m\\ | the large-sample form of `"confidence"` | `vegan::ordiellipse(kind = "se")` |
+| `"ehull"` | 2, about another centre and scatter | the smallest ellipse holding the samples | `vegan::ordiellipse(kind = "ehull")` |
+
+- `"data_t"` uses the location and scatter of a multivariate t
+  distribution with 5 degrees of freedom (Kent, Tyler & Vardi 1994), as
+  [`MASS::cov.trob()`](https://rdrr.io/pkg/MASS/man/cov.trob.html)
+  computes them for `ggplot2` and `car` (with its iteration and stopping
+  rule: no sample's weight moves by 0.01 or more, or 25 steps), so that
+  outlying samples count for less.
+
+- `"ehull"` is Titterington's (1976) spanning ellipse, as
+  [`cluster::ellipsoidhull()`](https://rdrr.io/pkg/cluster/man/ellipsoidhull.html)
+  computes it for `vegan` (with its default tolerance, 0.01): the
+  smallest-area ellipse holding the samples, to within that tolerance,
+  so samples on its edge may lie just outside it.
+
+- Every kind but `"ehull"` assumes the samples are roughly bivariate
+  normal in the plane, which ordination scores often aren't.
+
+- Most papers' "95% confidence ellipses" are `ggplot2::stat_ellipse()`'s
+  defaults: **data** ellipses (`"data_t"`, or `"data"` without the
+  robust fit), which show where a group's samples lie, not where its
+  mean lies. `"confidence"` is the region for the mean, which shrinks as
+  the group grows.
+
+- Neither is a test: use
+  [`permanova()`](https://cmmr.github.io/ecodive/reference/permanova.md)
+  for differences between groups' centroids, and
+  [`permdisp()`](https://cmmr.github.io/ecodive/reference/permdisp.md)
+  for differences in their spread.
+
+- An ellipse needs at least 3 samples that are not collinear (a smaller
+  eigenvalue of \\S\\ above \\10^{-10}\\ times the larger); groups with
+  fewer get none, with one warning naming them.
+
+A **hull** of two samples, or of collinear ones, is the segment between
+the two furthest apart; one sample has none. A **spider** joins each
+sample to its group's mean (`"centroid"`), or to its spatial median
+(`"median"`), the point with the smallest sum of distances to the
+group's samples (Vardi & Zhang 2000), found to full precision as in
+[`permdisp()`](https://cmmr.github.io/ecodive/reference/permdisp.md).
+The centre itself is not marked: the `centroids` of a constrained
+ordination are different points (fitted, not averaged in the plane).
+
+**Weights.** The results of
+[`cca()`](https://cmmr.github.io/ecodive/reference/cca.md) and
+[`ca()`](https://cmmr.github.io/ecodive/reference/ca.md) carry each
+sample's `weights`, its share of the table's total, and `vegan` uses
+them by default: so do the means, covariances and medians here, for
+every kind but `"data_t"` and `"ehull"` (and for hulls, which have
+none). The weighted covariance is
+[`stats::cov.wt()`](https://rdrr.io/r/stats/cov.wt.html)'s, of divisor
+\\1 - \sum w_i^2\\ for weights \\w_i\\ summing to 1 within the group,
+and `"se"` uses \\\sum w_i^2\\ in place of \\1/m\\; the other kinds keep
+\\m\\. The subtitle then says "weighted by sample totals". Remove the
+attribute, `attr(x, "weights") <- NULL`, for unweighted ones.
+
+**One axis.** On a strip chart, each group's interval of the same kind
+is drawn beside its strip, with \\p = 1\\ in place of 2 (the confidence
+interval \\\bar z \pm t\_{m-1} s / \sqrt m\\, the prediction interval
+\\\bar z \pm t\_{m-1} s \sqrt{1 + 1/m}\\, the data interval \\\bar z \pm
+t\_{m-1} s\\, and \\\chi^2_1\\ for `"sd"` and `"se"`; `"ehull"` gives
+the range); hulls are boxes around the strip's samples, and spiders join
+them to a tick at the centre. An interval needs 2 samples that are not
+all equal.
+
+**Differences from `vegan` and `ggplot2`:** ecodive's spatial medians
+are exact, where `vegan`'s stop early (about 1e-4 apart here); `"data"`
+and `"data_t"` ellipses are drawn from 3 samples, where `ggplot2` needs
+4. ade4's `s.class(cellipse = 1.5)` draws an sd ellipse of radius 1.5
+with a covariance of divisor \\m\\, and matplotlib's
+`confidence_ellipse()` an sd ellipse of radius `n_std` (3 by default).
+
 **Rank plots**
 
 With `type = "rank"`, each feature is a bar from 0 to its loading on
@@ -406,6 +548,28 @@ each scaling multiplies an axis's loadings by one positive number, which
 leaves their ranking unchanged.
 
 ## References
+
+Friendly, M., Monette, G., & Fox, J. (2013). Elliptical insights:
+understanding statistical methods through elliptical geometry.
+*Statistical Science*, 28(1), 1-39.
+[doi:10.1214/12-STS402](https://doi.org/10.1214/12-STS402)
+
+Hotelling, H. (1931). The generalization of Student's ratio. *Annals of
+Mathematical Statistics*, 2(3), 360-378.
+[doi:10.1214/aoms/1177732979](https://doi.org/10.1214/aoms/1177732979)
+
+Kent, J. T., Tyler, D. E., & Vardi, Y. (1994). A curious likelihood
+identity for the multivariate t-distribution. *Communications in
+Statistics - Simulation and Computation*, 23(2), 441-453.
+[doi:10.1080/03610919408813180](https://doi.org/10.1080/03610919408813180)
+
+Titterington, D. M. (1976). Algorithms for computing D-optimal designs
+on a finite design space. *Proceedings of the 1976 Conference on
+Information Sciences and Systems*, 213-216. Johns Hopkins University.
+
+Vardi, Y., & Zhang, C.-H. (2000). The multivariate L1-median and
+associated data depth. *PNAS*, 97(4), 1423-1426.
+[doi:10.1073/pnas.97.4.1423](https://doi.org/10.1073/pnas.97.4.1423)
 
 Aitchison, J., & Greenacre, M. (2002). Biplots of compositional data.
 *Journal of the Royal Statistical Society: Series C (Applied
@@ -466,6 +630,16 @@ ordination plot.
 
     # Supervised methods colour by their own groups.
     plot(lda(iris[, 1:4], 'Species', iris))
+
+
+    # Group outlines: 95% confidence regions for each species' mean,
+    # convex hulls, and spiders to spatial medians.
+    ord <- pcoa(bray(iris[, 1:4]))
+    plot(ord, 'Species', iris, ellipses = 'confidence')
+
+    plot(ord, 'Species', iris, hulls = TRUE, fill = TRUE)
+
+    plot(ord, 'Species', iris, spiders = 'median', ellipses = 'data')
 
 
     # The features ranked by their loadings on the first axis.

@@ -283,6 +283,12 @@ Other community types:
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
+    # Spiders and standard-deviation ellipses over a PCoA, as in the
+    # figures of Arumugam et al. (2011).
+    plot(pcoa(jensen(iris[, 1:4])), et$type, spiders = TRUE,
+         ellipses = 'sd', conf_level = NULL)
+
+
     # Another distance, with the abundances for the profiles.
     enterotype(bray(iris[, 1:4]), n_types = 3, counts = iris[, 1:4])
 #> # Enterotypes of Bray-Curtis Dissimilarity

@@ -115,6 +115,10 @@ also the sum of all the eigenvalues.</p></li>
 per axis, <code>vegan::scores(x, display = "species")</code> (scaling 2).
 Features with no observations get <code>0</code>. <code>plot(x, scaling = 1)</code> (or
 <code>3</code>) draws <code>vegan</code>'s other scalings.</p></li>
+<li><p><code>weights</code>: Each sample's weight, its share of the table's grand
+total (summing to 1), named by sample: <code>vegan::weights(x, display = "sites")</code>. <a href="plot.ecodive_ord.html">plot()</a> uses them for the centres and
+covariances of its group <code>ellipses</code> and <code>spiders</code>, as <code>vegan</code>'s
+<code>ordiellipse()</code> and <code>ordispider()</code> do.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -244,7 +248,7 @@ Chapman &amp; Hall/CRC.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Gums   -0.429 -1.06  -0.954</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Nose   -0.637  1.19   0.00649</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Stool   1.9    0.178 -0.00426</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method, eig, prop, trace, loadings</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method, eig, prop, trace, loadings, weights</span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ord</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ca-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ord</span>, <span class="st">'prop'</span><span class="op">)</span></span></span>

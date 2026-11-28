@@ -157,6 +157,13 @@ same meanings, but for inertia in place of variance:
   with no observations get `0`. `plot(x, scaling = 1)` (or `3`) draws
   `vegan`'s other scalings.
 
+- `weights`: Each sample's weight, its share of the table's grand total
+  (summing to 1), named by sample:
+  `vegan::weights(x, display = "sites")`.
+  [plot()](https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.md)
+  uses them for the centres and covariances of its group `ellipses` and
+  `spiders`, as `vegan`'s `ordiellipse()` and `ordispider()` do.
+
 ## Details
 
 This is canonical **correspondence** analysis, a unimodal method for
@@ -412,6 +419,7 @@ Chapman & Hall/CRC.
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:4] "Sepal.Length" "Sepal.Width" "Petal.Length" "Petal.Width"
 #>   .. ..$ : chr [1:2] "CCA1" "CA1"
+#>  - attr(*, "weights")= num [1:150] 0.00491 0.00457 0.00452 0.00452 0.00491 ...
 #>  - attr(*, "display")=List of 1
 #>   ..$ title: chr "Canonical Correspondence Analysis"
 
@@ -434,5 +442,5 @@ Chapman & Hall/CRC.
 #> # … 140 more samples
 #> # Use print(x, n = ...) to see more samples
 #> # Attributes: method, eig, prop, trace, inertia, constrained_eig, r_squared,
-#> #   adj_r_squared, biplot, loadings
+#> #   adj_r_squared, biplot, loadings, weights
 ```

@@ -64,6 +64,13 @@ values are `vegan`'s site scores in scaling 2: what
   with no observations get `0`. `plot(x, scaling = 1)` (or `3`) draws
   `vegan`'s other scalings.
 
+- `weights`: Each sample's weight, its share of the table's grand total
+  (summing to 1), named by sample:
+  `vegan::weights(x, display = "sites")`.
+  [plot()](https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.md)
+  uses them for the centres and covariances of its group `ellipses` and
+  `spiders`, as `vegan`'s `ordiellipse()` and `ordispider()` do.
+
 ## Details
 
 **Method**
@@ -249,7 +256,7 @@ Chapman & Hall/CRC.
 #> Gums   -0.429 -1.06  -0.954
 #> Nose   -0.637  1.19   0.00649
 #> Stool   1.9    0.178 -0.00426
-#> # Attributes: method, eig, prop, trace, loadings
+#> # Attributes: method, eig, prop, trace, loadings, weights
     plot(ord)
 
     attr(ord, 'prop')

@@ -4,14 +4,16 @@ dbrda(), procrustes() or any other of ecodive's ordination methods,
 with the title, axis labels and subtitle taken from the result's
 attributes. The overlays the result holds are drawn on top of the samples:
 feature loadings, the arrows of numeric constraints, factor or group
-centroids, and the target of a Procrustes rotation. Nothing is recomputed:
-this is a quick look at results already in hand."><meta property="og:description" content="Draws the samples on two axes of an ordination from pcoa(), pca(),
+centroids, and the target of a Procrustes rotation. Groups of samples can
+be outlined with ellipses, convex hulls or spiders. Nothing else is
+recomputed: this is a quick look at results already in hand."><meta property="og:description" content="Draws the samples on two axes of an ordination from pcoa(), pca(),
 dbrda(), procrustes() or any other of ecodive's ordination methods,
 with the title, axis labels and subtitle taken from the result's
 attributes. The overlays the result holds are drawn on top of the samples:
 feature loadings, the arrows of numeric constraints, factor or group
-centroids, and the target of a Procrustes rotation. Nothing is recomputed:
-this is a quick look at results already in hand."><meta property="og:image" content="https://cmmr.github.io/ecodive/logo.png"></head><body>
+centroids, and the target of a Procrustes rotation. Groups of samples can
+be outlined with ellipses, convex hulls or spiders. Nothing else is
+recomputed: this is a quick look at results already in hand."><meta property="og:image" content="https://cmmr.github.io/ecodive/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -63,8 +65,9 @@ this is a quick look at results already in hand."><meta property="og:image" cont
 with the title, axis labels and subtitle taken from the result's
 attributes. The overlays the result holds are drawn on top of the samples:
 feature loadings, the arrows of numeric constraints, factor or group
-centroids, and the target of a Procrustes rotation. Nothing is recomputed:
-this is a quick look at results already in hand.</p>
+centroids, and the target of a Procrustes rotation. Groups of samples can
+be outlined with ellipses, convex hulls or spiders. Nothing else is
+recomputed: this is a quick look at results already in hand.</p>
     </div>
 
     <div class="section level2">
@@ -87,6 +90,11 @@ this is a quick look at results already in hand.</p>
 <span>  type <span class="op">=</span> <span class="st">"samples"</span>,</span>
 <span>  numerator <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  denominator <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ellipses <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  hulls <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  spiders <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  fill <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -225,6 +233,45 @@ ratio, such as those that <code><a href="log_ratio_features.html">log_ratio_feat
 <code><a href="log_ratio.html">log_ratio()</a></code>. They must not overlap.</p></dd>
 
 
+<dt id="arg-ellipses">ellipses<a class="anchor" aria-label="anchor" href="#arg-ellipses"></a></dt>
+<dd><p>An ellipse around each group of samples (see "Ellipses,
+hulls and spiders" below): <code>"none"</code> (the default), <code>"confidence"</code>
+(a region for the group's mean), <code>"prediction"</code> (for one new
+sample), <code>"data"</code> (most of the group's samples: what most papers
+call "95% confidence ellipses"), <code>"data_t"</code> (the same, robust),
+<code>"sd"</code> or <code>"se"</code> (<code>vegan</code>'s standard deviation and standard error
+ellipses), or <code>"ehull"</code> (the smallest ellipse holding them all).
+Names may be abbreviated (<code>"conf"</code>, <code>"pred"</code>). On a strip chart
+(one axis), an interval of the same kind beside each strip.</p></dd>
+
+
+<dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
+<dd><p>The level of <code>ellipses</code>, strictly between 0 and 1:
+the confidence level of <code>"confidence"</code> and <code>"prediction"</code>
+regions, the share of the samples within a <code>"data"</code>, <code>"data_t"</code>
+or <code>"sd"</code> ellipse (a coverage level, under normality), and of the
+means within an <code>"se"</code> one. <code>NULL</code> with <code>"sd"</code> or <code>"se"</code> draws one
+standard deviation or error, as <code>vegan</code> does without <code>conf</code>.
+Not used by <code>"ehull"</code>. Default <code>0.95</code>.</p></dd>
+
+
+<dt id="arg-hulls">hulls<a class="anchor" aria-label="anchor" href="#arg-hulls"></a></dt>
+<dd><p>Whether to draw each group's convex hull, the smallest
+convex polygon holding its samples. Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-spiders">spiders<a class="anchor" aria-label="anchor" href="#arg-spiders"></a></dt>
+<dd><p>Whether to join each sample to its group's centre:
+<code>FALSE</code> (the default), <code>TRUE</code> or <code>"centroid"</code> for the mean, or
+<code>"median"</code> for the spatial median.</p></dd>
+
+
+<dt id="arg-fill">fill<a class="anchor" aria-label="anchor" href="#arg-fill"></a></dt>
+<dd><p>Whether to fill the ellipses and hulls with their group's
+colour, under the samples: <code>FALSE</code> (the default), <code>TRUE</code> (opacity
+0.25), or an opacity from 0 to 1.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Passed on to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">graphics::plot.default()</a></code>, such as <code>main</code>,
 <code>sub</code>, <code>xlab</code>, <code>xlim</code>, <code>asp</code> or <code>cex</code>. They replace the defaults
@@ -319,6 +366,72 @@ where \(f = \sqrt{\lambda / \mathrm{trace}}\) for <code><a href="rda.html">rda()
 scaling when one is given.</p>
 <p>Base graphics draw on the current device, so further points, text or
 arrows can be added on top. Use <code><a href="envfit.html">envfit()</a></code>'s plot method, <code>plot(fit, add = TRUE)</code>, to add fitted variables.</p>
+<p><strong>Ellipses, hulls and spiders</strong></p>
+<p><code>ellipses</code>, <code>hulls</code> and <code>spiders</code> outline each group of <code>groups</code> (or,
+without groups, all the samples) on the plotted axes, in the plotted
+<code>scaling</code>, in the group's colour. Samples whose group is <code>NA</code> get none,
+nor do unused factor levels or numeric <code>groups</code> (a gradient, with a
+warning). Spiders are drawn first, then hulls, then ellipses; <code>fill</code>
+puts translucent ellipses and hulls under the samples. The subtitle says
+which were drawn.</p>
+<p>For a group of \(m\) samples \(z_i\) on the two axes, with mean
+\(\bar z\) and covariance \(S\) (divisor \(m - 1\)), each ellipse
+is the curve \((z - \bar z)^\top S^{-1} (z - \bar z) = r^2\), where,
+with \(\gamma\) = <code>conf_level</code>, \(F_{a,b}\) the \(\gamma\)
+quantile of the F distribution and \(\chi^2_2\) that of the
+chi-square distribution on 2 degrees of freedom:</p><table class="table table"><tr><td><code>ellipses</code></td><td>\(r^2\)</td><td>The region</td><td>As</td></tr><tr><td><code>"confidence"</code></td><td>\(\frac{2(m-1)}{m(m-2)} F_{2,m-2}\)</td><td>Hotelling's \(T^2\) region for the group's mean</td><td><code><a href="ternary_plot.html">ternary_plot()</a></code></td></tr><tr><td><code>"prediction"</code></td><td>\(\frac{2(m+1)(m-1)}{m(m-2)} F_{2,m-2}\)</td><td>holds a new sample of the group with probability \(\gamma\)</td><td><code><a href="ternary_plot.html">ternary_plot()</a></code></td></tr><tr><td><code>"data"</code></td><td>\(2 F_{2,m-1}\)</td><td>holds about \(\gamma\) of the group's samples</td><td><code>ggplot2::stat_ellipse(type = "norm")</code>, <code>car::dataEllipse()</code></td></tr><tr><td><code>"data_t"</code></td><td>\(2 F_{2,m-1}\)</td><td>the same, about a robust centre and scatter</td><td><code>ggplot2::stat_ellipse()</code> (its default, <code>type = "t"</code>), <code>car::dataEllipse(robust = TRUE)</code></td></tr><tr><td><code>"sd"</code></td><td>\(\chi^2_2\), or 1 with <code>conf_level = NULL</code></td><td>the large-sample form of <code>"data"</code></td><td><code>vegan::ordiellipse(kind = "sd")</code></td></tr><tr><td><code>"se"</code></td><td>\(\chi^2_2 / m\), or \(1/m\)</td><td>the large-sample form of <code>"confidence"</code></td><td><code>vegan::ordiellipse(kind = "se")</code></td></tr><tr><td><code>"ehull"</code></td><td>2, about another centre and scatter</td><td>the smallest ellipse holding the samples</td><td><code>vegan::ordiellipse(kind = "ehull")</code></td></tr></table><ul><li><p><code>"data_t"</code> uses the location and scatter of a multivariate t
+distribution with 5 degrees of freedom (Kent, Tyler &amp; Vardi 1994), as
+<code><a href="https://rdrr.io/pkg/MASS/man/cov.trob.html" class="external-link">MASS::cov.trob()</a></code> computes them for <code>ggplot2</code> and <code>car</code> (with its
+iteration and stopping rule: no sample's weight moves by 0.01 or more,
+or 25 steps), so that outlying samples count for less.</p></li>
+<li><p><code>"ehull"</code> is Titterington's (1976) spanning ellipse, as
+<code><a href="https://rdrr.io/pkg/cluster/man/ellipsoidhull.html" class="external-link">cluster::ellipsoidhull()</a></code> computes it for <code>vegan</code> (with its default
+tolerance, 0.01): the smallest-area ellipse holding the samples, to
+within that tolerance, so samples on its edge may lie just outside
+it.</p></li>
+<li><p>Every kind but <code>"ehull"</code> assumes the samples are roughly bivariate
+normal in the plane, which ordination scores often aren't.</p></li>
+<li><p>Most papers' "95% confidence ellipses" are <code>ggplot2::stat_ellipse()</code>'s
+defaults: <strong>data</strong> ellipses (<code>"data_t"</code>, or <code>"data"</code> without the
+robust fit), which show where a group's samples lie, not where its
+mean lies. <code>"confidence"</code> is the region for the mean, which shrinks as
+the group grows.</p></li>
+<li><p>Neither is a test: use <code><a href="permanova.html">permanova()</a></code> for differences between groups'
+centroids, and <code><a href="permdisp.html">permdisp()</a></code> for differences in their spread.</p></li>
+<li><p>An ellipse needs at least 3 samples that are not collinear (a smaller
+eigenvalue of \(S\) above \(10^{-10}\) times the larger); groups
+with fewer get none, with one warning naming them.</p></li>
+</ul><p>A <strong>hull</strong> of two samples, or of collinear ones, is the segment between
+the two furthest apart; one sample has none. A <strong>spider</strong> joins each
+sample to its group's mean (<code>"centroid"</code>), or to its spatial median
+(<code>"median"</code>), the point with the smallest sum of distances to the
+group's samples (Vardi &amp; Zhang 2000), found to full precision as in
+<code><a href="permdisp.html">permdisp()</a></code>. The centre itself is not marked: the <code>centroids</code> of a
+constrained ordination are different points (fitted, not averaged in
+the plane).</p>
+<p><strong>Weights.</strong> The results of <code><a href="cca.html">cca()</a></code> and <code><a href="ca.html">ca()</a></code> carry each sample's
+<code>weights</code>, its share of the table's total, and <code>vegan</code> uses them by
+default: so do the means, covariances and medians here, for every kind
+but <code>"data_t"</code> and <code>"ehull"</code> (and for hulls, which have none). The
+weighted covariance is <code><a href="https://rdrr.io/r/stats/cov.wt.html" class="external-link">stats::cov.wt()</a></code>'s, of divisor \(1 - \sum
+w_i^2\) for weights \(w_i\) summing to 1 within the group, and <code>"se"</code>
+uses \(\sum w_i^2\) in place of \(1/m\); the other kinds keep
+\(m\). The subtitle then says "weighted by sample totals". Remove the
+attribute, <code>attr(x, "weights") &lt;- NULL</code>, for unweighted ones.</p>
+<p><strong>One axis.</strong> On a strip chart, each group's interval of the same kind
+is drawn beside its strip, with \(p = 1\) in place of 2 (the
+confidence interval \(\bar z \pm t_{m-1} s / \sqrt m\), the
+prediction interval \(\bar z \pm t_{m-1} s \sqrt{1 + 1/m}\), the
+data interval \(\bar z \pm t_{m-1} s\), and \(\chi^2_1\) for <code>"sd"</code>
+and <code>"se"</code>; <code>"ehull"</code> gives the range); hulls are boxes around the
+strip's samples, and spiders join them to a tick at the centre. An
+interval needs 2 samples that are not all equal.</p>
+<p><strong>Differences from <code>vegan</code> and <code>ggplot2</code>:</strong> ecodive's spatial medians
+are exact, where <code>vegan</code>'s stop early (about 1e-4 apart here);
+<code>"data"</code> and <code>"data_t"</code> ellipses are drawn from 3 samples, where
+<code>ggplot2</code> needs 4. ade4's <code>s.class(cellipse = 1.5)</code> draws an sd ellipse
+of radius 1.5 with a covariance of divisor \(m\), and matplotlib's
+<code>confidence_ellipse()</code> an sd ellipse of radius <code>n_std</code> (3 by default).</p>
 <p><strong>Rank plots</strong></p>
 <p>With <code>type = "rank"</code>, each feature is a bar from 0 to
 its loading on axis <code>axes[1]</code>, sorted from the smallest at the left to
@@ -341,7 +454,22 @@ ranking unchanged.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aitchison, J., &amp; Greenacre, M. (2002). Biplots of compositional data.
+    <p>Friendly, M., Monette, G., &amp; Fox, J. (2013). Elliptical insights:
+understanding statistical methods through elliptical geometry.
+<em>Statistical Science</em>, 28(1), 1-39. <a href="https://doi.org/10.1214/12-STS402" class="external-link">doi:10.1214/12-STS402</a></p>
+<p>Hotelling, H. (1931). The generalization of Student's ratio. <em>Annals of
+Mathematical Statistics</em>, 2(3), 360-378. <a href="https://doi.org/10.1214/aoms/1177732979" class="external-link">doi:10.1214/aoms/1177732979</a></p>
+<p>Kent, J. T., Tyler, D. E., &amp; Vardi, Y. (1994). A curious likelihood
+identity for the multivariate t-distribution. <em>Communications in
+Statistics - Simulation and Computation</em>, 23(2), 441-453.
+<a href="https://doi.org/10.1080/03610919408813180" class="external-link">doi:10.1080/03610919408813180</a></p>
+<p>Titterington, D. M. (1976). Algorithms for computing D-optimal designs on
+a finite design space. <em>Proceedings of the 1976 Conference on Information
+Sciences and Systems</em>, 213-216. Johns Hopkins University.</p>
+<p>Vardi, Y., &amp; Zhang, C.-H. (2000). The multivariate L1-median and
+associated data depth. <em>PNAS</em>, 97(4), 1423-1426.
+<a href="https://doi.org/10.1073/pnas.97.4.1423" class="external-link">doi:10.1073/pnas.97.4.1423</a></p>
+<p>Aitchison, J., &amp; Greenacre, M. (2002). Biplots of compositional data.
 <em>Journal of the Royal Statistical Society: Series C (Applied
 Statistics)</em>, 51(4), 375-392. <a href="https://doi.org/10.1111/1467-9876.00275" class="external-link">doi:10.1111/1467-9876.00275</a></p>
 <p>Greenacre, M. (2013). Contribution biplots. <em>Journal of Computational
@@ -397,13 +525,23 @@ fitted variables to an ordination plot.</p></div>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="lda.html">lda</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot.ecodive_ord-8.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span>    <span class="co"># Group outlines: 95% confidence regions for each species' mean,</span></span></span>
+<span class="r-in"><span>    <span class="co"># convex hulls, and spiders to spatial medians.</span></span></span>
+<span class="r-in"><span>    <span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="pcoa.html">pcoa</a></span><span class="op">(</span><span class="fu"><a href="bray.html">bray</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ord</span>, <span class="st">'Species'</span>, <span class="va">iris</span>, ellipses <span class="op">=</span> <span class="st">'confidence'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.ecodive_ord-9.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ord</span>, <span class="st">'Species'</span>, <span class="va">iris</span>, hulls <span class="op">=</span> <span class="cn">TRUE</span>, fill <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.ecodive_ord-10.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ord</span>, <span class="st">'Species'</span>, <span class="va">iris</span>, spiders <span class="op">=</span> <span class="st">'median'</span>, ellipses <span class="op">=</span> <span class="st">'data'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.ecodive_ord-11.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span>    <span class="co"># The features ranked by their loadings on the first axis.</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="pca.html">pca</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'rank'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.ecodive_ord-9.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.ecodive_ord-12.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>    <span class="co"># Any argument of plot() still works.</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="nmds.html">nmds</a></span><span class="op">(</span><span class="fu"><a href="bray.html">bray</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">'grey40'</span>, main <span class="op">=</span> <span class="st">'NMDS'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.ecodive_ord-10.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.ecodive_ord-13.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

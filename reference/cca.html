@@ -202,6 +202,10 @@ variable is a factor.</p></li>
 per axis, <code>vegan::scores(x, display = "species")</code> (scaling 2).
 Features with no observations get <code>0</code>. <code>plot(x, scaling = 1)</code> (or
 <code>3</code>) draws <code>vegan</code>'s other scalings.</p></li>
+<li><p><code>weights</code>: Each sample's weight, its share of the table's grand
+total (summing to 1), named by sample: <code>vegan::weights(x, display = "sites")</code>. <a href="plot.ecodive_ord.html">plot()</a> uses them for the centres and
+covariances of its group <code>ellipses</code> and <code>spiders</code>, as <code>vegan</code>'s
+<code>ordiellipse()</code> and <code>ordispider()</code> do.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -387,6 +391,7 @@ Chapman &amp; Hall/CRC.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..- attr(*, "dimnames")=List of 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. ..$ : chr [1:4] "Sepal.Length" "Sepal.Width" "Petal.Length" "Petal.Width"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. ..$ : chr [1:2] "CCA1" "CA1"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "weights")= num [1:150] 0.00491 0.00457 0.00452 0.00452 0.00491 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "display")=List of 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ title: chr "Canonical Correspondence Analysis"</span>
 <span class="r-in"><span></span></span>
@@ -409,7 +414,7 @@ Chapman &amp; Hall/CRC.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # … 140 more samples</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Use print(x, n = ...) to see more samples</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method, eig, prop, trace, inertia, constrained_eig, r_squared,</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> #   adj_r_squared, biplot, loadings</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> #   adj_r_squared, biplot, loadings, weights</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
