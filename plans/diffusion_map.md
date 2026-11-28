@@ -164,3 +164,32 @@ Made while implementing:
   scanpy's own kernel (n <= 100) at 1e-10.
 - **destiny** was not run: it is optional, and its kernel differs.
 - **Masking:** none.
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 70, done 2026-11-28.** Commits `e652583` (work), plus the tick commit.
+
+- Tests: 39,541 at home (+187 from 39,354), 548 in CRAN mode (+1 from
+  547), before merging items 48 and 65. `R CMD check --no-manual
+  --ignore-vignettes`: 1 NOTE (installed size, as before).
+- References (12 cases: swiss roll n = 300, Bray-Curtis n = 100 and 40,
+  two clusters; Gaussian with `bgh` and given epsilon, alpha 0 / 0.5 / 1,
+  adaptive and UMAP kernels): eigenvalues within 4e-15 relative and
+  components within 1.4e-10 (largest: swiss roll, epsilon 0.5, whose top
+  eigenvalues 0.999998 and 0.999995 nearly tie; elsewhere at most 3e-12) of
+  pydiffmap 0.2.0.1 and of scanpy 1.13.0's transition matrix in double
+  precision; epsilon chosen identically; kernel row sums within 1e-13. UMAP
+  kernel: within 1e-7 (eigenvalues 9e-9, components 1.7e-7), as umap-learn
+  works in single precision; on scanpy's own kernel, ecodive's eigen stage
+  agrees at 1e-10. scanpy's own single-precision `tl.diffmap()` output
+  agrees at 1e-4.
+- Identical results for cpus 1, 2 and 4 (all three kernels, n = 700).
+- Speed (Bray-Curtis gradient, default settings, 3 components): n = 2,000
+  0.36 s on 1 core (0.25 s on 4), pydiffmap 0.27 s; n = 5,000 1.22 s
+  (0.91 s on 4), pydiffmap 1.03 s. Adaptive/UMAP kernels 0.16-0.86 s on 1
+  core. On 10-D Gaussian noise with 10 components (eigenvalues within 1e-5
+  of 1), 2.0 s against pydiffmap's 1.1 s at n = 2,000: ARPACK's cheaper
+  steps win when the leading eigenvalues are extremely clustered.
+- Open: destiny was not run (optional, different kernel). Lanczos is
+  slower than ARPACK on extremely clustered spectra with many components.
