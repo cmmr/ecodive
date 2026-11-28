@@ -620,8 +620,8 @@ phylo_taxa_dm <- function (taxa_dm, features, D, all_tips) {
     error = function (e)
       stop(gsub('`dm`', '`taxa_dm`', conditionMessage(e), fixed = TRUE), call. = FALSE) )
 
-  if (anyNA(v$dm) || any(!is.finite(v$dm)) || any(v$dm < 0))
-    stop('`taxa_dm` must have finite, non-negative values.', call. = FALSE)
+  if (anyNA(v$dm) || any(!is.finite(v$dm)) || any(v$dm < 0))  # nocov start: dist_vector() checks these
+    stop('`taxa_dm` must have finite, non-negative values.', call. = FALSE)  # nocov end
 
   labels <- if (!is.null(v$labels)) as.character(v$labels)
 

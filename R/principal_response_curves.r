@@ -444,7 +444,7 @@ prc_flip <- function (ord, flip) {
   for (a in which(flip < 0)) ord[, a] <- -ord[, a]
   for (nm in c('biplot', 'centroids', 'loadings')) {
     v <- at[[nm]]
-    if (is.null(v)) next
+    if (is.null(v)) next  # nocov: PRC's rda() always has all three
     v[, seq_len(k)] <- v[, seq_len(k), drop = FALSE] * rep(flip, each = nrow(v))
     attr(ord, nm) <- v
   }

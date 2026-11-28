@@ -390,4 +390,12 @@
   expect_error(principal_response_curves(y6, d6, w6, plots = pna, permutations = 9), '`plots` must not contain NAs')
   expect_true(is.data.frame(principal_response_curves(y6, d6, w6, plots = p6, permutations = 0)$coefficients))
 
+  # One treated cell (treatment b at time 2 only): one constraint, whose
+  # permuted eigenvalue is its sum of squares.
+  set.seed(1)
+  y1 <- matrix(stats::rpois(9 * 6, 5), 9)
+  r1 <- principal_response_curves(
+    y1, c(rep('a', 6), rep('b', 3)), factor(c(1, 1, 1, 2, 2, 2, 2, 2, 2)), permutations = 19 )
+  expect_true(r1$test['PRC1', 'p_value'] > 0 && r1$test['PRC1', 'p_value'] <= 1)
+
 #})

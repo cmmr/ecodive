@@ -348,6 +348,13 @@
   x2 <- x; x2[pm$grp == 'b', 1] <- 0
   r2 <- suppressWarnings(maaslin3(x2, ~ grp + age + (1 | id), pm, n_sims = 50L, cpus = 1L))
   expect_true(is.na(r2$coef_abundance[r2$feature == colnames(x)[1] & r2$covariate == 'grpb']))
+  # Or with a random intercept and covariates collinear where it is
+  # present: the column left out has no coefficient.
+  x2 <- x; x2[1:10, 1] <- 0
+  pz <- pm; pz$z <- 2 * pz$age; pz$z[1:10] <- seq(-1, 1, length.out = 10)
+  r2 <- suppressWarnings(maaslin3(x2, ~ grp + age + z + (1 | id), pz, n_sims = 50L, cpus = 1L))
+  f1 <- r2[r2$feature == colnames(x)[1], ]
+  expect_identical(is.na(f1$coef_abundance), c(FALSE, FALSE, TRUE))
 
   # The forest plot's axis label follows the abundance scale.
   grDevices::pdf(NULL)

@@ -403,8 +403,8 @@
 
   # The neighbourhood lasso at lambda = 0: ordinary least squares.
   d20 <- ref$tables$d20
-  r0  <- suppressWarnings(spiec_easi_mb(d20, lambda = c(0.1, 0), n_subsamples = 3L, cpus = 1L))
-  expect_identical(attr(r0, 'lambda'), c(0.1, 0))
+  r0  <- suppressWarnings(spiec_easi_mb(d20, lambda = c(0.1, 0), max_instability = 1, n_subsamples = 3L, cpus = 1L))
+  expect_identical(attr(r0, 'lambda_selected'), 0)
 
   # The graphical lasso failing at the end of the path on every subsample:
   # StARS keeps the lambda before it, and says so.

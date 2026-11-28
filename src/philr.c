@@ -86,7 +86,7 @@
 SEXP C_philr_tree(SEXP sexp_edge, SEXP sexp_len, SEXP sexp_ntip, SEXP sexp_tip_feat) {
 
   if (!isInteger(sexp_edge) || !isMatrix(sexp_edge) || ncols(sexp_edge) != 2)
-    error("`tree` is not a valid phylo object: malformed edge matrix.");
+    error("`tree` is not a valid phylo object: malformed edge matrix.");  // # nocov: philr_tree() checks it
 
   int        E      = nrows(sexp_edge);
   const int *edge   = INTEGER(sexp_edge);

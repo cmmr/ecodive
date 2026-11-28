@@ -440,8 +440,8 @@ expect_error(mpd_ses(x3, tree = list(tip.label = 'a'), n_draws = 9), '`tree` is 
 # One taxon: no distances, and every MPD is NA; also with samples in columns.
 xz <- x3[, 1, drop = FALSE]
 colnames(xz) <- 'zz'
-expect_error(mpd_ses(xz, tr3, n_draws = 9), 'is not in `tree`')
-r1 <- mpd_ses(t(x3[, 1, drop = FALSE]), tr3, margin = 2, n_draws = 9)
+expect_error(mpd_ses(xz, tr3, null_model = 'richness', n_draws = 9), 'is not in `tree`')
+r1 <- mpd_ses(t(x3[, 1, drop = FALSE]), tr3, null_model = 'richness', margin = 2, n_draws = 9)
 expect_true(all(is.na(r1$nri)))
 expect_identical(r1$n_taxa, c(1L, 1L, 0L))
 # taxa_dm with duplicated labels, or counts with duplicated taxa.
