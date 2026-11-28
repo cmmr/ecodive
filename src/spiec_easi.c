@@ -748,19 +748,19 @@ static void *se_worker (void *arg) {
 
   int D = se.D, n = se.n, m = se.m;
   se_ws_t ws;
-  if (ws_alloc(&ws, D, se.estimator, WS_S | WS_STATE)) {
+  if (ws_alloc(&ws, D, se.estimator, WS_S | WS_STATE)) {  // # nocov start: out of memory
     __atomic_store_n(&se.fail, 1, __ATOMIC_RELAXED);
     return NULL;
-  }
+  }                                                       // # nocov end
   double *Xc   = (double *) malloc((size_t) m * D * sizeof(double));
   int    *perm = (int *)    malloc((size_t) n * sizeof(int));
   double *L    = se.estimator == SE_GLASSO ?
     (double *) malloc((size_t) D * D * sizeof(double)) : NULL;
-  if (!Xc || !perm || (se.estimator == SE_GLASSO && !L)) {
+  if (!Xc || !perm || (se.estimator == SE_GLASSO && !L)) {  // # nocov start: out of memory
     __atomic_store_n(&se.fail, 1, __ATOMIC_RELAXED);
     free(Xc); free(perm); free(L); ws_free(&ws);
     return NULL;
-  }
+  }                                                         // # nocov end
 
   for (;;) {
     int b = __atomic_fetch_add(&se.next, 1, __ATOMIC_RELAXED);
@@ -796,19 +796,19 @@ static void *se_round_worker (void *arg) {
   int D = se.D, n = se.n, m = se.m, k = se.k;
   int need_cor = k == 0 || !se.store_S;
   se_ws_t ws;
-  if (ws_alloc(&ws, D, se.estimator, se.store_S ? 0 : WS_S)) {
+  if (ws_alloc(&ws, D, se.estimator, se.store_S ? 0 : WS_S)) {  // # nocov start: out of memory
     __atomic_store_n(&se.fail, 1, __ATOMIC_RELAXED);
     return NULL;
-  }
+  }                                                             // # nocov end
   double *Xc   = need_cor ? (double *) malloc((size_t) m * D * sizeof(double)) : NULL;
   int    *perm = k == 0 ? (int *) malloc((size_t) n * sizeof(int)) : NULL;
   double *L    = se.estimator == SE_GLASSO ?
     (double *) malloc((size_t) D * D * sizeof(double)) : NULL;
-  if ((need_cor && !Xc) || (k == 0 && !perm) || (se.estimator == SE_GLASSO && !L)) {
+  if ((need_cor && !Xc) || (k == 0 && !perm) || (se.estimator == SE_GLASSO && !L)) {  // # nocov start: out of memory
     __atomic_store_n(&se.fail, 1, __ATOMIC_RELAXED);
     free(Xc); free(perm); free(L); ws_free(&ws);
     return NULL;
-  }
+  }                                                                                  // # nocov end
   double *own_S = ws.S;
 
   for (;;) {

@@ -10,7 +10,7 @@
     sqrt(n - 1) * spc %*% diag(attr(ord, 'eig')^-0.5, ncol(ord))
   }
 
-  cpus <- if (at_home()) 4L else 2L
+  cpus <- 4L
 
   set.seed(1)
   m <- matrix(rpois(40 * 15, 3) * rbinom(40 * 15, 1, 0.5), 40, 15)
@@ -205,48 +205,55 @@
 
 
 
-  # Against scikit-bio: stored results, so at home only. ====
+  # Against scikit-bio: stored results. ====
 
-  if (at_home()) {
 
-    # Expected results from data-raw/expected/pcoa_biplot.r.
-    ex <- readRDS('expected/pcoa_biplot.rds')
+  # Expected results from data-raw/expected/pcoa_biplot.r.
+  ex <- readRDS('expected/pcoa_biplot.rds')
 
-    for (nm in names(ex$fits)) {
+  for (nm in names(ex$fits)) {
 
-      fit <- ex$fits[[nm]]
-      ord <- pcoa(fit$dist, n_axes = 5, cpus = 2)
-      sgn <- sign(colSums(unclass(ord) * fit$coords))
+    fit <- ex$fits[[nm]]
+    ord <- pcoa(fit$dist, n_axes = 5, cpus = 2)
+    sgn <- sign(colSums(unclass(ord) * fit$coords))
 
-      # scikit-bio's pcoa().
-      expect_equal(attr(ord, 'eig'),  fit$eig,  tolerance = 1e-12, info = nm)
-      expect_equal(attr(ord, 'prop'), fit$prop, tolerance = 1e-12, info = nm)
+    # scikit-bio's pcoa().
+    expect_equal(attr(ord, 'eig'),  fit$eig,  tolerance = 1e-12, info = nm)
+    expect_equal(attr(ord, 'prop'), fit$prop, tolerance = 1e-12, info = nm)
+    expect_equal(
+      sweep(unclass(ord), 2, sgn, '*'), fit$coords,
+      tolerance = 1e-12, check.attributes = FALSE, info = nm )
+
+    # Its pcoa_biplot(), for counts, proportions, and variables. Samples
+    # are matched by name.
+    for (lab in names(fit$biplot)) {
+
+      ref    <- fit$biplot[[lab]]
+      y      <- if (lab == 'env') ex$env else ex$counts
+      y      <- y[c(10:1, 11:nrow(y)), ]
+      scores <- pcoa_biplot(ord, y, norm = if (lab == 'percent') 'percent' else 'none', cpus = 2)
+
+      expect_identical(dimnames(scores), list(colnames(y), colnames(ord)))
       expect_equal(
-        sweep(unclass(ord), 2, sgn, '*'), fit$coords,
-        tolerance = 1e-12, check.attributes = FALSE, info = nm )
-
-      # Its pcoa_biplot(), for counts, proportions, and variables. Samples
-      # are matched by name.
-      for (lab in names(fit$biplot)) {
-
-        ref    <- fit$biplot[[lab]]
-        y      <- if (lab == 'env') ex$env else ex$counts
-        y      <- y[c(10:1, 11:nrow(y)), ]
-        scores <- pcoa_biplot(ord, y, norm = if (lab == 'percent') 'percent' else 'none', cpus = 2)
-
-        expect_identical(dimnames(scores), list(colnames(y), colnames(ord)))
-        expect_equal(
-          sweep(unclass(scores), 2, sgn, '*'), ref,
-          tolerance = 1e-10, check.attributes = FALSE, info = paste(nm, lab) )
-      }
+        sweep(unclass(scores), 2, sgn, '*'), ref,
+        tolerance = 1e-10, check.attributes = FALSE, info = paste(nm, lab) )
     }
-
-    # An all-zero feature and one with the same count everywhere score
-    # exactly 0.
-    ord    <- pcoa(ex$fits$bray$dist, n_axes = 5)
-    scores <- pcoa_biplot(ord, ex$counts)
-    expect_identical(unname(scores['OTU11', ]), rep(0, 5))
-    expect_identical(unname(scores['OTU12', ]), rep(0, 5))
   }
+
+  # An all-zero feature and one with the same count everywhere score
+  # exactly 0.
+  ord    <- pcoa(ex$fits$bray$dist, n_axes = 5)
+  scores <- pcoa_biplot(ord, ex$counts)
+  expect_identical(unname(scores['OTU11', ]), rep(0, 5))
+  expect_identical(unname(scores['OTU12', ]), rep(0, 5))
+
+
+
+  # Scores beyond double precision.
+  set.seed(1)
+  big <- matrix(stats::rpois(30, 5), 6)
+  expect_error(
+    pcoa_biplot(pcoa(bray(big)), big * 1e307),
+    'scores beyond the range of double precision numbers' )
 
 #})

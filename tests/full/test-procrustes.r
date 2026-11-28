@@ -16,39 +16,37 @@
   # Same results as vegan::procrustes(): vegan's procrustes(X, Y) is
   # ecodive's procrustes(Y, X). ====
 
-  if (at_home()) {
-    for (cs in ex$cases) {
+  for (cs in ex$cases) {
 
-      res <- procrustes(
-        cf[[cs$ord]], target_of(cs), axes = cs$axes,
-        symmetric = cs$symmetric, dilate = cs$dilate, cpus = 1 )
+    res <- procrustes(
+      cf[[cs$ord]], target_of(cs), axes = cs$axes,
+      symmetric = cs$symmetric, dilate = cs$dilate, cpus = 1 )
 
-      info <- paste(cs$ord, cs$target, cs$symmetric, cs$dilate)
-      tol  <- 1e-10
+    info <- paste(cs$ord, cs$target, cs$symmetric, cs$dilate)
+    tol  <- 1e-10
 
-      # Absolute differences, relative to the coordinates' size: an exact
-      # fit has ss and residuals of 0, up to rounding.
-      size <- max(abs(cs$X))
-      expect_equal(unname(unclass(res)[, ]), cs$Yrot, tolerance = tol, info = info)
-      expect_equal(unname(attr(res, 'target')), cs$X, tolerance = tol, info = info)
-      expect_true(abs(attr(res, 'ss') - cs$ss) <= tol * max(cs$ss, size^2), info = info)
-      expect_true(max(abs(attr(res, 'residuals') - cs$residuals)) <= tol * size, info = info)
-      expect_true(max(abs(attr(res, 'translation') - cs$translation)) <= tol * max(1, abs(cs$translation)), info = info)
-      expect_equal(attr(res, 'dilation'), cs$scale, tolerance = tol, info = info)
+    # Absolute differences, relative to the coordinates' size: an exact
+    # fit has ss and residuals of 0, up to rounding.
+    size <- max(abs(cs$X))
+    expect_equal(unname(unclass(res)[, ]), cs$Yrot, tolerance = tol, info = info)
+    expect_equal(unname(attr(res, 'target')), cs$X, tolerance = tol, info = info)
+    expect_true(abs(attr(res, 'ss') - cs$ss) <= tol * max(cs$ss, size^2), info = info)
+    expect_true(max(abs(attr(res, 'residuals') - cs$residuals)) <= tol * size, info = info)
+    expect_true(max(abs(attr(res, 'translation') - cs$translation)) <= tol * max(1, abs(cs$translation)), info = info)
+    expect_equal(attr(res, 'dilation'), cs$scale, tolerance = tol, info = info)
 
-      # vegan's rotation has one row per axis of ord, before padding; the
-      # zero-padded axes' rows of ecodive's are arbitrary.
-      rot <- unname(attr(res, 'rotation'))[seq_len(nrow(cs$rotation)), , drop = FALSE]
-      if (cs$ord != 'X')  # an exact match's rotation is any for a zero singular value
-        expect_true(max(abs(rot - cs$rotation)) <= tol, info = info)
-    }
+    # vegan's rotation has one row per axis of ord, before padding; the
+    # zero-padded axes' rows of ecodive's are arbitrary.
+    rot <- unname(attr(res, 'rotation'))[seq_len(nrow(cs$rotation)), , drop = FALSE]
+    if (cs$ord != 'X')  # an exact match's rotation is any for a zero singular value
+      expect_true(max(abs(rot - cs$rotation)) <= tol, info = info)
   }
 
 
 
   # Same statistic as scipy.spatial.procrustes(): the symmetric m^2. ====
 
-  if (at_home() && !is.null(ex$scipy)) {
+  if (!is.null(ex$scipy)) {
     pairs <- list(YX = list('Y', 1:3, X), RX = list('R', NULL, X[, 1:2]), NX = list('N', NULL, X[, 1:2]))
     for (nm in names(pairs)) {
       p   <- pairs[[nm]]
@@ -62,17 +60,15 @@
   # Same statistics as vegan::protest(), given the same permutations:
   # every permuted r, and so the p-value. ====
 
-  if (at_home()) {
-    for (cs in ex$tests) {
-      res  <- procrustes_test(
-        cf[[cs$ord]], target_of(cs), axes = cs$axes,
-        permutations = ex$perms, cpus = 1 )
-      info <- paste(cs$ord, cs$target)
-      expect_equal(res$statistic[['r']], cs$t0, tolerance = 1e-10, info = info)
-      expect_equal(res$ss, cs$ss, tolerance = 1e-10, info = info)
-      expect_identical(res$p_value, cs$signif, info = info)
-      expect_equal(attr(res, 'r_perm'), cs$t, tolerance = 1e-10, info = info)
-    }
+  for (cs in ex$tests) {
+    res  <- procrustes_test(
+      cf[[cs$ord]], target_of(cs), axes = cs$axes,
+      permutations = ex$perms, cpus = 1 )
+    info <- paste(cs$ord, cs$target)
+    expect_equal(res$statistic[['r']], cs$t0, tolerance = 1e-10, info = info)
+    expect_equal(res$ss, cs$ss, tolerance = 1e-10, info = info)
+    expect_identical(res$p_value, cs$signif, info = info)
+    expect_equal(attr(res, 'r_perm'), cs$t, tolerance = 1e-10, info = info)
   }
 
 
@@ -273,5 +269,14 @@
   expect_error(procrustes_test(Y, X, strata = 1:3), 'strata')
   bad_d <- d1; bad_d[1] <- NA
   expect_error(procrustes(bad_d, d2), '`ord` must not contain NA')
+
+
+
+  # Duplicate sample names in `target`.
+  expect_error(
+    procrustes(
+      matrix(1:6, 3, dimnames = list(c('a', 'b', 'c'), NULL)),
+      matrix(1:6, 3, dimnames = list(c('a', 'b', 'b'), NULL)) ),
+    '`target` has duplicate sample names' )
 
 #})

@@ -315,4 +315,54 @@
   expect_error(plot(r, type = 'forest', conf_level = 1), 'conf_level')
   grDevices::dev.off()
 
+
+
+  # -----------------------------------------------------------------------
+  # More edge cases: the random intercept's column, an undefined median,
+  # a feature absent from one group under a random intercept, and the
+  # coefficient label of each scale.
+  # -----------------------------------------------------------------------
+
+  tb <- ref$tables$mixed
+  x  <- tb$x
+  pm <- tb$meta
+  expect_error(maaslin3(x, ~ grp + (1 | zz), pm), "Not found in `data`: 'zz'")
+  pn <- pm; pn$id[2] <- NA
+  expect_error(maaslin3(x, ~ grp + (1 | id), pn), "Missing values \\(NA\\) in `data` column 'id'")
+  pc <- pm; pc$id <- 'p'
+  expect_error(maaslin3(x, ~ grp + (1 | id), pc), 'must have at least two values')
+
+  # Two identical halves: every p-value is 1, so no feature enters the
+  # median comparison, whose median is undefined.
+  h  <- x[1:24, ]
+  rh <- suppressWarnings(maaslin3(rbind(h, h), ~ g, data.frame(g = rep(c('a', 'b'), each = 24)), n_sims = 50L, cpus = 1L))
+  expect_true(all(is.na(rh$null_abundance)))
+
+  # Given draws of the wrong shape.
+  expect_error(
+    maaslin3_details(x, ~ grp + age, pm, n_sims = 50L, sims = list(abundance = list(grpb = matrix(0, 2, 2)))),
+    '`sims` for grpb must be 20 x 50' )
+
+  # A feature absent from group b: its abundance model, on the samples
+  # where it is present, can't estimate grp.
+  x2 <- x; x2[pm$grp == 'b', 1] <- 0
+  r2 <- suppressWarnings(maaslin3(x2, ~ grp + age + (1 | id), pm, n_sims = 50L, cpus = 1L))
+  expect_true(is.na(r2$coef_abundance[r2$feature == colnames(x)[1] & r2$covariate == 'grpb']))
+  # Or with a random intercept and covariates collinear where it is
+  # present: the column left out has no coefficient.
+  x2 <- x; x2[1:10, 1] <- 0
+  pz <- pm; pz$z <- 2 * pz$age; pz$z[1:10] <- seq(-1, 1, length.out = 10)
+  r2 <- suppressWarnings(maaslin3(x2, ~ grp + age + z + (1 | id), pz, n_sims = 50L, cpus = 1L))
+  f1 <- r2[r2$feature == colnames(x)[1], ]
+  expect_identical(is.na(f1$coef_abundance), c(FALSE, FALSE, TRUE))
+
+  # The forest plot's axis label follows the abundance scale.
+  grDevices::pdf(NULL)
+  r3 <- maaslin3(x, ~ grp, pm, transform = 'none', warn_prevalence = FALSE, n_sims = 50L, cpus = 1L)
+  expect_identical(attr(r3, 'log_base'), NA_real_)
+  expect_true(inherits(plot(r3, type = 'forest'), 'ecodive_maaslin3'))
+  r4 <- maaslin3(x, ~ grp, pm, norm = 'rclr', transform = 'none', warn_prevalence = FALSE, n_sims = 50L, cpus = 1L)
+  expect_true(inherits(plot(r4, type = 'forest'), 'ecodive_maaslin3'))
+  grDevices::dev.off()
+
 #})

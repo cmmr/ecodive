@@ -1,7 +1,7 @@
 #test_that("valencia", {
 
   # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  max_cpus <- 4L
 
   cents <- ecodive::valencia_centroids
   subs  <- rownames(cents)
@@ -36,75 +36,75 @@
 
   # Results from Valencia.py (data-raw/expected/valencia.r). ====
 
-  if (at_home()) {
 
-    ref <- readRDS(file.path('expected', 'valencia.rds'))
+  ref <- readRDS(file.path('expected', 'valencia.rds'))
 
-    for (case in names(ref)) {
+  for (case in names(ref)) {
 
-      r   <- ref[[case]]
-      cen <- if (is.null(r$centroids)) cents else r$centroids
-      sub_ref <- ifelse(r$subCST == '', NA, r$subCST)
-      cst_ref <- ifelse(r$CST == '', NA, r$CST)
+    r   <- ref[[case]]
+    cen <- if (is.null(r$centroids)) cents else r$centroids
+    sub_ref <- ifelse(r$subCST == '', NA, r$subCST)
+    cst_ref <- ifelse(r$CST == '', NA, r$CST)
 
-      # With Valencia.py's read counts; and with the row sums where those are
-      # the read counts.
-      for (nm in c('totals', 'rowsum')) {
+    # With Valencia.py's read counts; and with the row sums where those are
+    # the read counts.
+    for (nm in c('totals', 'rowsum')) {
 
-        if (nm == 'rowsum' && !all(r$totals == rowSums(r$counts))) next
-        info <- paste(case, nm)
-        tt   <- if (nm == 'totals') r$totals
+      if (nm == 'rowsum' && !all(r$totals == rowSums(r$counts))) next
+      info <- paste(case, nm)
+      tt   <- if (nm == 'totals') r$totals
 
-        v  <- suppressWarnings(valencia(r$counts, centroids = cen, totals = tt))
-        sc <- attr(v, 'scores')
+      v  <- suppressWarnings(valencia(r$counts, centroids = cen, totals = tt))
+      sc <- attr(v, 'scores')
 
-        expect_identical(dimnames(sc), dimnames(r$scores), info = info)
-        expect_identical(is.nan(sc), is.nan(r$scores), info = info)
-        expect_true(max(abs(sc - r$scores), na.rm = TRUE) < 1e-12, info = info)
-        expect_identical(as.character(v$type), sub_ref, info = info)
-        expect_identical(as.character(v$cst),  cst_ref, info = info)
-        expect_identical(is.nan(v$score), is.nan(r$score), info = info)
-        expect_true(max(abs(v$score - r$score), na.rm = TRUE) < 1e-12, info = info)
-      }
+      expect_identical(dimnames(sc), dimnames(r$scores), info = info)
+      expect_identical(is.nan(sc), is.nan(r$scores), info = info)
+      expect_true(max(abs(sc - r$scores), na.rm = TRUE) < 1e-12, info = info)
+      expect_identical(as.character(v$type), sub_ref, info = info)
+      expect_identical(as.character(v$cst),  cst_ref, info = info)
+      expect_identical(is.nan(v$score), is.nan(r$score), info = info)
+      expect_true(max(abs(v$score - r$score), na.rm = TRUE) < 1e-12, info = info)
     }
+  }
 
-    # Exact ties go to the first sub-CST, as pandas' idxmax() breaks them.
-    r <- ref$ties
-    v <- suppressWarnings(valencia(r$counts, centroids = r$centroids))
-    sc <- attr(v, 'scores')
-    expect_true(all(sc[, 'I-A'] == sc[, 'I-B']))
-    expect_true(all(sc[, 'III-A'] == sc[, 'III-B']))
-    expect_false(any(v$type %in% c('I-B', 'III-B')))
-    expect_true(sum(v$type == 'I-A') >= 10 && sum(v$type == 'III-A') >= 10)
+  # Exact ties go to the first sub-CST, as pandas' idxmax() breaks them.
+  r <- ref$ties
+  v <- suppressWarnings(valencia(r$counts, centroids = r$centroids))
+  sc <- attr(v, 'scores')
+  expect_true(all(sc[, 'I-A'] == sc[, 'I-B']))
+  expect_true(all(sc[, 'III-A'] == sc[, 'III-B']))
+  expect_false(any(v$type %in% c('I-B', 'III-B')))
+  expect_true(sum(v$type == 'I-A') >= 10 && sum(v$type == 'III-A') >= 10)
 
-    # The centroids as a data frame read from VALENCIA's file (`sub_CST`).
-    df <- data.frame(sub_CST = rownames(r$centroids), r$centroids, check.names = FALSE)
-    expect_identical(suppressWarnings(valencia(r$counts, centroids = df)), v)
+  # The centroids as a data frame read from VALENCIA's file (`sub_CST`).
+  df <- data.frame(sub_CST = rownames(r$centroids), r$centroids, check.names = FALSE)
+  expect_identical(suppressWarnings(valencia(r$counts, centroids = df)), v)
+  # Or with the sub-CSTs as row names.
+  expect_identical(suppressWarnings(valencia(r$counts, centroids = as.data.frame(r$centroids))), v)
 
-    # The warnings of the synthetic case: an all-zero sample and a sample
-    # that shares no taxa with the centroids.
-    r <- ref$synthetic
-    expect_warning(valencia(r$counts, totals = r$totals), "no reads.*'zero'")
-    expect_warning(valencia(r$counts, totals = r$totals), "no taxa with the centroids.*first, I-A.*'unmatched'")
+  # The warnings of the synthetic case: an all-zero sample and a sample
+  # that shares no taxa with the centroids.
+  r <- ref$synthetic
+  expect_warning(valencia(r$counts, totals = r$totals), "no reads.*'zero'")
+  expect_warning(valencia(r$counts, totals = r$totals), "no taxa with the centroids.*first, I-A.*'unmatched'")
 
-    # Sparse tables give the same results as dense ones, and threads change
-    # nothing.
-    v <- suppressWarnings(valencia(r$counts, totals = r$totals, cpus = 1L))
-    for (cpus in 2:max_cpus)
-      expect_identical(suppressWarnings(valencia(r$counts, totals = r$totals, cpus = cpus)), v, info = cpus)
-    expect_identical(suppressWarnings(valencia(t(r$counts), totals = r$totals, margin = 2L)), v)
+  # Sparse tables give the same results as dense ones, and threads change
+  # nothing.
+  v <- suppressWarnings(valencia(r$counts, totals = r$totals, cpus = 1L))
+  for (cpus in 2:max_cpus)
+    expect_identical(suppressWarnings(valencia(r$counts, totals = r$totals, cpus = cpus)), v, info = cpus)
+  expect_identical(suppressWarnings(valencia(t(r$counts), totals = r$totals, margin = 2L)), v)
 
-    if (requireNamespace('Matrix', quietly = TRUE)) {
-      sp <- Matrix::Matrix(r$counts, sparse = TRUE)
-      expect_inherits(sp, 'dgCMatrix')
-      expect_identical(suppressWarnings(valencia(sp, totals = r$totals, cpus = 2L)), v)
-      expect_identical(suppressWarnings(valencia(Matrix::t(sp), totals = r$totals, margin = 2L)), v)
-      expect_identical(suppressWarnings(valencia(methods::as(sp, 'TsparseMatrix'), totals = r$totals)), v)
-    }
-    if (requireNamespace('slam', quietly = TRUE)) {
-      st <- slam::as.simple_triplet_matrix(r$counts)
-      expect_identical(suppressWarnings(valencia(st, totals = r$totals)), v)
-    }
+  if (requireNamespace('Matrix', quietly = TRUE)) {
+    sp <- Matrix::Matrix(r$counts, sparse = TRUE)
+    expect_inherits(sp, 'dgCMatrix')
+    expect_identical(suppressWarnings(valencia(sp, totals = r$totals, cpus = 2L)), v)
+    expect_identical(suppressWarnings(valencia(Matrix::t(sp), totals = r$totals, margin = 2L)), v)
+    expect_identical(suppressWarnings(valencia(methods::as(sp, 'TsparseMatrix'), totals = r$totals)), v)
+  }
+  if (requireNamespace('slam', quietly = TRUE)) {
+    st <- slam::as.simple_triplet_matrix(r$counts)
+    expect_identical(suppressWarnings(valencia(st, totals = r$totals)), v)
   }
 
 
@@ -301,5 +301,12 @@
   expect_identical(plot(vz, 'scores'), vz)
   expect_error(plot(v, 'selection'), 'no criterion')
   grDevices::dev.off()
+
+
+
+  # Logical counts are 0/1 counts; text is refused.
+  lg <- ref[[1]]$counts > 0
+  expect_identical(suppressWarnings(valencia(lg)), suppressWarnings(valencia(lg * 1)))
+  expect_error(valencia(matrix(as.character(1:4), 2)), '`counts` must be numeric')
 
 #})

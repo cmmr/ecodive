@@ -6,7 +6,7 @@
   dat <- ref$data
 
   # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  max_cpus <- 4L
 
   rel <- function (a, b) max(abs(a - b), na.rm = TRUE) / max(abs(b), na.rm = TRUE)
 
@@ -36,75 +36,73 @@
 
 
 
-  # Same as vegan::prc(): stored results, so at home only. ====
+  # Same as vegan::prc(): stored results. ====
 
-  if (at_home()) {
 
-    scalings <- c(sites = 1, species = 2, symmetric = 3)
+  scalings <- c(sites = 1, species = 2, symmetric = 3)
 
-    for (cs in ref$cases) {
+  for (cs in ref$cases) {
 
-      ex  <- cs$expected
-      lbl <- cs$name
+    ex  <- cs$expected
+    lbl <- cs$name
 
-      for (sc in names(scalings)) {
+    for (sc in names(scalings)) {
 
-        pr <- if (sc == 'symmetric') fit_case(cs, sc) else fit_case(cs, scalings[[sc]])
-        expect_identical(pr$scaling, sc, info = lbl)
+      pr <- if (sc == 'symmetric') fit_case(cs, sc) else fit_case(cs, scalings[[sc]])
+      expect_identical(pr$scaling, sc, info = lbl)
 
-        for (a in 1:2) {
-          info <- sprintf('%s, %s, axis %d', lbl, sc, a)
-          cf <- coef_matrix(pr, a)
-          vc <- ex$coef[[sc]][[a]]
-          sg <- sign(sum(cf * vc, na.rm = TRUE))
-          expect_identical(abs(sg), 1, info = info)
-          expect_identical(is.na(cf), unname(is.na(vc)), info = info)
-          expect_true(rel(sg * cf, vc) < 1e-10, info = info)
-          expect_true(rel(sg * unname(pr$weights[, a]), unname(ex$sp[[sc]][[a]])) < 1e-10, info = info)
-          expect_identical(names(ex$sp[[sc]][[a]]), rownames(pr$weights), info = info)
-        }
-        expect_equal(unname(pr$eig), ex$eig, tolerance = 1e-10, info = lbl)
-      }
-
-      # Signs: each axis's largest coefficient is positive.
       for (a in 1:2) {
-        v <- pr$coefficients[[a + 2L]]
-        expect_true(v[[which.max(abs(replace(v, is.na(v), 0)))]] > 0, info = lbl)
+        info <- sprintf('%s, %s, axis %d', lbl, sc, a)
+        cf <- coef_matrix(pr, a)
+        vc <- ex$coef[[sc]][[a]]
+        sg <- sign(sum(cf * vc, na.rm = TRUE))
+        expect_identical(abs(sg), 1, info = info)
+        expect_identical(is.na(cf), unname(is.na(vc)), info = info)
+        expect_true(rel(sg * cf, vc) < 1e-10, info = info)
+        expect_true(rel(sg * unname(pr$weights[, a]), unname(ex$sp[[sc]][[a]])) < 1e-10, info = info)
+        expect_identical(names(ex$sp[[sc]][[a]]), rownames(pr$weights), info = info)
       }
-
-      # The tests, with vegan's permutations.
-      if (!is.null(cs$permutations)) {
-        pr <- fit_case(cs, permutations = dat[[cs$permutations]])
-        for (t in c('first', 'all')) {
-          e   <- ex[[paste0('test_', t)]]
-          row <- if (t == 'first') 'PRC1' else 'all'
-          col <- if (t == 'first') 'PRC1' else 'all'
-          expect_equal(pr$test[row, 'F'], e$F, tolerance = 1e-10, info = lbl)
-          expect_identical(pr$test[row, 'p_value'], e$p, info = lbl)
-          expect_identical(c(pr$test[row, 'df'], pr$df_residual), as.integer(e$df), info = lbl)
-          expect_equal(pr$residual, e$residual, tolerance = 1e-10, info = lbl)
-          expect_true(rel(pr$F_perm[, col], e$F_perm) < 1e-10, info = lbl)
-        }
-        expect_identical(pr$n_perm, 99L, info = lbl)
-        expect_identical(pr$permutation, 'supplied matrix', info = lbl)
-      }
+      expect_equal(unname(pr$eig), ex$eig, tolerance = 1e-10, info = lbl)
     }
 
+    # Signs: each axis's largest coefficient is positive.
+    for (a in 1:2) {
+      v <- pr$coefficients[[a + 2L]]
+      expect_true(v[[which.max(abs(replace(v, is.na(v), 0)))]] > 0, info = lbl)
+    }
 
-    # The overall test is PERMANOVA of the Euclidean distances, with the
-    # indicators of the non-control cells as constraints (vegan's coding).
-    # ====
-
-    P  <- dat$perm_free
-    pr <- fit_case(ref$cases[[1]], permutations = P)
-    tc <- data.frame(time = dat$week, treatment = stats::relevel(dat$dose, '0'))
-    d  <- data.frame(time = dat$week)
-    d$X <- stats::model.matrix(~ time + time:treatment, tc)[, -(1:11)]
-    pm <- permanova(euclidean(dat$pyrifos), data = d, formula = ~ X + Condition(time), permutations = P)
-    expect_equal(pr$test['all', 'F'], unname(pm$statistic), tolerance = 1e-10)
-    expect_identical(pr$test['all', 'p_value'], pm$p_value)
-    expect_true(rel(pr$F_perm[, 'all'], as.vector(attr(pm, 'f_perm'))) < 1e-10)
+    # The tests, with vegan's permutations.
+    if (!is.null(cs$permutations)) {
+      pr <- fit_case(cs, permutations = dat[[cs$permutations]])
+      for (t in c('first', 'all')) {
+        e   <- ex[[paste0('test_', t)]]
+        row <- if (t == 'first') 'PRC1' else 'all'
+        col <- if (t == 'first') 'PRC1' else 'all'
+        expect_equal(pr$test[row, 'F'], e$F, tolerance = 1e-10, info = lbl)
+        expect_identical(pr$test[row, 'p_value'], e$p, info = lbl)
+        expect_identical(c(pr$test[row, 'df'], pr$df_residual), as.integer(e$df), info = lbl)
+        expect_equal(pr$residual, e$residual, tolerance = 1e-10, info = lbl)
+        expect_true(rel(pr$F_perm[, col], e$F_perm) < 1e-10, info = lbl)
+      }
+      expect_identical(pr$n_perm, 99L, info = lbl)
+      expect_identical(pr$permutation, 'supplied matrix', info = lbl)
+    }
   }
+
+
+  # The overall test is PERMANOVA of the Euclidean distances, with the
+  # indicators of the non-control cells as constraints (vegan's coding).
+  # ====
+
+  P  <- dat$perm_free
+  pr <- fit_case(ref$cases[[1]], permutations = P)
+  tc <- data.frame(time = dat$week, treatment = stats::relevel(dat$dose, '0'))
+  d  <- data.frame(time = dat$week)
+  d$X <- stats::model.matrix(~ time + time:treatment, tc)[, -(1:11)]
+  pm <- permanova(euclidean(dat$pyrifos), data = d, formula = ~ X + Condition(time), permutations = P)
+  expect_equal(pr$test['all', 'F'], unname(pm$statistic), tolerance = 1e-10)
+  expect_identical(pr$test['all', 'p_value'], pm$p_value)
+  expect_true(rel(pr$F_perm[, 'all'], as.vector(attr(pm, 'f_perm'))) < 1e-10)
 
 
 
@@ -371,5 +369,33 @@
   bad <- y
   bad[1, 1] <- NA
   expect_error(principal_response_curves(bad, dat$dose, dat$week, permutations = 0), 'NA')
+
+
+
+  # A slam table, more axes than print() shows, NA plots, and whole plots
+  # without permutations.
+  sub <- dat$ditch %in% as.character(1:6)
+  y6  <- dat$pyrifos[sub, 1:20]
+  d6  <- droplevels(dat$dose[sub])
+  w6  <- dat$week[sub]
+  p6  <- droplevels(dat$ditch[sub])
+  if (requireNamespace('slam', quietly = TRUE))
+    expect_identical(
+      principal_response_curves(slam::as.simple_triplet_matrix(y6), d6, w6, n_axes = 2, permutations = 0),
+      principal_response_curves(y6, d6, w6, n_axes = 2, permutations = 0) )
+  r3 <- principal_response_curves(y6, d6, w6, n_axes = 3, permutations = 0)
+  expect_true('(and 1 more axes)' %in% utils::capture.output(print(r3)))
+  pna <- p6
+  pna[3] <- NA
+  expect_error(principal_response_curves(y6, d6, w6, plots = pna, permutations = 9), '`plots` must not contain NAs')
+  expect_true(is.data.frame(principal_response_curves(y6, d6, w6, plots = p6, permutations = 0)$coefficients))
+
+  # One treated cell (treatment b at time 2 only): one constraint, whose
+  # permuted eigenvalue is its sum of squares.
+  set.seed(1)
+  y1 <- matrix(stats::rpois(9 * 6, 5), 9)
+  r1 <- principal_response_curves(
+    y1, c(rep('a', 6), rep('b', 3)), factor(c(1, 1, 1, 2, 2, 2, 2, 2, 2)), permutations = 19 )
+  expect_true(r1$test['PRC1', 'p_value'] > 0 && r1$test['PRC1', 'p_value'] <= 1)
 
 #})

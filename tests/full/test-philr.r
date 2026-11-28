@@ -6,7 +6,7 @@
   # tree handling (pruning, polytomies), input types, threads, and argument
   # checks.
 
-  max_cpus <- if (at_home()) 4L else 2L
+  max_cpus <- 4L
 
   ref <- readRDS(file.path('expected', 'philr.rds'))
 
@@ -301,5 +301,32 @@
   expect_error(philr(m[1, , drop = FALSE], tr, pseudocount = 1, part_weights = 'anorm.x.gm.counts'), 'a weight of 0')
 
   expect_error(philr_distance(m[1, , drop = FALSE], tr, pseudocount = 1), 'at least two samples')
+
+
+
+  # Malformed trees: each of philr_tree()'s checks. ====
+
+  tr3 <- read_tree('((a:1,b:2):1,c:3);')
+  x3  <- matrix(c(5, 3, 1, 2, 4, 6, 1, 1, 8), 3, dimnames = list(paste0('s', 1:3), c('a', 'b', 'c')))
+  bad <- function (...) {
+    t <- tr3
+    for (nm in names(list(...))) t[nm] <- list(list(...)[[nm]])
+    t
+  }
+  phy <- function (edge, Nnode) structure(
+    list(edge = edge, edge.length = rep(1, nrow(edge)), tip.label = c('a', 'b', 'c'), Nnode = Nnode),
+    class = 'phylo' )
+  expect_error(philr(x3, bad(edge = tr3$edge + 0.5)), 'malformed edge matrix')
+  expect_error(philr(x3, bad(edge.length = as.character(tr3$edge.length))), 'branch lengths must be numbers')
+  expect_error(philr(x3, bad(edge.length = tr3$edge.length[-1])), 'it has 4 edges but 3 edge lengths')
+  # An internal node without children, and a cycle cut off from the root.
+  childless <- phy(cbind(c(4L, 4L, 4L, 4L), c(1L, 2L, 3L, 5L)), 2L)
+  cycle     <- phy(cbind(c(4L, 4L, 4L, 5L, 6L), c(1L, 2L, 3L, 6L, 5L)), 3L)
+  expect_error(philr(x3, childless), 'internal node 5 has no children')
+  expect_error(philr(x3, cycle), 'not every node descends from the root')
+  # Weights by name, with a name twice.
+  expect_error(
+    philr(x3, tr3, pseudocount = 1, part_weights = c(a = 1, a = 2, b = 1, c = 1)),
+    '`part_weights` has duplicated names' )
 
 #})

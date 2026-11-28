@@ -575,9 +575,9 @@ phylo_core <- function (
     for (r in seq_len(n_draws)) {
       x <- as.matrix(null_tables[[r]])
       j <- match(colnames(x), labels)
-      if (nrow(x) != n || anyNA(j))
+      if (nrow(x) != n || anyNA(j))  # nocov start: internal hook, given well-formed tables
         stop('`null_tables[[', r, ']]` must have one row per sample and columns ',
-             'named by tips.', call. = FALSE) # nocov
+             'named by tips.', call. = FALSE)  # nocov end
       sup[(r - 1L) * n + seq_len(n), j] <- x
     }
     model <- 'supplied'
@@ -620,8 +620,8 @@ phylo_taxa_dm <- function (taxa_dm, features, D, all_tips) {
     error = function (e)
       stop(gsub('`dm`', '`taxa_dm`', conditionMessage(e), fixed = TRUE), call. = FALSE) )
 
-  if (anyNA(v$dm) || any(!is.finite(v$dm)) || any(v$dm < 0))
-    stop('`taxa_dm` must have finite, non-negative values.', call. = FALSE)
+  if (anyNA(v$dm) || any(!is.finite(v$dm)) || any(v$dm < 0))  # nocov start: dist_vector() checks these
+    stop('`taxa_dm` must have finite, non-negative values.', call. = FALSE)  # nocov end
 
   labels <- if (!is.null(v$labels)) as.character(v$labels)
 

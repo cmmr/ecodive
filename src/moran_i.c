@@ -112,7 +112,7 @@ SEXP C_moran_weights(SEXP sexp_w, SEXP sexp_n, SEXP sexp_inverse, SEXP sexp_styl
       double u = raw_w(w, inverse, n, pk, i, j);   // w_ij
       double v = raw_w(w, inverse, n, pk, j, i);   // w_ji
       if (!R_FINITE(u) || !R_FINITE(v) || u < 0 || v < 0)
-        error("The spatial weights must be finite and not negative.");
+        error("The spatial weights must be finite and not negative.");  // # nocov: checked in R
       if (u != 0) nz[i] = 1;
       if (v != 0) nz[j] = 1;
       if (style == 1) { u = (u != 0); v = (v != 0); }

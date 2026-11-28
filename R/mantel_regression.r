@@ -581,9 +581,9 @@ mrm_values_dist <- function (v, arg, n) {
   if (is.matrix(v)) {
     if (!is.numeric(v))
       stop('Term ', name_list(arg), ' must be numeric to be coordinates.', call. = FALSE)
-    if (nrow(v) != n)
+    if (nrow(v) != n)  # nocov start: model_design() and match_rows() check the rows first
       stop('Term ', name_list(arg), ' has ', nrow(v), ' rows, but `dm` has ', n,
-           ' samples.', call. = FALSE)
+           ' samples.', call. = FALSE)  # nocov end
     if (!all(is.finite(v)))
       stop('Term ', name_list(arg), ' must not contain NA, NaN, or infinite values.', call. = FALSE)
     storage.mode(v) <- 'double'
@@ -593,8 +593,8 @@ mrm_values_dist <- function (v, arg, n) {
     return (d)
   }
 
-  if (!is.atomic(v) || length(v) != n)
-    stop('Term ', name_list(arg), ' must have one value per sample (', n, ').', call. = FALSE)
+  if (!is.atomic(v) || length(v) != n)  # nocov start: model_design() and per_sample() check this first
+    stop('Term ', name_list(arg), ' must have one value per sample (', n, ').', call. = FALSE)  # nocov end
 
   j <- rep.int(seq_len(n - 1L), (n - 1L):1)
   i <- j + sequence((n - 1L):1)

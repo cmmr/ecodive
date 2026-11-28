@@ -7,52 +7,50 @@
 
 
   # The same results as betadisper() + permutest(), given the same
-  # permutations: stored results, so at home only. ====
+  # permutations: stored results. ====
 
-  if (at_home()) {
-    for (cs in ex$cases) {
+  for (cs in ex$cases) {
 
-      info <- paste(cs$dist, cs$type, cs$bias, cs$groups)
-      run  <- function () permdisp(
-        dms[[cs$dist]], meta[[cs$groups]], type = cs$type, bias_adjust = cs$bias,
-        pairwise = TRUE, permutations = ex$perms, cpus = 1 )
+    info <- paste(cs$dist, cs$type, cs$bias, cs$groups)
+    run  <- function () permdisp(
+      dms[[cs$dist]], meta[[cs$groups]], type = cs$type, bias_adjust = cs$bias,
+      pairwise = TRUE, permutations = ex$perms, cpus = 1 )
 
-      # A group of one sample: its pairs have no t, as in permutest().
-      if (cs$groups == 'solo') expect_warning(res <- run(), 'could not be tested', info = info)
-      else res <- run()
+    # A group of one sample: its pairs have no t, as in permutest().
+    if (cs$groups == 'solo') expect_warning(res <- run(), 'could not be tested', info = info)
+    else res <- run()
 
-      tbl <- unname(as.matrix(res$table))
+    tbl <- unname(as.matrix(res$table))
 
-      # Medians: betadisper()'s optimizer stops early, so compare with it
-      # loosely, and with the exact spatial medians to rounding.
-      tol <- if (cs$type == 'median') 1e-3 else 1e-10
+    # Medians: betadisper()'s optimizer stops early, so compare with it
+    # loosely, and with the exact spatial medians to rounding.
+    tol <- if (cs$type == 'median') 1e-3 else 1e-10
 
-      expect_equal(unname(res$distances), cs$distances, tolerance = tol, info = info)
-      expect_equal(res$dispersions, c(cs$dispersions), tolerance = tol, info = info)
-      expect_equal(tbl[, 1:5], cs$table[, 1:5], tolerance = tol, info = info)
-      expect_equal(unname(attr(res, 'f_perm')), cs$f_perm, tolerance = tol, info = info)
+    expect_equal(unname(res$distances), cs$distances, tolerance = tol, info = info)
+    expect_equal(res$dispersions, c(cs$dispersions), tolerance = tol, info = info)
+    expect_equal(tbl[, 1:5], cs$table[, 1:5], tolerance = tol, info = info)
+    expect_equal(unname(attr(res, 'f_perm')), cs$f_perm, tolerance = tol, info = info)
 
-      pw <- res$pairwise
-      expect_equal(pw$t, cs$t_obs, tolerance = tol, info = info)
-      expect_equal(pw$p_value, unname(cs$pairwise$observed), tolerance = tol, info = info)
-      if (!is.null(cs$t_perm))
-        expect_equal(unname(attr(res, 't_perm')), cs$t_perm, tolerance = tol, info = info)
+    pw <- res$pairwise
+    expect_equal(pw$t, cs$t_obs, tolerance = tol, info = info)
+    expect_equal(pw$p_value, unname(cs$pairwise$observed), tolerance = tol, info = info)
+    if (!is.null(cs$t_perm))
+      expect_equal(unname(attr(res, 't_perm')), cs$t_perm, tolerance = tol, info = info)
 
-      if (is.null(cs$exact)) {
-        # Exact: identical p-values.
-        expect_identical(tbl[, 6], cs$table[, 6], info = info)
-        expect_identical(pw$p_value_perm, unname(cs$pairwise$permuted), info = info)
-      }
-      else {
-        expect_equal(unname(res$distances), cs$exact, tolerance = 1e-10, info = info)
-      }
+    if (is.null(cs$exact)) {
+      # Exact: identical p-values.
+      expect_identical(tbl[, 6], cs$table[, 6], info = info)
+      expect_identical(pw$p_value_perm, unname(cs$pairwise$permuted), info = info)
     }
-
-    # Free permutation within strata: the reference's p-value, up to
-    # sampling error.
-    res <- permdisp(dms$bray, 'half', meta, type = 'centroid', permutations = 9999, strata = 'block', cpus = 2)
-    expect_true(abs(res$p_value - ex$strata_p) < 0.01)
+    else {
+      expect_equal(unname(res$distances), cs$exact, tolerance = 1e-10, info = info)
+    }
   }
+
+  # Free permutation within strata: the reference's p-value, up to
+  # sampling error.
+  res <- permdisp(dms$bray, 'half', meta, type = 'centroid', permutations = 9999, strata = 'block', cpus = 2)
+  expect_true(abs(res$p_value - ex$strata_p) < 0.01)
 
 
 
@@ -214,7 +212,7 @@
   }
 
   # Large enough for threads: the medians' Weiszfeld steps and the
-  # permutations (n = 400), and, at home, the centroids' sums (n = 3000).
+  # permutations (n = 400), and the centroids' sums (n = 3000).
   sim <- function (n) {
     m <- matrix(((seq_len(n * 12) * 7919) %% 23) * (seq_len(n * 12) %% 3 > 0), n, 12)
     m[, 1] <- m[, 1] + 1
@@ -222,7 +220,7 @@
   }
   big <- sim(400)
   bg  <- rep(c('a', 'b', 'c', 'd'), 100)
-  cpus_list <- if (at_home()) c(2L, 3L, 4L, 8L) else 2L
+  cpus_list <- c(2L, 3L, 4L, 8L)
   for (type in c('median', 'centroid')) {
     r1 <- permdisp(big, bg, type = type, pairwise = TRUE, permutations = 2999, cpus = 1)
     for (cpus in cpus_list)
@@ -230,13 +228,11 @@
         big, bg, type = type, pairwise = TRUE, permutations = 2999, cpus = cpus ),
         info = paste(type, cpus) )
   }
-  if (at_home()) {
-    big <- sim(3000)
-    bg  <- rep(c('a', 'b', 'c'), 1000)
-    r1  <- permdisp(big, bg, type = 'centroid', permutations = 99, cpus = 1)
-    for (cpus in c(2L, 4L, 8L))
-      expect_identical(r1, permdisp(big, bg, type = 'centroid', permutations = 99, cpus = cpus))
-  }
+  big <- sim(3000)
+  bg  <- rep(c('a', 'b', 'c'), 1000)
+  r1  <- permdisp(big, bg, type = 'centroid', permutations = 99, cpus = 1)
+  for (cpus in c(2L, 4L, 8L))
+    expect_identical(r1, permdisp(big, bg, type = 'centroid', permutations = 99, cpus = cpus))
 
   # The seed changes the permutations, not the statistics.
   for (type in c('centroid', 'median')) {
@@ -355,5 +351,34 @@
   expect_error(permdisp(d, g, cpus = 0), 'cpus')
   expect_error(permdisp(stats::dist(1), 1), 'at least 2')
   expect_error(permdisp(d, g, permutations = ex$perms[, -1]), 'columns')
+
+
+
+  # Degenerate and boundary cases. ====
+
+  # Every sample at its group's centre: nothing to test.
+  same <- stats::dist(rbind(c(0, 0), c(0, 0), c(5, 5), c(5, 5)))
+  expect_warning(
+    r0 <- permdisp(same, c('a', 'a', 'b', 'b'), permutations = 9),
+    'as far from its group centre as every other' )
+  expect_identical(r0$statistic[[1]], NA_real_)
+
+  # Spatial medians at a sample: three samples at one point, and a square
+  # around its centre sample (the start of Weiszfeld's iterations).
+  pts <- rbind(c(0, 0), c(0, 0), c(0, 0), c(1, 0), c(0, 1), c(5, 5), c(6, 5), c(5, 7), c(7, 7), c(6, 6.5))
+  rm1 <- permdisp(stats::dist(pts), rep(c('a', 'b'), each = 5), type = 'median', permutations = 9)
+  expect_equal(unname(rm1$distances[1:5]), c(0, 0, 0, 1, 1), tolerance = 1e-8)
+  sq  <- rbind(c(-1, -1), c(1, -1), c(-1, 1), c(1, 1), c(0, 0), c(10, 0), c(11, 1), c(12, 0.5), c(10, 2))
+  rm2 <- permdisp(stats::dist(sq), rep(c('a', 'b'), c(5, 4)), type = 'median', permutations = 9)
+  expect_equal(unname(rm2$distances[1:5]), c(rep(sqrt(2), 4), 0), tolerance = 1e-8)
+
+  sq4 <- rbind(c(0, 0), c(0, 1), c(1, 0), c(1, 1), c(0.5, 0.2))
+
+  # A median at a sample whose pull balances exactly: Weiszfeld's steps
+  # converge too slowly.
+  cross <- rbind(c(0, 0), c(1, 0), c(-1, 0), c(0, 1)) + 50
+  expect_warning(
+    permdisp(stats::dist(rbind(cross, sq4)), rep(c('a', 'b'), c(4, 5)), type = 'median', permutations = 9),
+    'did not converge in 1000 iterations' )
 
 #})

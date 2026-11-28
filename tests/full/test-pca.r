@@ -22,91 +22,88 @@
 
 
 
-  # Same as prcomp() on the normalized table, up to sign: stored results,
-  # so at home only. ====
+  # Same as prcomp() on the normalized table, up to sign: stored results. ====
 
-  if (at_home()) {
 
-    # Expected values: data-raw/expected/pca.r
-    expected <- readRDS('expected/pca.rds')$cases
+  # Expected values: data-raw/expected/pca.r
+  expected <- readRDS('expected/pca.rds')$cases
 
-    for (cs in expected) {
+  for (cs in expected) {
 
-      ord <- pca(
-        counts      = cs$counts,
-        norm        = cs$norm,
-        pseudocount = cs$pseudocount,
-        scale       = cs$scale,
-        n_axes           = cs$k,
-        cpus        = 1 )
+    ord <- pca(
+      counts      = cs$counts,
+      norm        = cs$norm,
+      pseudocount = cs$pseudocount,
+      scale       = cs$scale,
+      n_axes           = cs$k,
+      cpus        = 1 )
 
-      ex   <- cs$expected
-      k    <- cs$k
-      feat <- rownames(ex$rotation)
-      load <- attr(ord, 'loadings')
+    ex   <- cs$expected
+    k    <- cs$k
+    feat <- rownames(ex$rotation)
+    load <- attr(ord, 'loadings')
 
-      expect_identical(dim(ord), c(nrow(cs$counts), k))
-      expect_identical(dimnames(ord), list(rownames(cs$counts), paste0('PC', 1:k)))
-      expect_identical(dimnames(load), list(colnames(cs$counts), paste0('PC', 1:k)))
+    expect_identical(dim(ord), c(nrow(cs$counts), k))
+    expect_identical(dimnames(ord), list(rownames(cs$counts), paste0('PC', 1:k)))
+    expect_identical(dimnames(load), list(colnames(cs$counts), paste0('PC', 1:k)))
 
-      expect_true(axis_diff(ord, ex$x) < 1e-10)
-      expect_true(axis_diff(load[feat, ], ex$rotation) < 1e-10)
-      expect_equal(attr(ord, 'eig'),   ex$sdev[1:k]^2,                tolerance = 1e-10)
-      expect_equal(attr(ord, 'prop'),  ex$sdev[1:k]^2 / sum(ex$sdev^2), tolerance = 1e-10)
-      expect_equal(attr(ord, 'trace'), sum(ex$sdev^2),                tolerance = 1e-10)
+    expect_true(axis_diff(ord, ex$x) < 1e-10)
+    expect_true(axis_diff(load[feat, ], ex$rotation) < 1e-10)
+    expect_equal(attr(ord, 'eig'),   ex$sdev[1:k]^2,                tolerance = 1e-10)
+    expect_equal(attr(ord, 'prop'),  ex$sdev[1:k]^2 / sum(ex$sdev^2), tolerance = 1e-10)
+    expect_equal(attr(ord, 'trace'), sum(ex$sdev^2),                tolerance = 1e-10)
 
-      # Loadings and scores are signed alike: scores = centered data %*% loadings.
-      expect_true(all(sign(colSums(ord * ex$x)) == sign(colSums(load[feat, ] * ex$rotation))))
+    # Loadings and scores are signed alike: scores = centered data %*% loadings.
+    expect_true(all(sign(colSums(ord * ex$x)) == sign(colSums(load[feat, ] * ex$rotation))))
 
-      # Constant features, left out with `scale = TRUE`, have no loading.
-      expect_true(all(load[setdiff(colnames(cs$counts), feat), ] == 0))
+    # Constant features, left out with `scale = TRUE`, have no loading.
+    expect_true(all(load[setdiff(colnames(cs$counts), feat), ] == 0))
+  }
+
+  # Sparse input with samples in columns, constant features with
+  # `scale = TRUE` on both solver sides, and k larger than the rank.
+  for (cs in readRDS('expected/pca.rds')$more_cases) {
+
+    counts <- cs$counts
+    margin <- 1L
+    if (cs$sparse) {
+      if (!requireNamespace('Matrix', quietly = TRUE)) next
+      counts <- Matrix::Matrix(t(counts), sparse = TRUE)
+      margin <- 2L
     }
 
-    # Sparse input with samples in columns, constant features with
-    # `scale = TRUE` on both solver sides, and k larger than the rank.
-    for (cs in readRDS('expected/pca.rds')$more_cases) {
+    run <- function () pca(
+      counts      = counts,
+      margin      = margin,
+      norm        = cs$norm,
+      pseudocount = cs$pseudocount,
+      scale       = cs$scale,
+      n_axes           = cs$k,
+      cpus        = 2 )
 
-      counts <- cs$counts
-      margin <- 1L
-      if (cs$sparse) {
-        if (!requireNamespace('Matrix', quietly = TRUE)) next
-        counts <- Matrix::Matrix(t(counts), sparse = TRUE)
-        margin <- 2L
-      }
-
-      run <- function () pca(
-        counts      = counts,
-        margin      = margin,
-        norm        = cs$norm,
-        pseudocount = cs$pseudocount,
-        scale       = cs$scale,
-        n_axes           = cs$k,
-        cpus        = 2 )
-
-      info <- paste(dim(cs$counts), cs$norm, cs$scale, cs$k, cs$sparse, collapse = ' ')
-      if (is.null(cs$warn)) {
-        ord <- run()
-      } else {
-        expect_warning(ord <- run(), cs$warn, info = info)
-      }
-
-      ex   <- cs$expected
-      k    <- cs$k_ret
-      feat <- rownames(ex$rotation)
-      load <- attr(ord, 'loadings')
-
-      expect_identical(dim(ord), c(nrow(cs$counts), k), info = info)
-      expect_identical(dimnames(ord), list(rownames(cs$counts), paste0('PC', seq_len(k))), info = info)
-      expect_identical(dimnames(load), list(colnames(cs$counts), paste0('PC', seq_len(k))), info = info)
-
-      expect_true(axis_diff(ord, ex$x) < 1e-10, info = info)
-      expect_true(axis_diff(load[feat, , drop = FALSE], ex$rotation) < 1e-10, info = info)
-      expect_equal(attr(ord, 'eig'),   ex$sdev[1:k]^2,                  tolerance = 1e-10, info = info)
-      expect_equal(attr(ord, 'prop'),  ex$sdev[1:k]^2 / sum(ex$sdev^2), tolerance = 1e-10, info = info)
-      expect_equal(attr(ord, 'trace'), sum(ex$sdev^2),                  tolerance = 1e-10, info = info)
-      expect_true(all(sign(colSums(ord * ex$x)) == sign(colSums(load[feat, , drop = FALSE] * ex$rotation))), info = info)
-      expect_true(all(load[setdiff(colnames(cs$counts), feat), ] == 0), info = info)
+    info <- paste(dim(cs$counts), cs$norm, cs$scale, cs$k, cs$sparse, collapse = ' ')
+    if (is.null(cs$warn)) {
+      ord <- run()
+    } else {
+      expect_warning(ord <- run(), cs$warn, info = info)
     }
+
+    ex   <- cs$expected
+    k    <- cs$k_ret
+    feat <- rownames(ex$rotation)
+    load <- attr(ord, 'loadings')
+
+    expect_identical(dim(ord), c(nrow(cs$counts), k), info = info)
+    expect_identical(dimnames(ord), list(rownames(cs$counts), paste0('PC', seq_len(k))), info = info)
+    expect_identical(dimnames(load), list(colnames(cs$counts), paste0('PC', seq_len(k))), info = info)
+
+    expect_true(axis_diff(ord, ex$x) < 1e-10, info = info)
+    expect_true(axis_diff(load[feat, , drop = FALSE], ex$rotation) < 1e-10, info = info)
+    expect_equal(attr(ord, 'eig'),   ex$sdev[1:k]^2,                  tolerance = 1e-10, info = info)
+    expect_equal(attr(ord, 'prop'),  ex$sdev[1:k]^2 / sum(ex$sdev^2), tolerance = 1e-10, info = info)
+    expect_equal(attr(ord, 'trace'), sum(ex$sdev^2),                  tolerance = 1e-10, info = info)
+    expect_true(all(sign(colSums(ord * ex$x)) == sign(colSums(load[feat, , drop = FALSE] * ex$rotation))), info = info)
+    expect_true(all(load[setdiff(colnames(cs$counts), feat), ] == 0), info = info)
   }
 
 
@@ -278,17 +275,22 @@
 
   # Same output as pcoa() had before. (The last bits depend on the compiler
   # and its optimization level, so the comparison allows for rounding.)
-  # Expected values: data-raw/expected/pcoa_lanczos.r. Stored results, so
-  # at home only.
+  # Expected values: data-raw/expected/pcoa_lanczos.r. Stored results.
 
-  if (at_home()) {
-    expected <- readRDS('expected/pcoa_lanczos.rds')
-    for (cs in expected$cases) {
-      d   <- beta_div(cs$counts, cs$metric, pseudocount = 1)
-      ord <- unclass(pcoa(d, n_axes = cs$k, cpus = 2))
-      attr(ord, 'correction') <- attr(ord, 'constant') <- NULL  # added since
-      expect_equal(no_display(ord), no_display(cs$expected), tolerance = 1e-12)
-    }
+  expected <- readRDS('expected/pcoa_lanczos.rds')
+  for (cs in expected$cases) {
+    d   <- beta_div(cs$counts, cs$metric, pseudocount = 1)
+    ord <- unclass(pcoa(d, n_axes = cs$k, cpus = 2))
+    attr(ord, 'correction') <- attr(ord, 'constant') <- NULL  # added since
+    expect_equal(no_display(ord), no_display(cs$expected), tolerance = 1e-12)
   }
+
+
+
+  # Missing values.
+  cna <- matrix(c(1:29, NA), 6)
+  expect_error(pca(cna), '`counts` must not contain NA, NaN, or infinite values')
+  # Values whose sums of squares overflow.
+  expect_error(pca(matrix(c(1:29, 30) * 1e200, 6)), '`counts` must not contain NA, NaN, or infinite values')
 
 #})

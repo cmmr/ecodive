@@ -14,50 +14,48 @@
 
 
   # Same coefficients, R^2, F and p-values as ecodist::MRM(), given its
-  # permutations: stored results, so at home only. ====
+  # permutations: stored results. ====
 
-  if (at_home()) {
-    for (cs in ex$cases) {
+  for (cs in ex$cases) {
 
-      info <- paste(cs$formula, cs$mrank)
-      nms  <- all.vars(stats::as.formula(cs$formula))[-1]
+    info <- paste(cs$formula, cs$mrank)
+    nms  <- all.vars(stats::as.formula(cs$formula))[-1]
 
-      res <- do.call(mantel_regression, c(
-        list(x), terms[nms],
-        list(method = if (cs$mrank) 'spearman' else 'pearson',
-             permutations = ex$perms, cpus = 1) ))
-      cf <- res$coefficients
+    res <- do.call(mantel_regression, c(
+      list(x), terms[nms],
+      list(method = if (cs$mrank) 'spearman' else 'pearson',
+           permutations = ex$perms, cpus = 1) ))
+    cf <- res$coefficients
 
-      expect_identical(cf$term, c('(Intercept)', nms), info = info)
-      expect_equal(cf$estimate, cs$estimate, tolerance = 1e-12, info = info)
-      # ecodist's R^2 has absolute rounding errors of about 1e-16.
-      expect_true(abs(res$r_squared - cs$r_squared) < 1e-13, info = info)
-      expect_equal(res$F, cs$F, tolerance = 1e-10, info = info)
-      expect_identical(cf$p_value, cs$p_value, info = info)
-      expect_identical(res$p_value, cs$F_p, info = info)
-      expect_identical(res$p_value, cs$r2_p, info = info)
-      expect_identical(res$n_perm, nrow(ex$perms), info = info)
-      expect_identical(res$permutation, 'supplied matrix', info = info)
-    }
-
-    # The same terms from sample metadata: numbers' differences, a factor's
-    # same (0) or different (1), coordinates' Euclidean distances.
-    meta <- data.frame(ex$env, ex$xy)
-    cs   <- ex$cases[[4]]  # x ~ water + topo + shrub
-    res  <- mantel_regression(
-      x ~ WatrCont + Topo + Shrub, data = meta, permutations = ex$perms, cpus = 1 )
-    expect_equal(res$coefficients$estimate, cs$estimate, tolerance = 1e-12)
-    expect_identical(res$coefficients$p_value, cs$p_value)
-    expect_identical(res$coefficients$term, c('(Intercept)', 'WatrCont', 'Topo', 'Shrub'))
-
-    cs  <- ex$cases[[5]]  # x ~ geo + water + topo, ranks
-    res <- mantel_regression(
-      x ~ cbind(x, y) + WatrCont + Topo, data = meta, method = 'spearman',
-      permutations = ex$perms, cpus = 1 )
-    expect_equal(res$coefficients$estimate, cs$estimate, tolerance = 1e-12)
-    expect_identical(res$coefficients$p_value, cs$p_value)
-    expect_identical(res$p_value, cs$F_p)
+    expect_identical(cf$term, c('(Intercept)', nms), info = info)
+    expect_equal(cf$estimate, cs$estimate, tolerance = 1e-12, info = info)
+    # ecodist's R^2 has absolute rounding errors of about 1e-16.
+    expect_true(abs(res$r_squared - cs$r_squared) < 1e-13, info = info)
+    expect_equal(res$F, cs$F, tolerance = 1e-10, info = info)
+    expect_identical(cf$p_value, cs$p_value, info = info)
+    expect_identical(res$p_value, cs$F_p, info = info)
+    expect_identical(res$p_value, cs$r2_p, info = info)
+    expect_identical(res$n_perm, nrow(ex$perms), info = info)
+    expect_identical(res$permutation, 'supplied matrix', info = info)
   }
+
+  # The same terms from sample metadata: numbers' differences, a factor's
+  # same (0) or different (1), coordinates' Euclidean distances.
+  meta <- data.frame(ex$env, ex$xy)
+  cs   <- ex$cases[[4]]  # x ~ water + topo + shrub
+  res  <- mantel_regression(
+    x ~ WatrCont + Topo + Shrub, data = meta, permutations = ex$perms, cpus = 1 )
+  expect_equal(res$coefficients$estimate, cs$estimate, tolerance = 1e-12)
+  expect_identical(res$coefficients$p_value, cs$p_value)
+  expect_identical(res$coefficients$term, c('(Intercept)', 'WatrCont', 'Topo', 'Shrub'))
+
+  cs  <- ex$cases[[5]]  # x ~ geo + water + topo, ranks
+  res <- mantel_regression(
+    x ~ cbind(x, y) + WatrCont + Topo, data = meta, method = 'spearman',
+    permutations = ex$perms, cpus = 1 )
+  expect_equal(res$coefficients$estimate, cs$estimate, tolerance = 1e-12)
+  expect_identical(res$coefficients$p_value, cs$p_value)
+  expect_identical(res$p_value, cs$F_p)
 
 
 
@@ -211,7 +209,7 @@
   expect_identical(s2$coefficients, s$coefficients)
 
   big <- mantel_regression(dm, ph = dph, temp = dtmp, geo = dgeo, method = 'spearman', permutations = 999, cpus = 1)
-  for (cpus in if (at_home()) c(2, 3, 4, 8) else 2) {
+  for (cpus in c(2, 3, 4, 8)) {
     res <- mantel_regression(dm, ph = dph, temp = dtmp, geo = dgeo, method = 'spearman', permutations = 999, cpus = cpus)
     expect_identical(res, big, info = paste('cpus', cpus))
   }
@@ -391,7 +389,7 @@
   # A supplied matrix and strata are used at every step; any cpus.
   pmat <- t(replicate(99, sample(m)))
   b1 <- do.call(mantel_regression, c(list(dm), all_terms, list(permutations = pmat, backward = TRUE, alpha = 0.2, cpus = 1)))
-  for (cpus in if (at_home()) c(2, 3, 4, 8) else 2) {
+  for (cpus in c(2, 3, 4, 8)) {
     b2 <- do.call(mantel_regression, c(list(dm), all_terms, list(permutations = pmat, backward = TRUE, alpha = 0.2, cpus = cpus)))
     expect_identical(b2, b1, info = paste('cpus', cpus))
   }
@@ -442,5 +440,42 @@
   expect_error(mantel_regression(dm, ph = dph, alpha = 2), '`alpha` must be a single number')
   expect_error(mantel_regression(dm, ph = dph, alpha = NA), '`alpha` must be a single number')
   expect_error(mantel_regression(dm, ph = dph, backward = TRUE, permutations = 0), 'needs permutations')
+
+
+
+  # -----------------------------------------------------------------------
+  # Terms at the edges, print() without a title, and as.data.frame().
+  # -----------------------------------------------------------------------
+
+  set.seed(1)
+  xy6  <- matrix(stats::runif(12), 6, dimnames = list(letters[1:6], NULL))
+  dm6  <- stats::dist(xy6)
+  md6  <- data.frame(row.names = letters[1:6], ph = 1:6)
+  rows <- function (v) matrix(v, 6, dimnames = list(letters[1:6], NULL))
+  expect_error(mantel_regression(dm6, data = md6, formula = 5), '`formula` must be a formula')
+  expect_error(
+    mantel_regression(dm6, z = data.frame(a = letters[1:6], row.names = letters[1:6]), permutations = 9),
+    "Term 'z' must be numeric to be coordinates" )
+  # One column of coordinates: as one value per sample.
+  expect_identical(
+    mantel_regression(dm6, z = rows(1:6), permutations = 9),
+    mantel_regression(dm6, z = 1:6, permutations = 9) )
+  expect_error(
+    mantel_regression(dm6, z = rows(c(1:5, NA, 1:6)), permutations = 9),
+    "Term 'z' must not contain NA, NaN, or infinite values" )
+  expect_error(
+    mantel_regression(dm6, z = rows(c(1e308, -1e308, 0, 0, 0, 0, 1:6)), permutations = 9),
+    "The distances of term 'z' are too large" )
+  expect_error(
+    mantel_regression(dm6, z = complex(real = 1:6), permutations = 9),
+    "Term 'z' must be numeric, a factor, character, or logical" )
+  expect_error(
+    mantel_regression(dm6, data = md6, formula = ~ I(c(1e308, -1e308, 0, 0, 0, 0)), permutations = 9),
+    'The differences between values of term .* are too large' )
+
+  r6 <- mantel_regression(dm6, data = md6, formula = ~ ph, permutations = 9)
+  attr(r6, 'display') <- NULL
+  expect_identical(utils::capture.output(print(r6))[1], 'Multiple Regression on Distance Matrices')
+  expect_identical(rownames(as.data.frame(r6, row.names = c('i', 'p'))), c('i', 'p'))
 
 #})

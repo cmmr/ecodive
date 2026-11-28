@@ -318,4 +318,33 @@
   expect_error(fit(cpus = 0), '`cpus`')
   expect_error(sourcetracker(small, sl, data = 1:6, depth = NULL), '`data`')
 
+
+
+  # -----------------------------------------------------------------------
+  # More argument checks, and results without dimnames.
+  # -----------------------------------------------------------------------
+
+  expect_error(
+    sourcetracker(matrix(as.character(small), 6, dimnames = dimnames(small)), sl, depth = NULL),
+    '`counts` must be numeric' )
+  expect_error(
+    sourcetracker(small, sl, depth = NULL, n_draws = 1e5, thin = 1e5),
+    'too many passes or draws' )
+  expect_error(
+    sourcetracker(small, sl, depth = NULL, n_restarts = 1e4, n_draws = 1e5, n_burnin = 0),
+    'Too many sinks and draws' )
+  big <- small; big[1:2, 1] <- 3e9
+  expect_error(sourcetracker(big, sl, depth = NULL), 'more than 2\\^31 - 1 reads after pooling')
+  big <- small; big[5, 1:2] <- 2e9
+  expect_error(sourcetracker(big, sl, depth = NULL), 'A sink has more than 2\\^31 - 1 reads')
+  expect_error(sourcetracker_details(small, depth = NULL), '`sources` is required')
+
+  # print() and plot() name unnamed sources by position.
+  a <- sourcetracker(small, sl, depth = NULL, n_burnin = 2L, n_restarts = 2L)
+  dimnames(a) <- NULL
+  expect_true(any(grepl('[,1]', utils::capture.output(print(a)), fixed = TRUE)))
+  grDevices::pdf(NULL)
+  expect_true(inherits(plot(a), 'ecodive_source'))
+  grDevices::dev.off()
+
 #})

@@ -7,20 +7,18 @@
 
 
   # Same statistics as vegan::mantel(), given the same permutations: stored
-  # results, so at home only. Every permuted statistic, and so every
+  # results. Every permuted statistic, and so every
   # p-value, matches. (test-mantel_partial.r has mantel.partial()'s.) ====
 
-  if (at_home()) {
-    for (cs in ex$cases) {
-      if (!is.null(cs$z)) next
+  for (cs in ex$cases) {
+    if (!is.null(cs$z)) next
 
-      res <- mantel(x, ex[[cs$y]], method = cs$method, permutations = ex$perms, cpus = 1)
+    res <- mantel(x, ex[[cs$y]], method = cs$method, permutations = ex$perms, cpus = 1)
 
-      info <- paste(cs$method, cs$y)
-      expect_equal(res$statistic[["r"]], cs$statistic, tolerance = 1e-12, info = info)
-      expect_identical(res$p_value, cs$signif, info = info)
-      expect_equal(attr(res, 'r_perm'), cs$perm, tolerance = 1e-12, info = info)
-    }
+    info <- paste(cs$method, cs$y)
+    expect_equal(res$statistic[["r"]], cs$statistic, tolerance = 1e-12, info = info)
+    expect_identical(res$p_value, cs$signif, info = info)
+    expect_equal(attr(res, 'r_perm'), cs$perm, tolerance = 1e-12, info = info)
   }
 
 
@@ -141,9 +139,9 @@
 
 
   # Reproducible: the same seed gives the same permutations, for any number
-  # of threads (more than 2 only at home). ====
+  # of threads. ====
 
-  cpus <- if (at_home()) c(1, 2, 3, 4) else c(1, 2)
+  cpus <- c(1, 2, 3, 4)
   strata <- rep(1:3, length.out = n)
 
   for (method in c('pearson', 'spearman', 'kendall')) {
@@ -267,5 +265,40 @@
   expect_identical(res$statistic[["r"]], NA_real_)
   expect_identical(res$p_value, NA_real_)
   expect_identical(attr(res, 'r_perm'), rep(NA_real_, 9))
+
+
+
+  # -----------------------------------------------------------------------
+  # Inputs at the edges: overflowing differences, duplicate names, tiny
+  # distances, and Kendall's tau with more distinct distances than its
+  # small-alphabet counter takes.
+  # -----------------------------------------------------------------------
+
+  set.seed(1)
+  xy6 <- matrix(stats::runif(12), 6, dimnames = list(letters[1:6], NULL))
+  dm6 <- stats::dist(xy6)
+  expect_error(
+    mantel(dm6, c(1e308, -1e308, 0, 1, 2, 3), permutations = 9),
+    'The differences between values of `y` are too large' )
+  m2 <- as.matrix(dm6)
+  dimnames(m2) <- list(c('a', 'a', 'b', 'c', 'd', 'e'), c('a', 'a', 'b', 'c', 'd', 'e'))
+  expect_error(mantel(m2, stats::setNames(1:6, letters[6:1]), permutations = 9), '`dm` has duplicate sample names')
+  expect_error(
+    mantel(dm6, stats::setNames(1:6, c('f', 'e', 'd', 'c', 'b', 'b')), permutations = 9),
+    '`y` has duplicate sample names' )
+
+  # Distances near the smallest doubles: scaled before their sum of squares
+  # underflows.
+  expect_equal(
+    mantel(dm6 * 1e-150, stats::dist(1:6) * 1e-150, permutations = 9)$statistic,
+    mantel(dm6, stats::dist(1:6), permutations = 9)$statistic, tolerance = 1e-12 )
+
+  # 4,950 distinct distances among 100 samples.
+  set.seed(2)
+  big <- stats::dist(matrix(stats::runif(200), 100))
+  yb  <- stats::dist(matrix(stats::runif(200), 100))
+  kb  <- mantel(big, yb, method = 'kendall', permutations = 3, cpus = 1)
+  expect_equal(kb$statistic[[1]], stats::cor(as.vector(big), as.vector(yb), method = 'kendall'), tolerance = 1e-12)
+  expect_identical(mantel(big, yb, method = 'kendall', permutations = 3, cpus = 2), kb)
 
 #})

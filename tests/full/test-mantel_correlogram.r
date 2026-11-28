@@ -8,43 +8,41 @@
 
 
   # Same classes, statistics and p-values as vegan::mantel.correlog(),
-  # given the same permutations: stored results, so at home only. ====
+  # given the same permutations: stored results. ====
 
-  if (at_home()) {
-    for (cs in ex$cases) {
+  for (cs in ex$cases) {
 
-      a    <- cs$args
-      info <- paste(deparse(a), collapse = '')
+    a    <- cs$args
+    info <- paste(deparse(a), collapse = '')
 
-      res <- mantel_correlogram(
-        x, xy,
-        breaks       = a$break.pts,
-        n_classes    = a$n.class,
-        cutoff       = if (is.null(a$cutoff)) TRUE else a$cutoff,
-        method       = if (is.null(a$r.type)) 'pearson' else a$r.type,
-        p_adjust     = if (is.null(a$mult)) 'holm' else a$mult,
-        progressive  = if (is.null(a$progressive)) TRUE else a$progressive,
-        permutations = ex$perms,
-        cpus         = 1 )
+    res <- mantel_correlogram(
+      x, xy,
+      breaks       = a$break.pts,
+      n_classes    = a$n.class,
+      cutoff       = if (is.null(a$cutoff)) TRUE else a$cutoff,
+      method       = if (is.null(a$r.type)) 'pearson' else a$r.type,
+      p_adjust     = if (is.null(a$mult)) 'holm' else a$mult,
+      progressive  = if (is.null(a$progressive)) TRUE else a$progressive,
+      permutations = ex$perms,
+      cpus         = 1 )
 
-      # vegan lowers its first break by .Machine$double.eps.
-      expect_equal(attr(res, 'breaks')[-1], cs$breaks[-1], tolerance = 1e-14, info = info)
-      expect_equal(attr(res, 'breaks')[[1]], cs$breaks[[1]], tolerance = 1e-12, info = info)
-      expect_equal(res$class_mid, cs$class_mid, tolerance = 1e-12, info = info)
-      expect_identical(2L * res$n_pairs, as.integer(cs$n_dist), info = info)
-      expect_identical(is.na(res$r), is.na(cs$r), info = info)
-      expect_identical(sum(!is.na(res$r)), cs$n_tests, info = info)
-      expect_equal(res$r, cs$r, tolerance = 1e-12, info = info)
-      expect_identical(res$p_value, cs$p_value, info = info)
-      # Sidak's 1 - (1 - p)^k goes through a power function, whose last bits
-      # differ between R builds and C libraries (R 4.6 and musl differ from
-      # the R 4.3 / glibc that made the fixture); p.adjust()'s methods only
-      # multiply and take minima, so they match exactly everywhere.
-      if (identical(a$mult, 'sidak'))
-        expect_equal(res$p_adjusted, cs$p_adjusted, tolerance = 1e-14, info = info)
-      else
-        expect_identical(res$p_adjusted, cs$p_adjusted, info = info)
-    }
+    # vegan lowers its first break by .Machine$double.eps.
+    expect_equal(attr(res, 'breaks')[-1], cs$breaks[-1], tolerance = 1e-14, info = info)
+    expect_equal(attr(res, 'breaks')[[1]], cs$breaks[[1]], tolerance = 1e-12, info = info)
+    expect_equal(res$class_mid, cs$class_mid, tolerance = 1e-12, info = info)
+    expect_identical(2L * res$n_pairs, as.integer(cs$n_dist), info = info)
+    expect_identical(is.na(res$r), is.na(cs$r), info = info)
+    expect_identical(sum(!is.na(res$r)), cs$n_tests, info = info)
+    expect_equal(res$r, cs$r, tolerance = 1e-12, info = info)
+    expect_identical(res$p_value, cs$p_value, info = info)
+    # Sidak's 1 - (1 - p)^k goes through a power function, whose last bits
+    # differ between R builds and C libraries (R 4.6 and musl differ from
+    # the R 4.3 / glibc that made the fixture); p.adjust()'s methods only
+    # multiply and take minima, so they match exactly everywhere.
+    if (identical(a$mult, 'sidak'))
+      expect_equal(res$p_adjusted, cs$p_adjusted, tolerance = 1e-14, info = info)
+    else
+      expect_identical(res$p_adjusted, cs$p_adjusted, info = info)
   }
 
 
@@ -248,7 +246,7 @@
   a <- mantel_correlogram(x, xy, permutations = 199, seed = 3, cpus = 1)
   expect_identical(a, mantel_correlogram(x, xy, permutations = 199, seed = 3, cpus = 1))
   expect_false(identical(attr(a, 'r_perm'), attr(mantel_correlogram(x, xy, permutations = 199, seed = 4, cpus = 1), 'r_perm')))
-  for (cpus in if (at_home()) c(2, 3, 4, 8) else 2)
+  for (cpus in c(2, 3, 4, 8))
     for (method in c('pearson', 'kendall'))
       expect_identical(
         mantel_correlogram(x, xy, method = method, permutations = 199, seed = 3, cpus = cpus),
@@ -318,5 +316,14 @@
   expect_error(mantel_correlogram(dm, c('lat', 'lon'), bad), 'must be numeric')
   expect_error(mantel_correlogram(dm, geo, strata = rep(1:2, 10), permutations = t(replicate(3, 1:20))), 'not both')
   expect_error(mantel_correlogram(dist(1:2), 1:2), 'at least 3 samples')
+
+
+
+  # plot() of something that isn't a correlogram.
+  grDevices::pdf(NULL)
+  expect_error(
+    plot.ecodive_mantel_correlogram(data.frame(a = 1)),
+    '`x` must be a mantel_correlogram\\(\\) result' )
+  grDevices::dev.off()
 
 #})

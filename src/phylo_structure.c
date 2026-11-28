@@ -156,7 +156,7 @@ int ptree_init (ptree_t *pt, int T, const int *epar, const int *echd,
     blen[c] = elen[e];
     if      (ch1[p] < 0) ch1[p] = c;
     else if (ch2[p] < 0) ch2[p] = c;
-    else return 1;
+    else return 1;  // # nocov: philr_tree() gives a binary tree
   }
 
   int root = -1;
@@ -1110,10 +1110,10 @@ SEXP C_phylo_structure (
         }
       }
 
-      if (user_interrupted()) {
+      if (user_interrupted()) {  // # nocov start: needs a user interrupt
         UNPROTECT(7);
         error("Interrupted.");
-      }
+      }                          // # nocov end
     }
 
     for (int i = 0; i < n; i++) {

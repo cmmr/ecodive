@@ -160,9 +160,9 @@ static void *sknn_worker(void *arg) {
         rho = nd[nz + index - 1];
         if (interp >= SKNN_TOL)
           rho += interp * (nd[nz + index] - rho);
-      } else if (nnzero > 0) {
+      } else if (nnzero > 0) {   // # nocov start: local_connectivity >= 1 (checked in R)
         rho = interp * nd[nz];
-      }
+      }                          // # nocov end
     } else if (nnzero > 0) {
       rho = nd[k - 1];
     }

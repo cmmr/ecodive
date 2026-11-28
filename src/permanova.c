@@ -492,9 +492,9 @@ SEXP C_permanova(
     if (min_col[j] < dmin) dmin = min_col[j];
   }
   if (!R_FINITE(total))
-    error("`dm` must not contain NA, NaN, or infinite values.");
+    error("`dm` must not contain NA, NaN, or infinite values.");  // # nocov: checked in R
   if (dmin < -1e-7)
-    error("`dm` must not contain negative distances.");
+    error("`dm` must not contain negative distances.");  // # nocov: checked in R
   pm_sst = total / n;
 
 

@@ -5,7 +5,7 @@
   dat <- ref$data
 
   # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  max_cpus <- 4L
 
   case_x <- function (cs) {
     y <- dat[[cs$x$table]]
@@ -54,62 +54,60 @@
 
 
 
-  # Same as vegan::varpart(): stored results, so at home only. ====
+  # Same as vegan::varpart(): stored results. ====
 
-  if (at_home()) {
 
-    for (cs in ref$cases) {
+  for (cs in ref$cases) {
 
-      exp <- cs$expected
-      lbl <- cs$name
-      k   <- length(cs$sets)
+    exp <- cs$expected
+    lbl <- cs$name
+    k   <- length(cs$sets)
 
-      vp <- fit_case(cs)
-      expect_inherits(vp, c('ecodive_varpart', 'data.frame'), info = lbl)
+    vp <- fit_case(cs)
+    expect_inherits(vp, c('ecodive_varpart', 'data.frame'), info = lbl)
 
-      # The Venn fractions, in vegan's order.
-      expect_equal(vp$adj_r_squared, unname(exp$indfract), tolerance = 1e-10, info = lbl)
-      expect_identical(rownames(vp), paste0('[', letters[seq_along(exp$indfract)], ']'), info = lbl)
-      expect_identical(vp$testable, c(rep(TRUE, k), rep(FALSE, nrow(vp) - k)), info = lbl)
-      expect_equal(sum(vp$adj_r_squared), 1, tolerance = 1e-12, info = lbl)
-      expect_equal(sum(vp$r_squared), 1, tolerance = 1e-12, info = lbl)
+    # The Venn fractions, in vegan's order.
+    expect_equal(vp$adj_r_squared, unname(exp$indfract), tolerance = 1e-10, info = lbl)
+    expect_identical(rownames(vp), paste0('[', letters[seq_along(exp$indfract)], ']'), info = lbl)
+    expect_identical(vp$testable, c(rep(TRUE, k), rep(FALSE, nrow(vp) - k)), info = lbl)
+    expect_equal(sum(vp$adj_r_squared), 1, tolerance = 1e-12, info = lbl)
+    expect_equal(sum(vp$r_squared), 1, tolerance = 1e-12, info = lbl)
 
-      # The sets and their unions.
-      un <- attr(vp, 'unions')
-      fr <- exp$fract
-      nm <- split_name(rownames(fr))
-      expect_equal(un$adj_r_squared, fr$Adj.R.square, tolerance = 1e-10, info = lbl)
-      expect_equal(un$r_squared, fr$R.square, tolerance = 1e-10, info = lbl)
-      expect_identical(un$df, as.integer(fr$Df), info = lbl)
-      expect_identical(gsub('+', '', un$fractions, fixed = TRUE), nm$fractions, info = lbl)
-      # vegan calls the union of three or four sets "All".
-      expect_identical(
-        c(rownames(un)[-nrow(un)], if (k == 2) rownames(un)[[nrow(un)]] else 'All'),
-        nm$label, info = lbl )
+    # The sets and their unions.
+    un <- attr(vp, 'unions')
+    fr <- exp$fract
+    nm <- split_name(rownames(fr))
+    expect_equal(un$adj_r_squared, fr$Adj.R.square, tolerance = 1e-10, info = lbl)
+    expect_equal(un$r_squared, fr$R.square, tolerance = 1e-10, info = lbl)
+    expect_identical(un$df, as.integer(fr$Df), info = lbl)
+    expect_identical(gsub('+', '', un$fractions, fixed = TRUE), nm$fractions, info = lbl)
+    # vegan calls the union of three or four sets "All".
+    expect_identical(
+      c(rownames(un)[-nrow(un)], if (k == 2) rownames(un)[[nrow(un)]] else 'All'),
+      nm$label, info = lbl )
 
-      # Each set given some of the others.
-      cn <- attr(vp, 'conditional')
-      if (k == 2) {
-        expect_null(cn, info = lbl)
-      }
-      else {
-        ex <- split_name(names(exp$contr))
-        i  <- match(ex$label, rownames(cn))
-        expect_false(anyNA(i), info = lbl)
-        expect_identical(nrow(cn), length(exp$contr), info = lbl)
-        expect_equal(cn$adj_r_squared[i], unname(exp$contr), tolerance = 1e-10, info = lbl)
-        expect_identical(gsub('+', '', cn$fractions[i], fixed = TRUE), ex$fractions, info = lbl)
-      }
-
-      # Total inertia.
-      expect_equal(attr(vp, 'total'), exp$SS.Y, tolerance = 1e-10, info = lbl)
-
-      # vegan warns of collinear sets, and so does ecodive.
-      if (any(grepl('collinearity', exp$warning)))
-        expect_warning(do.call(varpart, c(
-          list(case_x(cs)), case_sets(cs), list(data = dat[[cs$env]]),
-          if (cs$x$kind == 'hellinger') list(norm = 'hellinger') )), 'collinear', info = lbl)
+    # Each set given some of the others.
+    cn <- attr(vp, 'conditional')
+    if (k == 2) {
+      expect_null(cn, info = lbl)
     }
+    else {
+      ex <- split_name(names(exp$contr))
+      i  <- match(ex$label, rownames(cn))
+      expect_false(anyNA(i), info = lbl)
+      expect_identical(nrow(cn), length(exp$contr), info = lbl)
+      expect_equal(cn$adj_r_squared[i], unname(exp$contr), tolerance = 1e-10, info = lbl)
+      expect_identical(gsub('+', '', cn$fractions[i], fixed = TRUE), ex$fractions, info = lbl)
+    }
+
+    # Total inertia.
+    expect_equal(attr(vp, 'total'), exp$SS.Y, tolerance = 1e-10, info = lbl)
+
+    # vegan warns of collinear sets, and so does ecodive.
+    if (any(grepl('collinearity', exp$warning)))
+      expect_warning(do.call(varpart, c(
+        list(case_x(cs)), case_sets(cs), list(data = dat[[cs$env]]),
+        if (cs$x$kind == 'hellinger') list(norm = 'hellinger') )), 'collinear', info = lbl)
   }
 
 
@@ -310,5 +308,22 @@
   zero <- vare
   zero[3, ] <- 0
   expect_error(varpart(zero, ~ N, ~ P, data = chem, chisquare = TRUE, permutations = 9), 'no observations')
+
+
+
+  # Sets given as vectors: complex is refused, and names that can't be row
+  # names (repeated) are dropped. As many terms as samples allow: no
+  # adjusted R-squared, shown as NA.
+  vare <- dat$varespec
+  chem <- dat$varechem
+  expect_error(
+    varpart(vare, complex(real = seq_len(nrow(vare))), ~ N, data = chem, permutations = 0),
+    "Set 'X1' must be a formula, data frame, matrix, or vector" )
+  expect_identical(
+    varpart(vare, stats::setNames(chem$N, rep('a', nrow(chem))), ~ P, data = chem, permutations = 0)$adj_r_squared,
+    varpart(vare, chem$N, ~ P, data = chem, permutations = 0)$adj_r_squared )
+  v5 <- varpart(vare[1:5, ], ~ N + P + K, ~ Ca, data = chem[1:5, ], permutations = 0)
+  expect_true(is.na(v5$adj_r_squared[[1]]))
+  expect_true(any(grepl('NA', utils::capture.output(print(v5)))))
 
 #})
