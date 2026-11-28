@@ -257,7 +257,7 @@ hill_extrapolation <- function (
   z   <- stats::qnorm((1 + conf_level) / 2)
   sam <- rep(seq_len(n), lengths(per_sam))
   dep <- unlist(per_sam, use.names = FALSE)
-  if (is.null(dep)) dep <- numeric(0)
+  if (is.null(dep)) dep <- numeric(0)  # nocov: never NULL, as per_sam holds one numeric vector per sample (n >= 1)
   N   <- totals[sam]
   met <- hx_method(dep, N)
   qi  <- match(q, 0:2)
