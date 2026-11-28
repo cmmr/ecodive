@@ -395,4 +395,30 @@
   expect_error(spiec_easi_mb(counts, clust = 'x'), '`clust` must be')
   expect_error(spiec_easi_glasso(-counts), 'negative')
 
+
+
+  # -----------------------------------------------------------------------
+  # The ends of the lambda path.
+  # -----------------------------------------------------------------------
+
+  # The neighbourhood lasso at lambda = 0: ordinary least squares.
+  d20 <- ref$tables$d20
+  r0  <- suppressWarnings(spiec_easi_mb(d20, lambda = c(0.1, 0), n_subsamples = 3L, cpus = 1L))
+  expect_identical(attr(r0, 'lambda'), c(0.1, 0))
+
+  # The graphical lasso failing at the end of the path on every subsample:
+  # StARS keeps the lambda before it, and says so.
+  w <- warns(r <- spiec_easi_glasso(
+    x60, lambda = c(0.9, 0.5, 0), n_subsamples = 3L, max_instability = 1, cpus = 1L ))
+  expect_true(any(grepl('failed at lambda = 0 and below', w)))
+  expect_identical(attr(r, 'lambda_selected'), 0.5)
+
+  # plot(type = 'stability') takes logs, and a title-less result.
+  grDevices::pdf(NULL)
+  expect_error(plot(r0, type = 'stability'), 'needs positive lambdas')
+  r1 <- suppressWarnings(spiec_easi_mb(d20, n_subsamples = 3L, n_lambdas = 3L, cpus = 1L))
+  attr(r1, 'display') <- NULL
+  expect_true(inherits(plot(r1, type = 'stability'), 'ecodive_dist'))
+  grDevices::dev.off()
+
 #})

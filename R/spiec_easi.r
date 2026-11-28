@@ -489,11 +489,11 @@ spiec_easi_run <- function (
     fit_k <- .Call(
       C_spiec_easi_fit, Z, lambda[seq_len(k)], estimator, as.integer(rule_and),
       as.integer(pen_diag), max_iters, tol, FALSE )
-    if (fit_k$n_fit < k) spiec_easi_fail(lambda[fit_k$n_fit + 1L])
+    if (fit_k$n_fit < k) spiec_easi_fail(lambda[fit_k$n_fit + 1L])  # nocov: defensive, all subsamples fit
     weights <- fit_k$weights
   }
   else {
-    if (fit$n_fit < k) spiec_easi_fail(lambda[fit$n_fit + 1L])
+    if (fit$n_fit < k) spiec_easi_fail(lambda[fit$n_fit + 1L])  # nocov: defensive, all subsamples fit
     weights <- fit$weights
   }
 

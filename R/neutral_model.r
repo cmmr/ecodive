@@ -434,8 +434,8 @@ neutral_input <- function (env = parent.frame()) {
     base = dim(counts), slam = c(counts$nrow, counts$ncol), Matrix = counts@Dim )
   D <- as.integer(dims[[3L - margin]])
   features <- if (length(dn[[3L - margin]])) as.character(dn[[3L - margin]])
-  if (D == 0L)
-    stop('`counts` has no features.', call. = FALSE)
+  if (D == 0L)  # nocov start: validate_counts() requires a feature
+    stop('`counts` has no features.', call. = FALSE)  # nocov end
 
   data <- env$data
   idx  <- NULL

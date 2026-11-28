@@ -474,3 +474,32 @@ expect_true(all(c('Neutral Community Model: a', 'Neutral Community Model: b') %i
 expect_true('m = 0.0618, Nm = 61.8, R2 = 0.955' %in% titles(r))
 expect_true('x' %in% titles(r, main = 'x'))
 expect_identical(ecodive:::neutral_model_label(r)[[1]], 'Neutral Community Model')
+
+  # -----------------------------------------------------------------------
+  # Logical counts, a pool with duplicate names, m at the edge of the
+  # search interval, and print() without a fit.
+  # -----------------------------------------------------------------------
+
+  set.seed(1)
+  xp <- matrix(stats::rpois(20 * 8, 5), 20, 8, dimnames = list(NULL, paste0('f', 1:8)))
+  xp[cbind(1:8, 1:8)] <- 0
+  expect_identical(
+    suppressWarnings(neutral_model(xp > 0, cpus = 1L)),
+    suppressWarnings(neutral_model((xp > 0) * 1, cpus = 1L)) )
+  pool <- xp[1:3, ]
+  colnames(pool)[2] <- 'f1'
+  expect_error(neutral_model(xp, pool = pool), '`pool` has duplicate feature names')
+
+  # Every feature in every sample (presence only): the fit improves without
+  # end as m grows.
+  set.seed(1)
+  xq <- matrix(stats::rpois(20 * 8, 5), 20, 8) > 0
+  w  <- character()
+  withCallingHandlers(
+    neutral_model(xq, cpus = 1L),
+    warning = function (e) { w <<- c(w, conditionMessage(e)); invokeRestart('muffleWarning') })
+  expect_true(any(grepl('at the edge of the search interval', w)))
+
+  r <- suppressWarnings(neutral_model(xp, cpus = 1L))
+  attr(r, 'm') <- NULL
+  expect_true(any(grepl('Neutral Community Model', utils::capture.output(print(r)))))
