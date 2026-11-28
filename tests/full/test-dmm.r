@@ -1,7 +1,7 @@
 #test_that("dmm", {
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
 
   # The model in base R, independently of src/dmm.c: the negative log
@@ -50,83 +50,81 @@
 
   # Results from DirichletMultinomial (data-raw/expected/dmm.r). ====
 
-  if (at_home()) {
 
-    ref <- readRDS(file.path('expected', 'dmm.rds'))
+  ref <- readRDS(file.path('expected', 'dmm.rds'))
 
-    for (case in names(ref)) {
+  for (case in names(ref)) {
 
-      X <- ref[[case]]$counts
+    X <- ref[[case]]$counts
 
-      for (f in ref[[case]]$fits) {
+    for (f in ref[[case]]$fits) {
 
-        K    <- f$k
-        info <- paste(case, K)
-        o    <- order(-f$pi)
-        z0   <- f$z[, o, drop = FALSE]
-        a0   <- t(f$alpha[, o, drop = FALSE])
+      K    <- f$k
+      info <- paste(case, K)
+      o    <- order(-f$pi)
+      z0   <- f$z[, o, drop = FALSE]
+      a0   <- t(f$alpha[, o, drop = FALSE])
 
-        # From DirichletMultinomial's posteriors as the starting weights,
-        # the same fit, to the precision of its optimizer.
-        d   <- ecodive:::dmm_core(X, K, init = f$z, cpus = 1L)
-        sel <- attr(d, 'selection')
-        a   <- attr(d, 'alpha')
-        expect_true(rel(sel$nle, f$gof[['NLE']]) < 1e-8, info = info)
-        expect_true(sel$nle <= f$gof[['NLE']] + 1e-9 * abs(f$gof[['NLE']]), info = info)
-        expect_true(rel(sel$aic, f$gof[['AIC']]) < 1e-8, info = info)
-        expect_true(rel(sel$bic, f$gof[['BIC']]) < 1e-8, info = info)
-        expect_true(max(abs(a - a0) / a0) < 1e-2, info = info)
-        expect_true(median(abs(a - a0) / a0) < 1e-4, info = info)
-        expect_equal(attr(d, 'types')$weight, f$pi[o], tolerance = 1e-4, info = info)
-        expect_true(max(abs(attr(d, 'posterior') - z0)) < 1e-3, info = info)
-        gap <- apply(z0, 1, function (p) if (length(p) > 1) -diff(sort(p, decreasing = TRUE)[1:2]) else 1)
-        expect_identical(
-          as.integer(d$type)[gap > 1e-3], max.col(z0, 'first')[gap > 1e-3], info = info )
+      # From DirichletMultinomial's posteriors as the starting weights,
+      # the same fit, to the precision of its optimizer.
+      d   <- ecodive:::dmm_core(X, K, init = f$z, cpus = 1L)
+      sel <- attr(d, 'selection')
+      a   <- attr(d, 'alpha')
+      expect_true(rel(sel$nle, f$gof[['NLE']]) < 1e-8, info = info)
+      expect_true(sel$nle <= f$gof[['NLE']] + 1e-9 * abs(f$gof[['NLE']]), info = info)
+      expect_true(rel(sel$aic, f$gof[['AIC']]) < 1e-8, info = info)
+      expect_true(rel(sel$bic, f$gof[['BIC']]) < 1e-8, info = info)
+      expect_true(max(abs(a - a0) / a0) < 1e-2, info = info)
+      expect_true(median(abs(a - a0) / a0) < 1e-4, info = info)
+      expect_equal(attr(d, 'types')$weight, f$pi[o], tolerance = 1e-4, info = info)
+      expect_true(max(abs(attr(d, 'posterior') - z0)) < 1e-3, info = info)
+      gap <- apply(z0, 1, function (p) if (length(p) > 1) -diff(sort(p, decreasing = TRUE)[1:2]) else 1)
+      expect_identical(
+        as.integer(d$type)[gap > 1e-3], max.col(z0, 'first')[gap > 1e-3], info = info )
 
-        # For one type, the Laplace approximation is DirichletMultinomial's.
-        if (K == 1) {
-          expect_true(rel(sel$laplace, f$gof[['Laplace']]) < 1e-6, info = info)
-          expect_true(max(abs(a - a0) / a0) < 1e-3, info = info)
-        }
+      # For one type, the Laplace approximation is DirichletMultinomial's.
+      if (K == 1) {
+        expect_true(rel(sel$laplace, f$gof[['Laplace']]) < 1e-6, info = info)
+        expect_true(max(abs(a - a0) / a0) < 1e-3, info = info)
+      }
 
-        # The criteria agree with the model computed in base R.
-        nle <- dmm_nle(X, a, attr(d, 'types')$weight)
-        expect_equal(sel$nle, nle, tolerance = 1e-10, info = info)
-        expect_equal(
-          sel$laplace,
-          dmm_laplace(X, a, attr(d, 'types')$weight, attr(d, 'posterior'), sel$nle),
-          tolerance = 1e-8, info = info )
-        expect_equal(sel$aic, sel$nle + K * ncol(X) + K - 1, tolerance = 1e-12, info = info)
-        expect_equal(
-          sel$bic, sel$nle + (K * ncol(X) + K - 1) / 2 * log(nrow(X)),
-          tolerance = 1e-12, info = info )
+      # The criteria agree with the model computed in base R.
+      nle <- dmm_nle(X, a, attr(d, 'types')$weight)
+      expect_equal(sel$nle, nle, tolerance = 1e-10, info = info)
+      expect_equal(
+        sel$laplace,
+        dmm_laplace(X, a, attr(d, 'types')$weight, attr(d, 'posterior'), sel$nle),
+        tolerance = 1e-8, info = info )
+      expect_equal(sel$aic, sel$nle + K * ncol(X) + K - 1, tolerance = 1e-12, info = info)
+      expect_equal(
+        sel$bic, sel$nle + (K * ncol(X) + K - 1) / 2 * log(nrow(X)),
+        tolerance = 1e-12, info = info )
 
-        # The fit is a stationary point: the M-step's gradient is ~0 for the
-        # final posteriors, up to EM's tolerance.
-        for (k in seq_len(K)) {
-          ak <- a[k, ]
-          A  <- sum(ak)
-          zk <- attr(d, 'posterior')[, k]
-          J  <- rowSums(X)
-          g  <- -ak * (colSums(zk * (digamma(sweep(X, 2, ak, '+')) -
-                                     matrix(digamma(ak), nrow(X), ncol(X), byrow = TRUE))) -
-                       sum(zk * (digamma(A + J) - digamma(A)))) + 0.1 * ak - 0.1
-          expect_true(max(abs(g)) < 1e-2, info = paste(info, k))
-        }
+      # The fit is a stationary point: the M-step's gradient is ~0 for the
+      # final posteriors, up to EM's tolerance.
+      for (k in seq_len(K)) {
+        ak <- a[k, ]
+        A  <- sum(ak)
+        zk <- attr(d, 'posterior')[, k]
+        J  <- rowSums(X)
+        g  <- -ak * (colSums(zk * (digamma(sweep(X, 2, ak, '+')) -
+                                   matrix(digamma(ak), nrow(X), ncol(X), byrow = TRUE))) -
+                     sum(zk * (digamma(A + J) - digamma(A)))) + 0.1 * ak - 0.1
+        expect_true(max(abs(g)) < 1e-2, info = paste(info, k))
       }
     }
-
-    # From its own k-means start, dmm() finds DirichletMultinomial's fits of
-    # the simulated types, and recovers them.
-    X   <- ref$sim$counts
-    d   <- dmm(X, 1:4, cpus = 1L)
-    sel <- attr(d, 'selection')
-    dmn <- vapply(ref$sim$fits, function (f) f$gof[['NLE']], 0)
-    expect_true(all(abs(sel$nle[1:3] - dmn[1:3]) / dmn[1:3] < 1e-8))
-    expect_identical(sel$n_types[sel$selected], 3L)
-    tab <- table(d$type, ref$sim$groups) > 0
-    expect_true(all(rowSums(tab) == 1) && all(colSums(tab) == 1))
   }
+
+  # From its own k-means start, dmm() finds DirichletMultinomial's fits of
+  # the simulated types, and recovers them.
+  X   <- ref$sim$counts
+  d   <- dmm(X, 1:4, cpus = 1L)
+  sel <- attr(d, 'selection')
+  dmn <- vapply(ref$sim$fits, function (f) f$gof[['NLE']], 0)
+  expect_true(all(abs(sel$nle[1:3] - dmn[1:3]) / dmn[1:3] < 1e-8))
+  expect_identical(sel$n_types[sel$selected], 3L)
+  tab <- table(d$type, ref$sim$groups) > 0
+  expect_true(all(rowSums(tab) == 1) && all(colSums(tab) == 1))
 
 
 
@@ -301,6 +299,17 @@
   expect_error(dmm(X2[c(1, 1, 1, 1), ], 2), 'fewer distinct samples')
   expect_warning(dmm(X2 / 7, 1, cpus = 1L), 'not whole numbers')
   expect_warning(dmm(X3, 4, max_iters = 1L, cpus = 1L), 'did not converge')
+  expect_error(dmm(matrix('a', 3, 3)), '`counts` must be numeric')
+
+  # A logical table is read as 0 and 1.
+  lg <- X2[1:20, ] > 3
+  expect_identical(dmm(lg, 2, cpus = 1L), dmm(lg * 1, 2, cpus = 1L))
+
+  # As many types as distinct samples, some of them single features.
+  xs <- rbind(c(1, 0, 0), c(0, 1, 0), c(0, 0, 1), c(1, 1, 0), c(5, 0, 0))
+  ds <- dmm(xs, 1:4, cpus = 1L)
+  expect_identical(attr(ds, 'selection')$n_types, 1:4)
+  expect_true(all(is.finite(attr(ds, 'selection')$nle)))
   expect_identical(
     suppressWarnings(attr(dmm(X3, 4, max_iters = 1L, cpus = 1L), 'selection')$converged), FALSE )
 

@@ -8,7 +8,7 @@ meta <- E$meta
 cnt  <- E$counts
 fv_details <- ecodive:::feature_volatility_details
 
-max_cpus <- if (at_home()) 4L else 2L
+max_cpus <- 4L
 
 rel_diff <- function (a, b) max(abs(a - b) / pmax(abs(b), 1e-300))
 
@@ -238,6 +238,11 @@ o <- match(fd$features$feature, fs$features$feature)
 expect_equal(fs$abundances[, o], fd$abundances, tolerance = 1e-15)
 expect_equal(fs$features[o, -2], fd$features[, -2], tolerance = 1e-15, check.attributes = FALSE)
 expect_true(cor(fs$features$importance[o], fd$features$importance) > 0.99)
+fm <- feature_volatility(Matrix::Matrix(cnt, sparse = TRUE), 'subject', 'state', 'group', data = meta,
+                         n_features = 25, rfe = FALSE, cpus = 2L)
+expect_identical(fm$samples, fd$samples)
+o <- match(fd$features$feature, fm$features$feature)
+expect_equal(fm$abundances[, o], fd$abundances, tolerance = 1e-15)
 
 # Another seed: another split.
 f7 <- feature_volatility(cnt, 'subject', 'state', 'group', data = meta, n_features = 8, seed = 7L, rfe = FALSE, cpus = 1L)
@@ -380,6 +385,12 @@ expect_error(feature_volatility(cnt, 'state', 'state', data = meta), 'different 
 expect_error(feature_volatility(cnt[1, , drop = FALSE], states = 1), 'at least two samples')
 expect_error(feature_volatility(cnt, states = meta$state, seed = 'a'))
 expect_error(feature_volatility(cnt, states = meta$state[-1]))
+expect_error(feature_volatility_details(cnt), '`states` is required')
+expect_error(fvq(max_depth = 2, max_depth = 3), 'must not be repeated')
+fe <- new.env()
+for (a in c('counts', 'margin', 'norm', 'pseudocount', 'n_trees', 'importance', 'seed', 'cpus'))
+  assign(a, list(cnt, 1L, 'percent', NULL, 5L, 'impurity', 0L, 1L)[[match(a, c('counts', 'margin', 'norm', 'pseudocount', 'n_trees', 'importance', 'seed', 'cpus'))]], fe)
+expect_error(fv_run(fe, list(5)), 'must be named')
 
 
 
@@ -412,6 +423,8 @@ expect_identical(par1[setdiff(names(par1), c('usr', 'xaxp', 'yaxp'))], par0[setd
 expect_error(plot(fv, feature = 'nope'), '`feature` must be the name')
 expect_error(plot(fv, feature = 9), '`feature` must be the name')
 expect_error(plot(fv, n_bars = 0), '`n_bars`')
+fz <- fv; fz$features$importance[] <- 0
+expect_true(drawn(fz))
 expect_error(plot(fv, legend = 'middle'), '`legend`')
 grDevices::dev.off()
 expect_identical(exists('.Random.seed', envir = globalenv()), had_seed)

@@ -1,7 +1,7 @@
 #test_that("bioenv", {
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
 
   # A direct computation, with base R: every subset's distances (as
@@ -41,58 +41,56 @@
   # Stored results from vegan::bioenv() and scikit-bio's bioenv(), on
   # varespec and varechem. ====
 
-  if (at_home()) {
 
-    ref <- readRDS(file.path('expected', 'bioenv.rds'))
+  ref <- readRDS(file.path('expected', 'bioenv.rds'))
 
-    for (cs in ref$cases) {
-      info <- paste(cs$method, cs$metric, cs$max_vars, cs$partial, !is.null(cs$env))
-      b <- bioenv(
-        ref$dm, if (is.null(cs$env)) ref$env else cs$env,
-        method = cs$method, metric = cs$metric, max_vars = cs$max_vars,
-        given = if (cs$partial) ref$given, cpus = max_cpus )
-      ex <- cs$expected
+  for (cs in ref$cases) {
+    info <- paste(cs$method, cs$metric, cs$max_vars, cs$partial, !is.null(cs$env))
+    b <- bioenv(
+      ref$dm, if (is.null(cs$env)) ref$env else cs$env,
+      method = cs$method, metric = cs$metric, max_vars = cs$max_vars,
+      given = if (cs$partial) ref$given, cpus = max_cpus )
+    ex <- cs$expected
 
-      expect_identical(b$size, ex$size, info = info)
-      expect_identical(b$variables, ex$variables, info = info)
+    expect_identical(b$size, ex$size, info = info)
+    expect_identical(b$variables, ex$variables, info = info)
 
-      # vegan's Mahalanobis whitening rounds tied distances apart (for one
-      # variable, vegan has 254 distinct distances where the variable has
-      # 252), which moves rank correlations by about 5e-5. bioenv() keeps
-      # the ties: for one variable, its ranks are Euclidean's exactly.
-      if (cs$metric == 'mahalanobis' && cs$method != 'pearson') {
-        expect_equal(b$correlation[-1], ex$correlation[-1], tolerance = 1e-10, info = info)
-        expect_equal(b$correlation[1], ex$correlation[1], tolerance = 5e-4, info = info)
-        eu <- bioenv(ref$dm, ref$env, method = cs$method, max_vars = 1,
-                     given = if (cs$partial) ref$given, cpus = 1)
-        expect_identical(b$variables[1], eu$variables[1], info = info)
-        expect_equal(b$correlation[1], eu$correlation[1], tolerance = 1e-14, info = info)
-      }
-      else {
-        expect_equal(b$correlation, ex$correlation, tolerance = 1e-10, info = info)
-      }
+    # vegan's Mahalanobis whitening rounds tied distances apart (for one
+    # variable, vegan has 254 distinct distances where the variable has
+    # 252), which moves rank correlations by about 5e-5. bioenv() keeps
+    # the ties: for one variable, its ranks are Euclidean's exactly.
+    if (cs$metric == 'mahalanobis' && cs$method != 'pearson') {
+      expect_equal(b$correlation[-1], ex$correlation[-1], tolerance = 1e-10, info = info)
+      expect_equal(b$correlation[1], ex$correlation[1], tolerance = 5e-4, info = info)
+      eu <- bioenv(ref$dm, ref$env, method = cs$method, max_vars = 1,
+                   given = if (cs$partial) ref$given, cpus = 1)
+      expect_identical(b$variables[1], eu$variables[1], info = info)
+      expect_equal(b$correlation[1], eu$correlation[1], tolerance = 1e-14, info = info)
     }
-
-    # scikit-bio, on its defaults.
-    b <- bioenv(ref$dm, ref$env, cpus = max_cpus)
-    expect_identical(b$size, ref$skbio$size)
-    expect_identical(b$variables, ref$skbio$variables)
-    expect_equal(b$correlation, ref$skbio$correlation, tolerance = 1e-10)
-    expect_identical(attr(b, 'best'), c('N', 'P', 'Al', 'Mn', 'Baresoil'))
-    expect_identical(attr(b, 'n_subsets'), 16383)
-
-    # The ecodive argument forms give the same results: a matrix, the given
-    # distances as a column of `data` or values per row, and rows in
-    # another order.
-    env2 <- cbind(ref$env, depth = seq_len(24))
-    gd   <- dist(env2$depth)
-    exp  <- bioenv(ref$dm, ref$env, given = gd, max_vars = 3, cpus = 1)
-    expect_identical(bioenv(ref$dm, env2, given = 'depth', max_vars = 3, cpus = 1), exp)
-    expect_identical(bioenv(ref$dm, ref$env, given = env2$depth, max_vars = 3, cpus = 1), exp)
-    expect_identical(bioenv(as.matrix(ref$dm), ref$env, given = unname(as.matrix(gd)), max_vars = 3, cpus = 1), exp)
-    o <- rev(seq_len(24))
-    expect_identical(bioenv(ref$dm, env2[o, ], given = 'depth', max_vars = 3, cpus = 1), exp)
+    else {
+      expect_equal(b$correlation, ex$correlation, tolerance = 1e-10, info = info)
+    }
   }
+
+  # scikit-bio, on its defaults.
+  b <- bioenv(ref$dm, ref$env, cpus = max_cpus)
+  expect_identical(b$size, ref$skbio$size)
+  expect_identical(b$variables, ref$skbio$variables)
+  expect_equal(b$correlation, ref$skbio$correlation, tolerance = 1e-10)
+  expect_identical(attr(b, 'best'), c('N', 'P', 'Al', 'Mn', 'Baresoil'))
+  expect_identical(attr(b, 'n_subsets'), 16383)
+
+  # The ecodive argument forms give the same results: a matrix, the given
+  # distances as a column of `data` or values per row, and rows in
+  # another order.
+  env2 <- cbind(ref$env, depth = seq_len(24))
+  gd   <- dist(env2$depth)
+  exp  <- bioenv(ref$dm, ref$env, given = gd, max_vars = 3, cpus = 1)
+  expect_identical(bioenv(ref$dm, env2, given = 'depth', max_vars = 3, cpus = 1), exp)
+  expect_identical(bioenv(ref$dm, ref$env, given = env2$depth, max_vars = 3, cpus = 1), exp)
+  expect_identical(bioenv(as.matrix(ref$dm), ref$env, given = unname(as.matrix(gd)), max_vars = 3, cpus = 1), exp)
+  o <- rev(seq_len(24))
+  expect_identical(bioenv(ref$dm, env2[o, ], given = 'depth', max_vars = 3, cpus = 1), exp)
 
 
 
@@ -109,27 +107,25 @@
   dm  <- bray(cnt, cpus = 1)
   gv  <- dist(rnorm(n))
 
-  if (at_home()) {
-    for (method in c('spearman', 'pearson', 'kendall'))
-      for (metric in c('euclidean', 'mahalanobis', 'manhattan', 'gower'))
-        for (g in list(NULL, gv)) {
-          info <- paste(method, metric, !is.null(g))
-          b <- bioenv(dm, env, method = method, metric = metric, given = g, cpus = 2)
-          r <- bioenv_ref(dm, env, method, metric, given = g)
-          expect_identical(b$variables, r$variables, info = info)
-          expect_equal(b$correlation, r$correlation, tolerance = 1e-10, info = info)
-          expect_identical(attr(b, 'method'), method)
-          expect_identical(attr(b, 'metric'), metric)
-          expect_identical(attr(b, 'partial'), !is.null(g))
-          expect_identical(attr(b, 'best'),
-            strsplit(r$variables[which.max(r$correlation)], ', ')[[1]], info = info)
-        }
+  for (method in c('spearman', 'pearson', 'kendall'))
+    for (metric in c('euclidean', 'mahalanobis', 'manhattan', 'gower'))
+      for (g in list(NULL, gv)) {
+        info <- paste(method, metric, !is.null(g))
+        b <- bioenv(dm, env, method = method, metric = metric, given = g, cpus = 2)
+        r <- bioenv_ref(dm, env, method, metric, given = g)
+        expect_identical(b$variables, r$variables, info = info)
+        expect_equal(b$correlation, r$correlation, tolerance = 1e-10, info = info)
+        expect_identical(attr(b, 'method'), method)
+        expect_identical(attr(b, 'metric'), metric)
+        expect_identical(attr(b, 'partial'), !is.null(g))
+        expect_identical(attr(b, 'best'),
+          strsplit(r$variables[which.max(r$correlation)], ', ')[[1]], info = info)
+      }
 
-    # 'gower' is 'manhattan' divided by the number of variables.
-    expect_equal(plain(bioenv(dm, env, method = 'pearson', metric = 'gower', cpus = 1)),
-                 plain(bioenv(dm, env, method = 'pearson', metric = 'manhattan', cpus = 1)),
-                 tolerance = 1e-12)
-  }
+  # 'gower' is 'manhattan' divided by the number of variables.
+  expect_equal(plain(bioenv(dm, env, method = 'pearson', metric = 'gower', cpus = 1)),
+               plain(bioenv(dm, env, method = 'pearson', metric = 'manhattan', cpus = 1)),
+               tolerance = 1e-12)
 
 
 
@@ -250,3 +246,12 @@
   expect_error(bioenv(dm, env, given = dist(rep(1, n))), '`given` has the same distance')
   expect_error(bioenv(dist(rep(1, n)), env), '`dm` has the same distance')
   expect_error(bioenv(dm, env, given = dm), 'perfectly correlated')
+  big <- env; big$b <- c(1e308, -1e308, big$b[-(1:2)])
+  expect_error(bioenv(dm, big, metric = 'manhattan'), 'too large or small to standardize')
+  set.seed(2)
+  wide <- as.data.frame(matrix(stats::rnorm(n * 60), n, 60))
+  expect_error(bioenv(dm, wide), 'Too many subsets')
+
+  # Distances scaled by 1e-200 (whose squares underflow) give the same correlations.
+  expect_equal(bioenv(dm * 1e-200, env, method = 'pearson')$correlation,
+               bioenv(dm, env, method = 'pearson')$correlation, tolerance = 1e-12)

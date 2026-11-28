@@ -6,7 +6,7 @@
   # ecodive's own (seed `ref$seed`), so p-values must be identical, with
   # random and with supplied permutations.
 
-  max_cpus <- if (at_home()) 4L else 2L
+  max_cpus <- 4L
 
   ref  <- readRDS(file.path('expected', 'indicator_species.rds'))
   x    <- ref$x
@@ -273,6 +273,11 @@
   expect_error(indicator_species(ez, eg, alpha = 1), '`alpha`')
   expect_error(indicator_species(ez, eg, p_adjust = 'nope'), '`p_adjust`')
   expect_error(indicator_species(ez, rep('a', 9)), 'at least two')
+  expect_error(indicator_species(ez), '`groups` is required')
+  expect_error(indicator_species_details(ez), '`groups` is required')
+  expect_error(indicator_species(ez, eg, index = 1), '`index` must be one of')
+  expect_error(indicator_species(ez, eg, combinations = character(0)), 'must not be empty or contain NAs')
+  expect_error(indicator_species(ez, eg, combinations = c('a', NA)), 'must not be empty or contain NAs')
   expect_error(indicator_species(ez, eg, strata = rep(1:3, 3), permutations = matrix(1:9, 1)), 'not both')
   bad <- ez; bad[1, 1] <- -1
   expect_error(indicator_species(bad, eg), 'negative')
@@ -326,6 +331,9 @@
   expect_silent(plot(e2))
   expect_error(plot(rp, n_features = -1), '`n_features`')
   expect_error(plot(rp, 'pie'))
+  expect_identical(indsp_label(data.frame()), 'Indicator species')
+  expect_identical(strsplit_combination(NA, c('a', 'b')), integer(0))
+  expect_identical(strsplit_combination('zzz', c('a', 'b')), integer(0))
   grDevices::dev.off()
 
 #})

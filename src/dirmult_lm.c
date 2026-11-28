@@ -597,10 +597,10 @@ SEXP C_dirmult_lm(
       }
     }
 
-    if (d + 1 < n_draws && user_interrupted()) {
+    if (d + 1 < n_draws && user_interrupted()) {  // # nocov start: needs a user interrupt
       UNPROTECT(n_prot);
       error("Interrupted.");
-    }
+    }                                             // # nocov end
   }
 
 

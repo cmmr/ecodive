@@ -242,7 +242,7 @@ double cca_table_init(
 
 
 const double *cca_sqrt_r(void) { return sr; }
-const double *cca_sqrt_c(void) { return sc; }
+const double *cca_sqrt_c(void) { return sc; }  // # nocov: no caller yet
 
 
 // W = Qbar Qbar' V (n x m each): a lanczos_op_t.

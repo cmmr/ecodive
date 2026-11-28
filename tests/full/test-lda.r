@@ -3,8 +3,8 @@
   # Inputs and reference results, written by data-raw/expected/lda.r.
   ref <- readRDS(file.path('expected', 'lda.rds'))
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
   fit_case <- function (cs, cpus = 1, counts = cs$counts, ...)
     lda(counts, cs$groups, norm = cs$norm, pseudocount = cs$pseudocount,
@@ -26,68 +26,66 @@
 
   # Same as MASS::lda() and scikit-learn's LinearDiscriminantAnalysis, up to
   # the sign of each axis (and, for scikit-learn, a constant factor):
-  # stored results, so at home only. ====
-
-  if (at_home()) {
-
-    for (cs in ref$cases) {
-
-      lbl <- cs$name
-      n   <- nrow(cs$x)
-      g   <- nlevels(cs$groups)
-      ms  <- cs$expected$mass
-      sk  <- cs$expected$sklearn
-      r   <- length(ms$svd)
-      ord <- fit_case(cs, n_axes = r)
-
-      expect_identical(dim(ord), c(n, r), info = lbl)
-      expect_identical(rownames(ord), rownames(cs$counts), info = lbl)
-      expect_identical(colnames(ord), paste0('LD', seq_len(r)), info = lbl)
-
-      # MASS: scores, scaling, eig = svd^2, proportion of trace, means, prior.
-      expect_equal(match_signs(ord, ms$scores), ms$scores, tolerance = 1e-10, info = lbl)
-      s <- sign(colSums(unclass(ord) * ms$scores))
-      expect_equal(unname(sweep(attr(ord, 'scaling'), 2, s, '*')), ms$scaling, tolerance = 1e-10, info = lbl)
-      expect_equal(attr(ord, 'eig'), ms$svd^2, tolerance = 1e-10, info = lbl)
-      expect_equal(attr(ord, 'prop'), ms$svd^2 / sum(ms$svd^2), tolerance = 1e-10, info = lbl)
-      expect_equal(unname(attr(ord, 'means')), ms$means, tolerance = 1e-12, info = lbl)
-      expect_equal(unname(attr(ord, 'prior')), ms$prior, tolerance = 1e-15, info = lbl)
-
-      # scikit-learn: the same axes, larger by sqrt(n / (n - g)).
-      f <- sqrt(n / (n - g))
-      expect_equal(match_signs(ord, sk$scores) * f, sk$scores, tolerance = 1e-10, info = lbl)
-      expect_equal(unname(sweep(attr(ord, 'scaling'), 2, s * f, '*')),
-                   unname(sweep(sk$scalings, 2, sign(colSums(sk$scores * ms$scores)), '*')),
-                   tolerance = 1e-10, info = lbl)
-      expect_equal(attr(ord, 'prop'), sk$evr[seq_len(r)], tolerance = 1e-10, info = lbl)
-      expect_equal(unname(attr(ord, 'means')), sk$means, tolerance = 1e-12, info = lbl)
-
-      # The scores are the table, minus prior %*% means, times scaling.
-      xbar <- drop(attr(ord, 'prior') %*% attr(ord, 'means'))
-      expect_equal(unname(xbar), sk$xbar, tolerance = 1e-12, info = lbl)
-      expect_equal(matrix(unclass(ord), n), sweep(cs$x, 2, xbar) %*% attr(ord, 'scaling'),
-                   tolerance = 1e-12, check.attributes = FALSE, info = lbl)
-
-      # Leave-one-out classification (the core of capda()): MASS's CV = TRUE
-      # for every number of leading columns.
-      pr  <- unname(attr(ord, 'prior'))
-      loo <- ecodive:::lda_loo(cs$x, cs$groups, pr, 1L)
-      expect_identical(loo$class, ms$loo_class, info = lbl)
-      expect_equal(loo$posterior, ms$loo_post, tolerance = 1e-10, info = lbl)
-    }
+  # stored results. ====
 
 
-    # Sparse input: the same results.
-    cs  <- case('big_site')
-    ord <- fit_case(cs)
-    if (requireNamespace('Matrix', quietly = TRUE)) {
-      expect_equal(fit_case(cs, counts = Matrix::Matrix(cs$counts, sparse = TRUE)), ord, tolerance = 1e-12)
-      expect_equal(fit_case(cs, counts = methods::as(Matrix::Matrix(cs$counts, sparse = TRUE), 'TsparseMatrix')), ord, tolerance = 1e-12)
-    }
-    if (requireNamespace('slam', quietly = TRUE))
-      expect_equal(fit_case(cs, counts = slam::as.simple_triplet_matrix(cs$counts)), ord, tolerance = 1e-12)
-    expect_equal(no_display(fit_case(cs, counts = t(cs$counts), margin = 2L)), no_display(ord), tolerance = 1e-12)
+  for (cs in ref$cases) {
+
+    lbl <- cs$name
+    n   <- nrow(cs$x)
+    g   <- nlevels(cs$groups)
+    ms  <- cs$expected$mass
+    sk  <- cs$expected$sklearn
+    r   <- length(ms$svd)
+    ord <- fit_case(cs, n_axes = r)
+
+    expect_identical(dim(ord), c(n, r), info = lbl)
+    expect_identical(rownames(ord), rownames(cs$counts), info = lbl)
+    expect_identical(colnames(ord), paste0('LD', seq_len(r)), info = lbl)
+
+    # MASS: scores, scaling, eig = svd^2, proportion of trace, means, prior.
+    expect_equal(match_signs(ord, ms$scores), ms$scores, tolerance = 1e-10, info = lbl)
+    s <- sign(colSums(unclass(ord) * ms$scores))
+    expect_equal(unname(sweep(attr(ord, 'scaling'), 2, s, '*')), ms$scaling, tolerance = 1e-10, info = lbl)
+    expect_equal(attr(ord, 'eig'), ms$svd^2, tolerance = 1e-10, info = lbl)
+    expect_equal(attr(ord, 'prop'), ms$svd^2 / sum(ms$svd^2), tolerance = 1e-10, info = lbl)
+    expect_equal(unname(attr(ord, 'means')), ms$means, tolerance = 1e-12, info = lbl)
+    expect_equal(unname(attr(ord, 'prior')), ms$prior, tolerance = 1e-15, info = lbl)
+
+    # scikit-learn: the same axes, larger by sqrt(n / (n - g)).
+    f <- sqrt(n / (n - g))
+    expect_equal(match_signs(ord, sk$scores) * f, sk$scores, tolerance = 1e-10, info = lbl)
+    expect_equal(unname(sweep(attr(ord, 'scaling'), 2, s * f, '*')),
+                 unname(sweep(sk$scalings, 2, sign(colSums(sk$scores * ms$scores)), '*')),
+                 tolerance = 1e-10, info = lbl)
+    expect_equal(attr(ord, 'prop'), sk$evr[seq_len(r)], tolerance = 1e-10, info = lbl)
+    expect_equal(unname(attr(ord, 'means')), sk$means, tolerance = 1e-12, info = lbl)
+
+    # The scores are the table, minus prior %*% means, times scaling.
+    xbar <- drop(attr(ord, 'prior') %*% attr(ord, 'means'))
+    expect_equal(unname(xbar), sk$xbar, tolerance = 1e-12, info = lbl)
+    expect_equal(matrix(unclass(ord), n), sweep(cs$x, 2, xbar) %*% attr(ord, 'scaling'),
+                 tolerance = 1e-12, check.attributes = FALSE, info = lbl)
+
+    # Leave-one-out classification (the core of capda()): MASS's CV = TRUE
+    # for every number of leading columns.
+    pr  <- unname(attr(ord, 'prior'))
+    loo <- ecodive:::lda_loo(cs$x, cs$groups, pr, 1L)
+    expect_identical(loo$class, ms$loo_class, info = lbl)
+    expect_equal(loo$posterior, ms$loo_post, tolerance = 1e-10, info = lbl)
   }
+
+
+  # Sparse input: the same results.
+  cs  <- case('big_site')
+  ord <- fit_case(cs)
+  if (requireNamespace('Matrix', quietly = TRUE)) {
+    expect_equal(fit_case(cs, counts = Matrix::Matrix(cs$counts, sparse = TRUE)), ord, tolerance = 1e-12)
+    expect_equal(fit_case(cs, counts = methods::as(Matrix::Matrix(cs$counts, sparse = TRUE), 'TsparseMatrix')), ord, tolerance = 1e-12)
+  }
+  if (requireNamespace('slam', quietly = TRUE))
+    expect_equal(fit_case(cs, counts = slam::as.simple_triplet_matrix(cs$counts)), ord, tolerance = 1e-12)
+  expect_equal(no_display(fit_case(cs, counts = t(cs$counts), margin = 2L)), no_display(ord), tolerance = 1e-12)
 
 
 
@@ -273,5 +271,9 @@
   expect_error(lda(m2, g6, prior = 'a'),                   'positive numbers')
   bad <- m2; bad[1, 1] <- NA
   expect_error(lda(bad, g6, cpus = 1),                     'must not contain NA')
+
+  # A logical table is read as 0 and 1.
+  lg <- cbind(c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE), c(FALSE, TRUE, TRUE, FALSE, TRUE, TRUE))
+  expect_identical(lda(lg, g6, cpus = 1), lda(lg * 1, g6, cpus = 1))
 
 #})

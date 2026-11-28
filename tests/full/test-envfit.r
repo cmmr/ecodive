@@ -5,43 +5,41 @@
 
 
   # Same arrows, r2, centroids as vegan::envfit(), and identical p-values
-  # given the same permutations: stored results, so at home only. ====
+  # given the same permutations: stored results. ====
 
-  if (at_home()) {
-    for (nm in names(ex$cases)) {
+  for (nm in names(ex$cases)) {
 
-      cs    <- ex$cases[[nm]]
-      data  <- ex[[cs$data]]
-      perms <- if (isTRUE(cs$args$na.rm)) ex$perms_na else ex$perms
+    cs    <- ex$cases[[nm]]
+    data  <- ex[[cs$data]]
+    perms <- if (isTRUE(cs$args$na.rm)) ex$perms_na else ex$perms
 
-      input <- if (cs$data == 'counts') list(counts = data) else list(data = data)
-      res   <- do.call(envfit, c(
-        list(ex[[cs$ord]]), input,
-        list(axes = cs$axes, permutations = perms, cpus = 1), cs$args ))
+    input <- if (cs$data == 'counts') list(counts = data) else list(data = data)
+    res   <- do.call(envfit, c(
+      list(ex[[cs$ord]]), input,
+      list(axes = cs$axes, permutations = perms, cpus = 1), cs$args ))
 
-      vec <- is.na(res$level)
+    vec <- is.na(res$level)
 
-      if (!is.null(cs$r)) {
-        # vegan gives p = 1 for constant variables; envfit() gives NA.
-        const <- is.na(res$p_value[vec])
-        expect_identical(res$variable[vec], names(cs$r), info = nm)
-        expect_equal(unname(as.matrix(res[vec, -c(1:2, ncol(res) - 2:0)][!const, ])),
-                     unname(cs$arrows[!const, , drop = FALSE]), tolerance = 1e-10, info = nm)
-        expect_equal(res$r2[vec], unname(cs$r), tolerance = 1e-10, info = nm)
-        expect_identical(res$p_value[vec][!const], unname(cs$pvals[!const]), info = nm)
-        expect_true(all(cs$pvals[const] == 1), info = nm)
-      }
+    if (!is.null(cs$r)) {
+      # vegan gives p = 1 for constant variables; envfit() gives NA.
+      const <- is.na(res$p_value[vec])
+      expect_identical(res$variable[vec], names(cs$r), info = nm)
+      expect_equal(unname(as.matrix(res[vec, -c(1:2, ncol(res) - 2:0)][!const, ])),
+                   unname(cs$arrows[!const, , drop = FALSE]), tolerance = 1e-10, info = nm)
+      expect_equal(res$r2[vec], unname(cs$r), tolerance = 1e-10, info = nm)
+      expect_identical(res$p_value[vec][!const], unname(cs$pvals[!const]), info = nm)
+      expect_true(all(cs$pvals[const] == 1), info = nm)
+    }
 
-      if (!is.null(cs$f_r)) {
-        lev <- res[!vec, ]
-        expect_identical(rownames(lev), rownames(cs$centroids), info = nm)
-        expect_equal(unname(as.matrix(lev[, -c(1:2, ncol(lev) - 2:0)])),
-                     unname(cs$centroids), tolerance = 1e-10, info = nm)
-        r2 <- tapply(lev$r2, factor(lev$variable, unique(lev$variable)), `[`, 1)
-        p  <- tapply(lev$p_value,  factor(lev$variable, unique(lev$variable)), `[`, 1)
-        expect_equal(as.vector(r2), unname(cs$f_r), tolerance = 1e-10, info = nm)
-        expect_identical(as.vector(p), unname(cs$f_pvals), info = nm)
-      }
+    if (!is.null(cs$f_r)) {
+      lev <- res[!vec, ]
+      expect_identical(rownames(lev), rownames(cs$centroids), info = nm)
+      expect_equal(unname(as.matrix(lev[, -c(1:2, ncol(lev) - 2:0)])),
+                   unname(cs$centroids), tolerance = 1e-10, info = nm)
+      r2 <- tapply(lev$r2, factor(lev$variable, unique(lev$variable)), `[`, 1)
+      p  <- tapply(lev$p_value,  factor(lev$variable, unique(lev$variable)), `[`, 1)
+      expect_equal(as.vector(r2), unname(cs$f_r), tolerance = 1e-10, info = nm)
+      expect_identical(as.vector(p), unname(cs$f_pvals), info = nm)
     }
   }
 
@@ -250,18 +248,16 @@
     attr(r_a, 'r2_perm'),
     attr(envfit(ord, env, permutations = 199, seed = 5, cpus = 1), 'r2_perm') ))
 
-  if (at_home()) {
-    set.seed(2)
-    big  <- matrix(rpois(300 * 400, 0.4), 300, 400)
-    bord <- matrix(rnorm(600), 300)
-    b1 <- envfit(bord, counts = big, permutations = 999, cpus = 1)
-    for (cp in c(3, 4, 7))
-      expect_identical(b1, envfit(bord, counts = big, permutations = 999, cpus = cp), info = cp)
-    bf <- data.frame(g = sample(letters[1:5], 300, TRUE), x = rnorm(300))
-    expect_identical(
-      envfit(bord, bf, permutations = 999, cpus = 1),
-      envfit(bord, bf, permutations = 999, cpus = 4) )
-  }
+  set.seed(2)
+  big  <- matrix(rpois(300 * 400, 0.4), 300, 400)
+  bord <- matrix(rnorm(600), 300)
+  b1 <- envfit(bord, counts = big, permutations = 999, cpus = 1)
+  for (cp in c(3, 4, 7))
+    expect_identical(b1, envfit(bord, counts = big, permutations = 999, cpus = cp), info = cp)
+  bf <- data.frame(g = sample(letters[1:5], 300, TRUE), x = rnorm(300))
+  expect_identical(
+    envfit(bord, bf, permutations = 999, cpus = 1),
+    envfit(bord, bf, permutations = 999, cpus = 4) )
 
 
 
@@ -336,6 +332,44 @@
   expect_error(envfit(ord, env, na.rm = NA), 'na.rm')
   expect_error(envfit(ord, data.frame(x = I(list(1)))[rep(1, 24), , drop = FALSE]))
   expect_error(envfit(ord[1, , drop = FALSE], env[1, ]), 'At least 2')
+  expect_error(envfit(data.frame(a = 1:5, b = letters[1:5]), data.frame(x = 1:5)), '`ord` must be a numeric matrix or data frame')
+  oi <- ord; oi[2, 1] <- Inf
+  expect_error(envfit(oi, env), '`ord` must not contain infinite values')
+  expect_error(envfit(ord, list(1, 2)), '`data` must be a data frame, matrix, vector, or factor')
+  expect_error(envfit(ord, array(1, c(24, 1, 1))), '`data` must be a data frame, matrix, vector, or factor')
+  expect_error(envfit(ord, data.frame(blk = blk), strata = 'blk'), '`data` has no variables to fit')
+  em <- env[1:2]; em$m <- matrix(1:48, 24)
+  expect_error(envfit(ord, em), "Columns of `data` must be numeric, factor, character, or logical: 'm'")
+  ei <- env[1:2]; ei$N[3] <- Inf; ei$P[4] <- -Inf
+  expect_error(envfit(ord, ei), "Infinite values in `data` columns: 'N' and 'P'|Infinite values in `data` columns")
+
+  # Unnamed variables are numbered.
+  eu <- env[1:2]; names(eu) <- c('', 'P')
+  expect_identical(envfit(ord, eu, permutations = 9, cpus = 1)$variable, c('V1', 'V2'))
+
+  # `data` holding only the strata, beside `counts`.
+  expect_identical(
+    envfit(ord, data.frame(blk = blk), counts = cnt, strata = 'blk', permutations = 9, cpus = 1),
+    envfit(ord, counts = cnt, strata = blk, permutations = 9, cpus = 1) )
+
+  # A sample without a stratum is left out with na.rm.
+  bn <- blk; bn[5] <- NA
+  expect_identical(
+    envfit(ord, env[1:2], strata = bn, na.rm = TRUE, permutations = 9, cpus = 1)$r2,
+    envfit(ord[-5, ], env[-5, 1:2], strata = blk[-5], permutations = 9, cpus = 1)$r2 )
+
+  # A logical count table is read as 0 and 1.
+  expect_identical(
+    envfit(ord, counts = cnt > 2, permutations = 9, cpus = 1),
+    envfit(ord, counts = (cnt > 2) * 1, permutations = 9, cpus = 1) )
+
+  # More than 16 axes: the permutations' scatter sums of any width.
+  set.seed(3)
+  o18 <- matrix(stats::rnorm(40 * 18), 40)
+  d18 <- data.frame(x = stats::rnorm(40), y = stats::rnorm(40))
+  e18 <- envfit(o18, d18, permutations = 19, cpus = 1)
+  expect_identical(e18, envfit(o18, d18, permutations = 19, cpus = 2))
+  expect_equal(e18$r2, unname(vapply(d18, function (v) summary(stats::lm(v ~ o18))$r.squared, 0)), tolerance = 1e-10)
 
   # The arguments' order: what to fit, how to prepare it, then the test.
   expect_identical(names(formals(envfit)), c(

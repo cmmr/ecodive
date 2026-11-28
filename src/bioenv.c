@@ -283,10 +283,10 @@ static int standardize(double *d, size_t N) {
 
   // Very small or large values: scale first, so that the
   // sum of squares neither underflows nor overflows.
-  if (!(isfinite(ss) && ss >= 1e-290)) {
+  if (!(isfinite(ss) && ss >= 1e-290)) {  // # nocov start: the variables are standardized, so their distances are of order 1
     ss = 0;
     for (size_t s = 0; s < N; s++) { d[s] /= mx; ss += d[s] * d[s]; }
-  }
+  }                                       // # nocov end
 
   double f = 1 / sqrt(ss);
   for (size_t s = 0; s < N; s++) d[s] *= f;

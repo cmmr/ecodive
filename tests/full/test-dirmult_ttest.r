@@ -369,5 +369,14 @@
   expect_error(dirmult_ttest(bad, bg), 'NA')
   expect_error(dirmult_ttest(big[, 1, drop = FALSE], bg), 'at least 2 features')
   expect_error(dirmult_ttest(matrix('a', 4, 3), c(1, 1, 2, 2)), 'numeric')
+  expect_error(dirmult_ttest_details(big), '`groups` is required')
+
+  # A logical table is read as 0 and 1; a factor contrast as its labels.
+  expect_identical(
+    dirmult_ttest(big > 20, bg, n_draws = 4L, cpus = 1L),
+    dirmult_ttest((big > 20) * 1, bg, n_draws = 4L, cpus = 1L) )
+  expect_identical(
+    dirmult_ttest(big, bg, contrast = factor(c('v', 'u')), n_draws = 4L, cpus = 1L),
+    dirmult_ttest(big, bg, contrast = c('v', 'u'), n_draws = 4L, cpus = 1L) )
 
 #})

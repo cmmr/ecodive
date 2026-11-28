@@ -4,8 +4,8 @@
   ref <- readRDS(file.path('expected', 'forward_select.rds'))
   dat <- ref$data
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
   case_x <- function (cs) {
     y <- dat[[cs$x$table]]
@@ -26,102 +26,100 @@
 
 
 
-  # Same as vegan::ordiR2step(): stored results, so at home only. ====
-
-  if (at_home()) {
-
-    for (cs in ref$cases) {
-
-      lbl <- cs$name
-      exp <- cs$expected
-      fs  <- fit_case(cs, permutations = dat[[cs$permutations]], global_test = FALSE)
-      k   <- length(exp$variable)
-
-      # The same variables, in the same order, and the same stopping point.
-      expect_identical(fs$variable, exp$variable, info = lbl)
-      expect_identical(fs$df, as.integer(exp$df), info = lbl)
-      expect_equal(fs$adj_r_squared_cum, exp$adj, tolerance = 1e-10, info = lbl)
-      expect_equal(fs$F, exp$F, tolerance = 1e-10, info = lbl)
-      expect_identical(fs$p_value, exp$p, info = lbl)
-      expect_equal(attr(fs, 'global')$adj_r_squared, exp$global, tolerance = 1e-10, info = lbl)
-
-      # The increments add up.
-      expect_equal(cumsum(fs$adj_r_squared), fs$adj_r_squared_cum, tolerance = 1e-12, info = lbl)
-      expect_equal(cumsum(fs$r_squared), fs$r_squared_cum, tolerance = 1e-12, info = lbl)
-      expect_identical(
-        attr(fs, 'selected'),
-        if (k) stats::reformulate(exp$variable, env = environment(attr(fs, 'selected')))
-        else stats::as.formula(~ 1, env = environment(attr(fs, 'selected'))), info = lbl )
-    }
+  # Same as vegan::ordiR2step(): stored results. ====
 
 
-    # Why the reference cases stopped.
-    cs <- ref$cases[[which(vapply(ref$cases, `[[`, '', 'name') == 'vare_hel')]]
-    fs <- fit_case(cs, permutations = dat$perm_vare, global_test = FALSE)
-    expect_identical(attr(fs, 'stop'), 'adjusted R-squared would exceed the global model\'s')
-    expect_identical(attr(fs, 'next_best')$variable, 'K')
-    expect_true(attr(fs, 'next_best')$adj_r_squared_cum > attr(fs, 'global')$adj_r_squared)
-    expect_true(is.na(attr(fs, 'next_best')$p_value))
+  for (cs in ref$cases) {
 
-    cs <- ref$cases[[which(vapply(ref$cases, `[[`, '', 'name') == 'mite_inter')]]
-    fs <- fit_case(cs, permutations = dat$perm_mite, global_test = FALSE)
-    expect_identical(attr(fs, 'stop'), 'not significant')
-    expect_identical(attr(fs, 'next_best')$variable, 'SubsDens:Topo')  # after its main effects
-    expect_true(attr(fs, 'next_best')$p_value > 0.05)
-    # That last candidate is the global model itself: the same terms give
-    # the same numbers whatever order they were chosen in, so it can't
-    # "exceed" the global adjusted R-squared by rounding (as it did on CI).
-    expect_identical(attr(fs, 'next_best')$adj_r_squared_cum, attr(fs, 'global')$adj_r_squared)
+    lbl <- cs$name
+    exp <- cs$expected
+    fs  <- fit_case(cs, permutations = dat[[cs$permutations]], global_test = FALSE)
+    k   <- length(exp$variable)
 
+    # The same variables, in the same order, and the same stopping point.
+    expect_identical(fs$variable, exp$variable, info = lbl)
+    expect_identical(fs$df, as.integer(exp$df), info = lbl)
+    expect_equal(fs$adj_r_squared_cum, exp$adj, tolerance = 1e-10, info = lbl)
+    expect_equal(fs$F, exp$F, tolerance = 1e-10, info = lbl)
+    expect_identical(fs$p_value, exp$p, info = lbl)
+    expect_equal(attr(fs, 'global')$adj_r_squared, exp$global, tolerance = 1e-10, info = lbl)
 
-    # adespatial::forward.sel(): the same order, R-squared, and F. Its
-    # p-values are from its own permutations, so select here by adjusted
-    # R-squared alone (permutations = 0) and compare its steps.
-    fw  <- ref$forward_sel
-    num <- dat$mite.vars[, vapply(dat$mite.vars, is.numeric, TRUE)]
-    fs  <- forward_select(dat$mite, data = num, norm = 'hellinger', permutations = 0L)
-    k   <- nrow(fw)
-    expect_true(nrow(fs) >= k)
-    expect_identical(fs$variable[1:k], as.character(fw$variable))
-    expect_equal(fs$r_squared[1:k], fw$r2, tolerance = 1e-10)
-    expect_equal(fs$r_squared_cum[1:k], fw$r2_cum, tolerance = 1e-10)
-    expect_equal(fs$adj_r_squared_cum[1:k], fw$adj_cum, tolerance = 1e-10)
-    expect_equal(fs$F[1:k], fw$F, tolerance = 1e-10)
-    expect_true(all(is.na(fs$p_value)))
-    expect_identical(attr(fs, 'n_perm'), 0L)
-
-
-    # Same as ecodive's own methods: RDA of the Hellinger table equals
-    # db-RDA of the Euclidean distances among its samples; each step's F
-    # and p-value equal permanova()'s of the larger model by terms, with
-    # the full permutation (no conditions); the global test equals
-    # permanova()'s overall test.
-    cs  <- ref$cases[[1]]
-    a   <- fit_case(cs, permutations = dat$perm_mite)
-    de  <- euclidean(dat$mite, norm = 'hellinger')
-    b   <- forward_select(de, ~ ., dat$mite.vars, permutations = dat$perm_mite)
-    expect_identical(a$variable, b$variable)
-    expect_equal(a$adj_r_squared_cum, b$adj_r_squared_cum, tolerance = 1e-10)
-    expect_equal(a$F, b$F, tolerance = 1e-10)
-    expect_identical(a$p_value, b$p_value)
-    expect_identical(attr(b, 'method'), 'dbrda')
-    expect_identical(attr(a, 'method'), 'rda')
-    expect_identical(attr(a, 'norm'), 'hellinger')
-
-    pm <- permanova(de, data = dat$mite.vars, formula = ~ ., permutations = dat$perm_mite)
-    expect_equal(attr(a, 'global')$F, pm$table$F[[1]], tolerance = 1e-10)
-    expect_identical(attr(a, 'global')$p_value, pm$p_value)
-    expect_equal(attr(a, 'global')$r_squared, pm$r2, tolerance = 1e-10)
-
-    pm <- permanova(
-      de, data = dat$mite.vars, by = 'terms', permutations = dat$perm_mite,
-      formula = stats::reformulate(a$variable[1:3]) )
-    expect_equal(a$F[[3]], pm$table$F[[3]], tolerance = 1e-10)  # the same residual
-
-    # The first step is a test without conditions, as permanova()'s.
-    pm <- permanova(de, data = dat$mite.vars, formula = ~ WatrCont, permutations = dat$perm_mite)
-    expect_identical(a$p_value[[1]], pm$p_value)
+    # The increments add up.
+    expect_equal(cumsum(fs$adj_r_squared), fs$adj_r_squared_cum, tolerance = 1e-12, info = lbl)
+    expect_equal(cumsum(fs$r_squared), fs$r_squared_cum, tolerance = 1e-12, info = lbl)
+    expect_identical(
+      attr(fs, 'selected'),
+      if (k) stats::reformulate(exp$variable, env = environment(attr(fs, 'selected')))
+      else stats::as.formula(~ 1, env = environment(attr(fs, 'selected'))), info = lbl )
   }
+
+
+  # Why the reference cases stopped.
+  cs <- ref$cases[[which(vapply(ref$cases, `[[`, '', 'name') == 'vare_hel')]]
+  fs <- fit_case(cs, permutations = dat$perm_vare, global_test = FALSE)
+  expect_identical(attr(fs, 'stop'), 'adjusted R-squared would exceed the global model\'s')
+  expect_identical(attr(fs, 'next_best')$variable, 'K')
+  expect_true(attr(fs, 'next_best')$adj_r_squared_cum > attr(fs, 'global')$adj_r_squared)
+  expect_true(is.na(attr(fs, 'next_best')$p_value))
+
+  cs <- ref$cases[[which(vapply(ref$cases, `[[`, '', 'name') == 'mite_inter')]]
+  fs <- fit_case(cs, permutations = dat$perm_mite, global_test = FALSE)
+  expect_identical(attr(fs, 'stop'), 'not significant')
+  expect_identical(attr(fs, 'next_best')$variable, 'SubsDens:Topo')  # after its main effects
+  expect_true(attr(fs, 'next_best')$p_value > 0.05)
+  # That last candidate is the global model itself: the same terms give
+  # the same numbers whatever order they were chosen in, so it can't
+  # "exceed" the global adjusted R-squared by rounding (as it did on CI).
+  expect_identical(attr(fs, 'next_best')$adj_r_squared_cum, attr(fs, 'global')$adj_r_squared)
+
+
+  # adespatial::forward.sel(): the same order, R-squared, and F. Its
+  # p-values are from its own permutations, so select here by adjusted
+  # R-squared alone (permutations = 0) and compare its steps.
+  fw  <- ref$forward_sel
+  num <- dat$mite.vars[, vapply(dat$mite.vars, is.numeric, TRUE)]
+  fs  <- forward_select(dat$mite, data = num, norm = 'hellinger', permutations = 0L)
+  k   <- nrow(fw)
+  expect_true(nrow(fs) >= k)
+  expect_identical(fs$variable[1:k], as.character(fw$variable))
+  expect_equal(fs$r_squared[1:k], fw$r2, tolerance = 1e-10)
+  expect_equal(fs$r_squared_cum[1:k], fw$r2_cum, tolerance = 1e-10)
+  expect_equal(fs$adj_r_squared_cum[1:k], fw$adj_cum, tolerance = 1e-10)
+  expect_equal(fs$F[1:k], fw$F, tolerance = 1e-10)
+  expect_true(all(is.na(fs$p_value)))
+  expect_identical(attr(fs, 'n_perm'), 0L)
+
+
+  # Same as ecodive's own methods: RDA of the Hellinger table equals
+  # db-RDA of the Euclidean distances among its samples; each step's F
+  # and p-value equal permanova()'s of the larger model by terms, with
+  # the full permutation (no conditions); the global test equals
+  # permanova()'s overall test.
+  cs  <- ref$cases[[1]]
+  a   <- fit_case(cs, permutations = dat$perm_mite)
+  de  <- euclidean(dat$mite, norm = 'hellinger')
+  b   <- forward_select(de, ~ ., dat$mite.vars, permutations = dat$perm_mite)
+  expect_identical(a$variable, b$variable)
+  expect_equal(a$adj_r_squared_cum, b$adj_r_squared_cum, tolerance = 1e-10)
+  expect_equal(a$F, b$F, tolerance = 1e-10)
+  expect_identical(a$p_value, b$p_value)
+  expect_identical(attr(b, 'method'), 'dbrda')
+  expect_identical(attr(a, 'method'), 'rda')
+  expect_identical(attr(a, 'norm'), 'hellinger')
+
+  pm <- permanova(de, data = dat$mite.vars, formula = ~ ., permutations = dat$perm_mite)
+  expect_equal(attr(a, 'global')$F, pm$table$F[[1]], tolerance = 1e-10)
+  expect_identical(attr(a, 'global')$p_value, pm$p_value)
+  expect_equal(attr(a, 'global')$r_squared, pm$r2, tolerance = 1e-10)
+
+  pm <- permanova(
+    de, data = dat$mite.vars, by = 'terms', permutations = dat$perm_mite,
+    formula = stats::reformulate(a$variable[1:3]) )
+  expect_equal(a$F[[3]], pm$table$F[[3]], tolerance = 1e-10)  # the same residual
+
+  # The first step is a test without conditions, as permanova()'s.
+  pm <- permanova(de, data = dat$mite.vars, formula = ~ WatrCont, permutations = dat$perm_mite)
+  expect_identical(a$p_value[[1]], pm$p_value)
 
 
 
@@ -241,6 +239,18 @@
     'adjusted R-squared is undefined' )
   expect_true(is.na(attr(fsat, 'global')$p_value))
   expect_true(is.na(attr(fsat, 'global')$adj_r_squared))
+
+  # Every candidate saturates the model: no adjusted R-squared to compare.
+  set.seed(1)
+  x4 <- matrix(stats::rpois(40, 5), 4)
+  m4 <- data.frame(f = c('a', 'b', 'c', 'd'), h = c('w', 'x', 'w', 'y'), i = c('p', 'q', 'r', 's'))
+  f4 <- suppressWarnings(forward_select(x4, ~ f + i, m4, permutations = 0L))
+  expect_identical(nrow(f4), 0L)
+  expect_identical(attr(f4, 'stop'), 'adjusted R-squared does not increase')
+
+  # A design whose centred values overflow.
+  m5 <- data.frame(a = 1:4, b = c(1.7e308, 1.7e308, 1.7e308, -1.7e308))
+  expect_error(forward_select(x4, ~ a + b, m5, permutations = 0L), 'must not contain NA, NaN, or infinite')
 
 
 

@@ -367,7 +367,7 @@ indsp_run <- function (env, keep_str = FALSE) {
 
   n <- as.integer(dims[[1]])
   D <- as.integer(dims[[2]])
-  if (D < 1L) stop('`counts` must have at least one feature.', call. = FALSE)
+  if (D < 1L) stop('`counts` must have at least one feature.', call. = FALSE) # nocov: validate_counts() refuses empty tables
   features <- if (length(dn[[2]])) as.character(dn[[2]]) else as.character(seq_len(D))
 
   pm <- perm_matrix(env$permutations, n)

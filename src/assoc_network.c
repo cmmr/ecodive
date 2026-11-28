@@ -363,11 +363,11 @@ SEXP C_network_greedy(SEXP sexp_n, SEXP sexp_from, SEXP sexp_to, SEXP sexp_w) {
   int *mem = INTEGER(smem);
   for (int v = 0; v < n; v++) mem[v] = v;
 
-  if (g.m == 0) {
+  if (g.m == 0) {  // # nocov start: R calls this only for a network with edges
     SET_VECTOR_ELT(res, 1, ScalarReal(0));
     UNPROTECT(2);
     return res;
-  }
+  }                // # nocov end
 
   // Links and a_i. Lists are malloc'd so they can grow.
   nw_link_t **lnk = (nw_link_t **) R_alloc((size_t) n, sizeof(nw_link_t *));
@@ -604,7 +604,7 @@ SEXP C_network_eigen(SEXP sexp_n, SEXP sexp_from, SEXP sexp_to, SEXP sexp_w, SEX
   double  val = 0;
 
   if (n == 1 || g.m == 0) {
-    for (int i = 0; i < n; i++) ev[i] = 1;
+    for (int i = 0; i < n; i++) ev[i] = 1;  // # nocov: R calls this only on a component with edges
   }
   else {
 

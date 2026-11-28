@@ -308,5 +308,6 @@
   xn <- x; xn[1, 1] <- NA
   expect_error(ancom(xn, t$groups), 'NA')
   expect_error(ancom(-x, t$groups), 'negative')
+  expect_error(ancom_details(x), '`groups` is required')
 
 #})

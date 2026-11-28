@@ -905,10 +905,10 @@ SEXP C_dmm (SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_types,
 
   free_all();
 
-  if (interrupted) {
+  if (interrupted) {  // # nocov start: needs a user interrupt
     UNPROTECT(1);
     error("Interrupted.");
-  }
+  }                  // # nocov end
 
   UNPROTECT(1);
   return sexp_result;

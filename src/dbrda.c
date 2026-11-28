@@ -1537,10 +1537,10 @@ SEXP C_cord_cross(
       sexp_y, sexp_margin, asInteger(sexp_norm), asReal(sexp_pseudocount),
       0, n_threads, &tbl );
 
-    if (tbl.n != n) {
+    if (tbl.n != n) {  // # nocov start: R passes the table it measured
       free_all();
-      error("Invalid arguments to C_cord_cross()."); // # nocov
-    }
+      error("Invalid arguments to C_cord_cross().");
+    }                  // # nocov end
 
     // L = A' Xc (p x m), then cross = L' L.
     int     p = tbl.p;

@@ -3,8 +3,8 @@
   # Inputs and reference results, written by data-raw/expected/cca.r.
   ref <- readRDS(file.path('expected', 'cca.rds'))
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
   case_formula <- function (cs) {
     rhs <- c(cs$constraints, if (!is.null(cs$conditions)) paste0('Condition(', cs$conditions, ')'))
@@ -32,85 +32,83 @@
   # Same as vegan::cca(), up to the sign of each axis: stored results, so at
   # home only. ====
 
-  if (at_home()) {
 
-    for (cs in ref$cases) {
+  for (cs in ref$cases) {
 
-      exp <- cs$expected
-      k   <- ncol(exp$sites)
-      lbl <- cs$name
+    exp <- cs$expected
+    k   <- ncol(exp$sites)
+    lbl <- cs$name
 
-      if (is.null(cs$warn)) {
-        ord <- fit_case(cs)
+    if (is.null(cs$warn)) {
+      ord <- fit_case(cs)
+    } else {
+      expect_warning(ord <- fit_case(cs), cs$warn, info = lbl)
+    }
+
+    expect_identical(dim(ord), c(nrow(cs$counts), k), info = lbl)
+    expect_identical(dimnames(ord), dimnames(exp$sites), info = lbl)
+
+    # Flip axes to match the reference.
+    s <- sign(colSums(unclass(ord) * exp$sites))
+    expect_equal(sweep(unclass(ord), 2, s, '*'), exp$sites, check.attributes = FALSE, tolerance = 1e-10, info = lbl)
+
+    ld <- attr(ord, 'loadings')
+    expect_identical(dimnames(ld), dimnames(exp$loadings), info = lbl)
+    expect_equal(sweep(ld, 2, s, '*'), exp$loadings, tolerance = 1e-10, info = lbl)
+
+    expect_equal(attr(ord, 'eig'),             exp$eig,             tolerance = 1e-10, info = lbl)
+    expect_equal(attr(ord, 'prop'),            exp$prop,            tolerance = 1e-10, info = lbl)
+    expect_equal(attr(ord, 'trace'),           exp$trace,           tolerance = 1e-10, info = lbl)
+    expect_equal(
+      attr(ord, 'inertia'),
+      c(conditional = exp$conditional, constrained = exp$constrained, unconstrained = exp$unconstrained),
+      tolerance = 1e-10, info = lbl )
+    expect_equal(attr(ord, 'constrained_eig'), exp$constrained_eig, tolerance = 1e-10, info = lbl)
+
+    # vegan gives no R-squared without constraints; cca() gives 0.
+    if (length(exp$r_squared) == 0) {
+      expect_identical(attr(ord, 'r_squared'),     0, info = lbl)
+      expect_identical(attr(ord, 'adj_r_squared'), 0, info = lbl)
+    } else {
+      expect_equal(attr(ord, 'r_squared'), exp$r_squared, tolerance = 1e-10, info = lbl)
+      if (length(exp$adj_r_squared) == 0) { # No residual inertia.
+        expect_identical(attr(ord, 'adj_r_squared'), NA_real_, info = lbl)
       } else {
-        expect_warning(ord <- fit_case(cs), cs$warn, info = lbl)
-      }
-
-      expect_identical(dim(ord), c(nrow(cs$counts), k), info = lbl)
-      expect_identical(dimnames(ord), dimnames(exp$sites), info = lbl)
-
-      # Flip axes to match the reference.
-      s <- sign(colSums(unclass(ord) * exp$sites))
-      expect_equal(sweep(unclass(ord), 2, s, '*'), exp$sites, check.attributes = FALSE, tolerance = 1e-10, info = lbl)
-
-      ld <- attr(ord, 'loadings')
-      expect_identical(dimnames(ld), dimnames(exp$loadings), info = lbl)
-      expect_equal(sweep(ld, 2, s, '*'), exp$loadings, tolerance = 1e-10, info = lbl)
-
-      expect_equal(attr(ord, 'eig'),             exp$eig,             tolerance = 1e-10, info = lbl)
-      expect_equal(attr(ord, 'prop'),            exp$prop,            tolerance = 1e-10, info = lbl)
-      expect_equal(attr(ord, 'trace'),           exp$trace,           tolerance = 1e-10, info = lbl)
-      expect_equal(
-        attr(ord, 'inertia'),
-        c(conditional = exp$conditional, constrained = exp$constrained, unconstrained = exp$unconstrained),
-        tolerance = 1e-10, info = lbl )
-      expect_equal(attr(ord, 'constrained_eig'), exp$constrained_eig, tolerance = 1e-10, info = lbl)
-
-      # vegan gives no R-squared without constraints; cca() gives 0.
-      if (length(exp$r_squared) == 0) {
-        expect_identical(attr(ord, 'r_squared'),     0, info = lbl)
-        expect_identical(attr(ord, 'adj_r_squared'), 0, info = lbl)
-      } else {
-        expect_equal(attr(ord, 'r_squared'), exp$r_squared, tolerance = 1e-10, info = lbl)
-        if (length(exp$adj_r_squared) == 0) { # No residual inertia.
-          expect_identical(attr(ord, 'adj_r_squared'), NA_real_, info = lbl)
-        } else {
-          expect_equal(attr(ord, 'adj_r_squared'), exp$adj_r_squared, tolerance = 1e-10, info = lbl)
-        }
-      }
-
-      bp <- attr(ord, 'biplot')
-      if (is.null(exp$biplot)) { # No constraints.
-        expect_identical(nrow(bp), 0L, info = lbl)
-      } else {
-        expect_identical(dimnames(bp), dimnames(exp$biplot), info = lbl)
-        expect_equal(sweep(bp, 2, s, '*'), exp$biplot, tolerance = 1e-10, info = lbl)
-      }
-
-      cn <- attr(ord, 'centroids')
-      if (is.null(exp$centroids)) {
-        expect_null(cn, info = lbl)
-      } else {
-        expect_identical(dimnames(cn), dimnames(exp$centroids), info = lbl)
-        expect_equal(sweep(cn, 2, s, '*'), exp$centroids, tolerance = 1e-10, info = lbl)
+        expect_equal(attr(ord, 'adj_r_squared'), exp$adj_r_squared, tolerance = 1e-10, info = lbl)
       }
     }
 
+    bp <- attr(ord, 'biplot')
+    if (is.null(exp$biplot)) { # No constraints.
+      expect_identical(nrow(bp), 0L, info = lbl)
+    } else {
+      expect_identical(dimnames(bp), dimnames(exp$biplot), info = lbl)
+      expect_equal(sweep(bp, 2, s, '*'), exp$biplot, tolerance = 1e-10, info = lbl)
+    }
 
-    # scikit-bio's cca() in scaling 2, every axis: sites ("wa"), species and
-    # eigenvalues. Its biplot scores are unweighted correlations of the
-    # weighted constraints with the axes, where vegan's (and cca()'s) are
-    # weighted correlations, so only their signs' pattern is compared.
-    sk  <- ref$skbio
-    m   <- ncol(sk$sites)
-    ord <- cca(sk$counts, data = sk$x, formula = ~ ManagementHF + ManagementNM + ManagementSF + A1,
-               n_axes = m, permutations = 0, cpus = 1)
-    expect_identical(ncol(ord), m)
-    s <- sign(colSums(unclass(ord) * sk$sites))
-    expect_equal(sweep(unclass(ord), 2, s, '*'),           sk$sites,   check.attributes = FALSE, tolerance = 1e-10)
-    expect_equal(sweep(attr(ord, 'loadings'), 2, s, '*'), sk$species, check.attributes = FALSE, tolerance = 1e-10)
-    expect_equal(attr(ord, 'eig'), unname(sk$eigvals), tolerance = 1e-10)
+    cn <- attr(ord, 'centroids')
+    if (is.null(exp$centroids)) {
+      expect_null(cn, info = lbl)
+    } else {
+      expect_identical(dimnames(cn), dimnames(exp$centroids), info = lbl)
+      expect_equal(sweep(cn, 2, s, '*'), exp$centroids, tolerance = 1e-10, info = lbl)
+    }
   }
+
+
+  # scikit-bio's cca() in scaling 2, every axis: sites ("wa"), species and
+  # eigenvalues. Its biplot scores are unweighted correlations of the
+  # weighted constraints with the axes, where vegan's (and cca()'s) are
+  # weighted correlations, so only their signs' pattern is compared.
+  sk  <- ref$skbio
+  m   <- ncol(sk$sites)
+  ord <- cca(sk$counts, data = sk$x, formula = ~ ManagementHF + ManagementNM + ManagementSF + A1,
+             n_axes = m, permutations = 0, cpus = 1)
+  expect_identical(ncol(ord), m)
+  s <- sign(colSums(unclass(ord) * sk$sites))
+  expect_equal(sweep(unclass(ord), 2, s, '*'),           sk$sites,   check.attributes = FALSE, tolerance = 1e-10)
+  expect_equal(sweep(attr(ord, 'loadings'), 2, s, '*'), sk$species, check.attributes = FALSE, tolerance = 1e-10)
+  expect_equal(attr(ord, 'eig'), unname(sk$eigvals), tolerance = 1e-10)
 
 
 
@@ -249,6 +247,8 @@
   rownames(bc) <- paste0('s', 1:20)
   expect_error(cca(bc), 's3, s5')
   expect_error(cca(bc[3, , drop = FALSE]), 'no observations')
+  bc[1:7, ] <- 0
+  expect_error(cca(bc), '7 samples .*: s1, s2, s3, s4, s5, \\.\\.\\.')
 
 
 
@@ -310,7 +310,7 @@
     expect_identical(fit_case(cs, cpus = 1),        ord, info = nm)
     expect_identical(fit_case(cs, cpus = 2),        ord, info = nm)
     expect_identical(fit_case(cs, cpus = max_cpus), ord, info = nm)
-    if (at_home()) expect_identical(fit_case(cs, cpus = 3), ord, info = nm)
+    expect_identical(fit_case(cs, cpus = 3), ord, info = nm)
   }
 
   # A larger, sparse table, where the products run in several blocks, and

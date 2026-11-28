@@ -5,7 +5,7 @@
 
 fx <- readRDS(file.path('expected', 'assembly_processes.rds'))
 
-max_cpus <- if (at_home()) 4L else 2L
+max_cpus <- 4L
 
 rel <- function (x, y) {
   x <- as.vector(unclass(x)); y <- as.vector(unclass(y))
@@ -288,7 +288,7 @@ for (u in ea) for (v in eb) {
 expect_equal(sum(sapply(ea, `[[`, 'p')), 1, tolerance = 1e-12)
 expect_equal(sum(sapply(eb, `[[`, 'p')), 1, tolerance = 1e-12)
 rc_exact <- 2 * (lt + eq / 2) - 1
-nd <- if (at_home()) 40000L else 4000L
+nd <- 40000L
 r3 <- as.matrix(raup_crick_bray(x3, n_draws = nd))['a', 'd']
 se <- 2 * sqrt(((lt + eq / 4) - (lt + eq / 2)^2) / nd)  # sd of 2 * (1[<] + 1[=] / 2)
 expect_true(abs(r3 - rc_exact) < 4 * se + 1e-9)
@@ -317,33 +317,31 @@ expect_identical(as.vector(rq)[1:3], as.vector(rn)[1:3])
 
 
 #------------------------------------------------------------------------------
-# Against iCAMP and vegan, statistically (at home).
+# Against iCAMP and vegan, statistically.
 #------------------------------------------------------------------------------
-if (at_home()) {
 
-  # beta NTI's null mean and sd: within 4 Monte Carlo standard errors.
-  ib <- fx$icamp_bnti
-  b9 <- beta_nti(counts, tree, n_draws = 9999)
-  m9 <- attr(b9, 'null_mean'); s9 <- attr(b9, 'null_sd')
-  se <- sqrt(s9^2 / 9999 + ib$sd^2 / ib$n_draws)
-  expect_true(all(abs(m9 - ib$mean) < 4.5 * se))
-  # sd: its standard error is about sd / sqrt(2 n).
-  se_sd <- sqrt(s9^2 / (2 * 9999) + ib$sd^2 / (2 * ib$n_draws))
-  expect_true(all(abs(s9 - ib$sd) < 4.5 * se_sd))
+# beta NTI's null mean and sd: within 4 Monte Carlo standard errors.
+ib <- fx$icamp_bnti
+b9 <- beta_nti(counts, tree, n_draws = 9999)
+m9 <- attr(b9, 'null_mean'); s9 <- attr(b9, 'null_sd')
+se <- sqrt(s9^2 / 9999 + ib$sd^2 / ib$n_draws)
+expect_true(all(abs(m9 - ib$mean) < 4.5 * se))
+# sd: its standard error is about sd / sqrt(2 n).
+se_sd <- sqrt(s9^2 / (2 * 9999) + ib$sd^2 / (2 * ib$n_draws))
+expect_true(all(abs(s9 - ib$sd) < 4.5 * se_sd))
 
-  # RC_bray: within 4 standard errors of iCAMP's.
-  ir <- fx$icamp_rc
-  expect_true(rel(attr(rc, 'bray'), ir$bray) < 1e-14)
-  r9 <- as.vector(raup_crick_bray(counts, n_draws = 9999))
-  bv <- function (a, m) { a <- pmin(pmax(a, 0.5 / m), 1 - 0.5 / m); a * (1 - a) / m }
-  se <- 2 * sqrt(bv((r9 + 1) / 2, 9999) + bv((ir$rc + 1) / 2, ir$n_draws))
-  expect_true(all(abs(r9 - ir$rc) < 4.5 * se))
+# RC_bray: within 4 standard errors of iCAMP's.
+ir <- fx$icamp_rc
+expect_true(rel(attr(rc, 'bray'), ir$bray) < 1e-14)
+r9 <- as.vector(raup_crick_bray(counts, n_draws = 9999))
+bv <- function (a, m) { a <- pmin(pmax(a, 0.5 / m), 1 - 0.5 / m); a * (1 - a) / m }
+se <- 2 * sqrt(bv((r9 + 1) / 2, 9999) + bv((ir$rc + 1) / 2, ir$n_draws))
+expect_true(all(abs(r9 - ir$rc) < 4.5 * se))
 
-  # Chase's Raup-Crick: within 4 standard errors of vegan's.
-  v9 <- as.vector(raup_crick_null(vr$counts, n_draws = 9999))
-  se <- sqrt(bv(v9, 9999) + bv(vr$big, vr$big_draws))
-  expect_true(all(abs(v9 - vr$big) < 4.5 * se + 1 / vr$big_draws))
-}
+# Chase's Raup-Crick: within 4 standard errors of vegan's.
+v9 <- as.vector(raup_crick_null(vr$counts, n_draws = 9999))
+se <- sqrt(bv(v9, 9999) + bv(vr$big, vr$big_draws))
+expect_true(all(abs(v9 - vr$big) < 4.5 * se + 1 / vr$big_draws))
 
 
 #------------------------------------------------------------------------------
@@ -402,6 +400,44 @@ expect_error(assembly_processes(counts, tree, groups = seq_len(n)), 'No group')
 expect_error(assembly_processes(beta_nti = q$beta_nti, rc_bray = q$rc[1:4, 1:4]), 'same samples')
 expect_error(assembly_processes(beta_nti = 'x', rc_bray = q$rc), '`beta_nti` must be')
 
+expect_error(assembly_processes(counts[1, , drop = FALSE], tree), 'at least two samples')
+bnr <- bn2; attr(bnr, 'Labels') <- rev(attr(bnr, 'Labels'))
+rcr <- rc2; attr(rcr, 'Labels') <- rev(attr(rcr, 'Labels'))
+expect_error(assembly_processes(counts, tree, beta_nti = bnr, rc_bray = rc2), '`beta_nti` is not over the same samples')
+expect_error(assembly_processes(counts, tree, beta_nti = bn2, rc_bray = rcr), '`rc_bray` is not over the same samples')
+
+# Inputs from other classes: the same pairs and values as from the matrix.
+same_proc <- function (a, b) identical(a[c('beta_nti', 'rc_bray', 'process')], b[c('beta_nti', 'rc_bray', 'process')])
+expect_true(same_proc(assembly_processes(t(counts), tree, margin = 2, n_draws = 49), res))
+expect_true(same_proc(assembly_processes(slam::as.simple_triplet_matrix(counts), tree, n_draws = 49), res))
+expect_true(same_proc(assembly_processes(Matrix::Matrix(counts, sparse = TRUE), tree, n_draws = 49), res))
+un <- assembly_processes(unname(counts), beta_nti = unname(as.matrix(bn2)), rc_bray = unname(as.matrix(rc2)))
+expect_identical(un$sample_1, as.character(match(res$sample_1, rownames(counts))))
+expect_identical(un$process, res$process)
+
+# No pair with a process (beta_nti within the threshold, rc_bray NA): NA
+# proportions.
+bn0 <- as.matrix(bn2); bn0[] <- 0
+rc0 <- as.matrix(rc2); rc0[] <- NA
+p0  <- assembly_processes(beta_nti = bn0, rc_bray = rc0)
+expect_true(all(is.na(p0$process)))
+expect_true(all(is.na(unlist(attr(p0, 'proportions')[, 3:7]))))
+
+# Inputs of beta_mpd() and raup_crick_bray().
+lg <- counts[1:4, ] > 0
+expect_identical(beta_mpd(lg, tree), beta_mpd(lg * 1, tree))
+chr <- matrix(letters[1:6], 2, dimnames = list(c('a', 'b'), taxa[1:3]))
+expect_error(beta_mpd(chr, tree), '`counts` must be numeric')
+expect_error(raup_crick_bray(chr), '`counts` must be numeric')
+expect_identical(as.vector(raup_crick_bray(unname(counts), n_draws = 49)), as.vector(rc2))
+expect_identical(as.vector(raup_crick_bray(slam::as.simple_triplet_matrix(counts), n_draws = 49)), as.vector(rc2))
+expect_error(beta_mpd(counts, tree = 'x'), 'not a valid phylo')
+tr0 <- tree; tr0$edge.length <- NULL
+expect_error(beta_mpd(counts, tr0), 'branch lengths')
+tr0 <- tree; tr0$edge.length[1] <- -1
+expect_error(beta_mpd(counts, tr0), 'negative branch lengths')
+expect_error(beta_mpd(matrix(1:2, 2, 1, dimnames = list(NULL, 'zzz')), tree), 'tree')
+
 # print() and plot().
 out <- utils::capture.output(print(res))
 expect_true(any(grepl('Community Assembly Processes', out)))
@@ -412,4 +448,7 @@ expect_identical(plot(res, type = 'scatter'), res)
 expect_identical(plot(bn), bn)
 expect_identical(plot(rc), rc)
 expect_identical(plot(rn), rn)
+np <- res; attr(np, 'proportions') <- NULL
+expect_error(plot(np), 'no proportions')
+expect_error(plot(res[0, ], type = 'scatter'), 'no pairs')
 grDevices::dev.off()

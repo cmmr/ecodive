@@ -210,6 +210,13 @@
   expect_identical(e1$reject, e0$reject)
   expect_true(maxrel(e1$log2_fc, e0$log2_fc) < 1e-12)
   expect_true(maxrel(e1$se, e0$se) < 1e-12)
+  # Sparse tables without zeros take no pseudocount either; with unstored
+  # zeros, pseudocount = 0 is refused.
+  expect_identical(fastancom(slam::as.simple_triplet_matrix(z$counts), groups = 'grp', data = z$meta, pseudocount = 0)$w, e0$w)
+  expect_identical(fastancom(Matrix::Matrix(z$counts, sparse = TRUE), groups = 'grp', data = z$meta, pseudocount = 0)$w, e0$w)
+  z0 <- z$counts; z0[1, 1] <- 0
+  expect_error(fastancom(slam::as.simple_triplet_matrix(z0), groups = 'grp', data = z$meta, pseudocount = 0), 'has zeros')
+  expect_error(fastancom(Matrix::Matrix(z0, sparse = TRUE), groups = 'grp', data = z$meta, pseudocount = 0), 'has zeros')
 
   # The shared pseudocount rule.
   zz <- ref$cases$zeros

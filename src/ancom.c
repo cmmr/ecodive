@@ -340,10 +340,10 @@ SEXP C_ancom(
   int D   = em->n_otus;
   int nnz = em->nnz;
 
-  if (pc == 0 && (double) nnz < (double) n * D) {
+  if (pc == 0 && (double) nnz < (double) n * D) {  // # nocov start: R refuses pseudocount = 0
     free_all();
     errorcall(R_NilValue, "`counts` has zeros, and `pseudocount = 0` leaves their logs undefined.");
-  }
+  }  // # nocov end
 
   // Transpose into per-feature lists of logs, samples increasing.
   int    *fpos = (int *)    R_alloc((size_t) D + 1, sizeof(int));
