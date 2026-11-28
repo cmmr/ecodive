@@ -174,11 +174,11 @@ static int64_t binom_inversion (rng_t *rng, int64_t n, double p) {
   double  U     = rng_unif(rng);
   while (U > px) {
     X++;
-    if (X > bound) {
+    if (X > bound) {  // # nocov start: past np + 10 sd, or past n by rounding; about 1e-20 per draw
       X  = 0;
       px = qn;
       U  = rng_unif(rng);
-    }
+    }                 // # nocov end
     else {
       U -= px;
       px = ((n - X + 1) * p * px) / (X * q);

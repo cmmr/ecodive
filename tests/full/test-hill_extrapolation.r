@@ -300,6 +300,16 @@
   r20 <- ecodive:::hx_run(x, 1L, lapply(1:4, function (i) numeric(0)), lapply(1:4, function (i) numeric(0)), lapply(1:4, function (i) numeric(0)), 0:2, 20L, 4L, 2L)
   expect_true(all(is.finite(r20$asy_sd[, c(1, 3)])))
 
+  # A coverage row given both its level and its depth (which no exported
+  # function asks for) is estimated at that depth; an empty sample's
+  # coverage rows are NA.
+  x2 <- rbind(a = c(10, 5, 3, 1, 1), b = 0)
+  rb <- ecodive:::hx_run(x2, 1L, list(c(10, 15), numeric(0)), list(0.5, 0.7), list(15, NA_real_), 0:2, 0L, 0L, 1L)
+  expect_identical(rb$cov_depth, c(15, NA))
+  expect_identical(rb$cov_level, c(0.5, 0.7))
+  expect_identical(rb$cov[1, ], rb$size[2, 1:3])
+  expect_identical(rb$cov[2, ], rep(NA_real_, 3))
+
   # Sparse and dense, and margin = 2.
   expect_identical(hill_extrapolation(Matrix::Matrix(x, sparse = TRUE), n_boot = 5, cpus = cpus), hill_extrapolation(x, n_boot = 5, cpus = cpus))
   expect_identical(hill_extrapolation(t(x), margin = 2L, n_boot = 5, cpus = cpus), hill_extrapolation(x, n_boot = 5, cpus = cpus))
@@ -318,6 +328,16 @@
   }
   expect_identical(.Call(ecodive:::C_rng_binom, 5L, 10, 0, 1L), rep(0, 5))
   expect_identical(.Call(ecodive:::C_rng_binom, 5L, 10, 1, 1L), rep(10, 5))
+
+  # BTPE's tails propose values outside 0 .. n, which it rejects: below 0
+  # (about 3e-4 of draws) for n p just above 30 with a large n, above n
+  # (about 2e-6) for n = 61, p = 0.5.
+  v <- .Call(ecodive:::C_rng_binom, 1e5L, 1e6, 30.01e-6, 5L)
+  expect_true(all(v >= 0 & v == floor(v)))
+  expect_true(abs(mean(v) - 30.01) < 5 * sqrt(30.01 / 1e5))
+  v <- .Call(ecodive:::C_rng_binom, 3e6L, 61, 0.5, 5L)
+  expect_true(all(v >= 0 & v <= 61 & v == floor(v)))
+  expect_true(abs(mean(v) - 30.5) < 5 * sqrt(15.25 / 3e6))
   p <- c(0.5, 0.2, 0.2, 0.05, 0.05)
   m <- .Call(ecodive:::C_rng_multinom, 2000L, 1000, p, 9L)
   expect_true(all(colSums(m) == 1000))
@@ -437,6 +457,16 @@
   expect_error(plot(he, type = 'c'), '`type` must be one of')
   expect_error(plot(he, samples = 'nope'), '`samples` must name')
   expect_error(plot(hill_extrapolation(fx$tables$ex, q = 0, n_boot = 0), q = 1), '`q` must be one of')
+  # Nothing to draw: no rows at all, or none for the samples asked for.
+  h0 <- suppressWarnings(hill_extrapolation(matrix(0, 2, 3), n_boot = 0, cpus = cpus))
+  expect_error(plot(h0), 'nothing to draw')
+  hz <- suppressWarnings(hill_extrapolation(rbind(fx$tables$ex, Empty = 0), n_boot = 0, cpus = cpus))
+  expect_error(plot(hz, samples = 'Empty'), 'None of the samples has any rows')
+  # A sample without rows in the table drawn (here, a filtered result) is
+  # left out.
+  hc <- he
+  hc$coverage <- hc$coverage[hc$coverage$sample != hc$info$sample[[1]], ]
+  expect_true(invisibly(hc, type = 'coverage'))
   grDevices::dev.off()
 
   lab <- ecodive:::hx_plot_labels('depth', 0, 0.95, TRUE)

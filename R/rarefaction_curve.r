@@ -249,7 +249,7 @@ rarefaction_curve <- function (
   row_pos <- as.integer(c(0L, cumsum(n_rows)))
   sam_idx <- rep(seq_len(n), n_rows)
   depth   <- as.integer(unlist(per_sam, use.names = FALSE))
-  if (is.null(depth)) depth <- integer(0)
+  if (is.null(depth)) depth <- integer(0)  # nocov: never NULL, as per_sam holds one integer vector per sample (n >= 1)
   R       <- length(depth)
 
 

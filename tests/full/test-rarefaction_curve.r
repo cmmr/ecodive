@@ -235,6 +235,12 @@
   expect_identical(attr(rcd, 'average'), 'median')
   expect_identical(attr(rcm, 'analytic'), character(0))
 
+  # One rarefaction: its median is its value, and the sd is NA.
+  r1d <- rarefaction_curve(ex_counts, 'shannon', depths = dps, times = 1, average = 'median', seed = 3, cpus = cpus)
+  r1m <- rarefaction_curve(ex_counts, 'shannon', depths = dps, times = 1, seed = 3, cpus = cpus)
+  expect_identical(r1d$value, r1m$value)
+  expect_identical(r1d$sd, rep(NA_real_, nrow(r1d)))
+
   # q2-diversity's per-sample summary: pandas' describe() 50% percentile.
   rq <- rarefaction_curve(fx$q2_table, 'shannon', depths = fx$q2_depths, max_depth = max(fx$q2_depths),
                           times = 7, average = 'med', seed = 0, cpus = cpus)
@@ -423,6 +429,14 @@
   expect_error(plot(rc, groups = c('a', 'b')))
   expect_error(plot(rc[0, ]), 'nothing to draw')
 
+  # No median curve for a group without rows (an empty sample), nor for a
+  # group whose samples share no depth.
+  rz <- rarefaction_curve(rbind(ex_counts, Empty = 0L), n_depths = 4, cpus = cpus)
+  expect_true(invisibly(rz, groups = c('a', 'a', 'b', 'b', 'z')))
+  rn <- rarefaction_curve(matrix(c(50L, 70L), 2, 1, dimnames = list(c('p', 'q'), 'F')), depths = 100, cpus = cpus)
+  expect_identical(rn$depth, c(50L, 70L))
+  expect_true(invisibly(rn, groups = c('g', 'g')))
+
   # Titles and labels.
   lab <- ecodive:::rc_plot_labels(rc, 'observed', 'depth')
   expect_identical(lab$main, 'Rarefaction Curves of Observed Features')
@@ -437,6 +451,8 @@
   expect_identical(lab$ylab, 'Sample Coverage')
   expect_identical(ecodive:::rc_plot_labels(rcd, 'shannon', 'depth')$sub, 'Median of 4 rarefactions')
   expect_identical(ecodive:::rc_plot_labels(rc1, 'shannon', 'depth')$sub, 'Mean of 1 rarefaction')
+  # A metric ID without a display name is shown as is.
+  expect_identical(ecodive:::rc_plot_labels(rc, 'nonesuch', 'depth')$main, 'Rarefaction Curves of nonesuch')
   grDevices::dev.off()
 
 #})
