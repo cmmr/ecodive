@@ -620,12 +620,14 @@ static pid_t pl_pid = 0; // The process the pool's threads belong to.
 
 static void pool_check_fork (void) {
   if (pl_size > 0 && getpid() != pl_pid) {
+    // # nocov start: only in forked children, which exit without writing gcov's counts
     pthread_mutex_init(&pl_mutex, NULL);
     pthread_cond_init(&pl_wake, NULL);
     pthread_cond_init(&pl_done, NULL);
     pl_tids = NULL; // The parent's; not ours to free.
     pl_size = 0;
     pl_stop = 0;
+    // # nocov end
   }
 }
 #endif

@@ -279,5 +279,12 @@
   s <- slam::as.simple_triplet_matrix(dn)
   s$j <- as.double(s$j)
   expect_error(bray(s), 'invalid')
+  # Column pointers of the wrong type or length.
+  bad <- as(dn, COMPRESSED)
+  attr(bad, 'p') <- as.double(bad@p)
+  expect_error(bray(bad), 'invalid column pointers')
+  bad <- as(dn, COMPRESSED)
+  attr(bad, 'p') <- bad@p[-1]
+  expect_error(bray(bad), 'invalid column pointers')
 
 #})

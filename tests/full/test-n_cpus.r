@@ -123,6 +123,15 @@
   expect_identical(slurm_nodes('a[01-03,7],b'), c('a01', 'a02', 'a03', 'a7', 'b'))
   expect_identical(slurm_nodes('node1,node2'), c('node1', 'node2'))
 
+  # Slurm job steps whose tasks per node can't be found: the node's CPUs.
+  step <- list(SLURM_CPUS_ON_NODE = '6', SLURM_STEP_ID = '0')
+  expect_identical(case(step), c(6L, 6L))
+  expect_identical(case(c(step, SLURM_STEP_TASKS_PER_NODE = 'abc')), c(6L, 6L))
+  expect_identical(case(c(step, SLURM_STEP_TASKS_PER_NODE = '2,4')), c(6L, 6L))
+  expect_identical(case(c(step,
+    SLURM_STEP_TASKS_PER_NODE = '2,4', SLURM_STEP_NODELIST = 'n[1-3]',
+    SLURMD_NODENAME = 'n2' )), c(6L, 6L))
+
   # SGE's host file.
   host <- Sys.getenv('HOSTNAME', Sys.info()[['nodename']])
   pe   <- tempfile()
@@ -132,6 +141,20 @@
   writeLines('other.host 5 all.q@y UNDEFINED', pe2)
   expect_identical(case(list(PE_HOSTFILE = pe2, NSLOTS = '6')), c(6L, 6L))
   unlink(c(pe, pe2))
+
+  # SGE's host file in the job's spool directory (or its parent), else
+  # NSLOTS when there is none, or it is empty or unreadable.
+  spool <- tempfile()
+  dir.create(spool)
+  writeLines(paste(host, '2 all.q@x UNDEFINED'), file.path(spool, 'pe_hostfile'))
+  expect_identical(case(list(SGE_JOB_SPOOL_DIR = spool, NSLOTS = '8')), c(2L, 2L))
+  expect_identical(case(list(SGE_JOB_SPOOL_DIR = file.path(tempfile(), 'x'), NSLOTS = '6')), c(6L, 6L))
+  pe3 <- tempfile()
+  file.create(pe3)
+  expect_identical(case(list(PE_HOSTFILE = pe3, NSLOTS = '5')), c(5L, 5L))
+  writeLines(paste(host, 'many all.q@x UNDEFINED'), pe3)
+  expect_identical(case(list(PE_HOSTFILE = pe3, SGE_JOB_SPOOL_DIR = 'none', NSLOTS = '4')), c(4L, 4L))
+  unlink(c(spool, pe3), recursive = TRUE)
 
   # HTCondor's ads.
   machine <- tempfile()
@@ -143,7 +166,11 @@
   job2 <- tempfile()
   writeLines('Cpus = 4.6', job2)
   expect_identical(case(list(`_CONDOR_JOB_AD` = job2)),        c(5L, 5L))
-  unlink(c(machine, job, job2))
+  # A count that isn't a number is ignored.
+  job3 <- tempfile()
+  writeLines('Cpus = many', job3)
+  expect_identical(case(list(`_CONDOR_JOB_AD` = job3)),        c(8L, 8L))
+  unlink(c(machine, job, job2, job3))
 
   # parallelly's settings, as options or environment variables.
   expect_identical(case(opts = list(parallelly.availableCores.fallback = 1)), c(8L, 1L))
@@ -167,6 +194,12 @@
   expect_identical(case(
     list(MY_CPUS = '3'),
     list(parallelly.availableCores.methods = c('system', 'MY_CPUS')) ), c(8L, 3L))
+
+  # Without 'system', the machine is no limit; 'mc.cores+1' is one more.
+  expect_identical(case(opts = list(
+    parallelly.availableCores.methods = 'mc.cores', mc.cores = 2 )), c(8L, 2L))
+  expect_identical(case(opts = list(
+    parallelly.availableCores.methods = c('system', 'mc.cores+1'), mc.cores = 2 )), c(8L, 3L))
 
   expect_identical(case(opts = list(parallelly.availableCores.system = 4)),         c(4L, 4L))
   expect_identical(case(opts = list(parallelly.availableCores.logical = FALSE)),    c(4L, 4L))
@@ -218,6 +251,12 @@
       .Call(C_stop_thread_pool)
       job <- parallel::mcparallel(c(n_cpus(), max_cpus()))
       expect_identical(parallel::mccollect(job)[[1]], c(1L, max_cpus()))
+
+      # A child forked once the pool has threads starts a pool of its own.
+      x  <- matrix(c(1:20, 20:1), 8)
+      bc <- bray(x, cpus = 2)
+      job <- parallel::mcparallel(bray(x, cpus = 2))
+      expect_identical(parallel::mccollect(job)[[1]], bc)
     }
 
     # A socket cluster's worker.

@@ -622,7 +622,7 @@ static void parse_slam (ecomatrix_t *em, SEXP sexp_slam_mtx, int margin) {
   int *sam_in, *otu_in;
 
   if (n_rows == NA_INTEGER || n_cols == NA_INTEGER || n_rows < 0 || n_cols < 0)
-    import_error("Sparse matrix is invalid: bad `nrow` or `ncol`.");
+    import_error("Sparse matrix is invalid: bad `nrow` or `ncol`."); // # nocov: validate_counts() needs nrow, ncol > 0
 
   int *i_in = index_vec(sexp_slam_i, nnz, "i");
   int *j_in = index_vec(sexp_slam_j, nnz, "j");

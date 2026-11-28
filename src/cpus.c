@@ -111,9 +111,11 @@ static int linux_physical(void) {
     snprintf(path, sizeof(path),
       "/sys/devices/system/cpu/cpu%ld/topology/core_cpus_list", i);
     if (!read_line(path, buf, sizeof(buf))) {
+      // # nocov start: kernels before 5.7 (no core_cpus_list), offline CPUs
       snprintf(path, sizeof(path),
         "/sys/devices/system/cpu/cpu%ld/topology/thread_siblings_list", i);
       if (!read_line(path, buf, sizeof(buf))) continue; // offline
+      // # nocov end
     }
     if (strtol(buf, NULL, 10) == i) n++;
   }
@@ -139,9 +141,10 @@ static int linux_affinity(void) {
       return n > 0 ? n : NA_INTEGER;
     }
 
-    int err = errno;
+    int err = errno;                      // # nocov start: more than 1024 CPUs
     CPU_FREE(set);
-    if (err != EINVAL) return NA_INTEGER; // # nocov
+    if (err != EINVAL) return NA_INTEGER;
+    // # nocov end
   }
 
   return NA_INTEGER; // # nocov
@@ -216,7 +219,7 @@ static int cgroup_dir(const char *ctrl, char *dir, char *mnt, size_t len) {
   size_t      rlen = strlen(root);
   if (strcmp(root, "/") != 0 && strncmp(path, root, rlen) == 0 &&
       (path[rlen] == '/' || path[rlen] == '\0'))
-    rel = path + rlen;
+    rel = path + rlen; // # nocov: a cgroup namespace's mount below the root
   if (strcmp(rel, "/") == 0) rel = "";
 
   if ((size_t) snprintf(dir, len, "%s%s", mnt, rel) >= len) return 0;
@@ -228,10 +231,12 @@ static int cgroup_dir(const char *ctrl, char *dir, char *mnt, size_t len) {
 // the mount point, or above it.
 static int cgroup_up(char *dir, const char *mnt) {
   if (strlen(dir) <= strlen(mnt)) return 0;
+  // # nocov start: a process in a nested cgroup, below the mount point
   char *slash = strrchr(dir, '/');
   if (!slash) return 0;
   *slash = '\0';
   return strlen(dir) >= strlen(mnt);
+  // # nocov end
 }
 
 
@@ -248,11 +253,13 @@ static double linux_quota(void) {
       snprintf(file, sizeof(file), "%s/cpu.max", dir);
       if (!read_line(file, buf, sizeof(buf)) || strncmp(buf, "max", 3) == 0)
         continue;
+      // # nocov start: a CPU quota is set (cgroup v2)
       char  *end;
       double quota  = strtod(buf, &end);
       double period = strtod(end, NULL);
       if (quota > 0 && period > 0 && (best < 0 || quota / period < best))
         best = quota / period;
+      // # nocov end
     } while (cgroup_up(dir, mnt));
   }
 
@@ -266,7 +273,7 @@ static double linux_quota(void) {
       if (!read_line(file, buf, sizeof(buf))) continue;
       double period = strtod(buf, NULL);
       if (quota > 0 && period > 0 && (best < 0 || quota / period < best))
-        best = quota / period;
+        best = quota / period; // # nocov: a CPU quota is set (cgroup v1)
     } while (cgroup_up(dir, mnt));
   }
 
@@ -422,9 +429,9 @@ static void read_cpu_info(void) {
   // ignored when it is more than the machine has.
   int q = NA_INTEGER;
   if (quota > 0 && quota <= logical) {
-    q = (int) floor(quota + 0.5);
+    q = (int) floor(quota + 0.5); // # nocov start: a CPU quota is set
     if (q < 1) q = 1;
-  }
+  }                               // # nocov end
 
   ci_logical  = logical;
   ci_physical = physical;
