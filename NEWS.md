@@ -1328,6 +1328,34 @@
   replicate, so results are the same for any `cpus`, and is a few hundred
   times faster than iNEXT per thread at microbiome depths.
 
+* New `alpha_test(x, test, groups, data, formula, ...)` tests alpha
+  diversity values by name, as `dist_test()` tests distances: does a
+  grouping, or a numeric variable, explain differences in alpha diversity?
+  `x` is a vector of values (one metric), or a matrix or data frame with a
+  column per metric, such as `sapply()` over `alpha_div()` or
+  `hill_standardize()` builds, and every metric is tested separately.
+  `list_alpha_tests()` and `match_alpha_test()` browse the tests:
+  * `alpha_wilcoxon()`: Wilcoxon's rank-sum test, with the Hodges-Lehmann
+    estimate and its interval (`wilcox.test(conf.int = TRUE)`);
+  * `alpha_ttest()`: Welch's or Student's t-test, with Cohen's d;
+  * `alpha_kruskal()`: the Kruskal-Wallis test, with Dunn's post-hoc tests
+    (`pairwise = TRUE`, as FSA and scikit-posthocs) or QIIME 2's
+    Kruskal-Wallis test of each pair (`posthoc = 'kruskal'`);
+  * `alpha_lm()`: linear models by sequential or marginal F-tests (`anova()`,
+    `drop1()`), the model's F-test or each coefficient, and mixed models with
+    a random intercept, `~ treatment + (1 | subject)`, for repeated measures,
+    as lmerTest (REML, Satterthwaite's degrees of freedom); `pairwise =
+    TRUE` compares the levels of `groups` within the one model, as
+    emmeans' `pairs()`;
+  * `alpha_cor()`: Spearman's or Pearson's correlation test, as QIIME 2's
+    `alpha-correlation`.
+  The two-group tests take `contrast` or `pairwise = TRUE`; pairs' p-values
+  are adjusted (`p_adjust`, Holm's by default) within each metric. Results
+  equal base R's tests, lmerTest's and emmeans' to rounding, computed in
+  parallel C (the same for any `cpus`), and `plot()` draws boxplots of a
+  metric by group with brackets labelled by the pairs' p-values, a forest
+  plot of the pairs' effects, or the values against a numeric variable.
+
 * New `composition_barplot()` draws stacked bars of relative abundance, one
   per sample and never averaged, ordered so they can be read: samples by
   their Aitchison PCoA axis 1 (or a clustering, `clust` as in `beta_div()`),

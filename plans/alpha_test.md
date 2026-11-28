@@ -418,3 +418,144 @@ Follows [README.md](README.md) § "Result attributes and plots". The input
 - Fai, A. H.-T., & Cornelius, P. L. (1996). Approximate F-tests of multiple degree of freedom hypotheses in generalized least squares analyses of unbalanced split-plot experiments. *Journal of Statistical Computation and Simulation*, 54, 363–378. doi:10.1080/00949659608811740
 - Best, D. J., & Roberts, D. E. (1975). Algorithm AS 89: the upper tail probabilities of Spearman's rho. *Applied Statistics*, 24, 377–379. doi:10.2307/2347111
 - Bolyen, E., et al. (2019). Reproducible, interactive, scalable and extensible microbiome data science using QIIME 2. *Nature Biotechnology*, 37, 852–857. doi:10.1038/s41587-019-0209-9
+
+
+## Decisions made while implementing (2026-11-28)
+
+The user's answers to the upfront questions:
+
+- **Shared names with `DA_TESTS`: allowed.** `ALPHA_TESTS` keeps the
+  classical tests' names and aliases (`wilcoxon`, `ttest`, `welch`, `lm`,
+  `ols`, "Wilcoxon Rank-Sum Test", "Welch t-test", "Linear Model", ...);
+  each matcher looks in its own registry first. README's alias rule records
+  the exception, and the alias-check loop includes `ALPHA_TESTS`. The test
+  checks that the shared set is exactly those names, and that no other
+  registry (`METRICS`, `ORDINATIONS`, `COUNT_ORDS`, `DIST_TESTS`,
+  `ZERO_REPLACEMENTS`) shares any.
+- **Kruskal-Wallis post hoc default: Dunn** (`posthoc = 'dunn'`);
+  `'kruskal'` reruns the test on each pair (q2-diversity's).
+- **`alpha_lm(pairwise = TRUE)`: contrasts of the one model**, as
+  emmeans' `pairs()` (Satterthwaite df for mixed models).
+- **Plots: boxplots with brackets by default, and a forest plot.** The
+  result keeps the values it tested (attribute `values`: `x`, the matrix
+  of values as tested, `groups`, `name`), so that `plot()` draws boxplots
+  of a metric by group (each sample a point, spread by rank, no random
+  jitter) with brackets between the compared pairs labelled by their
+  (adjusted) p-values (all pairs up to 10, else those at 0.05 or less);
+  `type = 'forest'` draws the pairs' effects and intervals (Dunn's z for
+  Kruskal-Wallis); `type = 'scatter'` the values against a numeric
+  variable (`alpha_cor()`, and `alpha_lm()` with a numeric term of
+  interest). Subtitles give the omnibus test (H, the term's F, rho).
+
+Not asked (the brief said the design is consistent with the user's rule):
+`alpha_div()` is unchanged; `x` is a vector or a matrix / data frame with a
+column per metric, and the result's shape follows `x`'s columns.
+
+Made while implementing:
+
+- **Files:** `R/alpha_test.r` (registry, wrapper, `list_` / `match_`),
+  `R/alpha_tests.r` (the five tests, printing), `R/plot_alpha.r`,
+  `src/alpha_tests.c` (kernels: ranks by group, Hodges-Lehmann order
+  statistics, OLS per metric, REML per metric, correlations). Wilcoxon's
+  W, ties, medians and exact p, and the t-test's means and variances, come
+  from `C_da_tests` on the values matrix with `norm = 'none'` (NaN =
+  missing). `da_two_sample()`'s p-value and t-test arithmetic moved into
+  `da_wilcox_p()` and `da_ttest_values()` (R/da_tests.r), shared.
+  `linda_random()` / `linda_formula()` became `formula_random()` /
+  `formula_with_random()` in `R/da_design.r` (linda, dirmult_lm, maaslin3
+  updated). `lmm_fit_ext()` in `src/feature_lmm.c` also returns dV/dθ and
+  2 Hess⁻¹ (`lmm_fit()` calls it), for contrasts' Satterthwaite df.
+- **Wrapper:** `alpha_test(x, test, groups = NULL, data = NULL, formula =
+  NULL, ...)`. It evaluates the test's call with `x`'s own expression, so a
+  vector is labelled by its variable name and `alpha_test(x, id, ...)` is
+  `identical()` to the direct call. Group tests: a one-variable formula
+  becomes `groups`; both or a multi-term formula is an error; `groups`'
+  type is checked against the registry (`test_group_type()` gained a
+  `lister` argument). Redirects: `match_alpha_test()` sends distance, DA
+  (non-shared), ordination names to their wrappers, and metric names to
+  `alpha_div()`; `match_da_test('kruskal')` and `match_dist_test('kruskal')`
+  say "use alpha_test()"; `match_dist_test('wilcoxon')` names both
+  `da_test()` and `alpha_test()`.
+- **Input:** a numeric vector, matrix or data frame (all-numeric columns);
+  attributes ignored (`hill_standardize()`, `alpha_div_rarefied()` work).
+  Metric labels: column names, else `'1'`, `'2'`, ...; a vector's: its
+  variable name, else `'x'`. Non-finite values are NaN, left out of their
+  metric, one warning per metric. NA in `groups` or a model variable: the
+  samples are left out of every metric, one warning. Duplicate sample
+  names are an error.
+- **Two-sample tests:** without `contrast`, exactly two groups are
+  compared (first level minus second); more groups is an error naming
+  `contrast`, `pairwise = TRUE` and `alpha_kruskal()`. `contrast` and
+  `pairwise` together is an error. A pooled reference has `group2 = NA`.
+  Welch's test with a one-sample group warns once per group.
+- **Hodges-Lehmann (✱ settled from outputs).** Estimate: the median of the
+  n1 n2 differences (R's `median()`, so matches `wilcox.test()` exactly in
+  its exact branch). Interval: in the exact no-ties branch, order
+  statistics `qwilcox(α/2)` and `N + 1 -` that (verified on 300 random
+  cases, exact equality). Otherwise (normal branch, and ties): the
+  continuity-corrected normal test's acceptance region, solved exactly:
+  lower = the `ceiling(N/2 - z σ - 0.5)`-th difference, upper = the `N + 1
+  -` that, with σ corrected for the ties *within* each group (the only ties
+  at a generic shift); R finds these with `uniroot()` (about 1e-4 off;
+  194/200 random cases land on the same order statistic, the rest on a
+  neighbour within uniroot's tolerance). R ≥ 4.6.0 inverts the exact test
+  given the ties for small tied groups (its interval can differ; its rule
+  depends on the shift's own tie pattern and wasn't reproduced exactly; an
+  inversion of the shifted exact test matched 150/150 lower and 146/150
+  upper ends) — documented as a difference. When no interval reaches the
+  level (`qwilcox()` gives 0, or the normal rule's rank is below 1) the
+  interval is (-Inf, Inf), as R 4.6.0 (R 4.3 gave the range with a
+  warning). Order statistics are selected in C without forming the
+  differences (rows of the sorted difference matrix, weighted median of
+  the rows' middle candidates, counts by two pointers): O((n1 + n2) log N)
+  memory-free, so 5,000 vs 5,000 needs no 200 MB buffer.
+- **Kruskal-Wallis:** groups without values for a metric drop out of it
+  (`n_groups`, `dof` per metric); all-tied values give NaN. Dunn's z is
+  group1 minus group2; scikit-posthocs, FSA and dunn.test (`altp = TRUE`)
+  agree to 2e-15.
+- **`alpha_lm()`:** `by = 'terms'` (default) has a `Residuals` row per
+  metric, as `anova()`; terms with no estimable column keep a row with
+  `sum_sq` NaN (anova drops them). `'margin'` refits without each
+  `drop.scope()` term (exactly `drop1()`). `'overall'` uses the effects
+  (Q'y) for the model sum of squares. `r_squared`, `adj_r_squared` per
+  metric for linear models. **Mixed models:** `by` defaults to `'margin'`
+  when it isn't given (the plan's `'terms'` default would always error);
+  `'terms'` / `'overall'` given explicitly are errors. Columns of
+  `'margin'` for mixed models follow lmerTest's table: `sum_sq` and
+  `mean_sq` are F × σ² × q and F × σ². Requirements as `linda()` (≥ 2
+  subjects, fewer than samples, full-rank design), plus: the random
+  intercept must not be confounded with the fixed effects (subject
+  indicators in the span of the design; the REML criterion is then flat in
+  θ, and lme4 and ecodive stop at arbitrary θ) — an error.
+- **Fai & Cornelius (✱ settled from lmerTest outputs):** the nu_k of the
+  eigen-directions of L V L'; if they are all equal (within 1e-6), that
+  value (a balanced between-subject factor); else if any nu_k ≤ 2, the
+  denominator df is 2 (lmerTest gives 2 even when E > q there; checked on
+  q = 2 and q = 3); else 2E / (E - q). A random sweep of 377 designs
+  matched lmerTest's `drop1()` (F and DenDF) to 1.5e-5, except 14
+  confounded designs (now an error) and one where lme4 stopped short (F =
+  0.0016, 1.2e-3).
+- **`alpha_cor()`:** `statistic` is R's (Pearson's t, Spearman's S);
+  Spearman's p from the t approximation of ρ recomputed from S, as
+  `cor.test(exact = FALSE)`; Spearman has no interval (NaN). Its
+  correlation is in attribute `correlation` (`method` stays the id).
+  Fewer than 3 values: NaN; Pearson's interval needs 4.
+- **Printing:** `print()` shows the table, then for Kruskal-Wallis and
+  linear models the `pairwise` table under "Dunn's tests" / "Kruskal-Wallis
+  tests of each pair" / "Pairwise contrasts" with the adjustment named. The
+  header is the registry name, with "Linear Mixed Model", the `by` type,
+  "Student's t-test", "Spearman's rank correlation" where they apply. The
+  print methods live in R/alpha_tests.r (no edit to R/print.r).
+- **Credit:** q2-diversity's approach (nothing ported) is added to the
+  QIIME 2 development team's `Authors@R` comment; scikit-posthocs, FSA,
+  dunn.test, lmerTest and emmeans are cited in the docs (no code read or
+  ported; GPL ones output-only), so no `inst/COPYRIGHTS` stanza.
+- **Docs:** one page for the wrapper, one for `list_` / `match_`, one shared
+  page for the five tests, one for the plots; pkgdown: Hypothesis Tests and
+  Plotting; a "Testing Alpha Diversity" section in `vignette("adiv")`;
+  NEWS; README row "Alpha diversity tests".
+- **Fixtures:** `data-raw/expected/alpha_test.r` (three steps: inputs,
+  Python, references) and `alpha_test.py` → `tests/tinytests/expected/
+  alpha_test.rds` (dunn.test 1.4.3, FSA 0.10.2, lme4 2.1.0, lmerTest
+  3.2.1, emmeans 2.0.5; scikit-posthocs 0.18.0, SciPy 1.18.1, statsmodels
+  0.15.0).

@@ -162,9 +162,10 @@ dist_test <- function (dm, test, groups, data = NULL, ...) {
 
 
 # Checks that `groups` (a vector, or a column of `data`) is a kind of
-# variable that `test` (from match_dist_test()) tests. Anything else is
-# left to the test's function to check.
-test_group_type <- function (groups, data, test) {
+# variable that `test` (from match_dist_test(), or match_alpha_test() with
+# `lister = list_alpha_tests`) tests. Anything else is left to the test's
+# function to check.
+test_group_type <- function (groups, data, test, lister = list_dist_tests) {
 
   vals <- NULL
   what <- '`groups`'
@@ -195,7 +196,7 @@ test_group_type <- function (groups, data, test) {
     categorical = 'categorical groups (a factor, character, or logical vector)',
     numeric     = 'numeric values' )
 
-  others <- list_dist_tests(val = 'id', groups = intersect(type, names(kinds)))
+  others <- lister(val = 'id', groups = intersect(type, names(kinds)))
 
   stop(
     '`test = "', test$id, '"` tests ', paste(kinds[ok], collapse = ' or '),
@@ -340,11 +341,22 @@ match_dist_test <- function (test, groups = NULL) {
   if (nchar(needle) == 0) stop('`test` must contain alphabetic characters')
 
   # Methods of the other wrappers.
-  if (needle %in% names(exact_names('DA_TESTS')) &&
-      !needle %in% names(exact_names('DIST_TESTS')))
-    stop(
-      '`test = "', test, '"` is a differential abundance test of a count ',
-      'table: use da_test().', call. = FALSE )
+  if (!needle %in% names(exact_names('DIST_TESTS'))) {
+    da    <- needle %in% names(exact_names('DA_TESTS'))
+    alpha <- needle %in% names(exact_names('ALPHA_TESTS'))
+    if (da && alpha)
+      stop(
+        '`test = "', test, '"` is a test of a count table (use da_test()) ',
+        'or of alpha diversity values (use alpha_test()).', call. = FALSE )
+    if (da)
+      stop(
+        '`test = "', test, '"` is a differential abundance test of a count ',
+        'table: use da_test().', call. = FALSE )
+    if (alpha)
+      stop(
+        '`test = "', test, '"` is a test of alpha diversity values: use ',
+        'alpha_test().', call. = FALSE )
+  }
 
   match <- match_name(needle, 'DIST_TESTS', df$id)
 

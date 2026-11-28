@@ -241,3 +241,53 @@ da_design <- function (formula, data, groups, labels, n, what, standardize = FAL
     factors   = factors,
     data      = data )
 }
+
+
+
+# Splits a random intercept, `(1 | id)`, from `formula`: list(fixed (the
+# formula without it, or `formula` as given), random (the grouping
+# variable's name, or NULL)). Shared by the mixed models: linda(),
+# dirmult_lm(), maaslin3() and alpha_lm().
+formula_random <- function (formula) {
+
+  f <- formula
+  if (is.character(f) && length(f) == 1L && !is.na(f)) {
+    txt <- if (grepl('~', f, fixed = TRUE)) f else paste('~', f)
+    f   <- tryCatch(eval(str2lang(txt)), error = function (e) NULL)
+    if (inherits(f, 'formula')) environment(f) <- globalenv()
+  }
+  if (!inherits(f, 'formula')) return (list(fixed = formula, random = NULL))
+
+  rhs   <- f[[length(f)]]
+  split <- function (e)
+    if (is.call(e) && identical(e[[1L]], as.name('+')) && length(e) == 3L)
+      c(split(e[[2L]]), split(e[[3L]]))
+    else list(e)
+  parts <- split(rhs)
+  bar   <- vapply(parts, function (e) any(all.names(e) %in% c('|', '||')), logical(1))
+  if (!any(bar)) return (list(fixed = formula, random = NULL))
+
+  ok <- function (e) {
+    if (!is.call(e) || !identical(e[[1L]], as.name('('))) return (FALSE)
+    e <- e[[2L]]
+    is.call(e) && identical(e[[1L]], as.name('|')) && length(e) == 3L &&
+      identical(e[[2L]], 1) && is.name(e[[3L]])
+  }
+  if (!all(vapply(parts[bar], ok, logical(1))) || sum(bar) > 1L)
+    stop(
+      'Of random effects, `formula` may have one random intercept, such as ',
+      '`(1 | subject)`, of a column of `data`.', call. = FALSE )
+  if (all(bar))
+    stop('`formula` must have at least one fixed effect besides `(1 | ...)`.', call. = FALSE)
+
+  fixed <- Reduce(function (a, b) call('+', a, b), parts[!bar])
+  out   <- stats::as.formula(call('~', fixed), env = environment(f))
+  list(fixed = out, random = as.character(parts[bar][[1L]][[2L]][[3L]]))
+}
+
+
+# The fixed formula with the random intercept added back: ~ g + (1 | id).
+formula_with_random <- function (fixed, random) {
+  rhs <- call('+', fixed[[length(fixed)]], call('(', call('|', 1, as.name(random))))
+  stats::as.formula(call('~', rhs), env = environment(fixed))
+}

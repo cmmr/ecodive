@@ -356,6 +356,20 @@ static double lmm_theta (lmm_work_t *w) {
 double lmm_fit(
     const lmm_design_t *d, const double *y, double theta, double *mem,
     double *coef, double *vcov, double *df, double *sigma, double *dev ) {
+  return lmm_fit_ext(d, y, theta, mem, coef, vcov, df, sigma, dev, NULL, NULL);
+}
+
+
+// lmm_fit(), and for contrasts of the coefficients (alpha_lm()): dvdt
+// (p x p), the derivative of Var(b) = s^2 M^-1 in t, -s^2 M^-1 M' M^-1
+// (its derivative in s is 2 V / s), and amat (3), A = 2 Hess^-1 as (A_tt,
+// A_ts, A_ss), so that a contrast l b has Satterthwaite's df 2 (l'Vl)^2 /
+// (g' A g) with g = (l' dvdt l, 2 l'Vl / s). Either may be NULL; NaN
+// where not computed.
+double lmm_fit_ext(
+    const lmm_design_t *d, const double *y, double theta, double *mem,
+    double *coef, double *vcov, double *df, double *sigma, double *dev,
+    double *dvdt, double *amat ) {
 
   int n = d->n, p = d->p, J = d->J, np = n - p;
   lmm_work_t w;
@@ -374,6 +388,8 @@ double lmm_fit(
   w.t4   = mem;
 
   for (int k = 0; k < p; k++) { coef[k] = df[k] = R_NaN; for (int c = 0; c < p; c++) vcov[k + (size_t) p * c] = R_NaN; }
+  if (dvdt) for (int k = 0; k < p * p; k++) dvdt[k] = R_NaN;
+  if (amat) amat[0] = amat[1] = amat[2] = R_NaN;
   *sigma = R_NaN;
   *dev   = R_NaN;
 
@@ -454,6 +470,8 @@ double lmm_fit(
     trMiM1sq += (long double) w.t4[a + (size_t) p * k] * w.t4[k + (size_t) p * a];
   }
 
+  if (dvdt) for (int k = 0; k < p * p; k++) dvdt[k] = -s2 * w.t3[k];
+
   double Dtt = (double) (dHH + trMM2 - trMiM1sq + r2pp / s2);
   double Dts = (double) (-2 * r2p / (s2 * s));
   double Dss = -2.0 * np / s2 + 6 * w.r2 / (s2 * s2);
@@ -461,6 +479,7 @@ double lmm_fit(
   if (!(det != 0) || !R_FINITE(det)) return t;
   // A = 2 Hess^-1
   double Att =  2 * Dss / det, Ats = -2 * Dts / det, Ass = 2 * Dtt / det;
+  if (amat) { amat[0] = Att; amat[1] = Ats; amat[2] = Ass; }
 
   for (int k = 0; k < p; k++) {
     double V  = vcov[k + (size_t) p * k];

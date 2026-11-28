@@ -245,6 +245,8 @@ plots read.
   `ZERO_REPLACEMENTS` (see [zero_replacement.md](zero_replacement.md)).
   **Differential-abundance methods** join `da_test()`: add a row to
   `DA_TESTS` (see [da_test.md](da_test.md)).
+  **Tests of alpha diversity values** join `alpha_test()`: add a row to
+  `ALPHA_TESTS` in `R/alpha_test.r` (see [alpha_test.md](alpha_test.md)).
   **Associations between features** join `feature_assoc()`: add a row to
   `FEATURE_ASSOCS` in `R/feature_assoc.r` (its columns say what the
   network functions need to know). **Ordinations of distances** join `dist_ord()`: add a row to `ORDINATIONS`
@@ -259,6 +261,11 @@ plots read.
   - Keep `cap` for `capscale`.
   - Check every new alias against all the registries with the snippet
     below.
+  - One exception (the user's decision, 2026-11-28): `ALPHA_TESTS` and
+    `DA_TESTS` share the classical tests' names and aliases (`wilcoxon`,
+    `ttest`, `lm`, "Welch t-test", ...): the same test on different inputs,
+    behind different wrappers. Each matcher looks in its own registry
+    first; `match_dist_test('wilcoxon')` names both wrappers.
   - If a wrapper's matcher should point to another wrapper, follow how
     `match_dist_ord()` and `match_count_ord()` do it.
 - **Argument names:** reuse existing ones where the meaning is the same
@@ -285,6 +292,7 @@ plots read.
   | `da_test()` | `counts`, `method`, `groups`, `data`, `formula` | an argument named `method`, or any prefix of `method`, `counts`, `groups`, `data` or `formula` other than the pass-through `groups`, `data`, `formula` themselves (`m`, `c`, `co`, `g`, `gr`, `d`, `da`, `f`, `fo`, ...) |
   | `da_sensitivity()` | `counts`, `method`, then (after `...`, so matched only exactly) `pseudocounts`, `zeros`, `scale_sds`, `crossed` | what `da_test()` forbids, and an argument named exactly `pseudocounts`, `zeros`, `scale_sds` or `crossed` |
   | `feature_assoc()` | `counts`, `method` | an argument named `method`, or any prefix of `method` or `counts` (`m`, `c`, `co`, ...) |
+  | `alpha_test()` | `x`, `test`, `groups`, `data`, `formula` | an argument named `test`, or any prefix of `test`, `groups`, `data` or `formula` other than the pass-through `groups`, `data`, `formula` themselves (`t`, `te`, `g`, `gr`, `d`, `da`, `f`, `fo`, ...) |
 
   `groups` and `data` themselves are fine in `dist_test()`: it passes
   them through on purpose, as `da_test()` passes `groups`, `data` and
@@ -386,7 +394,7 @@ Names still worth a word of warning in the docs:
 To check a new alias (run with ecodive installed):
 
 ```r
-for (reg in c('METRICS', 'ORDINATIONS', 'COUNT_ORDS', 'DIST_TESTS', 'ZERO_REPLACEMENTS', 'DA_TESTS'))
+for (reg in c('METRICS', 'ORDINATIONS', 'COUNT_ORDS', 'DIST_TESTS', 'ZERO_REPLACEMENTS', 'DA_TESTS', 'ALPHA_TESTS'))
   print(grep('^newalias', names(ecodive:::exact_names(reg)), value = TRUE))
 ```
 

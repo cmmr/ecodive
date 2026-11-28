@@ -242,8 +242,8 @@ da_test <- function (counts, method, groups = NULL, data = NULL, formula = NULL,
 
 
 # The variable of a one-variable formula, such as ~ status, for a group
-# method.
-da_formula_groups <- function (formula, id) {
+# method (of da_test(), or of alpha_test() with its `models`).
+da_formula_groups <- function (formula, id, models = '`da_lm` or `ancombc2`') {
 
   if (is.character(formula) && length(formula) == 1L && !is.na(formula)) {
     txt <- if (grepl('~', formula, fixed = TRUE)) formula else paste('~', formula)
@@ -259,7 +259,7 @@ da_formula_groups <- function (formula, id) {
   if (length(lab) != 1L)
     stop(
       '`', id, '` compares one grouping; use a model method such as ',
-      '`da_lm` or `ancombc2` for `formula` (', length(lab), ' terms).', call. = FALSE )
+      models, ' for `formula` (', length(lab), ' terms).', call. = FALSE )
   if (!identical(all.vars(tt), lab))
     stop(
       '`formula` for `', id, '` must be a single variable of `data`, such ',
@@ -412,6 +412,11 @@ match_da_test <- function (method) {
       '`method = "', method, '"`: ', id, '() is a distance test, not a ',
       'differential abundance test: use dist_test().', call. = FALSE )
   }
+  if (needle %in% names(exact_names('ALPHA_TESTS')) &&
+      !needle %in% names(exact_names('DA_TESTS')))
+    stop(
+      '`method = "', method, '"` is a test of alpha diversity values, not ',
+      'of a count table: use alpha_test().', call. = FALSE )
   for (reg in c('COUNT_ORDS', 'ORDINATIONS'))
     if (needle %in% names(exact_names(reg)))
       stop(

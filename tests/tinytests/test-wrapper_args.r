@@ -1,7 +1,7 @@
 #test_that("wrapper arguments don't shadow the methods' arguments", {
 
-  # dist_ord(), count_ord(), dist_test(), replace_zeros(), da_test() and
-  # feature_assoc() pass `...` on to
+  # dist_ord(), count_ord(), dist_test(), replace_zeros(), da_test(),
+  # feature_assoc() and alpha_test() pass `...` on to
   # the function of
   # the method they run. R matches named arguments to the wrapper's own
   # arguments before `...`, exactly or by prefix, so a method argument that
@@ -29,6 +29,7 @@
   expect_identical(shadowed(replace_zeros, list_zero_replacements('func')), character(0))
   expect_identical(shadowed(da_test, list_da_tests('func'), passed = c('groups', 'data', 'formula')), character(0))
   expect_identical(shadowed(feature_assoc, list_feature_assocs('func')), character(0))
+  expect_identical(shadowed(alpha_test, list_alpha_tests('func'), passed = c('groups', 'data', 'formula')), character(0))
 
   # da_sensitivity() passes `...` to da_test() and takes its grids after
   # `...`, where they match only by exact name: no method may take an
@@ -48,6 +49,7 @@
   expect_identical(names(formals(replace_zeros)), c('counts', 'method', '...'))
   expect_identical(names(formals(da_test)), c('counts', 'method', 'groups', 'data', 'formula', '...'))
   expect_identical(names(formals(feature_assoc)), c('counts', 'method', '...'))
+  expect_identical(names(formals(alpha_test)), c('x', 'test', 'groups', 'data', 'formula', '...'))
 
   # The check itself catches exact names and prefixes, and allows the
   # pass-through ones.
@@ -63,6 +65,10 @@
     shadowed(da_test, list(z = function (counts, groups, data, formula, form, me, g) NULL),
              passed = c('groups', 'data', 'formula')),
     c('z: form', 'z: me', 'z: g') )
+  expect_identical(
+    shadowed(alpha_test, list(z = function (x, groups, data, formula, method, te, d, by) NULL),
+             passed = c('groups', 'data', 'formula')),
+    c('z: te', 'z: d') )
 
   # Arguments that do pass through, by name, reach the method.
   dm <- bray(iris[1:30, 1:4])
@@ -76,5 +82,9 @@
   x <- matrix(1:24 + 0, 6, dimnames = list(NULL, paste0('f', 1:4)))
   expect_identical(da_test(x, 'da_ttest', rep(1:2, 3), conf_level = 0.9, p_adjust = 'BH', cpus = 1),
                    da_ttest(x, rep(1:2, 3), conf_level = 0.9, p_adjust = 'BH', cpus = 1))
+  expect_identical(alpha_test(x, 'alpha_cor', 1:6, method = 'pearson', conf_level = 0.9, cpus = 1),
+                   alpha_cor(x, 1:6, method = 'pearson', conf_level = 0.9, cpus = 1))
+  expect_identical(alpha_test(x, 'alpha_lm', rep(1:2, 3) + 0, by = 'onedf', cpus = 1),
+                   alpha_lm(x, groups = rep(1:2, 3) + 0, by = 'onedf', cpus = 1))
 
 #})
