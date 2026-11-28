@@ -71,6 +71,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/clark.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/coda_lasso.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/composition_barplot.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/core_features.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/count_ord.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/count_ords.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/cross_assoc.html</loc></url>
@@ -186,6 +187,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_beta_partition.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_bioenv.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_coda_lasso.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_core_features.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_cross_assoc.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_da_sensitivity.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_da_ttest.html</loc></url>

@@ -95,7 +95,21 @@
   cross-validation workflow of random_forest() and the train/test
   workflow of feature_volatility(), from 'q2-sample-classifier'; the
   pairwise Kruskal-Wallis tests of alpha_kruskal(posthoc = 'kruskal'),
-  following 'q2-diversity'
+  following 'q2-diversity'; the core-features rule and seven-number
+  summary of core_features(), from 'q2-feature-table'
+
+- **Leo Lahti**. Copyright holder.  
+  the core microbiome rules and plot of 'microbiome' (prevalence(),
+  core_members(), core_abundance(), plot_core()), followed by
+  core_features()
+
+- **Sudarshan Shetty**. Copyright holder.  
+  the core microbiome rules and plot of 'microbiome', followed by
+  core_features()
+
+- **Jarkko Salojarvi**. Copyright holder.  
+  the core microbiome rules and plot of 'microbiome', followed by
+  core_features()
 
 - **University of Washington Interactive Data Lab**. Copyright holder.  
   Vega's bootstrap confidence interval, followed by volatility()

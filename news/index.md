@@ -1674,6 +1674,28 @@
   draws the fitted curve and its band over the features
   (`type = "binomial"` adds the binomial model’s curve).
 
+- New
+  [`core_features()`](https://cmmr.github.io/ecodive/reference/core_features.md)
+  finds the core microbiome: the features present (above `detection`,
+  strictly) in at least a fraction `prevalence` of the samples, by
+  default any read in half of them, as q2-feature-table’s
+  `core-features` (BSD-3) and microbiome’s `core_members()` (BSD-2).
+  Each feature’s prevalence and mean and median abundance, with `groups`
+  one core per group; the core’s share of each sample (also as
+  [`core_abundance()`](https://cmmr.github.io/ecodive/reference/core_features.md));
+  q2’s seven-number summary of each feature; and the core over a grid of
+  detection limits and prevalences, which
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws as
+  microbiome’s `plot_core()` heatmap, as a heatmap of features by group,
+  as core sizes against the prevalence (q2’s figure), or as each
+  sample’s core abundance. It matches q2’s core sets and summaries and
+  microbiome’s prevalences, core members and core abundances to rounding
+  (microbiome requires more than `prevalence`, q2 and ecodive at least).
+  One threaded pass over a sparse table, the same for any `cpus`, by a
+  kernel that `shared_features()` and
+  [`abundance_heatmap()`](https://cmmr.github.io/ecodive/reference/abundance_heatmap.md)
+  will share.
+
 - New [`mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md),
   [`mntd()`](https://cmmr.github.io/ecodive/reference/mpd.md),
   [`weighted_mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md)

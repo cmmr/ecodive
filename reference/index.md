@@ -804,6 +804,16 @@ read; not compositional analyses themselves.
 - [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md)
   : Ternary Plot
 
+### Shared and core features
+
+Which features most samples, or each group of samples, have in common.
+
+- [`core_features()`](https://cmmr.github.io/ecodive/reference/core_features.md)
+  [`core_abundance()`](https://cmmr.github.io/ecodive/reference/core_features.md)
+  : Core Features (the Core Microbiome)
+- [`plot(`*`<ecodive_core_features>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_core_features.md)
+  : Plot core features
+
 ## Utilities & Helpers
 
 Tools for programmatic access, data manipulation, and configuration.
