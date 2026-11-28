@@ -32,6 +32,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/ancombc.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/ancombc_global.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/anosim.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/assembly_processes.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assoc_network.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assoc_network_compare.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assoc_network_diff.html</loc></url>
@@ -44,6 +45,8 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/bdiv_percent_normalized.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/berger.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/beta_div.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/beta_mpd.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/beta_nti.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/beta_partition.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/beta_partition_multi.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/bhattacharyya.html</loc></url>
@@ -231,6 +234,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/rarefied_diversity.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/rarefy.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/raup_crick.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/raup_crick_bray.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/rda.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/read_tree.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/renyi.html</loc></url>

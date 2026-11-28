@@ -143,6 +143,7 @@ environmental covariates using generalized UniFrac distances.
 `vignette('bdiv_guide')`
 
 Other Phylogenetic metrics:
+[`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
 [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
 [`mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md),
 [`mpd_ses()`](https://cmmr.github.io/ecodive/reference/mpd_ses.md),

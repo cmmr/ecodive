@@ -149,20 +149,20 @@ will be applied to the
 
     # A data.frame of all available metrics.
     head(list_metrics())
-#>                                             name            id phylo weighted
-#> 1       Abundance-based Coverage Estimator (ACE)           ace FALSE     TRUE
-#> 2 Abundance-Weighted Mean Nearest Taxon Distance weighted_mntd  TRUE     TRUE
-#> 3      Abundance-Weighted Mean Pairwise Distance  weighted_mpd  TRUE     TRUE
-#> 4                             Aitchison Distance     aitchison FALSE     TRUE
-#> 5                     Alternative Gower Distance     alt_gower FALSE     TRUE
-#> 6                            Berger-Parker Index        berger FALSE     TRUE
-#>   int_only true_metric   div
-#> 1     TRUE          NA alpha
-#> 2    FALSE          NA alpha
-#> 3    FALSE          NA alpha
-#> 4    FALSE        TRUE  beta
-#> 5    FALSE       FALSE  beta
-#> 6    FALSE          NA alpha
+#>                                                  name                 id phylo
+#> 1            Abundance-based Coverage Estimator (ACE)                ace FALSE
+#> 2 Abundance-Weighted Beta Mean Nearest Taxon Distance weighted_beta_mntd  TRUE
+#> 3      Abundance-Weighted Beta Mean Pairwise Distance  weighted_beta_mpd  TRUE
+#> 4      Abundance-Weighted Mean Nearest Taxon Distance      weighted_mntd  TRUE
+#> 5           Abundance-Weighted Mean Pairwise Distance       weighted_mpd  TRUE
+#> 6                                  Aitchison Distance          aitchison FALSE
+#>   weighted int_only true_metric   div
+#> 1     TRUE     TRUE          NA alpha
+#> 2     TRUE    FALSE       FALSE  beta
+#> 3     TRUE    FALSE       FALSE  beta
+#> 4     TRUE    FALSE          NA alpha
+#> 5     TRUE    FALSE          NA alpha
+#> 6     TRUE    FALSE        TRUE  beta
     
     # All alpha diversity function names.
     list_metrics('alpha', val = 'id')

@@ -81,6 +81,7 @@ Faith, D. P. (1992). Conservation evaluation and phylogenetic diversity.
 [`vignette('adiv')`](https://cmmr.github.io/ecodive/articles/adiv.md)
 
 Other Phylogenetic metrics:
+[`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
 [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
 [`mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md),
 [`mpd_ses()`](https://cmmr.github.io/ecodive/reference/mpd_ses.md),

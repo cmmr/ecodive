@@ -474,6 +474,27 @@ random communities (NRI and NTI). See also Faith’s PD, faith().
   [`plot(`*`<ecodive_mntd_ses>`*`)`](https://cmmr.github.io/ecodive/reference/mpd_ses.md)
   : Net Relatedness and Nearest Taxon Indices (SES of MPD and MNTD)
 
+### Stegen’s framework
+
+Which process (selection, dispersal or drift) most shaped the difference
+between each pair of samples, from phylogenetic turnover against
+shuffled taxa (beta NTI) and Bray-Curtis against null communities (RC
+bray).
+
+- [`assembly_processes()`](https://cmmr.github.io/ecodive/reference/assembly_processes.md)
+  [`plot(`*`<ecodive_assembly>`*`)`](https://cmmr.github.io/ecodive/reference/assembly_processes.md)
+  : Community Assembly Processes (QPEN)
+- [`beta_nti()`](https://cmmr.github.io/ecodive/reference/beta_nti.md) :
+  Beta Nearest Taxon Index
+- [`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+  [`weighted_beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+  [`beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+  [`weighted_beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+  : Beta Mean Pairwise and Mean Nearest Taxon Distance
+- [`raup_crick_bray()`](https://cmmr.github.io/ecodive/reference/raup_crick_bray.md)
+  [`raup_crick_null()`](https://cmmr.github.io/ecodive/reference/raup_crick_bray.md)
+  : Raup-Crick Dissimilarity from Null Communities
+
 ## Longitudinal
 
 Repeated measures of the same subjects over time (q2-longitudinal). Each

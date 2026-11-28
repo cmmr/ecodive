@@ -169,6 +169,7 @@ microbiota data. *eLife*, 6, e21887.
 [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md)
 
 Other Phylogenetic metrics:
+[`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
 [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
 [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
 [`mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md),

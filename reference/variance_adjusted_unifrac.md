@@ -127,6 +127,7 @@ based on phylogeny. *BMC Bioinformatics*, 12, 118.
 `vignette('bdiv_guide')`
 
 Other Phylogenetic metrics:
+[`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
 [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
 [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
 [`mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md),

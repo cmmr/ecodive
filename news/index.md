@@ -1706,6 +1706,55 @@
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws a dot
   chart of NRI (NTI) per sample.
 
+- Stegen et al.’s community-assembly framework (2012, 2013, 2015):
+
+  - New
+    [`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
+    [`beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
+    [`weighted_beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+    and
+    [`weighted_beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md):
+    phylogenetic beta diversity, the mean distance between the taxa of
+    two samples, or from each taxon to its nearest relative in the other
+    sample, along a `tree` or any `taxa_dm`. They are also beta metrics
+    (`beta_div(counts, "beta_mntd", tree = tree)`;
+    [`beta_div()`](https://cmmr.github.io/ecodive/reference/beta_div.md)
+    gains `taxa_dm`), and match picante 1.8.4’s `comdist()` and
+    `comdistnt()` to about 1e-15, with no tips x tips matrix.
+  - New
+    [`beta_nti()`](https://cmmr.github.io/ecodive/reference/beta_nti.md):
+    the beta Nearest Taxon Index, the standardized effect size of beta
+    MNTD against shuffled taxa (as iCAMP’s `bNTIn.p()`).
+  - New
+    [`raup_crick_bray()`](https://cmmr.github.io/ecodive/reference/raup_crick_bray.md):
+    Stegen et al.’s abundance-based Raup-Crick of Bray-Curtis (RC bray,
+    as iCAMP’s `RC.pc()`), against one null community per sample in each
+    draw; and
+    [`raup_crick_null()`](https://cmmr.github.io/ecodive/reference/raup_crick_bray.md):
+    Chase et al.’s incidence-based Raup-Crick (vegan’s `raupcrick()`,
+    matched exactly given vegan’s null tables).
+  - New
+    [`assembly_processes()`](https://cmmr.github.io/ecodive/reference/assembly_processes.md)
+    (iCAMP’s QPEN) classifies each pair of samples as homogeneous or
+    heterogeneous selection, homogenizing dispersal, dispersal
+    limitation or undominated, overall or within `groups`, with
+    [`print()`](https://rdrr.io/r/base/print.html) and
+    [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (stacked
+    bars, or `type = "scatter"`).
+  - Null draws run in threaded C, each with its own random stream, so
+    results are identical for any `cpus` and whichever `pairs` are
+    computed. For 100 samples of 2,000 taxa (about 800 each) and 999
+    draws,
+    [`beta_nti()`](https://cmmr.github.io/ecodive/reference/beta_nti.md)
+    takes 7 s on one thread and 2 s on four (iCAMP’s `bNTIn.p()`: about
+    30 min),
+    [`raup_crick_bray()`](https://cmmr.github.io/ecodive/reference/raup_crick_bray.md)
+    7 s and 2.4 s (iCAMP’s `RC.pc()`: about 3.5 min),
+    [`raup_crick_null()`](https://cmmr.github.io/ecodive/reference/raup_crick_bray.md)
+    3.3 s (vegan’s `raupcrick()`: 54 s) and
+    [`weighted_beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+    0.01 s (picante’s `comdistnt()`: 2 min).
+
 - Longitudinal analyses, ported from q2-longitudinal 2026.10.0 (Bokulich
   et al. 2018, BSD-3), for repeated measures of the same subjects over
   time (`subjects` and numeric `states` given per sample or as columns

@@ -14,6 +14,7 @@ beta_div(
   power = 1.5,
   alpha = 0.5,
   tree = NULL,
+  taxa_dm = NULL,
   pairs = NULL,
   clust = NULL,
   cpus = n_cpus()
@@ -31,7 +32,7 @@ beta_div(
 - metric:
 
   The name of a beta diversity metric. One of
-  `c('aitchison', 'alt_gower', 'bhattacharyya', 'binomial_deviance', 'bray', 'bray_balanced', 'bray_gradient', 'canberra', 'cao', 'chao_jaccard', 'chebyshev', 'chisq_distance', 'chord', 'clark', 'divergence', 'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger', 'horn', 'jaccard', 'jaccard_nestedness', 'jaccard_turnover', 'jensen', 'jsd', 'kulczynski', 'lorentzian', 'mahalanobis_distance', 'manhattan', 'matusita', 'minkowski', 'morisita', 'motyka', 'mountford', 'normalized_unifrac', 'ochiai', 'philr_distance', 'psym_chisq', 'raup_crick', 'robust_aitchison', 'soergel', 'soergel_balanced', 'soergel_gradient', 'sorensen', 'sorensen_nestedness', 'sorensen_turnover', 'squared_chisq', 'squared_chord', 'squared_euclidean', 'topsoe', 'unweighted_unifrac', 'variance_adjusted_unifrac', 'wave_hedges', 'weighted_unifrac')`.
+  `c('aitchison', 'alt_gower', 'beta_mntd', 'beta_mpd', 'bhattacharyya', 'binomial_deviance', 'bray', 'bray_balanced', 'bray_gradient', 'canberra', 'cao', 'chao_jaccard', 'chebyshev', 'chisq_distance', 'chord', 'clark', 'divergence', 'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger', 'horn', 'jaccard', 'jaccard_nestedness', 'jaccard_turnover', 'jensen', 'jsd', 'kulczynski', 'lorentzian', 'mahalanobis_distance', 'manhattan', 'matusita', 'minkowski', 'morisita', 'motyka', 'mountford', 'normalized_unifrac', 'ochiai', 'philr_distance', 'psym_chisq', 'raup_crick', 'robust_aitchison', 'soergel', 'soergel_balanced', 'soergel_gradient', 'sorensen', 'sorensen_nestedness', 'sorensen_turnover', 'squared_chisq', 'squared_chord', 'squared_euclidean', 'topsoe', 'unweighted_unifrac', 'variance_adjusted_unifrac', 'wave_hedges', 'weighted_beta_mntd', 'weighted_beta_mpd', 'weighted_unifrac')`.
   Flexible matching is supported (see below). Programmatic access via
   `list_metrics('beta')`.
 
@@ -92,6 +93,17 @@ beta_div(
   identifiers given by `colnames(counts)` must be present in `tree`. Can
   be omitted if a tree is embedded with the `counts` object or as
   `attr(counts, 'tree')`.
+
+- taxa_dm:
+
+  For
+  [`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
+  [`beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
+  [`weighted_beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+  and
+  [`weighted_beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)
+  only: dissimilarities among the taxa, instead of `tree` (see
+  [`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md)).
 
 - pairs:
 
@@ -170,6 +182,8 @@ method (see
 | Option / Function Name | Metric Name |
 | `aitchison` | Aitchison distance |
 | `alt_gower` | Alternative Gower distance |
+| `beta_mntd` | Beta mean nearest taxon distance (betaMNTD) |
+| `beta_mpd` | Beta mean pairwise distance (betaMPD) |
 | `bhattacharyya` | Bhattacharyya distance |
 | `binomial_deviance` | Binomial deviance dissimilarity |
 | `bray` | Bray-Curtis dissimilarity |
@@ -221,6 +235,8 @@ method (see
 | `unweighted_unifrac` | Unweighted UniFrac |
 | `variance_adjusted_unifrac` | Variance-Adjusted Weighted UniFrac (VAW-UniFrac) |
 | `wave_hedges` | Wave Hedges distance |
+| `weighted_beta_mntd` | Abundance-weighted beta MNTD |
+| `weighted_beta_mpd` | Abundance-weighted beta MPD |
 | `weighted_unifrac` | Weighted UniFrac |
 
 **Flexible name matching**

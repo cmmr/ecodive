@@ -157,20 +157,20 @@ applied to the <code><a href="https://rdrr.io/r/base/colnames.html" class="exter
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span>    <span class="co"># A data.frame of all available metrics.</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">list_metrics</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                             name            id phylo weighted</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       Abundance-based Coverage Estimator (ACE)           ace FALSE     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Abundance-Weighted Mean Nearest Taxon Distance weighted_mntd  TRUE     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      Abundance-Weighted Mean Pairwise Distance  weighted_mpd  TRUE     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                             Aitchison Distance     aitchison FALSE     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                     Alternative Gower Distance     alt_gower FALSE     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                            Berger-Parker Index        berger FALSE     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   int_only true_metric   div</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     TRUE          NA alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    FALSE          NA alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    FALSE          NA alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    FALSE        TRUE  beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    FALSE       FALSE  beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6    FALSE          NA alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                  name                 id phylo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1            Abundance-based Coverage Estimator (ACE)                ace FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Abundance-Weighted Beta Mean Nearest Taxon Distance weighted_beta_mntd  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      Abundance-Weighted Beta Mean Pairwise Distance  weighted_beta_mpd  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      Abundance-Weighted Mean Nearest Taxon Distance      weighted_mntd  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           Abundance-Weighted Mean Pairwise Distance       weighted_mpd  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                  Aitchison Distance          aitchison FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   weighted int_only true_metric   div</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     TRUE     TRUE          NA alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     TRUE    FALSE       FALSE  beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     TRUE    FALSE       FALSE  beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     TRUE    FALSE          NA alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     TRUE    FALSE          NA alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     TRUE    FALSE        TRUE  beta</span>
 <span class="r-in"><span>    </span></span>
 <span class="r-in"><span>    <span class="co"># All alpha diversity function names.</span></span></span>
 <span class="r-in"><span>    <span class="fu">list_metrics</span><span class="op">(</span><span class="st">'alpha'</span>, val <span class="op">=</span> <span class="st">'id'</span><span class="op">)</span></span></span>

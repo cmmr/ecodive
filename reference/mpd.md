@@ -173,6 +173,7 @@ NRI and NTI;
 [`read_tree()`](https://cmmr.github.io/ecodive/reference/read_tree.md).
 
 Other Phylogenetic metrics:
+[`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
 [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
 [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
 [`mpd_ses()`](https://cmmr.github.io/ecodive/reference/mpd_ses.md),
