@@ -443,7 +443,7 @@ maaslin3_fit <- function (env, sims = NULL) {
   #--------------------------------------------------------
   # The design, with an optional random intercept.
   #--------------------------------------------------------
-  rnd <- linda_random(env$formula)
+  rnd <- formula_random(env$formula)
   des <- da_design(
     rnd$fixed, env$data, env$groups, info$samples, n, 'maaslin3()',
     standardize = env$standardize )
@@ -622,7 +622,7 @@ maaslin3_fit <- function (env, sims = NULL) {
   nan <- function (v) { v[is.na(v)] <- NaN; stats::setNames(v, features) }
 
   attr(out, 'method')      <- 'maaslin3'
-  attr(out, 'formula')     <- if (mixed) linda_formula(des$formula, rnd$random) else des$formula
+  attr(out, 'formula')     <- if (mixed) formula_with_random(des$formula, rnd$random) else des$formula
   attr(out, 'groups')      <- des$groups
   attr(out, 'design')      <- X
   if (mixed) attr(out, 'random') <- rnd$random

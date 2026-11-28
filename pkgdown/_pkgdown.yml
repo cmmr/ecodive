@@ -112,9 +112,10 @@ reference:
   - variation_array
   - zero_pattern
 - subtitle: Associations and networks
-  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features), the pairs above a cutoff, and the networks they make. feature_assoc() runs any association measure by name.
+  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, and the networks they make. feature_assoc() runs any association measure by name.
   contents:
   - sparcc
+  - spiec_easi_mb
   - feature_assoc
   - list_feature_assocs
   - assoc_pairs
@@ -228,6 +229,7 @@ reference:
   - isomap
   - tsne
   - umap
+  - diffusion_map
   - dbrda
   - capscale
   - rda
@@ -255,7 +257,7 @@ reference:
   - oplsda
 
 - title: Hypothesis Tests
-  desc: Test whether sample metadata explain beta diversity distances.
+  desc: Test whether sample metadata explain beta diversity distances, or alpha diversity values. dist_test() runs any test of a distance matrix by name, and alpha_test() any test of alpha diversity.
   contents:
   - dist_test
   - permanova
@@ -267,6 +269,9 @@ reference:
   - anosim
   - permdisp
   - list_dist_tests
+  - alpha_test
+  - alpha_wilcoxon
+  - list_alpha_tests
 
 - title: Spatial
   desc: Spatial structure among samples from their positions (coordinates, geographic distances or spatial weights). Moran's I tests whether a variable is more alike at nearby sites; Moran's eigenvector maps turn positions into spatial variables for constrained ordination and variation partitioning.
@@ -288,6 +293,7 @@ reference:
   - plot.ecodive_network
   - plot.ecodive_envfit
   - plot.ecodive_test
+  - plot.ecodive_alpha_test
   - plot.ecodive_simper
   - plot.ecodive_dirmult_ttest
   - plot.ecodive_dirmult_lm

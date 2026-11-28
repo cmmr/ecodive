@@ -350,7 +350,7 @@
   expect_false(is_similarity(vlr(x + 1L)))
   expect_true(is_similarity(rho_p(x + 1L)))
   expect_identical(attr(rho_p(x + 1L), 'display')$title, 'Proportionality (rho_p)')
-  expect_identical(FEATURE_ASSOCS$id, c('vlr', 'rho_p', 'phi_s', 'sparcc'))
+  expect_identical(FEATURE_ASSOCS$id, c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso'))
   expect_true(any(grepl('SparCC Correlation', utils::capture.output(print(r1)))))
   expect_true(any(grepl('25 features', utils::capture.output(print(r1)))))
 

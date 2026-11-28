@@ -152,7 +152,8 @@
 
 * Every ordination function takes the number of axes to return as `n_axes`
   (3 by default for the methods whose axes have eigenvalues: `pcoa()`,
-  `pca()`, `rpca()`, `dbrda()`, `capscale()` and `isomap()`; 2 for `mds()`,
+  `pca()`, `rpca()`, `dbrda()`, `capscale()`, `isomap()` and
+  `diffusion_map()`; 2 for `mds()`,
   `nmds()`, `tsne()` and `umap()`). The name says what it counts; `k`, as
   `cmdscale()` and vegan call it, often means a number of neighbours in
   these methods.
@@ -204,6 +205,22 @@
   of neighbors, while `isomap()`'s `n_axes` is the number of axes). The neighbor
   and shortest-path searches run in parallel without an n-by-n matrix, and
   results are identical for any number of `cpus`.
+
+* New `diffusion_map()` runs a diffusion map (Coifman & Lafon 2006): a
+  random walk among each sample's `n_neighbors` nearest neighbours, whose
+  transition matrix's leading eigenvectors, scaled by their eigenvalues to
+  the power `t`, place samples so that Euclidean distances on the map are
+  diffusion distances. It suits gradients and trajectories. Three kernels:
+  pydiffmap's fixed-bandwidth Gaussian (the default, with Berry, Harlim &
+  Giannakis's automatic `epsilon = "bgh"`), and scanpy's adaptive Gaussian
+  (Haghverdi et al. 2016) and UMAP fuzzy graph; `alpha` sets Coifman &
+  Lafon's density normalization. It matches pydiffmap 0.2.0.1 and scanpy
+  1.13.0 (eigenvalues to about 1e-15, components to about 1e-10, up to
+  sign) given the same neighbours. A disconnected neighbour graph gives a
+  warning and well-defined components that separate its pieces. Parallel C
+  from the packed distances, with a sparse kernel and block Lanczos, the
+  same for any `cpus`; `dist_ord(dm, "diffusion_map")` (or `"diffmap"`)
+  runs it.
 
 * New `tsne()` runs t-distributed stochastic neighbor embedding (t-SNE) on a
   `dist` object, as a port of scikit-learn's `TSNE` to parallel C.
@@ -792,9 +809,39 @@
   and microeco to about 1e-14. Sparse tables stay sparse, and the
   correlations run in parallel in C, identical for any `cpus`.
 
+* New `spiec_easi_mb()` and `spiec_easi_glasso()` estimate sparse
+  networks of conditional dependence between taxa with SPIEC-EASI (Kurtz et
+  al. 2015): the clr of the counts plus a pseudocount, then Meinshausen-
+  Buhlmann neighbourhood selection or the graphical lasso along a path of
+  penalties, with the penalty chosen by StARS stability selection. The
+  solvers are ported from scikit-learn 1.9.1 (with the diagonal penalized,
+  as in huge); the pipeline and StARS are written from the papers. Given
+  the same subsamples, they agree with SpiecEasi 1.1.2's lambda path,
+  StARS instability and selected network, and its weights to the solvers'
+  tolerances (about 1e-6). The result is a `dist` over the features of
+  partial correlations (glasso) or averaged regression coefficients (MB,
+  as SpiecEasi's `symBeta()`), 0 for no edge, with each pair's edge
+  frequency over the subsamples (`stability`) and the StARS path as
+  attributes. StARS fits the subsamples one lambda at a time and stops at
+  the first lambda whose instability is above the cap, which no smaller
+  lambda can follow: the same selection as along the whole path, without
+  fitting its badly conditioned end. On one core, that makes them 170 to
+  4,000 times faster than SpiecEasi's StARS on tables of 20 to 150 taxa
+  (and 45 to 190 times faster than its approximate bounded StARS). The
+  subsamples run in parallel, each with its own PCG stream, with results
+  identical for any `cpus`. `plot(x, type = "stability")` draws the StARS
+  path. Both join `feature_assoc()`, as sparse
+  similarities: `assoc_network()` and `assoc_pairs()` take their non-zero
+  entries as the edges.
+
+* `assoc_pairs()`'s `threshold` now defaults to `NULL`: as for
+  `assoc_network()`, the result's own cutoff when its method has one (the
+  non-zero entries of a SPIEC-EASI network), otherwise 0.3 as before. For a
+  SPIEC-EASI network, the pairs also have each edge's `stability`.
+
 * New `feature_assoc()` runs any association measure (`vlr()`, `rho_p()`,
-  `phi_s()`, `sparcc()`) by name, with `list_feature_assocs()` and
-  `match_feature_assoc()`.
+  `phi_s()`, `sparcc()`, `spiec_easi_mb()`, `spiec_easi_glasso()`) by name,
+  with `list_feature_assocs()` and `match_feature_assoc()`.
 
 * New `qmp_scale()` and `qmp_rarefy()` turn relative abundances into
   absolute abundances when each sample's total microbial `load` was measured
@@ -1356,6 +1403,34 @@
   to rounding; the bootstrap runs in C, with one random stream per
   replicate, so results are the same for any `cpus`, and is a few hundred
   times faster than iNEXT per thread at microbiome depths.
+
+* New `alpha_test(x, test, groups, data, formula, ...)` tests alpha
+  diversity values by name, as `dist_test()` tests distances: does a
+  grouping, or a numeric variable, explain differences in alpha diversity?
+  `x` is a vector of values (one metric), or a matrix or data frame with a
+  column per metric, such as `sapply()` over `alpha_div()` or
+  `hill_standardize()` builds, and every metric is tested separately.
+  `list_alpha_tests()` and `match_alpha_test()` browse the tests:
+  * `alpha_wilcoxon()`: Wilcoxon's rank-sum test, with the Hodges-Lehmann
+    estimate and its interval (`wilcox.test(conf.int = TRUE)`);
+  * `alpha_ttest()`: Welch's or Student's t-test, with Cohen's d;
+  * `alpha_kruskal()`: the Kruskal-Wallis test, with Dunn's post-hoc tests
+    (`pairwise = TRUE`, as FSA and scikit-posthocs) or QIIME 2's
+    Kruskal-Wallis test of each pair (`posthoc = 'kruskal'`);
+  * `alpha_lm()`: linear models by sequential or marginal F-tests (`anova()`,
+    `drop1()`), the model's F-test or each coefficient, and mixed models with
+    a random intercept, `~ treatment + (1 | subject)`, for repeated measures,
+    as lmerTest (REML, Satterthwaite's degrees of freedom); `pairwise =
+    TRUE` compares the levels of `groups` within the one model, as
+    emmeans' `pairs()`;
+  * `alpha_cor()`: Spearman's or Pearson's correlation test, as QIIME 2's
+    `alpha-correlation`.
+  The two-group tests take `contrast` or `pairwise = TRUE`; pairs' p-values
+  are adjusted (`p_adjust`, Holm's by default) within each metric. Results
+  equal base R's tests, lmerTest's and emmeans' to rounding, computed in
+  parallel C (the same for any `cpus`), and `plot()` draws boxplots of a
+  metric by group with brackets labelled by the pairs' p-values, a forest
+  plot of the pairs' effects, or the values against a numeric variable.
 
 * New `composition_barplot()` draws stacked bars of relative abundance, one
   per sample and never averaged, ordered so they can be read: samples by

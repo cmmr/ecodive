@@ -3,20 +3,21 @@
 
 
 # Associations between the features of a count table: methods whose result
-# is a `dist` over features (vlr(), rho_p(), phi_s(), sparcc()). Facts about
+# is a `dist` over features (vlr(), rho_p(), phi_s(), sparcc(),
+# spiec_easi_mb(), spiec_easi_glasso()). Facts about
 # each method live here, keyed by the result's `method` attribute, never as
 # flags on the result (plans/README.md, "Result attributes and plots"):
 #
 #   name      Display name: the result's title (see ?ecodive_display).
 #   id        The `method` attribute of its results.
 #   alt_ids   Other names, space-separated, for match_feature_assoc().
-#   kind      'similarity' (larger is closer: rho_p, sparcc) or
+#   kind      'similarity' (larger is closer: rho_p, sparcc, spiec_easi_*) or
 #             'dissimilarity' (vlr, phi_s).
 #   lower,    The range of its values. Numerical approximations may stray
 #   upper     outside it (sparcc() warns when they do).
 #   fisher_z  TRUE for Pearson-type correlations, for which Fisher's z
 #             transform is meaningful.
-#   sparse    TRUE when zeros mean "no edge was selected" (none yet).
+#   sparse    TRUE when zeros mean "no edge was selected" (spiec_easi_*).
 #   strict    TRUE when its own cutoff keeps |r| > threshold rather than >=
 #             (none yet).
 #
@@ -38,6 +39,8 @@ FEATURE_ASSOCS <- local({
       Proportionality (rho_p),  rho_p,  rho rhop propr,    similarity,       -1,     1,    FALSE,  FALSE,  FALSE
       Proportionality (phi_s),  phi_s,  phi phis phs,      dissimilarity,     0,   Inf,    FALSE,  FALSE,  FALSE
       SparCC Correlation,       sparcc, fastspar,          similarity,       -1,     1,     TRUE,  FALSE,  FALSE
+      SPIEC-EASI (neighbourhood selection), spiec_easi_mb, semb meinshausenbuhlmann neighbourhoodselection neighborhoodselection, similarity, -1, 1, FALSE, TRUE, FALSE
+      SPIEC-EASI (graphical lasso),         spiec_easi_glasso, seglasso glasso graphicallasso, similarity, -1, 1, FALSE, TRUE, FALSE
   " )
 
   df$alt_ids <- as.character(df$alt_ids)
@@ -72,16 +75,18 @@ is_similarity <- function (d) {
 #'        features), or any of the objects listed under **Input Types**.
 #'
 #' @param method  The name of an association measure: `"vlr"`, `"rho_p"`,
-#'        `"phi_s"` or `"sparcc"`. Flexible matching is supported (see
+#'        `"phi_s"`, `"sparcc"`, `"spiec_easi_mb"` or
+#'        `"spiec_easi_glasso"`. Flexible matching is supported (see
 #'        below). Programmatic access via `list_feature_assocs()`.
 #'
 #' @param ...  Further arguments for the method's function, such as
 #'        `margin`, `pseudocount`, `clust` and `cpus`, [rho_p()]'s and
-#'        [phi_s()]'s `denominator`, or [sparcc()]'s `n_draws`,
-#'        `permutations` and `seed`. Each method keeps its own defaults.
+#'        [phi_s()]'s `denominator`, [sparcc()]'s `n_draws`,
+#'        `permutations` and `seed`, or [spiec_easi_mb()]'s `n_subsamples`
+#'        and `max_instability`. Each method keeps its own defaults.
 #'        `seed` is ignored by the methods that have no random parts (all
-#'        but [sparcc()]). [sparcc()] takes no `pseudocount`: it handles
-#'        zeros itself.
+#'        but [sparcc()] and the `spiec_easi_*()` pair). [sparcc()] takes
+#'        no `pseudocount`: it handles zeros itself.
 #'
 #' @return The method's result: a `dist` over the features, of class
 #'   `c("ecodive_dist", "dist")`, with attribute `method` set to the
@@ -98,9 +103,13 @@ is_similarity <- function (d) {
 #' | `rho_p`  | Proportionality \eqn{\rho_p}              | similarity    | \eqn{[-1, 1]} |
 #' | `phi_s`  | Symmetric proportionality \eqn{\phi_s}    | dissimilarity | \eqn{[0, \infty)} |
 #' | `sparcc` | SparCC correlation                        | similarity    | \eqn{[-1, 1]} |
+#' | `spiec_easi_mb`     | SPIEC-EASI, neighbourhood selection | similarity (sparse) | \eqn{[-1, 1]} |
+#' | `spiec_easi_glasso` | SPIEC-EASI, graphical lasso         | similarity (sparse) | \eqn{[-1, 1]} |
 #'
-#' The similarities ([rho_p()] and [sparcc()]) can be made into networks
-#' with [assoc_network()], or listed with [assoc_pairs()].
+#' The similarities ([rho_p()], [sparcc()] and the `spiec_easi_*()` pair)
+#' can be made into networks with [assoc_network()], or listed with
+#' [assoc_pairs()]. The SPIEC-EASI networks are sparse: their zeros mean
+#' "no edge", and [assoc_network()] links the pairs whose weight is not 0.
 #'
 #'
 #' **Flexible name matching**
@@ -108,15 +117,18 @@ is_similarity <- function (d) {
 #' Case insensitive and partial matching, ignoring anything but letters.
 #' Other names also work: `'rho'` or `'propr'` for `rho_p`; `'phi'` or
 #' `'phs'` for `phi_s`; `'FastSpar'` for `sparcc`; `'log ratio variance'`
-#' for `vlr`. `'proportionality'` matches both `rho_p` and `phi_s`, and so
-#' is an error.
+#' for `vlr`; `'neighbourhood selection'`, `'Meinshausen-Buhlmann'` or
+#' `'SE(MB)'` for `spiec_easi_mb`; `'glasso'`, `'graphical lasso'` or
+#' `'SE glasso'` for `spiec_easi_glasso`. `'proportionality'` matches both `rho_p` and
+#' `phi_s`, and `'spiec_easi'` both SPIEC-EASI methods, and so they are
+#' errors.
 #'
 #' Finished code should always use the full primary option name to avoid
 #' ambiguity with future additions to the list of methods.
 #'
 #' @inheritSection documentation Input Types
 #'
-#' @seealso [vlr()], [rho_p()], [phi_s()], [sparcc()],
+#' @seealso [vlr()], [rho_p()], [phi_s()], [sparcc()], [spiec_easi_mb()],
 #'   [list_feature_assocs()]; [assoc_network()]; [cross_assoc()] for the
 #'   associations between the features of two tables.
 #'

@@ -4,17 +4,21 @@
 \alias{assoc_pairs}
 \title{Strongly Associated Pairs of Features}
 \usage{
-assoc_pairs(x, threshold = 0.3, alpha = NULL, p_adjust = "BH")
+assoc_pairs(x, threshold = NULL, alpha = NULL, p_adjust = "BH")
 }
 \arguments{
-\item{x}{Correlations between features: a result of \code{\link[=sparcc]{sparcc()}} or
-\code{\link[=rho_p]{rho_p()}}, or a symmetric matrix of correlations with 1 on the
-diagonal (such as from \code{\link[stats:cor]{stats::cor()}}).}
+\item{x}{Correlations between features: a result of \code{\link[=sparcc]{sparcc()}},
+\code{\link[=rho_p]{rho_p()}}, \code{\link[=spiec_easi_mb]{spiec_easi_mb()}} or \code{\link[=spiec_easi_glasso]{spiec_easi_glasso()}}, or a
+symmetric matrix of correlations with 1 on the diagonal (such as
+from \code{\link[stats:cor]{stats::cor()}}).}
 
 \item{threshold}{Keep the pairs whose correlation is at least this in
 absolute value (\eqn{|r| \ge} \code{threshold}), both positive and
-negative ones. Default \code{0.3}, the SparCC paper's cutoff for a
-network. \code{0} keeps every pair.}
+negative ones. \code{NULL} (the default) is the result's own cutoff
+when its method chooses one, as for \code{\link[=assoc_network]{assoc_network()}}: the
+non-zero entries of a selected network (\code{\link[=spiec_easi_mb]{spiec_easi_mb()}},
+\code{\link[=spiec_easi_glasso]{spiec_easi_glasso()}}); otherwise \code{0.3}, the SparCC paper's
+cutoff for a network. \code{0} keeps every pair.}
 
 \item{alpha}{Also keep only the pairs whose adjusted p-value is at most
 this. \code{NULL} (the default) for no p-value filter. Needs p-values:
@@ -48,7 +52,8 @@ With no pair kept, the data frame has no rows.
 \description{
 Lists the pairs of features whose correlation is at least \code{threshold} in
 absolute value, and optionally significant, from a \code{\link[=sparcc]{sparcc()}} or
-\code{\link[=rho_p]{rho_p()}} result: one row per pair, strongest first.
+\code{\link[=rho_p]{rho_p()}} result, or the edges of a \code{\link[=spiec_easi_mb]{spiec_easi_mb()}} or
+\code{\link[=spiec_easi_glasso]{spiec_easi_glasso()}} network: one row per pair, strongest first.
 }
 \details{
 Pairs whose correlation is \code{NA} or \code{NaN} are never kept. \code{threshold} and
@@ -67,6 +72,11 @@ one strong pair need about 3,800.
 Only correlations are accepted. \code{\link[=vlr]{vlr()}} and \code{\link[=phi_s]{phi_s()}} are dissimilarities
 (smaller means more proportional), so "above a cutoff" doesn't apply to
 them: use \code{\link[=rho_p]{rho_p()}}, their correlation-scale counterpart.
+
+With a \code{\link[=spiec_easi_mb]{spiec_easi_mb()}} or \code{\link[=spiec_easi_glasso]{spiec_easi_glasso()}} network, the pairs
+have a column \code{stability} after \code{association}: the fraction of StARS's
+subsamples in which they are linked (see the \code{stability} attribute),
+which Kurtz et al. (2015) use to rank the edges.
 }
 \examples{
     # 60 samples of 20 taxa, with five correlated pairs
@@ -93,5 +103,5 @@ them: use \code{\link[=rho_p]{rho_p()}}, their correlation-scale counterpart.
 
 }
 \seealso{
-\code{\link[=sparcc]{sparcc()}}, \code{\link[=rho_p]{rho_p()}}, \code{\link[stats:p.adjust]{stats::p.adjust()}}.
+\code{\link[=sparcc]{sparcc()}}, \code{\link[=rho_p]{rho_p()}}, \code{\link[=spiec_easi_mb]{spiec_easi_mb()}}, \code{\link[stats:p.adjust]{stats::p.adjust()}}.
 }

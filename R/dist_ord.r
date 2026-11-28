@@ -20,6 +20,7 @@ ORDINATIONS <- local({
       Discriminant Canonical Analysis of Principal Coordinates, capda, capdiscriminant discriminantcap
       Constrained Analysis of Principal Coordinates, capscale, cap constrainedanalysisofprincipalcoordinates
       Distance-based Redundancy Analysis,  dbrda, distancebasedrda
+      Diffusion Map,                       diffusion_map, diffusionmap diffmap dmap
       Isometric Feature Mapping,           isomap, isometricmapping
       Metric Multidimensional Scaling,     mds,  metricmds
       Non-metric Multidimensional Scaling, nmds, nonmetricmds metamds monomds isomds
@@ -46,8 +47,8 @@ ORDINATIONS <- local({
 #'        listed by `list_dist_ords()` takes distances.
 #'
 #' @param method   The name of an ordination method: `"capda"`, `"capscale"`,
-#'        `"dbrda"`, `"isomap"`, `"mds"`, `"nmds"`, `"pcoa"`, `"tsne"`,
-#'        or `"umap"`. Flexible matching is supported (see below).
+#'        `"dbrda"`, `"diffusion_map"`, `"isomap"`, `"mds"`, `"nmds"`,
+#'        `"pcoa"`, `"tsne"`, or `"umap"`. Flexible matching is supported (see below).
 #'        Programmatic access via `list_dist_ords()`.
 #'
 #' @param ...   Further arguments for the method's function, such as `n_axes`,
@@ -55,9 +56,9 @@ ORDINATIONS <- local({
 #'        defaults; see [capscale()] and [dbrda()] (which also need `groups`,
 #'        or `data` and `formula`, as in `dist_ord(dm, 'dbrda', 'treatment',
 #'        meta)`), [capda()] (which needs `groups`, and `data` if `groups`
-#'        names a column of it), [isomap()], [mds()], [nmds()], [pcoa()], [tsne()], and
-#'        [umap()]. `seed` is ignored by the methods that have no random
-#'        parts (`capscale`, `dbrda`, `isomap` and `pcoa`), so the same
+#'        names a column of it), [diffusion_map()], [isomap()], [mds()], [nmds()], [pcoa()],
+#'        [tsne()], and [umap()]. `seed` is ignored by the methods that have no
+#'        random parts (`capscale`, `dbrda`, `diffusion_map`, `isomap` and `pcoa`), so the same
 #'        arguments can be given to every method.
 #'
 #' @return The method's result, as described in "Ordination result" below.
@@ -72,6 +73,7 @@ ORDINATIONS <- local({
 #' | `capda`                | Discriminant Canonical Analysis of Principal Coordinates (CAP), supervised |
 #' | `capscale`             | Constrained Analysis of Principal Coordinates         |
 #' | `dbrda`                | Distance-based Redundancy Analysis (db-RDA)           |
+#' | `diffusion_map`        | Diffusion Map                                         |
 #' | `isomap`               | Isometric Feature Mapping (Isomap)                    |
 #' | `mds`                  | Metric Multidimensional Scaling (MDS)                 |
 #' | `nmds`                 | Non-metric Multidimensional Scaling (NMDS)            |
@@ -87,7 +89,7 @@ ORDINATIONS <- local({
 #' ecodive's other tests are run by [dist_test()].
 #'
 #' Default numbers of axes differ: `n_axes = 3` for the methods whose axes
-#' have eigenvalues (`capscale`, `dbrda`, `isomap`, `pcoa`, and [pca()] and
+#' have eigenvalues (`capscale`, `dbrda`, `diffusion_map`, `isomap`, `pcoa`, and [pca()] and
 #' [rpca()]; `capda` returns up to 3, and at most one fewer than the number
 #' of groups), and `n_axes = 2` for those that fit a layout in a fixed number
 #' of dimensions (`mds`, `nmds`, `tsne`, and `umap`).
@@ -100,8 +102,9 @@ ORDINATIONS <- local({
 #' also work: `'PCO'`, `'cmdscale'`, or `'classical MDS'` for `pcoa`;
 #' `'MDS'` or `'metric MDS'` for `mds`; `'non-metric MDS'`, `'metaMDS'`,
 #' `'monoMDS'`, or `'isoMDS'` for `nmds`; `'isometric mapping'` for `isomap`;
-#' `'Rtsne'`, `'bhtsne'`, or `'Barnes-Hut t-SNE'` for `tsne`; and `'uwot'`
-#' for `umap`. `'dbRDA'` or `'distance-based RDA'` select `dbrda`, and `'CAP'`
+#' `'Rtsne'`, `'bhtsne'`, or `'Barnes-Hut t-SNE'` for `tsne`; `'uwot'`
+#' for `umap`; and `'diffusion map'`, `'diffmap'` (scanpy's name) or
+#' `'dmap'` for `diffusion_map`. `'dbRDA'` or `'distance-based RDA'` select `dbrda`, and `'CAP'`
 #' selects `capscale` (but `'CA'` names [ca()], which takes a count table).
 #' `'CAPdiscrim'` (BiodiversityR's name) or `'discriminant CAP'` select
 #' `capda`, Anderson & Willis's discriminant CAP.
@@ -120,7 +123,7 @@ ORDINATIONS <- local({
 #'
 #' @inheritSection ordination_section Ordination result
 #'
-#' @seealso [capda()], [capscale()], [dbrda()], [isomap()], [mds()], [nmds()], [pcoa()],
+#' @seealso [capda()], [capscale()], [dbrda()], [diffusion_map()], [isomap()], [mds()], [nmds()], [pcoa()],
 #'   [tsne()], [umap()], [list_dist_ords()]; [count_ord()] for [pca()],
 #'   [rda()], [cca()], [ca()] and [rpca()], which take a count table; [dist_test()] for
 #'   ecodive's tests.

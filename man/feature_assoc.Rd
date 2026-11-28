@@ -11,16 +11,18 @@ feature_assoc(counts, method, ...)
 features), or any of the objects listed under \strong{Input Types}.}
 
 \item{method}{The name of an association measure: \code{"vlr"}, \code{"rho_p"},
-\code{"phi_s"} or \code{"sparcc"}. Flexible matching is supported (see
+\code{"phi_s"}, \code{"sparcc"}, \code{"spiec_easi_mb"} or
+\code{"spiec_easi_glasso"}. Flexible matching is supported (see
 below). Programmatic access via \code{list_feature_assocs()}.}
 
 \item{...}{Further arguments for the method's function, such as
 \code{margin}, \code{pseudocount}, \code{clust} and \code{cpus}, \code{\link[=rho_p]{rho_p()}}'s and
-\code{\link[=phi_s]{phi_s()}}'s \code{denominator}, or \code{\link[=sparcc]{sparcc()}}'s \code{n_draws},
-\code{permutations} and \code{seed}. Each method keeps its own defaults.
+\code{\link[=phi_s]{phi_s()}}'s \code{denominator}, \code{\link[=sparcc]{sparcc()}}'s \code{n_draws},
+\code{permutations} and \code{seed}, or \code{\link[=spiec_easi_mb]{spiec_easi_mb()}}'s \code{n_subsamples}
+and \code{max_instability}. Each method keeps its own defaults.
 \code{seed} is ignored by the methods that have no random parts (all
-but \code{\link[=sparcc]{sparcc()}}). \code{\link[=sparcc]{sparcc()}} takes no \code{pseudocount}: it handles
-zeros itself.}
+but \code{\link[=sparcc]{sparcc()}} and the \verb{spiec_easi_*()} pair). \code{\link[=sparcc]{sparcc()}} takes
+no \code{pseudocount}: it handles zeros itself.}
 }
 \value{
 The method's result: a \code{dist} over the features, of class
@@ -40,19 +42,26 @@ returns a \code{dist} over the features.
    \code{rho_p} \tab Proportionality \eqn{\rho_p} \tab similarity \tab \eqn{[-1, 1]} \cr
    \code{phi_s} \tab Symmetric proportionality \eqn{\phi_s} \tab dissimilarity \tab \eqn{[0, \infty)} \cr
    \code{sparcc} \tab SparCC correlation \tab similarity \tab \eqn{[-1, 1]} \cr
+   \code{spiec_easi_mb} \tab SPIEC-EASI, neighbourhood selection \tab similarity (sparse) \tab \eqn{[-1, 1]} \cr
+   \code{spiec_easi_glasso} \tab SPIEC-EASI, graphical lasso \tab similarity (sparse) \tab \eqn{[-1, 1]} \cr
 }
 
 
-The similarities (\code{\link[=rho_p]{rho_p()}} and \code{\link[=sparcc]{sparcc()}}) can be made into networks
-with \code{\link[=assoc_network]{assoc_network()}}, or listed with \code{\link[=assoc_pairs]{assoc_pairs()}}.
+The similarities (\code{\link[=rho_p]{rho_p()}}, \code{\link[=sparcc]{sparcc()}} and the \verb{spiec_easi_*()} pair)
+can be made into networks with \code{\link[=assoc_network]{assoc_network()}}, or listed with
+\code{\link[=assoc_pairs]{assoc_pairs()}}. The SPIEC-EASI networks are sparse: their zeros mean
+"no edge", and \code{\link[=assoc_network]{assoc_network()}} links the pairs whose weight is not 0.
 
 \strong{Flexible name matching}
 
 Case insensitive and partial matching, ignoring anything but letters.
 Other names also work: \code{'rho'} or \code{'propr'} for \code{rho_p}; \code{'phi'} or
 \code{'phs'} for \code{phi_s}; \code{'FastSpar'} for \code{sparcc}; \code{'log ratio variance'}
-for \code{vlr}. \code{'proportionality'} matches both \code{rho_p} and \code{phi_s}, and so
-is an error.
+for \code{vlr}; \code{'neighbourhood selection'}, \code{'Meinshausen-Buhlmann'} or
+\code{'SE(MB)'} for \code{spiec_easi_mb}; \code{'glasso'}, \code{'graphical lasso'} or
+\code{'SE glasso'} for \code{spiec_easi_glasso}. \code{'proportionality'} matches both \code{rho_p} and
+\code{phi_s}, and \code{'spiec_easi'} both SPIEC-EASI methods, and so they are
+errors.
 
 Finished code should always use the full primary option name to avoid
 ambiguity with future additions to the list of methods.
@@ -84,7 +93,7 @@ For large datasets, standard matrix operations may be slow. See
 
 }
 \seealso{
-\code{\link[=vlr]{vlr()}}, \code{\link[=rho_p]{rho_p()}}, \code{\link[=phi_s]{phi_s()}}, \code{\link[=sparcc]{sparcc()}},
+\code{\link[=vlr]{vlr()}}, \code{\link[=rho_p]{rho_p()}}, \code{\link[=phi_s]{phi_s()}}, \code{\link[=sparcc]{sparcc()}}, \code{\link[=spiec_easi_mb]{spiec_easi_mb()}},
 \code{\link[=list_feature_assocs]{list_feature_assocs()}}; \code{\link[=assoc_network]{assoc_network()}}; \code{\link[=cross_assoc]{cross_assoc()}} for the
 associations between the features of two tables.
 }

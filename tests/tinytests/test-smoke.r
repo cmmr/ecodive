@@ -241,9 +241,20 @@
   expect_identical(names(a), c('from', 'to', 'association', 'p_value', 'p_adjusted'))
   expect_true(all(a$from %in% colnames(counts)) && all(is.finite(a$association)))
 
+  # Associations: SPIEC-EASI.
+  for (fn in list(spiec_easi_mb, spiec_easi_glasso)) {
+    se <- fn(counts, n_lambdas = 6L, n_subsamples = 4L, cpus = cpus)
+    expect_true(inherits(se, 'ecodive_dist') && attr(se, 'Size') == 12L && all(is.finite(se)))
+    expect_true(all(abs(se) <= 1) && attr(se, 'lambda_selected') %in% attr(se, 'lambda'))
+    expect_identical(attr(se, 'Labels'), colnames(counts))
+    expect_true(length(attr(se, 'stability')) == 66L && all(attr(se, 'stability') >= 0 & attr(se, 'stability') <= 1))
+    expect_identical(nrow(assoc_pairs(se)), sum(se != 0))
+    expect_identical(nrow(assoc_network(se, cpus = cpus)$edges), sum(se != 0))
+  }
+
   # Associations by name, and networks.
   expect_identical(feature_assoc(counts, 'rho_p', cpus = cpus), rho_p(counts, cpus = cpus))
-  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc'))
+  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso'))
   expect_identical(match_feature_assoc('FastSpar')$id, 'sparcc')
   an <- assoc_network(z, threshold = 0.2, cpus = cpus)
   expect_true(inherits(an, 'ecodive_network') && nrow(an$nodes) == 10L)
@@ -336,6 +347,29 @@
   expect_true(inherits(z, 'ecodive_da_sensitivity') && nrow(z) == 48L && identical(sort(unique(z$run)), 0:3))
   expect_true(is.data.frame(attr(z, 'summary')) && nrow(attr(z, 'summary')) == 12L && is.logical(attr(z, 'summary')$passed))
 
+  # Alpha diversity tests.
+  adiv <- cbind(shannon = alpha_div(counts, 'shannon', cpus = cpus), simpson = alpha_div(counts, 'simpson', cpus = cpus))
+  ameta <- data.frame(
+    row.names = rownames(counts), grp = meta$grp, x = meta$x,
+    a3 = rep(c('u', 'v', 'w', 'u'), 5), subj = rep(sprintf('s%d', 1:5), 4) )
+  z <- alpha_test(adiv, 'alpha_kruskal', 'a3', ameta, pairwise = TRUE, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_kruskal') && nrow(z) == 2L && nrow(attr(z, 'pairwise')) == 6L)
+  expect_true(all(z$p_value >= 0 & z$p_value <= 1) && all(attr(z, 'pairwise')$p_adjusted <= 1))
+  expect_true(is.data.frame(list_alpha_tests()) && 'alpha_cor' %in% list_alpha_tests('id'))
+  expect_identical(match_alpha_test('Kruskal-Wallis')$id, 'alpha_kruskal')
+  z <- alpha_wilcoxon(adiv, 'grp', meta, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_wilcoxon') && nrow(z) == 2L && all(z$ci_lower <= z$location_shift & z$location_shift <= z$ci_upper))
+  z <- alpha_ttest(adiv, 'a3', ameta, pairwise = TRUE, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_ttest') && nrow(z) == 6L && all(is.finite(z$t)) && all(z$p_adjusted >= z$p_value))
+  z <- alpha_kruskal(adiv, 'a3', ameta, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_kruskal') && all(z$h >= 0) && all(z$dof == 2))
+  z <- alpha_lm(adiv, ~ grp + x, meta, by = 'onedf', cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_lm') && nrow(z) == 6L && all(is.finite(z$se)))
+  z <- suppressWarnings(alpha_lm(adiv, ~ a3 + x + (1 | subj), ameta, groups = 'a3', pairwise = TRUE, cpus = cpus))
+  expect_true(inherits(z, 'ecodive_alpha_lm') && nrow(z) == 4L && all(z$den_df > 0) && nrow(attr(z, 'pairwise')) == 6L)
+  z <- alpha_cor(adiv, 'x', meta, method = 'pearson', cpus = cpus)
+  expect_true(inherits(z, 'ecodive_alpha_cor') && all(abs(z$estimate) <= 1) && all(z$ci_lower <= z$estimate))
+
   # Zero replacement.
   cz <- counts; cz[cz < 4] <- 0L
   for (m in list_zero_replacements('id')) {
@@ -382,6 +416,7 @@
   expect_true(is_ord(tsne(dm, perplexity = 5, max_iters = 50, cpus = cpus), 'TSNE'))
   expect_true(is_ord(umap(dm, n_neighbors = 5, n_epochs = 20, cpus = cpus), 'UMAP'))
   expect_true(is_ord(isomap(dm, cpus = cpus), 'Isomap'))
+  expect_true(is_ord(diffusion_map(dm, n_neighbors = 5, cpus = cpus), 'DC'))
   expect_true(is_ord(dbrda(dm, 'grp', meta, cpus = cpus), 'dbRDA'))
   expect_true(is_ord(capscale(dm, 'grp', meta, cpus = cpus), 'CAP'))
   expect_true(is_ord(capda(dm, 'grp', meta, permutations = 9, cpus = cpus), 'CAP'))
@@ -544,6 +579,8 @@
   expect_true(drawn(dirmult_ttest(counts, 'grp', meta, n_draws = 8L, cpus = cpus)))
   expect_true(drawn(dirmult_lm(counts, ~ grp + x, meta, n_draws = 8L, cpus = cpus)))
   expect_true(drawn(sparcc(counts, n_draws = 5L, cpus = cpus)))
+  expect_true(drawn(se))   # spiec_easi_glasso()
+  expect_true(drawn(se, type = 'stability'))
   expect_true(drawn(st))   # sourcetracker()
   expect_true(drawn(dc))   # decontam()
   expect_true(drawn(dc, 'prevalence'))
@@ -572,6 +609,11 @@
   expect_true(drawn(fastancom(counts, ~ grp + x, meta, groups = 'grp', cpus = cpus)))
   expect_true(drawn(fastancom(counts, 'grp', meta, cpus = cpus), type = 'volcano'))
   expect_true(drawn(maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)))
+  expect_true(drawn(alpha_kruskal(adiv, 'a3', ameta, pairwise = TRUE, cpus = cpus)))
+  expect_true(drawn(alpha_wilcoxon(adiv, 'grp', meta, cpus = cpus), type = 'forest'))
+  expect_true(drawn(alpha_ttest(adiv, 'grp', meta, cpus = cpus)))
+  expect_true(drawn(alpha_lm(adiv, ~ grp + x, meta, groups = 'grp', pairwise = TRUE, cpus = cpus)))
+  expect_true(drawn(alpha_cor(adiv, 'x', meta, cpus = cpus)))
   for (nm in names(tests)) {
     expect_true(drawn(tests[[nm]]), info = nm)
     expect_true(drawn(tests[[nm]], type = 'null'), info = nm)

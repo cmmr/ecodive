@@ -372,7 +372,7 @@ dirmult_lm_fit <- function (
   #--------------------------------------------------------
   # The design, with an optional random intercept.
   #--------------------------------------------------------
-  rnd <- linda_random(env$formula)
+  rnd <- formula_random(env$formula)
   des <- withCallingHandlers(
     da_design(rnd$fixed, env$data, env$groups, info$samples, n, 'dirmult_lm()'),
     warning = function (w)
@@ -530,7 +530,7 @@ dirmult_lm_fit <- function (
   resid_sd[is.na(resid_sd)] <- NaN
 
   attr(out, 'method')      <- 'dirmult_lm'
-  attr(out, 'formula')     <- if (mixed) linda_formula(des$formula, rnd$random) else des$formula
+  attr(out, 'formula')     <- if (mixed) formula_with_random(des$formula, rnd$random) else des$formula
   attr(out, 'groups')      <- des$groups
   attr(out, 'design')      <- X
   if (mixed) attr(out, 'random') <- rnd$random

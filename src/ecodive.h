@@ -326,6 +326,9 @@ size_t lmm_doubles(int n, int p, int J);
 double lmm_fit(const lmm_design_t *d, const double *y, double theta,
                double *mem, double *coef, double *vcov, double *df,
                double *sigma, double *dev);
+double lmm_fit_ext(const lmm_design_t *d, const double *y, double theta,
+                   double *mem, double *coef, double *vcov, double *df,
+                   double *sigma, double *dev, double *dvdt, double *amat);
 
 /* --- rpca.c: shared with rpca_phylo.c --- */
 void rpca_filter(int N0, int P0, const int *tpos, const int *tidx, const double *tval,

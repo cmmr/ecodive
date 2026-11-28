@@ -229,7 +229,7 @@ License:
 
 Files: src/nmds.c src/tsne.c src/isomap.c src/plsda.c src/lda.c R/nmds.r
    R/mds.r R/tsne.r R/isomap.r R/plsda.r R/lda.r src/random_forest.c
-   R/random_forest.r
+   R/random_forest.r src/spiec_easi.c
 Copyright: 2007-2026 The scikit-learn developers
 Comment: Ported from scikit-learn 1.9.1: the SMACOF iteration (metric and
    non-metric) and isotonic regression in src/nmds.c (sklearn/manifold/_mds.py,
@@ -255,8 +255,12 @@ Comment: Ported from scikit-learn 1.9.1: the SMACOF iteration (metric and
    recursive feature elimination) ports RFE and RFECV
    (sklearn/feature_selection/_rfe.py) with r2_score()
    (sklearn/metrics/_regression.py); R/feature_volatility.r follows
-   train_test_split() and ShuffleSplit (sklearn/model_selection/_split.py). The
-   R files follow the same algorithms. The rest of these files is Copyright
+   train_test_split() and ShuffleSplit (sklearn/model_selection/_split.py);
+   and the graphical lasso and the lasso on a Gram matrix in src/spiec_easi.c
+   (_graphical_lasso() and _dual_gap() in sklearn/covariance/_graph_lasso.py,
+   enet_coordinate_descent_gram() and gap_enet_gram() in
+   sklearn/linear_model/_cd_fast.pyx), with an optional penalty on the
+   diagonal. The R files follow the same algorithms. The rest of these files is Copyright
    2026 ecodive authors, under the MIT license above.
 License:
    BSD 3-Clause License
@@ -323,6 +327,72 @@ License:
    CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
    POSSIBILITY OF SUCH DAMAGE.
+
+Files: src/diffusion_map.c
+Copyright: 2018 Ralf Banisch, Erik Henning Thiede, Zofia Trstanova
+ 2017 F. Alexander Wolf, P. Angerer, Theis Lab
+ 2025 scverse
+Comment: diffusion_map()'s fixed-bandwidth Gaussian kernel, its
+ Berry-Harlim-Giannakis bandwidth choice and the alpha normalization follow
+ pydiffmap 0.2.0.1 (pydiffmap/kernel.py, pydiffmap/diffusion_map.py; MIT
+ license, first text below); its adaptive Gaussian kernel and symmetric
+ transition matrix follow scanpy 1.13.0 (scanpy/neighbors/_connectivity.py,
+ scanpy/neighbors/__init__.py; BSD 3-Clause license, second text below).
+ Both are C ports, restructured for ecodive. The rest of the file is
+ Copyright 2026 ecodive authors, under the MIT license above.
+License:
+   MIT License
+
+   Copyright (c) 2018 Ralf Banisch, Erik Henning Thiede, Zofia Trstanova
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+   BSD 3-Clause License
+
+   Copyright (c) 2025 scverse(R)
+   Copyright (c) 2017 F. Alexander Wolf, P. Angerer, Theis Lab
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are met:
+
+   * Redistributions of source code must retain the above copyright notice, this
+     list of conditions and the following disclaimer.
+
+   * Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+
+   * Neither the name of the copyright holder nor the names of its
+     contributors may be used to endorse or promote products derived from
+     this software without specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+   DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+   FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+   DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+   CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+   OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Files: src/pcoa_biplot.c R/pcoa_biplot.r
 Copyright: 2013-- scikit-bio development team

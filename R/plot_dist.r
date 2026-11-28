@@ -6,8 +6,8 @@
 #'
 #' A heatmap of a distance matrix from [beta_div()] or any of its metric
 #' functions (such as [bray()] or [unweighted_unifrac()]), or of the
-#' associations of features from [vlr()], [rho_p()], [phi_s()] or
-#' [sparcc()]: one row and one column per sample (or feature), each cell
+#' associations of features from [vlr()], [rho_p()], [phi_s()],
+#' [sparcc()] or [spiec_easi_mb()]: one row and one column per sample (or feature), each cell
 #' coloured by the distance between its row's and its column's, with the
 #' samples ordered as the `clust` it was made with says.
 #'
@@ -34,6 +34,13 @@
 #'        symmetric about 0.
 #'
 #' @param key  Whether to draw the colour key on the right. Default `TRUE`.
+#'
+#' @param type  `'heatmap'` (the default), or `'stability'` for a network
+#'        from [spiec_easi_mb()] or [spiec_easi_glasso()]: its StARS path,
+#'        the instability at each \eqn{\lambda} fitted (from the largest, at
+#'        the left), with the cap `max_instability` as a dashed line and the
+#'        selected \eqn{\lambda} marked. `groups`, `data`, `col` and `key`
+#'        are then ignored.
 #'
 #' @param ...  Passed on to [graphics::image()], such as `main`, `sub`, or
 #'        `useRaster`.
@@ -92,9 +99,16 @@
 #'
 #'     # Proportionality, with negative values.
 #'     plot(rho_p(ex_counts + 1))
-plot.ecodive_dist <- function (x, groups = NULL, data = NULL, col = NULL, key = TRUE, ...) {
+plot.ecodive_dist <- function (
+    x, groups = NULL, data = NULL, col = NULL, key = TRUE,
+    type = c('heatmap', 'stability'), ... ) {
 
+  type <- match.arg(type)
   args <- list(...)
+  if (type == 'stability') {
+    spiec_easi_plot_stability(x, args)
+    return (invisible(x))
+  }
   if (!isTRUE(key) && !isFALSE(key))
     stop('`key` must be TRUE or FALSE.', call. = FALSE)
 
