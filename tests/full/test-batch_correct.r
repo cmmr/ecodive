@@ -353,6 +353,79 @@
   lost <- base
   attr(lost, 'batch_means') <- NULL
   expect_error(plot(lost), 'lost the attributes')
+
+  # Without a known method: a generic title, and values on the means plot.
+  odd <- r0
+  attr(odd, 'method') <- NULL
+  expect_true('Batch Correction' %in% titles(odd))
+  attr(odd, 'method') <- 'other'
+  expect_true('Batch Correction' %in% titles(odd))
+  expect_true('Batch mean value' %in% titles(odd, type = 'means'))
+  out <- utils::capture.output(print(odd))
+  expect_false(any(grepl('Batch-corrected', out)))
+
+  # No finite location effects: a default range.
+  odd <- r0
+  be  <- attr(odd, 'batch_effects')
+  be$gamma_hat <- NA_real_
+  attr(odd, 'batch_effects') <- be
+  expect_silent(suppressWarnings(plot(odd)))
   grDevices::dev.off()
+
+
+  #--------------------------------------------------
+  # More argument checks.
+  #--------------------------------------------------
+  expect_error(batch_combat(lx), '`batch` is required')
+  expect_error(batch_mmuphin(matrix(letters[1:8], 4), c(1, 1, 2, 2)), '`counts` must be numeric')
+  expect_error(batch_mmuphin(x, b, data = 1:48), '`data` must be a data.frame of sample metadata')
+  expect_error(batch_mmuphin(x, b, 'cond +', md), '`formula` must be a one-sided formula')
+  expect_error(batch_mmuphin(x, b, 'cond; age', md), '`formula` must be a one-sided formula')
+  expect_error(batch_mmuphin(x, b, 5, md), '`formula` must be a one-sided formula')
+  md3 <- md; md3$age[4] <- Inf
+  expect_error(batch_mmuphin(x, 'batch', ~ age, md3), "Infinite values in `data` column: 'age'")
+  md3$cond[4] <- NA; md3$age[4] <- NA
+  expect_error(batch_mmuphin(x, 'batch', ~ age + cond, md3), "Missing values \\(NA\\) in `data` columns")
+
+  # `~ 1`: no covariates.
+  expect_identical(batch_mmuphin(x, 'batch', ~ 1, md), r_col)
+
+  # A logical covariate: as a factor of FALSE and TRUE.
+  md3 <- md; md3$flag <- md3$cond == md3$cond[[1]]
+  md3$fac <- factor(md3$flag)
+  expect_identical(
+    plain(batch_mmuphin(x, 'batch', ~ flag, md3)),
+    plain(batch_mmuphin(x, 'batch', ~ fac, md3)) )
+
+  # A logical table: 0/1 values.
+  set.seed(4)
+  lt <- matrix(stats::runif(48 * 6) > 0.5, 48, 6)
+  expect_identical(plain(batch_combat(lt, b)), plain(batch_combat(lt * 1, b)))
+
+  # ComBat's shrinkage gives NaN when every batch has the same mean for
+  # every feature (gamma hat and its prior mean both 0).
+  same <- cbind(c(1, 2, 3, 4, 4, 3, 2, 1), c(2, 4, 6, 8, 8, 6, 4, 2), c(0, 4, 0, 4, 4, 0, 4, 0))
+  sb   <- rep(c('a', 'b'), each = 4)
+  expect_error(batch_combat(same, sb), "batch 'a''s effects gave NaN")
+  expect_silent(batch_combat(same, sb, parametric = FALSE))
+  expect_silent(batch_combat(same, sb, mean_only = TRUE))
+
+  # The non-parametric prior with no finite weight: the other feature's
+  # variance in the batch is so small that every likelihood underflows.
+  tiny <- cbind(c(0, 1e-155, 0, 1, 2, 3), c(10, -10, 0, 1, 5, 2))
+  tb   <- rep(c('a', 'b'), each = 3)
+  expect_error(
+    batch_combat(tiny, tb, parametric = FALSE),
+    "non-parametric estimate for feature '2' in batch 'a' has no finite weight" )
+  colnames(tiny) <- c('u', 'v')
+  expect_error(batch_combat(tiny, tb, parametric = FALSE), "feature 'v' in batch 'a'")
+
+  # MMUPHin's shrinkage fails when a batch's standardised values are all
+  # equal to the shrunken location: here every feature is constant in
+  # batch a, with the same standardised value.
+  sym <- rbind(matrix(1, 4, 4), c(1, 1, 3, 3), c(3, 3, 1, 1), c(1, 1, 3, 3), c(3, 3, 1, 1))
+  expect_error(batch_mmuphin(sym, sb), "batch 'a''s effects failed for feature '1'")
+  colnames(sym) <- paste0('F', 1:4)
+  expect_error(batch_mmuphin(sym, sb, zero_inflation = FALSE), "failed for feature 'F1'")
 
 #})

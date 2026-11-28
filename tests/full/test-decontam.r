@@ -330,6 +330,35 @@
   expect_error(decontam_frequency_plot(X, 'nope', t$conc), 'not in `counts`')
   expect_error(decontam_frequency_plot(X, 1), '`conc` is required')
   expect_error(decontam_frequency_plot(X, 1, t$conc, models = NA), '`models`')
+  expect_error(decontam_frequency_plot(X, 1, t$conc, log = NA), '`log` must be TRUE or FALSE')
+  expect_error(decontam_frequency_plot(X * 0, 1, t$conc), 'Every sample in `counts` is empty')
+  expect_error(decontam_frequency_plot(X, 1, as.character(t$conc)), '`conc` must be numeric')
+  expect_error(decontam_frequency_plot(X, 1, cz), "`conc` must be finite and greater than 0, but is not for 1 sample: 'S05'")
+  expect_error(decontam_frequency_plot(X, 1, t$conc, as.integer(t$neg)), '`neg` must be logical')
+  expect_error(decontam_frequency_plot(X, 1, 'dna', 'run', meta), "`data` column 'run' must be logical")
+
+  # A feature with no counts on log axes: nothing to draw, a default range.
+  Xz <- X; Xz[, 'F01'] <- 0L
+  expect_silent(dz <- decontam_frequency_plot(Xz, 'F01', t$conc, t$neg))
+  expect_identical(dz$abundance, rep(0, 40))
+
+  # A result without its `test` attribute is drawn as a prevalence test's.
+  nt <- base_not
+  attr(nt, 'test') <- NULL
+  expect_true(drawn(nt))
   grDevices::dev.off()
+
+  # Inputs: logical tables are 0/1 counts; other types, NA and `data` that
+  # isn't a table are refused; a factor `neg` is not logical.
+  Xl <- X > 2
+  expect_identical(decontam(Xl, t$conc, t$neg), decontam(Xl * 1, t$conc, t$neg))
+  expect_error(decontam(matrix(letters[1:6], 2), 1:2), '`counts` must be numeric')
+  Xn <- Xd; Xn[3, 3] <- NA
+  expect_error(decontam(Xn, t$conc), '`counts` must not contain NA, NaN, or infinite values')
+  Xn[3, 3] <- Inf
+  expect_error(decontam(Xn, t$conc), 'NA, NaN, or infinite')
+  expect_error(decontam(X, 'dna', data = t$conc), '`data` must be a data.frame')
+  expect_error(decontam(X, neg = factor(t$neg)), '`neg` must be logical')
+  expect_error(decontam_not(X, factor(t$neg)), '`neg` must be logical')
 
 #})
