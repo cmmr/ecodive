@@ -799,6 +799,8 @@ read; not compositional analyses themselves.
 
 - [`composition_barplot()`](https://cmmr.github.io/ecodive/reference/composition_barplot.md)
   : Composition Barplot
+- [`abundance_heatmap()`](https://cmmr.github.io/ecodive/reference/abundance_heatmap.md)
+  : Abundance Heatmap
 - [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md)
   : Ternary Plot
 
