@@ -474,11 +474,11 @@ posthoc_setup <- function (env, boot = FALSE) {
 
   coef <- attr(fit, 'coef')
   est  <- attr(fit, 'estimable')
-  valid <- NULL
-  if (!is.null(est)) {
-    valid <- apply(est[, gi, drop = FALSE], 1L, all)
-    if (all(valid)) valid <- NULL
-  }
+  # Features whose coefficients are not estimable, or not finite (as from
+  # a fit of zero variance), are left out as non-estimable.
+  valid <- apply(is.finite(coef[, gi, drop = FALSE]), 1L, all)
+  if (!is.null(est)) valid <- valid & apply(est[, gi, drop = FALSE], 1L, all)
+  if (all(valid)) valid <- NULL
 
   out <- list(
     D        = nrow(coef),
