@@ -352,3 +352,172 @@ text); test them against a direct formula and by simulation (below).
   human gut microbiome. *Nature*, 473, 174–180. doi:10.1038/nature09944
 - Oksanen, J., et al. (2026). *vegan: Community Ecology Package*, R package
   version 2.7-8. (`ordiellipse()`, `ordihull()`, `ordispider()`.)
+
+
+## Decisions made while implementing
+
+Item 68, 2026-11-28. No reference code was read or ported, and no GPL
+source text reached the session: vegan 2.7-8 (with cluster 2.1.8.3),
+ggplot2 4.0.4, car 3.1-5 and MASS 7.3-60.0.1 were only run, for
+fixtures, and their Rd pages read.
+
+Asked of the user at the start, and answered:
+
+1. **Five kinds, no `TRUE`** (open question 1, as recommended):
+   `'confidence'`, `'prediction'`, `'data'`, `'sd'`, `'se'`.
+2. **All four extras** (open questions 2, 5 and 6, and `'ehull'` from
+   "Later"): a robust `'data_t'` kind, an `'ehull'` kind, intervals on a
+   one-axis strip chart, and the new kinds plus `hulls` / `spiders` in
+   `ternary_plot()`.
+3. **Fills** (open question 3): a `fill` argument, `FALSE` (default),
+   `TRUE` (opacity 0.25) or an opacity in [0, 1].
+4. **Weights, as vegan** (open question 4): `cca()` and `ca()` results gain
+   a `weights` attribute, used by default.
+
+Made while implementing:
+
+5. **Signature:** `ellipses = 'none', conf_level = 0.95, hulls = FALSE,
+   spiders = FALSE, fill = FALSE` after `denominator`, before `...`, in
+   `plot.ecodive_ord()`; `hulls`, `spiders`, `fill` after `pch` in
+   `ternary_plot()` (so no positional call changes). `ellipses` matches
+   exactly, then by unique prefix; `'s'` ("sd" or "se") and `'da'` ("data"
+   or "data_t") are errors naming both; `''` is an error. `conf_level =
+   NULL` is allowed for `'sd'`, `'se'` (one sd / se) and `'ehull'` (which
+   ignores it), and is an error for the others. `spiders` takes `TRUE`,
+   `FALSE`, `'centroid'`, `'median'` or a prefix. In a rank plot
+   (`type = 'rank'`) any overlay is an error.
+6. **`'data_t'`: MASS::cov.trob()'s iteration, settled from outputs only**
+   (its `maxit = k` results for k = 1, 2, ..., on 30+ simulated planes).
+   From the mean and the covariance of divisor m, each step computes
+   weights \eqn{w_i = (\nu + p)/(\nu + d_i^2)} (ν = 5) from the current
+   centre and scatter; the scatter it **reports** is
+   \eqn{\sum w_i (z_i - c_{old})(z_i - c_{old})^\top / m}, about the
+   **previous** centre, while the next step's scatter is about the new
+   centre \eqn{c = \sum w_i z_i / \sum w_i} with divisor \eqn{\sum w_i}
+   (Kent, Tyler & Vardi's form). It stops after the first step (from the
+   second on) where no weight moves by `tol` = 0.01 or more, returning that
+   step's centre and reported scatter (cov.trob's `iter` is that step
+   minus 1), or after 25 steps. Matches `cov.trob()` on 30 simulated
+   planes and every reference group at about 1e-15; ggplot2's
+   `stat_ellipse(type = "t")` and `car::dataEllipse(robust = TRUE)` draw
+   this scatter with the data radius \eqn{2F_{2,m-1}}. Weights are not
+   used by `'data_t'`.
+7. **`'ehull'`: cluster::ellipsoidhull()'s iteration, settled from its Rd
+   ("eps: the maximal squared radius minus p") and outputs.** Titterington's
+   multiplicative algorithm: design weights u start at 1/m; with \eqn{c =
+   \sum u_i z_i} and \eqn{S = \sum u_i (z_i - c)(z_i - c)^\top}, each step
+   multiplies \eqn{u_i} by \eqn{d_i^2 / p}; it stops when \eqn{\max d_i^2 -
+   p \le 0.01} (or after 5000 steps). vegan's `kind = "ehull"` draws
+   \eqn{(z - c)^\top S^{-1} (z - c) = 2} with that tolerance, so points on
+   the edge can sit just outside (by under 0.25% of the radius). ecodive
+   matches vegan rather than iterating to the exact minimum-area ellipse
+   (1e-14 against vegan; the exact ellipse differs from vegan's by about
+   1% on dune). Weights are not used. On one axis, `'ehull'` is the range
+   (the exact minimum).
+8. **vegan's weights (settled from outputs):** `weights(cca, "sites")` are
+   the row sums over the total; `ordiellipse()` uses `cov.wt()`'s weighted
+   mean and unbiased covariance (divisor \eqn{1 - \sum w_i^2}, weights
+   normalised within the group); `kind = "se"` scales that covariance by
+   \eqn{\sum w_i^2}; `ordispider(spiders = "median")` minimises the
+   **weighted** sum of distances; `ordihull()` and `kind = "ehull"` ignore
+   weights. ecodive follows all of these. For `'confidence'`,
+   `'prediction'` and `'data'` (no vegan counterpart) the weighted centre
+   and covariance are used with m the number of samples. The `weights`
+   attribute is `res$w^2` (C_cca's sqrt(r)) named by sample; it sits after
+   `loadings`, before `class`. `cord_result()`'s `weights` argument was
+   renamed `sqrt_w` so that `weights =` passes through `...`. Weighted
+   plots say "weighted by sample totals" in the subtitle; removing the
+   attribute gives unweighted overlays.
+9. **Spatial medians:** `spatial_median()` in `src/permdisp.c` gained a
+   weights argument (`NULL` = 1, bit-identical for `permdisp()`; its
+   `n_zero` became a double, the weight at a data point). With weights, two
+   points also iterate (the heavier one is the median); unweighted, two
+   points give the midpoint, as before. `C_spatial_median(Y, w)` exposes it
+   for one group (serial). On one axis, the median is R's (weighted: the
+   smallest value with half the weight at or below it, or the midpoint at
+   exactly half). vegan's medians stop early: they differ from ecodive's
+   by up to 9.5e-5 (dune), and ecodive's sums of distances are never
+   larger.
+10. **Code layout:** the shared machinery is a new file,
+    `R/plot_overlays.r` (rather than `R/plot.r`, to keep merges with the
+    concurrent sessions apart): `plot_ellipses_arg()`, `plot_hulls_arg()`,
+    `plot_spiders_arg()`, `plot_fill_arg()`, `plot_moments()`,
+    `plot_trob()`, `plot_ehull_fit()`, `plot_cov_ok()`,
+    `plot_ellipse_r2(m, kind, conf_level, p, sw2)`, `plot_ellipse()`,
+    `plot_interval()`, `plot_hull()`, `plot_spider_center()`,
+    `plot_median_1d()`, `plot_overlays()` (the per-group shapes),
+    `plot_overlay_sub()`, and the drawing helpers. `tp_ellipse()` and
+    `tp_radius2()` were removed; `plot_ellipse()` returns their old output
+    bit for bit (tested against a copy of the old function). `plot_ellipse()`
+    returns `list(xy, center, cov, r2)`, not a bare matrix.
+    `ord_overlays(x, groups, data, axes, scaling, ellipses, conf_level,
+    hulls, spiders)` returns the shapes for tests, and
+    `ord_plot_weights()` picks the weights. `plot_groups()`,
+    `ord_plot_look()` and `plot_palette()` are unchanged.
+11. **Groups:** the `NA` group and unused levels get no overlay on
+    ordination plots (vegan's rule); `ternary_plot()` keeps its existing
+    behaviour, where the `NA` group gets one (named "NA"). Numeric groups
+    warn ("no ellipses, hulls or spiders are drawn", naming the ones
+    asked for). Without groups, one overlay "all", in `par('fg')` or a
+    single `col`. Small groups: one warning, "No ellipse for 2 groups with
+    fewer than 3 samples or collinear points: 'A', 'B'." ("log ratios" in
+    `ternary_plot()`, as before).
+12. **Drawing:** spiders (`lwd = 1`), then hulls, then ellipses
+    (`lwd = 1.5`), after the Procrustes target arrows and before loadings,
+    constraints, centroids and the legend. With `fill`, the plot is set up
+    with `type = 'n'`, the fills are drawn, then the points (with the
+    user's `cex`, `lwd`, `bg`); a user's `type` keeps the plot as asked,
+    and the fills then go over the points. Hull segments (two points) are
+    not filled. Overlay coordinates join `all_xy`, so the limits hold the
+    ellipses and centres. Subtitle pieces: "95% confidence ellipses",
+    "95% robust data ellipses", "1-sd ellipses", "95% se ellipses",
+    "enclosing ellipses", "convex hulls", "spiders to centroids" /
+    "medians", "weighted by sample totals"; "intervals" on a strip chart
+    and "regions" in `ternary_plot()` (whose "95% confidence regions" is
+    unchanged).
+13. **One axis:** intervals use the same formulas with p = 1 (so the
+    confidence interval is `t.test()`'s, tested), `'ehull'` is the range;
+    an interval needs 2 values not all equal ("No interval for ... fewer
+    than 2 samples or no spread"). Drawn as a bar with end caps at the
+    strip + 0.25; a hull is a box from strip − 0.12 to + 0.12 (filled with
+    `fill`); a spider is a line from each sample to a tick at the centre
+    (strip ± 0.2). The y limits hold the intervals.
+14. **`ternary_plot()`:** every kind, hull and spider is computed in the
+    ilr coordinates (so they commute with centring, a translation there)
+    and drawn back in the triangle: hull edges and spider lines are
+    straight in ilr coordinates, 50 points per edge, so curves in the
+    triangle; the centroid is the closed geometric mean. Hulls and spiders
+    need logs, so they use `pseudocount` as `ellipses` do. The result gains
+    attributes `hulls` (the curve, 5 columns as `ellipses`) and `spiders`
+    (each group's centre, a 1 × 5 matrix). The `ellipses` and `conf_level`
+    errors changed wording (two existing test patterns updated).
+15. **Fixtures** (`data-raw/expected/ord_ellipses.r` →
+    `tests/full/expected/ord_ellipses.rds`, 57 kB): `cmdscale()` of
+    `vegdist(iris, "bray")`, `rda(iris)` scaling 1, a made-up 9-point plane
+    (groups of 4, 3, 2), and `cca(dune)` in scalings 1, 2 and 3 with its
+    weights (vegan's own object, so `ordiellipse()` etc. weight as by
+    default); vegan sd/se (with and without `conf`), ehull, hulls and
+    spiders; ggplot2 `stat_ellipse()` norm and t points; car
+    `dataEllipse()` plain and robust; `cov.trob()` of each group and of 30
+    simulated planes. ecodive's `cca()` axes have the opposite signs from
+    vegan's on dune (checked: the plot overlays then match with signs
+    flipped), so the tests run on the stored coordinates.
+16. **Tests** (`tests/full/test-ord_ellipses.r`, 740 expectations): the
+    references; the old `tp_ellipse()` bit for bit; the r² formulas;
+    simulated coverage of the confidence and prediction regions (2,000
+    groups of 10, within 95% ± 1.5%); intervals against `t.test()` and
+    direct formulas; medians; hulls; groups (small, collinear, `NA`,
+    unused, numeric, none); argument errors; subtitles and limits (from the
+    recorded plot); scalings and axes; weights; every ordination class with
+    all three overlays and a fill; `procrustes_test(type = 'fit')`;
+    `ternary_plot()`'s new kinds, hulls, spiders and fills. Smoke lines in
+    `tests/cran/test-smoke.r`: ellipses + hulls + spiders, `data_t` with
+    median spiders and fill, a weighted `cca()` in scaling 1, a one-axis
+    `lda()`, and `ternary_plot()` with hulls and spiders.
+17. **Docs:** `@param ellipses`, `conf_level`, `hulls`, `spiders`, `fill`
+    and the section "Ellipses, hulls and spiders" (table of kinds,
+    `data_t`, `ehull`, weights, one axis, differences from vegan, ggplot2,
+    ade4 and matplotlib) in `?plot.ecodive_ord`, with references and three
+    examples; `ternary_plot()`'s params and return value; `weights` in
+    `?cca` and `?ca`; the spider example in `?enterotype`; NEWS; README;
+    `parameter_names.md`.

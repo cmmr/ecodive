@@ -9,8 +9,9 @@
 #' with the title, axis labels and subtitle taken from the result's
 #' attributes. The overlays the result holds are drawn on top of the samples:
 #' feature loadings, the arrows of numeric constraints, factor or group
-#' centroids, and the target of a Procrustes rotation. Nothing is recomputed:
-#' this is a quick look at results already in hand.
+#' centroids, and the target of a Procrustes rotation. Groups of samples can
+#' be outlined with ellipses, convex hulls or spiders. Nothing else is
+#' recomputed: this is a quick look at results already in hand.
 #'
 #' @param x  An ordination result: a matrix of class `ecodive_ord`, from
 #'        [dist_ord()], [count_ord()], [pcoa()], [mds()], [nmds()],
@@ -113,6 +114,35 @@
 #'        ratio, such as those that [log_ratio_features()] picks: names
 #'        (rows of `loadings`), indices, or a logical vector, as for
 #'        [log_ratio()]. They must not overlap.
+#'
+#' @param ellipses  An ellipse around each group of samples (see "Ellipses,
+#'        hulls and spiders" below): `"none"` (the default), `"confidence"`
+#'        (a region for the group's mean), `"prediction"` (for one new
+#'        sample), `"data"` (most of the group's samples: what most papers
+#'        call "95% confidence ellipses"), `"data_t"` (the same, robust),
+#'        `"sd"` or `"se"` (`vegan`'s standard deviation and standard error
+#'        ellipses), or `"ehull"` (the smallest ellipse holding them all).
+#'        Names may be abbreviated (`"conf"`, `"pred"`). On a strip chart
+#'        (one axis), an interval of the same kind beside each strip.
+#'
+#' @param conf_level  The level of `ellipses`, strictly between 0 and 1:
+#'        the confidence level of `"confidence"` and `"prediction"`
+#'        regions, the share of the samples within a `"data"`, `"data_t"`
+#'        or `"sd"` ellipse (a coverage level, under normality), and of the
+#'        means within an `"se"` one. `NULL` with `"sd"` or `"se"` draws one
+#'        standard deviation or error, as `vegan` does without `conf`.
+#'        Not used by `"ehull"`. Default `0.95`.
+#'
+#' @param hulls  Whether to draw each group's convex hull, the smallest
+#'        convex polygon holding its samples. Default `FALSE`.
+#'
+#' @param spiders  Whether to join each sample to its group's centre:
+#'        `FALSE` (the default), `TRUE` or `"centroid"` for the mean, or
+#'        `"median"` for the spatial median.
+#'
+#' @param fill  Whether to fill the ellipses and hulls with their group's
+#'        colour, under the samples: `FALSE` (the default), `TRUE` (opacity
+#'        0.25), or an opacity from 0 to 1.
 #'
 #' @param ...  Passed on to [graphics::plot.default()], such as `main`,
 #'        `sub`, `xlab`, `xlim`, `asp` or `cex`. They replace the defaults
@@ -225,6 +255,91 @@
 #' arrows can be added on top. Use [envfit()]'s plot method, `plot(fit, add =
 #' TRUE)`, to add fitted variables.
 #'
+#' **Ellipses, hulls and spiders**
+#'
+#' `ellipses`, `hulls` and `spiders` outline each group of `groups` (or,
+#' without groups, all the samples) on the plotted axes, in the plotted
+#' `scaling`, in the group's colour. Samples whose group is `NA` get none,
+#' nor do unused factor levels or numeric `groups` (a gradient, with a
+#' warning). Spiders are drawn first, then hulls, then ellipses; `fill`
+#' puts translucent ellipses and hulls under the samples. The subtitle says
+#' which were drawn.
+#'
+#' For a group of \eqn{m} samples \eqn{z_i} on the two axes, with mean
+#' \eqn{\bar z} and covariance \eqn{S} (divisor \eqn{m - 1}), each ellipse
+#' is the curve \eqn{(z - \bar z)^\top S^{-1} (z - \bar z) = r^2}, where,
+#' with \eqn{\gamma} = `conf_level`, \eqn{F_{a,b}} the \eqn{\gamma}
+#' quantile of the F distribution and \eqn{\chi^2_2} that of the
+#' chi-square distribution on 2 degrees of freedom:
+#'
+#' | `ellipses` | \eqn{r^2} | The region | As |
+#' |:-----------|:-----------|:-----------|:---|
+#' | `"confidence"` | \eqn{\frac{2(m-1)}{m(m-2)} F_{2,m-2}} | Hotelling's \eqn{T^2} region for the group's mean | [ternary_plot()] |
+#' | `"prediction"` | \eqn{\frac{2(m+1)(m-1)}{m(m-2)} F_{2,m-2}} | holds a new sample of the group with probability \eqn{\gamma} | [ternary_plot()] |
+#' | `"data"` | \eqn{2 F_{2,m-1}} | holds about \eqn{\gamma} of the group's samples | `ggplot2::stat_ellipse(type = "norm")`, `car::dataEllipse()` |
+#' | `"data_t"` | \eqn{2 F_{2,m-1}} | the same, about a robust centre and scatter | `ggplot2::stat_ellipse()` (its default, `type = "t"`), `car::dataEllipse(robust = TRUE)` |
+#' | `"sd"` | \eqn{\chi^2_2}, or 1 with `conf_level = NULL` | the large-sample form of `"data"` | `vegan::ordiellipse(kind = "sd")` |
+#' | `"se"` | \eqn{\chi^2_2 / m}, or \eqn{1/m} | the large-sample form of `"confidence"` | `vegan::ordiellipse(kind = "se")` |
+#' | `"ehull"` | 2, about another centre and scatter | the smallest ellipse holding the samples | `vegan::ordiellipse(kind = "ehull")` |
+#'
+#' * `"data_t"` uses the location and scatter of a multivariate t
+#'   distribution with 5 degrees of freedom (Kent, Tyler & Vardi 1994), as
+#'   `MASS::cov.trob()` computes them for `ggplot2` and `car` (with its
+#'   iteration and stopping rule: no sample's weight moves by 0.01 or more,
+#'   or 25 steps), so that outlying samples count for less.
+#' * `"ehull"` is Titterington's (1976) spanning ellipse, as
+#'   `cluster::ellipsoidhull()` computes it for `vegan` (with its default
+#'   tolerance, 0.01): the smallest-area ellipse holding the samples, to
+#'   within that tolerance, so samples on its edge may lie just outside
+#'   it.
+#' * Every kind but `"ehull"` assumes the samples are roughly bivariate
+#'   normal in the plane, which ordination scores often aren't.
+#' * Most papers' "95% confidence ellipses" are `ggplot2::stat_ellipse()`'s
+#'   defaults: **data** ellipses (`"data_t"`, or `"data"` without the
+#'   robust fit), which show where a group's samples lie, not where its
+#'   mean lies. `"confidence"` is the region for the mean, which shrinks as
+#'   the group grows.
+#' * Neither is a test: use [permanova()] for differences between groups'
+#'   centroids, and [permdisp()] for differences in their spread.
+#' * An ellipse needs at least 3 samples that are not collinear (a smaller
+#'   eigenvalue of \eqn{S} above \eqn{10^{-10}} times the larger); groups
+#'   with fewer get none, with one warning naming them.
+#'
+#' A **hull** of two samples, or of collinear ones, is the segment between
+#' the two furthest apart; one sample has none. A **spider** joins each
+#' sample to its group's mean (`"centroid"`), or to its spatial median
+#' (`"median"`), the point with the smallest sum of distances to the
+#' group's samples (Vardi & Zhang 2000), found to full precision as in
+#' [permdisp()]. The centre itself is not marked: the `centroids` of a
+#' constrained ordination are different points (fitted, not averaged in
+#' the plane).
+#'
+#' **Weights.** The results of [cca()] and [ca()] carry each sample's
+#' `weights`, its share of the table's total, and `vegan` uses them by
+#' default: so do the means, covariances and medians here, for every kind
+#' but `"data_t"` and `"ehull"` (and for hulls, which have none). The
+#' weighted covariance is `stats::cov.wt()`'s, of divisor \eqn{1 - \sum
+#' w_i^2} for weights \eqn{w_i} summing to 1 within the group, and `"se"`
+#' uses \eqn{\sum w_i^2} in place of \eqn{1/m}; the other kinds keep
+#' \eqn{m}. The subtitle then says "weighted by sample totals". Remove the
+#' attribute, `attr(x, "weights") <- NULL`, for unweighted ones.
+#'
+#' **One axis.** On a strip chart, each group's interval of the same kind
+#' is drawn beside its strip, with \eqn{p = 1} in place of 2 (the
+#' confidence interval \eqn{\bar z \pm t_{m-1} s / \sqrt m}, the
+#' prediction interval \eqn{\bar z \pm t_{m-1} s \sqrt{1 + 1/m}}, the
+#' data interval \eqn{\bar z \pm t_{m-1} s}, and \eqn{\chi^2_1} for `"sd"`
+#' and `"se"`; `"ehull"` gives the range); hulls are boxes around the
+#' strip's samples, and spiders join them to a tick at the centre. An
+#' interval needs 2 samples that are not all equal.
+#'
+#' **Differences from `vegan` and `ggplot2`:** ecodive's spatial medians
+#' are exact, where `vegan`'s stop early (about 1e-4 apart here);
+#' `"data"` and `"data_t"` ellipses are drawn from 3 samples, where
+#' `ggplot2` needs 4. ade4's `s.class(cellipse = 1.5)` draws an sd ellipse
+#' of radius 1.5 with a covariance of divisor \eqn{m}, and matplotlib's
+#' `confidence_ellipse()` an sd ellipse of radius `n_std` (3 by default).
+#'
 #' **Rank plots**
 #'
 #' With `type = "rank"`, each feature is a bar from 0 to
@@ -247,6 +362,26 @@
 #' @return `x`, invisibly.
 #'
 #' @references
+#' Friendly, M., Monette, G., & Fox, J. (2013). Elliptical insights:
+#' understanding statistical methods through elliptical geometry.
+#' *Statistical Science*, 28(1), 1-39. \doi{10.1214/12-STS402}
+#'
+#' Hotelling, H. (1931). The generalization of Student's ratio. *Annals of
+#' Mathematical Statistics*, 2(3), 360-378. \doi{10.1214/aoms/1177732979}
+#'
+#' Kent, J. T., Tyler, D. E., & Vardi, Y. (1994). A curious likelihood
+#' identity for the multivariate t-distribution. *Communications in
+#' Statistics - Simulation and Computation*, 23(2), 441-453.
+#' \doi{10.1080/03610919408813180}
+#'
+#' Titterington, D. M. (1976). Algorithms for computing D-optimal designs on
+#' a finite design space. *Proceedings of the 1976 Conference on Information
+#' Sciences and Systems*, 213-216. Johns Hopkins University.
+#'
+#' Vardi, Y., & Zhang, C.-H. (2000). The multivariate L1-median and
+#' associated data depth. *PNAS*, 97(4), 1423-1426.
+#' \doi{10.1073/pnas.97.4.1423}
+#'
 #' Aitchison, J., & Greenacre, M. (2002). Biplots of compositional data.
 #' *Journal of the Royal Statistical Society: Series C (Applied
 #' Statistics)*, 51(4), 375-392. \doi{10.1111/1467-9876.00275}
@@ -294,6 +429,13 @@
 #'     # Supervised methods colour by their own groups.
 #'     plot(lda(iris[, 1:4], 'Species', iris))
 #'
+#'     # Group outlines: 95% confidence regions for each species' mean,
+#'     # convex hulls, and spiders to spatial medians.
+#'     ord <- pcoa(bray(iris[, 1:4]))
+#'     plot(ord, 'Species', iris, ellipses = 'confidence')
+#'     plot(ord, 'Species', iris, hulls = TRUE, fill = TRUE)
+#'     plot(ord, 'Species', iris, spiders = 'median', ellipses = 'data')
+#'
 #'     # The features ranked by their loadings on the first axis.
 #'     plot(pca(iris[, 1:4], scale = TRUE), type = 'rank')
 #'
@@ -303,16 +445,24 @@ plot.ecodive_ord <- function (
     x, groups = NULL, data = NULL, axes = c(1, 2), loadings = 10,
     biplot = TRUE, centroids = TRUE, target = TRUE, legend = 'topright',
     col = NULL, pch = NULL, scaling = NULL, links = NULL, type = 'samples',
-    numerator = NULL, denominator = NULL, ... ) {
+    numerator = NULL, denominator = NULL, ellipses = 'none',
+    conf_level = 0.95, hulls = FALSE, spiders = FALSE, fill = FALSE, ... ) {
 
   args     <- list(...)
   att      <- attributes(x)
   pos      <- plot_legend_pos(legend)
   loadings <- plot_count(loadings, 'loadings')
+  kind     <- plot_ellipses_arg(ellipses, conf_level)
+  hulls    <- plot_hulls_arg(hulls)
+  spiders  <- plot_spiders_arg(spiders)
+  fill     <- plot_fill_arg(fill)
+  overlays <- kind != 'none' || hulls || !is.null(spiders)
 
   # The rank plot of the loadings on axes[[1]], or else any other `type`
   # is plot.default()'s, such as type = "n".
   if (identical(type, 'rank')) {
+    if (overlays)
+      stop('`ellipses`, `hulls` and `spiders` are drawn around samples, not in a rank plot.', call. = FALSE)
     if (!is.numeric(axes) || length(axes) < 1L)
       stop('`axes` must be an axis number.', call. = FALSE)
     ord_plot_rank(
@@ -339,18 +489,31 @@ plot.ecodive_ord <- function (
   sub  <- ord_subtitle(x)
   labs <- ord_axis_labels(x)
 
+  # The weights of the samples (cca() and ca(): their shares of the
+  # total), for the centres and covariances of groups, as in vegan.
+  w <- ord_plot_weights(x, kind, spiders)
+
 
   #--------------------------------------------------
   # One axis: a strip chart, one strip per group.
   #--------------------------------------------------
   if (ncol(x) == 1) {
     strip <- if (is.null(g$f)) rep(1L, nrow(x)) else match(as.integer(g$f), which(look$used))
+    ov    <- plot_overlays(
+      matrix(xy[, 1], ncol = 1L), g, look, col, kind, conf_level, hulls, spiders, w )
+    at    <- if (is.null(g$f)) c(all = 1L) else
+      stats::setNames(match(match(names(ov), levels(g$f)), which(look$used)), names(ov))
+    sub   <- paste(c(sub, plot_overlay_sub(
+      kind, conf_level, hulls, spiders, !is.null(w), 'intervals')), collapse = '; ')
+    if (!nzchar(sub)) sub <- NULL
     plot_do(
       graphics::plot.default, c(list(strip, xy[, 1]), args),
       list(
         col = look$col, pch = look$pch, xaxt = 'n',
-        xlim = c(0.5, max(strip, 1L) + 0.5), main = main, sub = sub,
-        xlab = '', ylab = labs[[1]] ))
+        xlim = c(0.5, max(strip, 1L) + 0.5),
+        ylim = range(c(xy[, 1], plot_overlay_xy(ov)), finite = TRUE),
+        main = main, sub = sub, xlab = '', ylab = labs[[1]] ))
+    plot_overlay_strips(ov, xy[, 1], at, fill)
     if (!is.null(g$f) && plot_x_axis(args))
       graphics::axis(1, at = seq_along(look$legend), labels = look$legend)
     if (!is.null(g$values))
@@ -368,7 +531,9 @@ plot.ecodive_ord <- function (
   sc   <- ord_plot_scaling(x, axes, scaling, loadings, links)
   pts  <- sc$rows
   load <- sc$cols
-  sub  <- paste(c(sub, sc$sub), collapse = '; ')
+  ov   <- plot_overlays(pts, g, look, col, kind, conf_level, hulls, spiders, w)
+  sub  <- paste(c(sub, sc$sub, plot_overlay_sub(
+    kind, conf_level, hulls, spiders, !is.null(w))), collapse = '; ')
   if (!nzchar(sub)) sub <- NULL
 
   arr_con  <- if (biplot) ord_plot_biplot(att$biplot, axes, if (centroids) att$centroids)
@@ -384,18 +549,35 @@ plot.ecodive_ord <- function (
   all_xy <- rbind(
     pts, cen, tgt,
     if (sc$style == 'points') load,
-    if (sc$style == 'rays') load * 1.1 )   # with room for the labels
+    if (sc$style == 'rays') load * 1.1,    # with room for the labels
+    plot_overlay_xy(ov) )
+
+  # Fills go under the points: set up the plot, fill, then draw them.
+  under <- fill > 0 && !'type' %in% names(args) &&
+    any(vapply(ov, function (o) !is.null(o$ellipse) || NROW(o$hull) >= 3L, TRUE))
 
   plot_do(
-    graphics::plot.default, c(list(pts[, 1], pts[, 2]), args),
+    graphics::plot.default, c(list(pts[, 1], pts[, 2]), args, if (under) list(type = 'n')),
     list(
       col = look$col, pch = look$pch, asp = 1, main = main, sub = sub,
       xlab = labs[[axes[[1]]]], ylab = labs[[axes[[2]]]],
       xlim = range(all_xy[, 1], finite = TRUE),
       ylim = range(all_xy[, 2], finite = TRUE) ))
 
+  if (under) {
+    plot_overlay_fills(ov, fill)
+    plot_do(
+      graphics::points, c(list(pts[, 1], pts[, 2]), args[intersect(names(args), c('cex', 'lwd', 'bg'))]),
+      list(col = look$col, pch = look$pch) )
+  }
+  else if (fill > 0) {
+    plot_overlay_fills(ov, fill)
+  }
+
   if (!is.null(tgt))
     ord_plot_target(pts, tgt)
+
+  plot_overlay_lines(ov, pts)
 
   ext <- c(max(abs(pts[, 1])), max(abs(pts[, 2])))
 
@@ -427,6 +609,37 @@ plot.ecodive_ord <- function (
   invisible(x)
 }
 
+
+
+# The samples' weights for the overlays: the `weights` attribute (cca()'s
+# and ca()'s), when it is valid and an ellipse of the moment kinds or a
+# spider uses it, else NULL.
+ord_plot_weights <- function (x, kind, spiders) {
+  w <- attr(x, 'weights', exact = TRUE)
+  if (!kind %in% c('confidence', 'prediction', 'data', 'sd', 'se') && is.null(spiders))
+    return (NULL)
+  if (!is.numeric(w) || length(w) != nrow(x) || !all(is.finite(w)) || any(w <= 0))
+    return (NULL)
+  as.vector(w)
+}
+
+
+# The group overlays of an ordination plot: the ellipses, hulls and spiders
+# that plot(x, groups, data, ..., ellipses =, conf_level =, hulls =,
+# spiders =) draws, in the plot's coordinates (`axes`, `scaling`). For the
+# tests. See plot_overlays().
+ord_overlays <- function (
+    x, groups = NULL, data = NULL, axes = c(1, 2), scaling = NULL,
+    ellipses = 'none', conf_level = 0.95, hulls = FALSE, spiders = FALSE ) {
+  kind    <- plot_ellipses_arg(ellipses, conf_level)
+  hulls   <- plot_hulls_arg(hulls)
+  spiders <- plot_spiders_arg(spiders)
+  g       <- ord_plot_groups(x, groups, data)
+  look    <- ord_plot_look(g, NULL, NULL)
+  Z       <- if (ncol(x) == 1) matrix(unclass(x)[, 1], ncol = 1L)
+             else ord_plot_scaling(x, plot_axes(axes, ncol(x)), scaling, 0)$rows
+  plot_overlays(Z, g, look, NULL, kind, conf_level, hulls, spiders, ord_plot_weights(x, kind, spiders))
+}
 
 
 # Labels each centroid with a cross (see ord_centroid_labels()).

@@ -19,6 +19,9 @@ ternary_plot(
   legend = "topright",
   col = NULL,
   pch = NULL,
+  hulls = FALSE,
+  spiders = FALSE,
+  fill = FALSE,
   ...
 )
 }
@@ -75,11 +78,14 @@ Default \code{FALSE}.}
 \item{ellipses}{Samples mode: \code{"none"} (the default), \code{"confidence"}
 for a confidence region of each group's mean, or \code{"prediction"}
 for a region that holds a new sample of the group, at
-\code{conf_level} (see \strong{Ellipses}). Without \code{groups}, one for all
-the samples.}
+\code{conf_level} (see \strong{Ellipses}); or any other kind that
+\code{\link[=plot.ecodive_ord]{plot.ecodive_ord()}} draws: \code{"data"}, \code{"data_t"}, \code{"sd"}, \code{"se"}
+or \code{"ehull"}. Names may be abbreviated. Without \code{groups}, one for
+all the samples.}
 
 \item{conf_level}{The confidence level of \code{ellipses}, strictly between
-0 and 1. Default \code{0.95}.}
+0 and 1, or \code{NULL} with \code{"sd"} and \code{"se"} for one standard
+deviation or error (see \code{\link[=plot.ecodive_ord]{plot.ecodive_ord()}}). Default \code{0.95}.}
 
 \item{grid}{Whether to draw gridlines at proportions 0.2, 0.4, 0.6 and
 0.8 of each part, labelled on the edge they meet. Default \code{TRUE}.}
@@ -104,6 +110,18 @@ to replace those features' defaults (to mark the results of
 circles), or \code{16} (filled circles) with \code{groups} and in features
 mode.}
 
+\item{hulls}{Samples mode: whether to draw each group's convex hull,
+in ilr coordinates (see \strong{Ellipses}). Default \code{FALSE}.}
+
+\item{spiders}{Samples mode: whether to join each sample to its group's
+centre, in ilr coordinates: \code{FALSE} (the default), \code{TRUE} or
+\code{"centroid"} for the centre of the log ratios (the closed
+geometric mean), or \code{"median"} for their spatial median.}
+
+\item{fill}{Samples mode: whether to fill the ellipses and hulls with
+their group's colour, under the points: \code{FALSE} (the default),
+\code{TRUE} (opacity 0.25), or an opacity from 0 to 1.}
+
 \item{...}{Passed on to \code{\link[graphics:plot.default]{graphics::plot.default()}}, which sets up the
 plot, such as \code{main} or \code{sub}; \code{cex}, \code{lwd} and \code{bg} are passed to
 \code{\link[graphics:points]{graphics::points()}} instead. They replace the defaults.}
@@ -121,6 +139,10 @@ attributes:
 \item \code{ellipses}: a list with one matrix per drawn region, named by group
 (\code{"all"} without \code{groups}): 200 points with the three proportions,
 \code{x} and \code{y} as columns. Empty without ellipses.
+\item \code{hulls}: the same for the drawn hulls: 50 points per edge (a hull of
+two points is 51 points along its one edge).
+\item \code{spiders}: a list with a one-row matrix per group, the centre its spiders
+join, with the same five columns.
 }
 }
 \description{
@@ -198,6 +220,13 @@ curves in the triangle, so the regions are closed curves, not ellipses,
 there. The choice of ilr basis does not change them. A group with fewer
 than 3 samples, or whose log ratios are collinear, gets none, with one
 warning naming them.
+
+The other kinds of \code{ellipses} are those of \code{\link[=plot.ecodive_ord]{plot.ecodive_ord()}}, drawn
+in the same ilr coordinates. So are \code{hulls} (the convex hull of each
+group's ilr points) and \code{spiders} (lines from each point to the group's
+centre); their edges are straight lines in ilr coordinates, which are
+curves in the triangle, as are the ellipses. They need logs, so they
+use \code{pseudocount} as \code{ellipses} do.
 
 ggtern's \code{geom_confidence_tern()} draws a different curve: the
 \eqn{\chi^2_2} contour of the samples, \eqn{r^2 =} \code{qchisq(level, 2)}

@@ -563,8 +563,12 @@
   expect_true(drawn(rda(counts, 'grp', meta, norm = 'hellinger', cpus = cpus), 'grp', meta))
   expect_true(suppressWarnings(drawn(pca(counts, norm = 'clr', cpus = cpus), scaling = 'covariance', links = 1:3)))  # biplot scalings
   expect_true(drawn(rda(counts, norm = 'hellinger', cpus = cpus), scaling = 1))
+  expect_true(drawn(o, 'grp', meta, ellipses = 'confidence', hulls = TRUE, spiders = TRUE))  # group overlays
+  expect_true(drawn(o, 'grp', meta, ellipses = 'data_t', spiders = 'median', fill = TRUE))
+  expect_true(drawn(cca(counts, cpus = cpus), 'grp', meta, ellipses = 'sd', conf_level = NULL, scaling = 1))
   expect_true(drawn(prc))
   expect_true(drawn(lda(counts, 'grp', meta, norm = 'hellinger', cpus = cpus)))  # one axis
+  expect_true(drawn(lda(counts, 'grp', meta, norm = 'hellinger', cpus = cpus), ellipses = 'prediction', hulls = TRUE))
   expect_true(drawn(capda(dm, 'grp', meta, permutations = 0, cpus = cpus), 'grp', meta))  # one axis
   expect_true(drawn(pr))
   expect_true(drawn(ef))
@@ -626,6 +630,9 @@
                                 center = TRUE, ellipses = 'confidence'))
   expect_true(!z$visible && nrow(z$value) == 20L && all(abs(rowSums(z$value[, 1:3]) - 1) < 1e-12) &&
               length(attr(z$value, 'ellipses')) == 2L)
+  z <- ternary_plot(counts, parts = list(1, 2, NA), groups = 'grp', data = meta,
+                    ellipses = 'data', hulls = TRUE, spiders = TRUE, fill = 0.2)
+  expect_true(length(attr(z, 'hulls')) == 2L && length(attr(z, 'spiders')) == 2L)
   expect_true(drawn(variation_array(counts, cpus = cpus)))
   expect_true(drawn(zero_pattern(counts - 1L), n_patterns = 5, n_features = 8))
   grDevices::dev.off()

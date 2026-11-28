@@ -367,11 +367,11 @@ dbrda_core <- function (
 # `mf`. Columns are named `prefix` (constrained) and `prefix_u`
 # (unconstrained); `...` adds attributes at the end. `scale` is vegan's
 # scores() constant (NULL: rda()'s and dbrda()'s), `r2` replaces
-# dbrda_r_squared()'s pair, and `weights` are cca()'s sqrt(r), for weighted
+# dbrda_r_squared()'s pair, and `sqrt_w` are cca()'s sqrt(r), for weighted
 # centroids.
 cord_result <- function (
     res, d, mf, k, n, labels, method, prefix, prefix_u, positive = FALSE,
-    scale = NULL, r2 = NULL, weights = NULL, ... ) {
+    scale = NULL, r2 = NULL, sqrt_w = NULL, ... ) {
 
   x <- d$x
   z <- d$z
@@ -413,7 +413,7 @@ cord_result <- function (
     unconstrained = unconstrained,
     imaginary     = if (positive) res$imaginary )
 
-  centroids <- dbrda_centroids(res$u, mf, kc, m, scale, cols, weights)
+  centroids <- dbrda_centroids(res$u, mf, kc, m, scale, cols, sqrt_w)
 
   if (is.null(r2)) r2 <- dbrda_r_squared(
     con = res$constrained, cond = res$conditional, real = real, total = total,

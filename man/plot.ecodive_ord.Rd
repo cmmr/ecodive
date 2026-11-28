@@ -21,6 +21,11 @@
   type = "samples",
   numerator = NULL,
   denominator = NULL,
+  ellipses = "none",
+  conf_level = 0.95,
+  hulls = FALSE,
+  spiders = FALSE,
+  fill = FALSE,
   ...
 )
 }
@@ -129,6 +134,35 @@ ratio, such as those that \code{\link[=log_ratio_features]{log_ratio_features()}
 (rows of \code{loadings}), indices, or a logical vector, as for
 \code{\link[=log_ratio]{log_ratio()}}. They must not overlap.}
 
+\item{ellipses}{An ellipse around each group of samples (see "Ellipses,
+hulls and spiders" below): \code{"none"} (the default), \code{"confidence"}
+(a region for the group's mean), \code{"prediction"} (for one new
+sample), \code{"data"} (most of the group's samples: what most papers
+call "95\% confidence ellipses"), \code{"data_t"} (the same, robust),
+\code{"sd"} or \code{"se"} (\code{vegan}'s standard deviation and standard error
+ellipses), or \code{"ehull"} (the smallest ellipse holding them all).
+Names may be abbreviated (\code{"conf"}, \code{"pred"}). On a strip chart
+(one axis), an interval of the same kind beside each strip.}
+
+\item{conf_level}{The level of \code{ellipses}, strictly between 0 and 1:
+the confidence level of \code{"confidence"} and \code{"prediction"}
+regions, the share of the samples within a \code{"data"}, \code{"data_t"}
+or \code{"sd"} ellipse (a coverage level, under normality), and of the
+means within an \code{"se"} one. \code{NULL} with \code{"sd"} or \code{"se"} draws one
+standard deviation or error, as \code{vegan} does without \code{conf}.
+Not used by \code{"ehull"}. Default \code{0.95}.}
+
+\item{hulls}{Whether to draw each group's convex hull, the smallest
+convex polygon holding its samples. Default \code{FALSE}.}
+
+\item{spiders}{Whether to join each sample to its group's centre:
+\code{FALSE} (the default), \code{TRUE} or \code{"centroid"} for the mean, or
+\code{"median"} for the spatial median.}
+
+\item{fill}{Whether to fill the ellipses and hulls with their group's
+colour, under the samples: \code{FALSE} (the default), \code{TRUE} (opacity
+0.25), or an opacity from 0 to 1.}
+
 \item{...}{Passed on to \code{\link[graphics:plot.default]{graphics::plot.default()}}, such as \code{main},
 \code{sub}, \code{xlab}, \code{xlim}, \code{asp} or \code{cex}. They replace the defaults
 made from \code{x}. To leave out the axes, use \code{xaxt = "n"} and \code{yaxt = "n"}, since \code{axes} chooses which axes to plot.}
@@ -142,8 +176,9 @@ Draws the samples on two axes of an ordination from \code{\link[=pcoa]{pcoa()}},
 with the title, axis labels and subtitle taken from the result's
 attributes. The overlays the result holds are drawn on top of the samples:
 feature loadings, the arrows of numeric constraints, factor or group
-centroids, and the target of a Procrustes rotation. Nothing is recomputed:
-this is a quick look at results already in hand.
+centroids, and the target of a Procrustes rotation. Groups of samples can
+be outlined with ellipses, convex hulls or spiders. Nothing else is
+recomputed: this is a quick look at results already in hand.
 }
 \details{
 The plot is made of what \code{x} holds:
@@ -252,6 +287,92 @@ scaling when one is given.
 Base graphics draw on the current device, so further points, text or
 arrows can be added on top. Use \code{\link[=envfit]{envfit()}}'s plot method, \code{plot(fit, add = TRUE)}, to add fitted variables.
 
+\strong{Ellipses, hulls and spiders}
+
+\code{ellipses}, \code{hulls} and \code{spiders} outline each group of \code{groups} (or,
+without groups, all the samples) on the plotted axes, in the plotted
+\code{scaling}, in the group's colour. Samples whose group is \code{NA} get none,
+nor do unused factor levels or numeric \code{groups} (a gradient, with a
+warning). Spiders are drawn first, then hulls, then ellipses; \code{fill}
+puts translucent ellipses and hulls under the samples. The subtitle says
+which were drawn.
+
+For a group of \eqn{m} samples \eqn{z_i} on the two axes, with mean
+\eqn{\bar z} and covariance \eqn{S} (divisor \eqn{m - 1}), each ellipse
+is the curve \eqn{(z - \bar z)^\top S^{-1} (z - \bar z) = r^2}, where,
+with \eqn{\gamma} = \code{conf_level}, \eqn{F_{a,b}} the \eqn{\gamma}
+quantile of the F distribution and \eqn{\chi^2_2} that of the
+chi-square distribution on 2 degrees of freedom:\tabular{llll}{
+   \code{ellipses} \tab \eqn{r^2} \tab The region \tab As \cr
+   \code{"confidence"} \tab \eqn{\frac{2(m-1)}{m(m-2)} F_{2,m-2}} \tab Hotelling's \eqn{T^2} region for the group's mean \tab \code{\link[=ternary_plot]{ternary_plot()}} \cr
+   \code{"prediction"} \tab \eqn{\frac{2(m+1)(m-1)}{m(m-2)} F_{2,m-2}} \tab holds a new sample of the group with probability \eqn{\gamma} \tab \code{\link[=ternary_plot]{ternary_plot()}} \cr
+   \code{"data"} \tab \eqn{2 F_{2,m-1}} \tab holds about \eqn{\gamma} of the group's samples \tab \code{ggplot2::stat_ellipse(type = "norm")}, \code{car::dataEllipse()} \cr
+   \code{"data_t"} \tab \eqn{2 F_{2,m-1}} \tab the same, about a robust centre and scatter \tab \code{ggplot2::stat_ellipse()} (its default, \code{type = "t"}), \code{car::dataEllipse(robust = TRUE)} \cr
+   \code{"sd"} \tab \eqn{\chi^2_2}, or 1 with \code{conf_level = NULL} \tab the large-sample form of \code{"data"} \tab \code{vegan::ordiellipse(kind = "sd")} \cr
+   \code{"se"} \tab \eqn{\chi^2_2 / m}, or \eqn{1/m} \tab the large-sample form of \code{"confidence"} \tab \code{vegan::ordiellipse(kind = "se")} \cr
+   \code{"ehull"} \tab 2, about another centre and scatter \tab the smallest ellipse holding the samples \tab \code{vegan::ordiellipse(kind = "ehull")} \cr
+}
+
+\itemize{
+\item \code{"data_t"} uses the location and scatter of a multivariate t
+distribution with 5 degrees of freedom (Kent, Tyler & Vardi 1994), as
+\code{MASS::cov.trob()} computes them for \code{ggplot2} and \code{car} (with its
+iteration and stopping rule: no sample's weight moves by 0.01 or more,
+or 25 steps), so that outlying samples count for less.
+\item \code{"ehull"} is Titterington's (1976) spanning ellipse, as
+\code{cluster::ellipsoidhull()} computes it for \code{vegan} (with its default
+tolerance, 0.01): the smallest-area ellipse holding the samples, to
+within that tolerance, so samples on its edge may lie just outside
+it.
+\item Every kind but \code{"ehull"} assumes the samples are roughly bivariate
+normal in the plane, which ordination scores often aren't.
+\item Most papers' "95\% confidence ellipses" are \code{ggplot2::stat_ellipse()}'s
+defaults: \strong{data} ellipses (\code{"data_t"}, or \code{"data"} without the
+robust fit), which show where a group's samples lie, not where its
+mean lies. \code{"confidence"} is the region for the mean, which shrinks as
+the group grows.
+\item Neither is a test: use \code{\link[=permanova]{permanova()}} for differences between groups'
+centroids, and \code{\link[=permdisp]{permdisp()}} for differences in their spread.
+\item An ellipse needs at least 3 samples that are not collinear (a smaller
+eigenvalue of \eqn{S} above \eqn{10^{-10}} times the larger); groups
+with fewer get none, with one warning naming them.
+}
+
+A \strong{hull} of two samples, or of collinear ones, is the segment between
+the two furthest apart; one sample has none. A \strong{spider} joins each
+sample to its group's mean (\code{"centroid"}), or to its spatial median
+(\code{"median"}), the point with the smallest sum of distances to the
+group's samples (Vardi & Zhang 2000), found to full precision as in
+\code{\link[=permdisp]{permdisp()}}. The centre itself is not marked: the \code{centroids} of a
+constrained ordination are different points (fitted, not averaged in
+the plane).
+
+\strong{Weights.} The results of \code{\link[=cca]{cca()}} and \code{\link[=ca]{ca()}} carry each sample's
+\code{weights}, its share of the table's total, and \code{vegan} uses them by
+default: so do the means, covariances and medians here, for every kind
+but \code{"data_t"} and \code{"ehull"} (and for hulls, which have none). The
+weighted covariance is \code{stats::cov.wt()}'s, of divisor \eqn{1 - \sum
+w_i^2} for weights \eqn{w_i} summing to 1 within the group, and \code{"se"}
+uses \eqn{\sum w_i^2} in place of \eqn{1/m}; the other kinds keep
+\eqn{m}. The subtitle then says "weighted by sample totals". Remove the
+attribute, \code{attr(x, "weights") <- NULL}, for unweighted ones.
+
+\strong{One axis.} On a strip chart, each group's interval of the same kind
+is drawn beside its strip, with \eqn{p = 1} in place of 2 (the
+confidence interval \eqn{\bar z \pm t_{m-1} s / \sqrt m}, the
+prediction interval \eqn{\bar z \pm t_{m-1} s \sqrt{1 + 1/m}}, the
+data interval \eqn{\bar z \pm t_{m-1} s}, and \eqn{\chi^2_1} for \code{"sd"}
+and \code{"se"}; \code{"ehull"} gives the range); hulls are boxes around the
+strip's samples, and spiders join them to a tick at the centre. An
+interval needs 2 samples that are not all equal.
+
+\strong{Differences from \code{vegan} and \code{ggplot2}:} ecodive's spatial medians
+are exact, where \code{vegan}'s stop early (about 1e-4 apart here);
+\code{"data"} and \code{"data_t"} ellipses are drawn from 3 samples, where
+\code{ggplot2} needs 4. ade4's \code{s.class(cellipse = 1.5)} draws an sd ellipse
+of radius 1.5 with a covariance of divisor \eqn{m}, and matplotlib's
+\code{confidence_ellipse()} an sd ellipse of radius \code{n_std} (3 by default).
+
 \strong{Rank plots}
 
 With \code{type = "rank"}, each feature is a bar from 0 to
@@ -302,6 +423,13 @@ ranking unchanged.
     # Supervised methods colour by their own groups.
     plot(lda(iris[, 1:4], 'Species', iris))
 
+    # Group outlines: 95\% confidence regions for each species' mean,
+    # convex hulls, and spiders to spatial medians.
+    ord <- pcoa(bray(iris[, 1:4]))
+    plot(ord, 'Species', iris, ellipses = 'confidence')
+    plot(ord, 'Species', iris, hulls = TRUE, fill = TRUE)
+    plot(ord, 'Species', iris, spiders = 'median', ellipses = 'data')
+
     # The features ranked by their loadings on the first axis.
     plot(pca(iris[, 1:4], scale = TRUE), type = 'rank')
 
@@ -309,6 +437,26 @@ ranking unchanged.
     plot(nmds(bray(iris[, 1:4]), seed = 1), col = 'grey40', main = 'NMDS')
 }
 \references{
+Friendly, M., Monette, G., & Fox, J. (2013). Elliptical insights:
+understanding statistical methods through elliptical geometry.
+\emph{Statistical Science}, 28(1), 1-39. \doi{10.1214/12-STS402}
+
+Hotelling, H. (1931). The generalization of Student's ratio. \emph{Annals of
+Mathematical Statistics}, 2(3), 360-378. \doi{10.1214/aoms/1177732979}
+
+Kent, J. T., Tyler, D. E., & Vardi, Y. (1994). A curious likelihood
+identity for the multivariate t-distribution. \emph{Communications in
+Statistics - Simulation and Computation}, 23(2), 441-453.
+\doi{10.1080/03610919408813180}
+
+Titterington, D. M. (1976). Algorithms for computing D-optimal designs on
+a finite design space. \emph{Proceedings of the 1976 Conference on Information
+Sciences and Systems}, 213-216. Johns Hopkins University.
+
+Vardi, Y., & Zhang, C.-H. (2000). The multivariate L1-median and
+associated data depth. \emph{PNAS}, 97(4), 1423-1426.
+\doi{10.1073/pnas.97.4.1423}
+
 Aitchison, J., & Greenacre, M. (2002). Biplots of compositional data.
 \emph{Journal of the Royal Statistical Society: Series C (Applied
 Statistics)}, 51(4), 375-392. \doi{10.1111/1467-9876.00275}

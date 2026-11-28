@@ -123,7 +123,7 @@
     names(attributes(no_display(ord))),
     c('dim', 'dimnames', 'method', 'eig', 'prop', 'trace', 'inertia',
       'constrained_eig', 'r_squared', 'adj_r_squared', 'biplot', 'centroids',
-      'loadings', 'class') )
+      'loadings', 'weights', 'class') )
   expect_identical(attr(ord, 'method'), 'cca')
   expect_identical(colnames(ord), c('CCA1', 'CCA2', 'CCA3'))
   expect_identical(class(ord), c('ecodive_ord', 'matrix', 'array'))
