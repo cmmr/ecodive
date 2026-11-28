@@ -559,3 +559,33 @@ Made while implementing:
   alpha_test.rds` (dunn.test 1.4.3, FSA 0.10.2, lme4 2.1.0, lmerTest
   3.2.1, emmeans 2.0.5; scikit-posthocs 0.18.0, SciPy 1.18.1, statsmodels
   0.15.0).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 48, done 2026-11-28.** Commit `810c57a` (work); this tick in a
+second commit.
+
+- Tests: 657 in test-alpha_test.r on R 4.6.2 (653 on R 4.3.3, which skips
+  the R >= 4.6 comparisons), plus 10 smoke tests. Full suite: R 4.3.3 at
+  home 40,027 and CRAN mode 562; R 4.6.2 at home 40,031; all ok (baseline
+  39,354 / 547 on R 4.3.3). `R CMD check --no-manual --ignore-vignettes`:
+  1 NOTE (installed size, as before).
+- Reference comparisons (largest differences): `wilcox.test()` exact
+  branch identical (W, estimate, interval), p 1e-15; normal branch p
+  1e-15, estimate and interval within R's `uniroot()` tolerance (about
+  1e-4); `t.test()`, `kruskal.test()`, `cor.test(exact = FALSE)` about
+  1e-15; `lm()` / `anova()` / `drop1()` / `summary()` / `confint()`
+  < 1e-10; Dunn vs dunn.test, FSA and scikit-posthocs 2e-15; q2's
+  pairwise H, p and BH 6e-14; SciPy's spearmanr / pearsonr 1e-15;
+  lmerTest coefficients, SEs, Satterthwaite df 1e-7 (singular fit 1e-11),
+  drop1 F / DenDF 2e-7, emmeans pairs 1e-7 (CI 1e-6 near zero) — lme4
+  stops short of the optimum; Fai-Cornelius ddf matched lmerTest on 362
+  of 363 identifiable random designs (the last 1.2e-3, lme4's stopping).
+- Results identical for cpus 1, 2, 4. Speed: Wilcoxon with Hodges-Lehmann
+  intervals, 10,000 samples x 3 metrics, 0.1 s (base R 1.3 s); a mixed
+  model on 10,000 samples x 50 metrics, 0.37 s on 1 thread.
+- Open: R >= 4.6's interval for small tied groups (exact inversion given
+  the ties) isn't reproduced (documented); R's exact Spearman p-value,
+  paired / one-sample tests, `alternative`, `at` / `trend` remain later
+  steps.

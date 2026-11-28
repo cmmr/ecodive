@@ -345,7 +345,7 @@ can't be mistaken for one another:
 
 | Family | Functions |
 |:-------|:----------|
-| Wrappers | ✓ `dist_ord`, ✓ `count_ord`, ✓ `dist_test`, ✓ `replace_zeros`, ✓ `da_test`, ✓ `feature_assoc`, `alpha_test`, `batch_correct` (+ `list_*` / `match_*`) |
+| Wrappers | ✓ `dist_ord`, ✓ `count_ord`, ✓ `dist_test`, ✓ `replace_zeros`, ✓ `da_test`, ✓ `feature_assoc`, ✓ `alpha_test`, `batch_correct` (+ `list_*` / `match_*`) |
 | Unconstrained, distances | ✓ `pcoa`, ✓ `mds`, ✓ `nmds`, ✓ `isomap`, ✓ `tsne`, ✓ `umap`, `diffusion_map`, `pacmap`, `phate`, `largevis` |
 | Unconstrained, counts | ✓ `pca`, ✓ `rpca`, ✓ `rpca_phylo`, ✓ `ca`, `dca`, ✓ `dpcoa` |
 | Unconstrained, several tables or time series | `rpca_joint`, `ctf` |
@@ -358,7 +358,7 @@ can't be mistaken for one another:
 | Other distance tests and models | ✓ `mantel_correlogram`, ✓ `mantel_regression` |
 | Composition | ✓ `simper`, ✓ `indicator_species` |
 | Alpha metrics (`alpha_div`) | ✓ `pielou`, ✓ `heip`, ✓ `simpson_evenness`, ✓ `mcintosh_evenness`, ✓ `goods_coverage`, ✓ `hill`, ✓ `renyi`, ✓ `tsallis`, ✓ `dominance`, ✓ `strong`, ✓ `gini` (id `gini`, not `gini_index`: the user's choice, 2026-11-24), ✓ `mpd`, ✓ `mntd`, ✓ `weighted_mpd`, ✓ `weighted_mntd` (item 72) |
-| Alpha diversity tests (`alpha_test`) | `alpha_wilcoxon`, `alpha_kruskal`, `alpha_ttest`, `alpha_lm`, `alpha_cor` |
+| Alpha diversity tests (`alpha_test`) | ✓ `alpha_wilcoxon`, ✓ `alpha_kruskal`, ✓ `alpha_ttest`, ✓ `alpha_lm`, ✓ `alpha_cor` |
 | Sampling effort | ✓ `rarefaction_curve`, ✓ `hill_extrapolation`, ✓ `hill_standardize` |
 | Beta metrics (`beta_div`) | ✓ `philr_distance`, ✓ `sorensen_turnover`, ✓ `sorensen_nestedness`, ✓ `jaccard_turnover`, ✓ `jaccard_nestedness`, ✓ `bray_balanced`, ✓ `bray_gradient`, ✓ `soergel_balanced`, ✓ `soergel_gradient`, ✓ `kulczynski`, ✓ `mountford`, ✓ `raup_crick`, ✓ `binomial_deviance`, ✓ `chao_jaccard`, ✓ `cao`, ✓ `mahalanobis_distance`, ✓ `alt_gower`, ✓ `chisq_distance` |
 | Beta partitioning | ✓ `beta_partition`, ✓ `beta_partition_multi` |
