@@ -696,15 +696,15 @@ static void exact_sums (long double *mu_, long double *P2_, long double *R2_) {
 
   int T = ps.T;
   long double Tl = T, sum = 0, sq = 0;
-  long double *r = (long double *) R_alloc(T, sizeof(long double));
+  long double *r = alloc_ldouble(T);
 
   if (ps.pt) {
     const ptree_t *pt = ps.pt;
     int N = pt->N;
-    long double *cnt = (long double *) R_alloc(N, sizeof(long double));
-    long double *s1  = (long double *) R_alloc(N, sizeof(long double));
-    long double *s2  = (long double *) R_alloc(N, sizeof(long double));
-    long double *R   = (long double *) R_alloc(N, sizeof(long double));
+    long double *cnt = alloc_ldouble(N);
+    long double *s1  = alloc_ldouble(N);
+    long double *s2  = alloc_ldouble(N);
+    long double *R   = alloc_ldouble(N);
     for (int q = 0; q < N; q++) { cnt[q] = pt->tip[q] >= 0; s1[q] = s2[q] = 0; }
 
     // Postorder: merge children into parents, counting cross pairs.

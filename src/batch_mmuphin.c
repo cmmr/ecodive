@@ -182,7 +182,7 @@ static void *bm_tot_worker (void *arg) {
 // Raw totals (apply(feature_abd, 2, sum)), straight from the table.
 static void bm_raw_totals (void) {
   int n = bm_n, D = bm_D;
-  long double *acc = (long double *) R_alloc((size_t) n + 1, sizeof(long double));
+  long double *acc = alloc_ldouble((size_t) n + 1);
   for (int s = 0; s < n; s++) acc[s] = 0;
   for (int f = 0; f < D; f++)
     for (int e = bm_tab->fpos[f]; e < bm_tab->fpos[f + 1]; e++)

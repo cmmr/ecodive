@@ -48,7 +48,7 @@
 //======================================================
 void lmm_design_init(lmm_design_t *d, const double *X, const int *grp, int n, int p, int J) {
   double      *mem  = (double *) R_alloc(lmm_design_doubles(n, p, J), sizeof(double));
-  long double *lmem = (long double *) R_alloc((size_t) J + 1, sizeof(long double));
+  long double *lmem = alloc_ldouble((size_t) J + 1);
   lmm_design_init_mem(d, X, grp, n, p, J, mem, lmem);
 }
 
