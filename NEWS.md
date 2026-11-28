@@ -1460,6 +1460,24 @@
   drawn proportions, colours and sample order invisibly; sparse tables stay
   sparse.
 
+* New `abundance_heatmap()` draws the most abundant features (rows) across
+  samples (columns), the second most common microbiome figure: percentages
+  on a log10 scale by default, with zeros left blank (or `col_scale =
+  "sqrt"` or `"linear"`), or the centred clr values (`norm = "clr"`). The
+  features are the `n_features` (30) top-ranked by mean, median or maximum
+  relative abundance or by prevalence (`rank`), or given by name. The
+  samples are clustered by their community distances over all features,
+  Bray-Curtis by default (`metric`, or any distance matrix such as UniFrac
+  through `dm`), in the same order as `plot(beta_div(...))`; the features by
+  the Euclidean distances of their drawn rows; with dendrograms. `groups`
+  sorts the samples into panels (or averages them, `group_means = TRUE`, as
+  ampvis2's `group_by`), `annotations` adds colour bars of metadata above
+  the columns and `feature_groups` one beside the rows, and `cell_values`
+  and `other` print the values and add a row for the remaining features. It
+  returns the drawn values, orders, colour scale and trees invisibly. Its
+  orders equal pheatmap's on the same distances and linkage, and
+  ComplexHeatmap's without dendrogram reordering.
+
 * New `ternary_plot()` draws three-part compositions in a ternary diagram,
   and returns the drawn coordinates invisibly. In samples mode (`parts`),
   each sample is a point at three features, or three sums of features

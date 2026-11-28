@@ -17,6 +17,14 @@
 
 // A uniform integer in 0 .. bound - 1, without modulo bias: pcg-cpp's
 // bounded draw, which uwot uses for negative samples.
+// n long doubles from R_alloc(), aligned to 16 bytes. R_alloc() aligns only
+// to 8, and long double needs 16 on x86_64 and on 64-bit Arm Linux, so
+// UBSan reports misaligned loads and stores otherwise.
+static inline long double *alloc_ldouble (size_t n) {
+  uintptr_t p = (uintptr_t) R_alloc(n * sizeof(long double) + 15, 1);
+  return (long double *) ((p + 15) & ~(uintptr_t) 15);
+}
+
 static inline uint32_t pcg32_bounded(pcg32_random_t *rng, uint32_t bound) {
   uint32_t threshold = (0u - bound) % bound;
   for (;;) {

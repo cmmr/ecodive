@@ -648,7 +648,7 @@ SEXP C_alpha_lmm(SEXP sexp_X, SEXP sexp_Y, SEXP sexp_groups, SEXP sexp_n_threads
   amm_nobs  = INTEGER(VECTOR_ELT(result, 7));
   amm_ngrp  = INTEGER(VECTOR_ELT(result, 8));
   amm_mem   = (double *)      R_alloc((size_t) nt * amm_doubles(n, p, J), sizeof(double));
-  amm_ld    = (long double *) R_alloc((size_t) nt * ((size_t) J + 1), sizeof(long double));
+  amm_ld    = alloc_ldouble((size_t) nt * ((size_t) J + 1));
   amm_imem  = (int *)         R_alloc((size_t) nt * ((size_t) n + J + 2), sizeof(int));
 
   run_parallel(amm_worker, nt, m < 100 ? 100 : m);

@@ -196,7 +196,7 @@
   expect_identical(names(attr(r_d, 'values')), colnames(r_d))
 
   # Parts taken with `[` are plain matrices; as.data.frame() works.
-  expect_identical(class(r_d[, 1:2]), c('matrix', 'array'))
+  expect_identical(class(r_d[, 1:2]), class(matrix(0)))
   expect_identical(names(as.data.frame(r_d)), colnames(r_d))
 
 
