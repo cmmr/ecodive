@@ -575,9 +575,9 @@ phylo_core <- function (
     for (r in seq_len(n_draws)) {
       x <- as.matrix(null_tables[[r]])
       j <- match(colnames(x), labels)
-      if (nrow(x) != n || anyNA(j))
+      if (nrow(x) != n || anyNA(j))  # nocov start: internal hook, given well-formed tables
         stop('`null_tables[[', r, ']]` must have one row per sample and columns ',
-             'named by tips.', call. = FALSE) # nocov
+             'named by tips.', call. = FALSE)  # nocov end
       sup[(r - 1L) * n + seq_len(n), j] <- x
     }
     model <- 'supplied'

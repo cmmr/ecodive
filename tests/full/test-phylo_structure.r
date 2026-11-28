@@ -3,7 +3,7 @@
 
 fx <- readRDS(file.path('expected', 'phylo_structure.rds'))
 
-max_cpus <- if (at_home()) 4L else 2L
+max_cpus <- 4L
 
 rel  <- function (x, y) {
   x <- unname(x); y <- unname(y)
@@ -262,62 +262,60 @@ expect_error(mntd_ses(samp, tree, null_model = 'exact'), 'No exact null moments 
 
 
 #--------------------------------------------------------------------
-# Null distributions (statistical; at home only).
+# Null distributions (statistical).
 #--------------------------------------------------------------------
-if (at_home()) {
 
-  N  <- 9999L
-  nm <- c(taxa.labels = 'taxa_labels', phylogeny.pool = 'phylogeny_pool',
-          independentswap = 'independent_swap', trialswap = 'trial_swap')
-  for (model in names(nm)) {
-    s <- fx$stats[[model]]
-    for (k in c('mpd', 'wmpd', 'mntd')) {
-      f <- if (k == 'mntd') mntd_ses else mpd_ses
-      r <- f(samp, tree, weighted = k == 'wmpd', null_model = nm[[model]], n_draws = N, seed = 11L)
-      se <- sqrt((s[[k]][[2]]^2 + r$null_sd^2) / N)
-      expect_true(max(abs(r$null_mean - s[[k]][[1]]) / se) < 4.5, info = paste(model, k))
-      expect_true(max(abs(r$null_sd / s[[k]][[2]] - 1)) < 0.08, info = paste(model, k))
-    }
+N  <- 9999L
+nm <- c(taxa.labels = 'taxa_labels', phylogeny.pool = 'phylogeny_pool',
+        independentswap = 'independent_swap', trialswap = 'trial_swap')
+for (model in names(nm)) {
+  s <- fx$stats[[model]]
+  for (k in c('mpd', 'wmpd', 'mntd')) {
+    f <- if (k == 'mntd') mntd_ses else mpd_ses
+    r <- f(samp, tree, weighted = k == 'wmpd', null_model = nm[[model]], n_draws = N, seed = 11L)
+    se <- sqrt((s[[k]][[2]]^2 + r$null_sd^2) / N)
+    expect_true(max(abs(r$null_mean - s[[k]][[1]]) / se) < 4.5, info = paste(model, k))
+    expect_true(max(abs(r$null_sd / s[[k]][[2]] - 1)) < 0.08, info = paste(model, k))
   }
-
-  # phylogeny_pool and taxa_labels against the exact moments.
-  e <- mpd_ses(samp, tree, null_model = 'exact')
-  for (model in c('phylogeny_pool', 'taxa_labels')) {
-    r <- mpd_ses(samp, tree, null_model = model, n_draws = N, seed = 12L)
-    expect_true(max(abs(r$null_mean - e$null_mean) / (e$null_sd / sqrt(N))) < 4.5, info = model)
-    expect_true(max(abs(r$null_sd / e$null_sd - 1)) < 0.05, info = model)
-  }
-  ew <- mpd_ses(samp, tree, weighted = TRUE, null_model = 'exact')
-  r  <- mpd_ses(samp, tree, weighted = TRUE, null_model = 'phylogeny_pool', n_draws = N, seed = 13L)
-  expect_true(max(abs(r$null_mean - ew$null_mean) / (ew$null_sd / sqrt(N))) < 4.5)
-
-  # richness and sample_pool (picante's shuffles for these aren't
-  # uniform): the exact moments over the table's own taxa.
-  dtab <- dis[colnames(samp), colnames(samp)]
-  for (w in c(FALSE, TRUE)) {
-    e <- mpd_ses(samp, taxa_dm = dtab, weighted = w, null_model = 'exact')
-    for (model in c('richness', 'sample_pool')) {
-      r <- mpd_ses(samp, tree, weighted = w, null_model = model, n_draws = N, seed = 14L)
-      expect_true(max(abs(r$null_mean - e$null_mean) / (e$null_sd / sqrt(N))) < 4.5, info = paste(model, w))
-      expect_true(max(abs(r$null_sd / e$null_sd - 1)) < 0.05, info = paste(model, w))
-    }
-  }
-
-  # frequency: against a uniform shuffle of each taxon's column, in R.
-  set.seed(1)
-  M  <- 4000L
-  v  <- replicate(M, {
-    z <- apply(samp, 2, sample)
-    dimnames(z) <- dimnames(samp)
-    unlist(r_four(z, dtab)[c('mpd', 'mntd')])
-  })
-  rm <- rowMeans(v, na.rm = TRUE)
-  rs <- apply(v, 1, stats::sd, na.rm = TRUE)
-  a  <- mpd_ses(samp, tree, null_model = 'frequency', n_draws = N, seed = 15L)
-  b  <- mntd_ses(samp, tree, null_model = 'frequency', n_draws = N, seed = 15L)
-  se <- sqrt(rs^2 / M + c(a$null_sd, b$null_sd)^2 / N)
-  expect_true(max(abs(c(a$null_mean, b$null_mean) - rm) / se) < 4.5)
 }
+
+# phylogeny_pool and taxa_labels against the exact moments.
+e <- mpd_ses(samp, tree, null_model = 'exact')
+for (model in c('phylogeny_pool', 'taxa_labels')) {
+  r <- mpd_ses(samp, tree, null_model = model, n_draws = N, seed = 12L)
+  expect_true(max(abs(r$null_mean - e$null_mean) / (e$null_sd / sqrt(N))) < 4.5, info = model)
+  expect_true(max(abs(r$null_sd / e$null_sd - 1)) < 0.05, info = model)
+}
+ew <- mpd_ses(samp, tree, weighted = TRUE, null_model = 'exact')
+r  <- mpd_ses(samp, tree, weighted = TRUE, null_model = 'phylogeny_pool', n_draws = N, seed = 13L)
+expect_true(max(abs(r$null_mean - ew$null_mean) / (ew$null_sd / sqrt(N))) < 4.5)
+
+# richness and sample_pool (picante's shuffles for these aren't
+# uniform): the exact moments over the table's own taxa.
+dtab <- dis[colnames(samp), colnames(samp)]
+for (w in c(FALSE, TRUE)) {
+  e <- mpd_ses(samp, taxa_dm = dtab, weighted = w, null_model = 'exact')
+  for (model in c('richness', 'sample_pool')) {
+    r <- mpd_ses(samp, tree, weighted = w, null_model = model, n_draws = N, seed = 14L)
+    expect_true(max(abs(r$null_mean - e$null_mean) / (e$null_sd / sqrt(N))) < 4.5, info = paste(model, w))
+    expect_true(max(abs(r$null_sd / e$null_sd - 1)) < 0.05, info = paste(model, w))
+  }
+}
+
+# frequency: against a uniform shuffle of each taxon's column, in R.
+set.seed(1)
+M  <- 4000L
+v  <- replicate(M, {
+  z <- apply(samp, 2, sample)
+  dimnames(z) <- dimnames(samp)
+  unlist(r_four(z, dtab)[c('mpd', 'mntd')])
+})
+rm <- rowMeans(v, na.rm = TRUE)
+rs <- apply(v, 1, stats::sd, na.rm = TRUE)
+a  <- mpd_ses(samp, tree, null_model = 'frequency', n_draws = N, seed = 15L)
+b  <- mntd_ses(samp, tree, null_model = 'frequency', n_draws = N, seed = 15L)
+se <- sqrt(rs^2 / M + c(a$null_sd, b$null_sd)^2 / N)
+expect_true(max(abs(c(a$null_mean, b$null_mean) - rm) / se) < 4.5)
 
 
 #--------------------------------------------------------------------
@@ -429,3 +427,35 @@ expect_true('Nearest Taxon Index (NTI)' %in% titles(rt))
 expect_true('Null model: taxa_labels, 99 draws' %in% titles(r))
 y <- r; attr(y, 'display')$title <- 'Mine'
 expect_true('Mine' %in% titles(y))
+
+
+# Inputs at the edges. ====
+
+tr3 <- read_tree('((a:1,b:2):1,c:3);')
+x3  <- matrix(c(5, 3, 0, 2, 4, 6, 1, 1, 8), 3, dimnames = list(paste0('s', 1:3), c('a', 'b', 'c')))
+expect_error(
+  mpd_ses(matrix(as.character(x3), 3, dimnames = dimnames(x3)), tr3, n_draws = 9),
+  '`counts` must be numeric' )
+expect_error(mpd_ses(x3, tree = list(tip.label = 'a'), n_draws = 9), '`tree` is not a valid phylo object')
+# One taxon: no distances, and every MPD is NA; also with samples in columns.
+xz <- x3[, 1, drop = FALSE]
+colnames(xz) <- 'zz'
+expect_error(mpd_ses(xz, tr3, n_draws = 9), 'is not in `tree`')
+r1 <- mpd_ses(t(x3[, 1, drop = FALSE]), tr3, margin = 2, n_draws = 9)
+expect_true(all(is.na(r1$nri)))
+expect_identical(r1$n_taxa, c(1L, 1L, 0L))
+# taxa_dm with duplicated labels, or counts with duplicated taxa.
+dmt <- as.matrix(stats::dist(1:3))
+dimnames(dmt) <- list(c('a', 'b', 'c'), c('a', 'b', 'c'))
+d3 <- dmt
+dimnames(d3) <- list(c('a', 'a', 'c'), c('a', 'a', 'c'))
+expect_error(mpd_ses(x3, taxa_dm = d3, n_draws = 9), '`taxa_dm` has duplicated labels: "a"')
+x4 <- x3
+colnames(x4) <- c('a', 'a', 'c')
+expect_error(mpd_ses(x4, taxa_dm = dmt, n_draws = 9), '`counts` has duplicated taxa names: "a"')
+# plot() with nothing to plot.
+r3 <- mpd_ses(x3, tr3, n_draws = 9)
+r3$nri <- NA_real_
+grDevices::pdf(NULL)
+expect_error(plot(r3), '`x` has no finite `nri` values to plot')
+grDevices::dev.off()

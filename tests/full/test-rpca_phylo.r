@@ -1,7 +1,7 @@
 #test_that("rpca_phylo", {
 
   # Threads for cpus arguments: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  max_cpus <- 4L
 
   # Largest absolute difference relative to the largest value of `y`, after
   # matching each column's sign.
@@ -77,129 +77,127 @@
   # ordination, at 1e-10 (as rpca()'s; see test-rpca.r).
   # ====================================================================
 
-  if (at_home()) {
 
-    TOL      <- 1e-10
-    expected <- readRDS('expected/rpca_phylo.rds')
+  TOL      <- 1e-10
+  expected <- readRDS('expected/rpca_phylo.rds')
 
-    for (fx in expected) {
+  for (fx in expected) {
 
-      name <- fx$name
-      k    <- fx$k[1]
-      tr   <- with_root(fx$newick)
-      res  <- run(fx$counts, tr, k, fx$filters, fx$min_depth[1])
-      n    <- length(res$samples)
-      K    <- length(fx$fids)
+    name <- fx$name
+    k    <- fx$k[1]
+    tr   <- with_root(fx$newick)
+    res  <- run(fx$counts, tr, k, fx$filters, fx$min_depth[1])
+    n    <- length(res$samples)
+    K    <- length(fx$fids)
 
-      # Kept samples; the node table's columns, names, tree and lengths.
-      expect_identical(rownames(fx$counts)[res$samples], fx$samples, info = name)
-      expect_identical(length(res$node_tip), K, info = name)
-      nodes <- ifelse(res$node_tip > 0, tr$tip.label[pmax(res$node_tip, 1L)],
-                      paste0('n', seq_len(K) - 1L))
-      expect_identical(nodes, fx$fids, info = name)
-      expect_identical(res$node_par, as.integer(fx$parent), info = name)
-      expect_equal(res$node_len, c(fx$lengths), tolerance = 1e-15, info = name)
+    # Kept samples; the node table's columns, names, tree and lengths.
+    expect_identical(rownames(fx$counts)[res$samples], fx$samples, info = name)
+    expect_identical(length(res$node_tip), K, info = name)
+    nodes <- ifelse(res$node_tip > 0, tr$tip.label[pmax(res$node_tip, 1L)],
+                    paste0('n', seq_len(K) - 1L))
+    expect_identical(nodes, fx$fids, info = name)
+    expect_identical(res$node_par, as.integer(fx$parent), info = name)
+    expect_equal(res$node_len, c(fx$lengths), tolerance = 1e-15, info = name)
 
-      # Node counts (exact), and the robust clr values.
-      nc <- dense(res$nc_pos, res$nc_idx, res$nc_val, n, K)
-      expect_identical(nc, unname(fx$node_counts) + 0, info = name)
-      rc  <- dense(res$rclr_pos, res$rclr_idx, res$rclr, n, K, fill = NA)
-      ref <- unname(fx$rclr)
-      ref[!is.finite(ref) | ref == 0] <- NA  # gemelli's missing values
-      expect_identical(is.na(rc), is.na(ref), info = name)
-      expect_true(max(abs(rc - ref), na.rm = TRUE) < TOL * max(abs(ref), na.rm = TRUE), info = name)
-      expect_identical(which(rowSums(!is.na(rc)) == 0), which(fx$flat == 1), info = name)
+    # Node counts (exact), and the robust clr values.
+    nc <- dense(res$nc_pos, res$nc_idx, res$nc_val, n, K)
+    expect_identical(nc, unname(fx$node_counts) + 0, info = name)
+    rc  <- dense(res$rclr_pos, res$rclr_idx, res$rclr, n, K, fill = NA)
+    ref <- unname(fx$rclr)
+    ref[!is.finite(ref) | ref == 0] <- NA  # gemelli's missing values
+    expect_identical(is.na(rc), is.na(ref), info = name)
+    expect_true(max(abs(rc - ref), na.rm = TRUE) < TOL * max(abs(ref), na.rm = TRUE), info = name)
+    expect_identical(which(rowSums(!is.na(rc)) == 0), which(fx$flat == 1), info = name)
 
-      # The ordination. gemelli's sample loadings are u and its eigenvalues
-      # s; the C code's scores are u * s and its eig s^2.
-      expect_identical(res$k, as.integer(k), info = name)
-      u <- sweep(res$scores, 2, sqrt(res$eig), '/')
-      expect_true(rel(u, fx$u) < TOL, info = name)
-      expect_true(rel(res$loadings, fx$v) < TOL, info = name)
-      expect_equal(sqrt(res$eig), c(fx$eig), tolerance = TOL, info = name)
-      expect_equal(res$eig / sum(res$eig), c(fx$prop), tolerance = TOL, info = name)
-      expect_equal(res$dist, c(fx$dist), tolerance = TOL, info = name)
+    # The ordination. gemelli's sample loadings are u and its eigenvalues
+    # s; the C code's scores are u * s and its eig s^2.
+    expect_identical(res$k, as.integer(k), info = name)
+    u <- sweep(res$scores, 2, sqrt(res$eig), '/')
+    expect_true(rel(u, fx$u) < TOL, info = name)
+    expect_true(rel(res$loadings, fx$v) < TOL, info = name)
+    expect_equal(sqrt(res$eig), c(fx$eig), tolerance = TOL, info = name)
+    expect_equal(res$eig / sum(res$eig), c(fx$prop), tolerance = TOL, info = name)
+    expect_equal(res$dist, c(fx$dist), tolerance = TOL, info = name)
 
-      # Through rpca_phylo() itself.
-      ord <- rpca_phylo(
-        fx$counts, tr, n_axes = k, min_sample_count = fx$filters[1],
-        min_feature_count = fx$filters[2], min_feature_frequency = fx$filters[3],
-        min_depth = fx$min_depth[1], distances = TRUE, node_counts = TRUE, cpus = 1 )
-      expect_identical(rownames(ord), fx$samples, info = name)
-      expect_identical(rownames(attr(ord, 'loadings')), fx$fids, info = name)
-      expect_true(rel(ord, fx$u %*% diag(c(fx$eig), k)) < TOL, info = name)
-      expect_true(rel(attr(ord, 'loadings'), fx$v) < TOL, info = name)
-      expect_equal(sqrt(attr(ord, 'eig') * (n - 1)), c(fx$eig), tolerance = TOL, info = name)
-      expect_equal(attr(ord, 'prop'), c(fx$prop), tolerance = TOL, info = name)
-      expect_equal(c(attr(ord, 'dm')), c(fx$dist), tolerance = TOL, info = name)
-      expect_identical(unname(as.matrix(attr(ord, 'node_counts'))), unname(fx$node_counts) + 0, info = name)
-      expect_identical(dimnames(attr(ord, 'node_counts')), list(fx$samples, fx$fids), info = name)
+    # Through rpca_phylo() itself.
+    ord <- rpca_phylo(
+      fx$counts, tr, n_axes = k, min_sample_count = fx$filters[1],
+      min_feature_count = fx$filters[2], min_feature_frequency = fx$filters[3],
+      min_depth = fx$min_depth[1], distances = TRUE, node_counts = TRUE, cpus = 1 )
+    expect_identical(rownames(ord), fx$samples, info = name)
+    expect_identical(rownames(attr(ord, 'loadings')), fx$fids, info = name)
+    expect_true(rel(ord, fx$u %*% diag(c(fx$eig), k)) < TOL, info = name)
+    expect_true(rel(attr(ord, 'loadings'), fx$v) < TOL, info = name)
+    expect_equal(sqrt(attr(ord, 'eig') * (n - 1)), c(fx$eig), tolerance = TOL, info = name)
+    expect_equal(attr(ord, 'prop'), c(fx$prop), tolerance = TOL, info = name)
+    expect_equal(c(attr(ord, 'dm')), c(fx$dist), tolerance = TOL, info = name)
+    expect_identical(unname(as.matrix(attr(ord, 'node_counts'))), unname(fx$node_counts) + 0, info = name)
+    expect_identical(dimnames(attr(ord, 'node_counts')), list(fx$samples, fx$fids), info = name)
 
-      # The tree it used: the nodes named as the loadings, each with
-      # gemelli's parent and length.
-      phy <- attr(ord, 'tree')
-      expect_true(inherits(phy, 'phylo'), info = name)
-      lab <- c(phy$tip.label, phy$node.label)
-      expect_identical(sort(lab), sort(fx$fids), info = name)
-      col <- match(lab, fx$fids)
-      par <- integer(length(lab))
-      par[phy$edge[, 2]] <- col[phy$edge[, 1]]
-      expect_identical(par[order(col)], as.integer(fx$parent), info = name)
-      bl <- numeric(length(lab))
-      bl[phy$edge[, 2]] <- phy$edge.length
-      root <- length(phy$tip.label) + 1L
-      bl[root] <- if (is.null(phy$root.edge)) 0 else phy$root.edge
-      expect_equal(bl[order(col)], c(fx$lengths), tolerance = 1e-15, info = name)
-      expect_identical(phy$node.label[1], fx$fids[K], info = name)
+    # The tree it used: the nodes named as the loadings, each with
+    # gemelli's parent and length.
+    phy <- attr(ord, 'tree')
+    expect_true(inherits(phy, 'phylo'), info = name)
+    lab <- c(phy$tip.label, phy$node.label)
+    expect_identical(sort(lab), sort(fx$fids), info = name)
+    col <- match(lab, fx$fids)
+    par <- integer(length(lab))
+    par[phy$edge[, 2]] <- col[phy$edge[, 1]]
+    expect_identical(par[order(col)], as.integer(fx$parent), info = name)
+    bl <- numeric(length(lab))
+    bl[phy$edge[, 2]] <- phy$edge.length
+    root <- length(phy$tip.label) + 1L
+    bl[root] <- if (is.null(phy$root.edge)) 0 else phy$root.edge
+    expect_equal(bl[order(col)], c(fx$lengths), tolerance = 1e-15, info = name)
+    expect_identical(phy$node.label[1], fx$fids[K], info = name)
 
-      # Through count_ord(), and with threads and sparse input.
+    # Through count_ord(), and with threads and sparse input.
+    expect_identical(
+      count_ord(fx$counts, 'rpca_phylo', tree = tr, n_axes = k,
+                min_sample_count = fx$filters[1], min_feature_count = fx$filters[2],
+                min_feature_frequency = fx$filters[3], min_depth = fx$min_depth[1],
+                distances = TRUE, node_counts = TRUE, cpus = 1),
+      ord, info = name )
+    for (cpus in 2:max_cpus)
       expect_identical(
-        count_ord(fx$counts, 'rpca_phylo', tree = tr, n_axes = k,
-                  min_sample_count = fx$filters[1], min_feature_count = fx$filters[2],
-                  min_feature_frequency = fx$filters[3], min_depth = fx$min_depth[1],
-                  distances = TRUE, node_counts = TRUE, cpus = 1),
+        rpca_phylo(fx$counts, tr, n_axes = k, min_sample_count = fx$filters[1],
+                   min_feature_count = fx$filters[2], min_feature_frequency = fx$filters[3],
+                   min_depth = fx$min_depth[1], distances = TRUE, node_counts = TRUE,
+                   cpus = cpus),
         ord, info = name )
-      for (cpus in 2:max_cpus)
-        expect_identical(
-          rpca_phylo(fx$counts, tr, n_axes = k, min_sample_count = fx$filters[1],
-                     min_feature_count = fx$filters[2], min_feature_frequency = fx$filters[3],
-                     min_depth = fx$min_depth[1], distances = TRUE, node_counts = TRUE,
-                     cpus = cpus),
-          ord, info = name )
-      if (requireNamespace('Matrix', quietly = TRUE))
-        expect_identical(
-          rpca_phylo(Matrix::Matrix(fx$counts, sparse = TRUE), tr, n_axes = k,
-                     min_sample_count = fx$filters[1], min_feature_count = fx$filters[2],
-                     min_feature_frequency = fx$filters[3], min_depth = fx$min_depth[1],
-                     distances = TRUE, node_counts = TRUE, cpus = max_cpus),
-          ord, info = name )
-    }
-
-
-    # The cases cover what they are meant to.
-    fx <- expected$single_root   # The root merged with a chain: 0.4 + 0.3 + 0.2 + 0.6.
-    expect_equal(fx$lengths[length(fx$lengths)], 1.5)
-    fx <- expected$star          # Tips, and a root with no observed values.
-    expect_identical(fx$fids, c(paste0('t', 1:8), 'n8'))
-    expect_true(all(is.nan(fx$rclr[, 9])))
-    expect_identical(sum(expected$flat$flat), 2)
-    expect_true(length(expected$random_depth$fids) < length(expected$random$fids))
-    expect_true(any(is.na(read_tree(expected$random$newick)$edge.length)) ||
-                  any(read_tree(expected$random$newick)$edge.length == 0))
-
-
-    # Without a single-child root, the root length doesn't count.
-    fx <- expected$random
-    o1 <- rpca_phylo(fx$counts, with_root(fx$newick), cpus = 1)
-    o2 <- rpca_phylo(fx$counts, read_tree(fx$newick), cpus = 1)
-    expect_identical(unclass(o1)[], unclass(o2)[])
-    fx <- expected$single_root
-    o1 <- rpca_phylo(fx$counts, with_root(fx$newick), cpus = 1)
-    o2 <- rpca_phylo(fx$counts, read_tree(fx$newick), cpus = 1)
-    expect_true(max(abs(unclass(o1) - unclass(o2))) > 1e-3)
-    expect_equal(attr(o1, 'tree')$root.edge, 1.5)
-    expect_equal(attr(o2, 'tree')$root.edge, 0.9)
+    if (requireNamespace('Matrix', quietly = TRUE))
+      expect_identical(
+        rpca_phylo(Matrix::Matrix(fx$counts, sparse = TRUE), tr, n_axes = k,
+                   min_sample_count = fx$filters[1], min_feature_count = fx$filters[2],
+                   min_feature_frequency = fx$filters[3], min_depth = fx$min_depth[1],
+                   distances = TRUE, node_counts = TRUE, cpus = max_cpus),
+        ord, info = name )
   }
+
+
+  # The cases cover what they are meant to.
+  fx <- expected$single_root   # The root merged with a chain: 0.4 + 0.3 + 0.2 + 0.6.
+  expect_equal(fx$lengths[length(fx$lengths)], 1.5)
+  fx <- expected$star          # Tips, and a root with no observed values.
+  expect_identical(fx$fids, c(paste0('t', 1:8), 'n8'))
+  expect_true(all(is.nan(fx$rclr[, 9])))
+  expect_identical(sum(expected$flat$flat), 2)
+  expect_true(length(expected$random_depth$fids) < length(expected$random$fids))
+  expect_true(any(is.na(read_tree(expected$random$newick)$edge.length)) ||
+                any(read_tree(expected$random$newick)$edge.length == 0))
+
+
+  # Without a single-child root, the root length doesn't count.
+  fx <- expected$random
+  o1 <- rpca_phylo(fx$counts, with_root(fx$newick), cpus = 1)
+  o2 <- rpca_phylo(fx$counts, read_tree(fx$newick), cpus = 1)
+  expect_identical(unclass(o1)[], unclass(o2)[])
+  fx <- expected$single_root
+  o1 <- rpca_phylo(fx$counts, with_root(fx$newick), cpus = 1)
+  o2 <- rpca_phylo(fx$counts, read_tree(fx$newick), cpus = 1)
+  expect_true(max(abs(unclass(o1) - unclass(o2))) > 1e-3)
+  expect_equal(attr(o1, 'tree')$root.edge, 1.5)
+  expect_equal(attr(o2, 'tree')$root.edge, 0.9)
 
 
 
@@ -385,5 +383,25 @@
 
   # n_axes reduced with a warning.
   expect_warning(rpca_phylo(m[1:3, ], tree, n_axes = 5, cpus = 1), 'reduced to 2')
+
+
+
+  # Malformed trees. ====
+
+  tr3 <- read_tree('((a:1,b:2):1,c:3);')
+  x3  <- matrix(c(5, 3, 1, 2, 4, 6, 1, 1, 8), 3, dimnames = list(paste0('s', 1:3), c('a', 'b', 'c')))
+  phy <- function (edge, Nnode) structure(
+    list(edge = edge, edge.length = rep(1, nrow(edge)), tip.label = c('a', 'b', 'c'), Nnode = Nnode),
+    class = 'phylo' )
+  t1 <- tr3; t1$Nnode <- NULL
+  expect_error(rpca_phylo(x3, t1), '`tree` is not a valid phylo object')
+  t2 <- tr3; t2$root.edge <- -1
+  expect_error(rpca_phylo(x3, t2), 'root length must be finite and non-negative')
+  expect_error(
+    rpca_phylo(x3, phy(cbind(c(4L, 4L, 4L, 4L), c(1L, 2L, 3L, 5L)), 2L)),
+    'an internal node has no children' )
+  expect_error(
+    rpca_phylo(x3, phy(cbind(c(4L, 4L, 4L, 5L, 6L), c(1L, 2L, 3L, 6L, 5L)), 3L)),
+    'not every node descends from the root' )
 
 #})

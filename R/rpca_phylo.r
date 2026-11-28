@@ -275,7 +275,7 @@ rpca_phylo <- function (
     'slam'   = { dims <- c(counts$nrow, counts$ncol); dn <- counts$dimnames  },
     'Matrix' = { dims <- counts@Dim;                  dn <- counts@Dimnames  } )
 
-  if (is.null(dn)) dn <- list(NULL, NULL)
+  if (is.null(dn)) dn <- list(NULL, NULL)  # nocov: validate_tree() needs feature names
   if (margin == 2L) { dims <- rev(dims); dn <- rev(dn) }
 
   sam_names <- if (is.null(dn[[1]])) as.character(seq_len(dims[[1]])) else as.character(dn[[1]])
@@ -347,7 +347,7 @@ rpca_node_counts <- function (res, samples, nodes) {
       i = i, j = j, x = res$nc_val,
       dims = c(length(samples), length(nodes)), dimnames = dn ))
 
-  m <- matrix(0, length(samples), length(nodes), dimnames = dn)
+  m <- matrix(0, length(samples), length(nodes), dimnames = dn)  # nocov start: only without Matrix
   m[cbind(i, j)] <- res$nc_val
-  m
+  m  # nocov end
 }
