@@ -634,7 +634,7 @@ SEXP C_diffmap_eigen(
 
   for (int i = 0; i < n; i++)
     if (!(q[i] > 0))
-      error("Sample %d has no positive kernel weight to any sample.", i + 1);
+      error("Sample %d has no positive kernel weight to any sample.", i + 1);  // # nocov: each kernel links every sample with a positive weight
 
   if (alpha != 0) {
     for (int i = 0; i < n; i++)
@@ -648,7 +648,7 @@ SEXP C_diffmap_eigen(
 
   for (int i = 0; i < n; i++) {
     if (!(d[i] > 0 && R_FINITE(d[i])))
-      error("The normalized kernel's row sums must be positive and finite; try a smaller `alpha`.");
+      error("The normalized kernel's row sums must be positive and finite; try a smaller `alpha`.");  // # nocov: kernel weights are at most 1 and their row sums positive, so no overflow
     s[i] = 1.0 / sqrt(d[i]);
   }
   tr_s = s; tr_sum = NULL;

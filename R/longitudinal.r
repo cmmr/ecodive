@@ -628,7 +628,7 @@ nmit <- function (
     base = dim(counts), slam = c(counts$nrow, counts$ncol), Matrix = counts@Dim )
   D <- as.double(dims[[3L - margin]])
   if (D < 1)
-    stop('`counts` has no features.', call. = FALSE)
+    stop('`counts` has no features.', call. = FALSE) # nocov: validate_counts() refuses empty tables
 
   ns  <- tabulate(sc, S)
   few <- which(ns < 3)
@@ -641,10 +641,11 @@ nmit <- function (
       call. = FALSE )
 
   mb <- as.double(S) * D * (D + 1) / 2 * 8 / 1e6
-  if (mb > 500)
+  if (mb > 500)  # nocov start: needs gigabytes of correlations to test
     warning(sprintf(
       'nmit() keeps every subject\'s correlations: %.0f MB for %d subjects and %d features. Consider filtering out rare features first.',
       mb, S, as.integer(D) ), call. = FALSE)
+  # nocov end
 
   res <- .Call(
     C_nmit, counts, margin, norm, as.double(pseudocount), sc - 1L, S,

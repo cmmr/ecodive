@@ -424,10 +424,10 @@ SEXP C_dirmult_ttest(
       }
     }
 
-    if (d + 1 < n_draws && user_interrupted()) {
+    if (d + 1 < n_draws && user_interrupted()) {  // # nocov start: needs a user interrupt
       UNPROTECT(10);
       error("Interrupted.");
-    }
+    }                                             // # nocov end
   }
 
   // Averages across draws, then base 2, in scikit-bio's order.

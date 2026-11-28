@@ -517,7 +517,7 @@ lefse_input <- function (env) {
 
   D <- as.integer(dims[[3L - margin]])
   n <- as.integer(dims[[margin]])
-  if (D < 1L) stop('`counts` must have at least one feature.', call. = FALSE)
+  if (D < 1L) stop('`counts` must have at least one feature.', call. = FALSE) # nocov: validate_counts() refuses empty tables
 
   features <- if (length(dn[[3L - margin]])) as.character(dn[[3L - margin]])
   list(

@@ -1,7 +1,7 @@
 #test_that("dpcoa", {
 
-  # Threads for cpus arguments: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
   # Largest absolute difference relative to the largest value of `y`, after
   # matching each column's sign.
@@ -63,70 +63,68 @@
 
   # ade4 and phyloseq: the stored results (data-raw/expected/dpcoa.r). ====
 
-  if (at_home()) {
 
-    cases <- readRDS('expected/dpcoa.rds')
+  cases <- readRDS('expected/dpcoa.rds')
 
-    for (nm in names(cases)) {
+  for (nm in names(cases)) {
 
-      cs <- cases[[nm]]
-      o  <- if (is.null(cs$tree)) dpcoa(cs$counts, taxa_dm = cs$taxa_dm, n_axes = 4, cpus = 1)
-            else                  dpcoa(cs$counts, cs$tree, n_axes = 4, cpus = 1)
-      k  <- ncol(o)
-      u  <- match(cs$used, colnames(cs$counts))
+    cs <- cases[[nm]]
+    o  <- if (is.null(cs$tree)) dpcoa(cs$counts, taxa_dm = cs$taxa_dm, n_axes = 4, cpus = 1)
+          else                  dpcoa(cs$counts, cs$tree, n_axes = 4, cpus = 1)
+    k  <- ncol(o)
+    u  <- match(cs$used, colnames(cs$counts))
 
-      expect_identical(k, min(4L, nrow(cs$counts) - 1L), info = nm)
-      expect_identical(colnames(o), paste0('DPCoA', seq_len(k)), info = nm)
-      expect_identical(rownames(o), rownames(cs$counts), info = nm)
-      expect_true(rel(o, cs$li[, 1:k]) < 1e-12, info = nm)
-      expect_true(rel(attr(o, 'taxa')[u, ], cs$dls[, 1:k]) < 1e-12, info = nm)
-      expect_true(relv(attr(o, 'eig'), cs$eig[1:k]) < 1e-12, info = nm)
-      expect_true(relv(attr(o, 'rao'), cs$rao) < 1e-12, info = nm)
-      expect_equal(attr(o, 'trace'), cs$between, tolerance = 1e-12, info = nm)
-      expect_equal(attr(o, 'prop'), cs$eig[1:k] / sum(cs$eig), tolerance = 1e-12, info = nm)
-      expect_identical(rownames(attr(o, 'taxa')), colnames(cs$counts), info = nm)
-      expect_identical(names(attr(o, 'rao')), rownames(cs$counts), info = nm)
+    expect_identical(k, min(4L, nrow(cs$counts) - 1L), info = nm)
+    expect_identical(colnames(o), paste0('DPCoA', seq_len(k)), info = nm)
+    expect_identical(rownames(o), rownames(cs$counts), info = nm)
+    expect_true(rel(o, cs$li[, 1:k]) < 1e-12, info = nm)
+    expect_true(rel(attr(o, 'taxa')[u, ], cs$dls[, 1:k]) < 1e-12, info = nm)
+    expect_true(relv(attr(o, 'eig'), cs$eig[1:k]) < 1e-12, info = nm)
+    expect_true(relv(attr(o, 'rao'), cs$rao) < 1e-12, info = nm)
+    expect_equal(attr(o, 'trace'), cs$between, tolerance = 1e-12, info = nm)
+    expect_equal(attr(o, 'prop'), cs$eig[1:k] / sum(cs$eig), tolerance = 1e-12, info = nm)
+    expect_identical(rownames(attr(o, 'taxa')), colnames(cs$counts), info = nm)
+    expect_identical(names(attr(o, 'rao')), rownames(cs$counts), info = nm)
 
-      if (!is.null(cs$phyloseq)) {
-        ps <- cs$phyloseq
-        expect_true(rel(o, ps$li[, 1:k]) < 1e-12, info = nm)
-        expect_true(rel(attr(o, 'taxa'), ps$dls[, 1:k]) < 1e-12, info = nm)
-        expect_true(relv(attr(o, 'eig'), ps$eig[1:k]) < 1e-12, info = nm)
-        expect_true(relv(attr(o, 'rao'), ps$rao) < 1e-12, info = nm)
-      }
-
-      # The tree cases again through taxa_dm, from plain-R patristic
-      # distances; and against plain R.
-      if (!is.null(cs$tree)) {
-        pd    <- patristic(cs$tree)[colnames(cs$counts), colnames(cs$counts)]
-        od    <- dpcoa(cs$counts, taxa_dm = sqrt(pd), n_axes = 4, cpus = 1)
-        expect_true(rel(od, o) < 1e-12, info = nm)
-        expect_true(rel(attr(od, 'taxa'), attr(o, 'taxa')) < 1e-12, info = nm)
-        expect_true(relv(attr(od, 'rao'), attr(o, 'rao')) < 1e-12, info = nm)
-        expect_equal(attr(od, 'trace'), attr(o, 'trace'), tolerance = 1e-12, info = nm)
-
-        r <- dpcoa_r(cs$counts, sqrt(pd), k)
-        expect_true(rel(o, r$li) < 1e-10, info = nm)
-        expect_true(rel(attr(o, 'taxa'), r$dls) < 1e-10, info = nm)
-        expect_true(relv(attr(o, 'eig'), r$eig) < 1e-10, info = nm)
-        expect_true(relv(attr(o, 'rao'), r$rao) < 1e-12, info = nm)
-        expect_equal(attr(o, 'trace'), r$trace, tolerance = 1e-10, info = nm)
-      }
+    if (!is.null(cs$phyloseq)) {
+      ps <- cs$phyloseq
+      expect_true(rel(o, ps$li[, 1:k]) < 1e-12, info = nm)
+      expect_true(rel(attr(o, 'taxa'), ps$dls[, 1:k]) < 1e-12, info = nm)
+      expect_true(relv(attr(o, 'eig'), ps$eig[1:k]) < 1e-12, info = nm)
+      expect_true(relv(attr(o, 'rao'), ps$rao) < 1e-12, info = nm)
     }
 
-    # Taxa absent from every sample: kept, with coordinates from the
-    # formula (ade4 refuses them; plain R gives them too).
-    cs <- cases$rtree
-    expect_true(length(cs$used) < ncol(cs$counts))
-    o  <- dpcoa(cs$counts, cs$tree, n_axes = 3, cpus = 1)
-    pd <- patristic(cs$tree)[colnames(cs$counts), colnames(cs$counts)]
-    r  <- dpcoa_r(cs$counts, sqrt(pd), 3)
-    expect_true(rel(attr(o, 'taxa'), r$dls) < 1e-10)
-    expect_true(all(is.finite(attr(o, 'taxa'))))
+    # The tree cases again through taxa_dm, from plain-R patristic
+    # distances; and against plain R.
+    if (!is.null(cs$tree)) {
+      pd    <- patristic(cs$tree)[colnames(cs$counts), colnames(cs$counts)]
+      od    <- dpcoa(cs$counts, taxa_dm = sqrt(pd), n_axes = 4, cpus = 1)
+      expect_true(rel(od, o) < 1e-12, info = nm)
+      expect_true(rel(attr(od, 'taxa'), attr(o, 'taxa')) < 1e-12, info = nm)
+      expect_true(relv(attr(od, 'rao'), attr(o, 'rao')) < 1e-12, info = nm)
+      expect_equal(attr(od, 'trace'), attr(o, 'trace'), tolerance = 1e-12, info = nm)
 
-    # The tree with extra tips gives the same as the tree cut to the taxa.
-    expect_true(length(cs$tree$tip.label) > ncol(cs$counts))
+      r <- dpcoa_r(cs$counts, sqrt(pd), k)
+      expect_true(rel(o, r$li) < 1e-10, info = nm)
+      expect_true(rel(attr(o, 'taxa'), r$dls) < 1e-10, info = nm)
+      expect_true(relv(attr(o, 'eig'), r$eig) < 1e-10, info = nm)
+      expect_true(relv(attr(o, 'rao'), r$rao) < 1e-12, info = nm)
+      expect_equal(attr(o, 'trace'), r$trace, tolerance = 1e-10, info = nm)
+    }
   }
+
+  # Taxa absent from every sample: kept, with coordinates from the
+  # formula (ade4 refuses them; plain R gives them too).
+  cs <- cases$rtree
+  expect_true(length(cs$used) < ncol(cs$counts))
+  o  <- dpcoa(cs$counts, cs$tree, n_axes = 3, cpus = 1)
+  pd <- patristic(cs$tree)[colnames(cs$counts), colnames(cs$counts)]
+  r  <- dpcoa_r(cs$counts, sqrt(pd), 3)
+  expect_true(rel(attr(o, 'taxa'), r$dls) < 1e-10)
+  expect_true(all(is.finite(attr(o, 'taxa'))))
+
+  # The tree with extra tips gives the same as the tree cut to the taxa.
+  expect_true(length(cs$tree$tip.label) > ncol(cs$counts))
 
 
   # Data for the rest. ====
@@ -159,14 +157,12 @@
     expect_identical(dpcoa(big, tr, n_axes = 5, cpus = cpus), o1, info = cpus)
 
   pd_big <- patristic(tr)[colnames(big), colnames(big)]
-  if (at_home()) {
-    d1 <- dpcoa(big, taxa_dm = sqrt(pd_big), n_axes = 5, cpus = 1)
-    for (cpus in 2:max_cpus)
-      expect_identical(dpcoa(big, taxa_dm = sqrt(pd_big), n_axes = 5, cpus = cpus), d1, info = cpus)
-    expect_true(rel(d1, o1) < 1e-10)
-    expect_true(rel(attr(d1, 'taxa'), attr(o1, 'taxa')) < 1e-10)
-    expect_true(relv(attr(d1, 'rao'), attr(o1, 'rao')) < 1e-12)
-  }
+  d1 <- dpcoa(big, taxa_dm = sqrt(pd_big), n_axes = 5, cpus = 1)
+  for (cpus in 2:max_cpus)
+    expect_identical(dpcoa(big, taxa_dm = sqrt(pd_big), n_axes = 5, cpus = cpus), d1, info = cpus)
+  expect_true(rel(d1, o1) < 1e-10)
+  expect_true(rel(attr(d1, 'taxa'), attr(o1, 'taxa')) < 1e-10)
+  expect_true(relv(attr(d1, 'rao'), attr(o1, 'rao')) < 1e-12)
 
   expect_identical(no_display(dpcoa(t(big), tr, margin = 2, n_axes = 5, cpus = 1)), no_display(o1))
 
@@ -325,5 +321,13 @@
                 dimnames = list(c('A', 'B', 'C', 'D'), c('A', 'B', 'C', 'D')))
   expect_error(dpcoa(x[, c('A', 'B', 'C', 'D')], taxa_dm = bad), '`taxa_dm` is not Euclidean')
   expect_error(dpcoa(big, taxa_dm = pd_big), '`taxa_dm` is not Euclidean')
+  dd <- d1; rownames(dd)[2] <- colnames(dd)[2] <- 'A'
+  expect_error(dpcoa(x, taxa_dm = dd), '`taxa_dm` has duplicated labels: "A"')
+  xd <- x; colnames(xd)[2] <- 'A'
+  expect_error(dpcoa(xd, taxa_dm = d1), '`counts` has duplicated taxa names: "A"')
+  expect_error(dpcoa(matrix('a', 2, 5, dimnames = list(NULL, colnames(x))), t1), '`counts` must be numeric')
+
+  # A logical table is read as 0 and 1.
+  expect_identical(dpcoa(x > 1, t1, cpus = 1), dpcoa((x > 1) * 1, t1, cpus = 1))
 
 #})

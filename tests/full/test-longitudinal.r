@@ -192,6 +192,22 @@ expect_error(first_differences(c(1, NA), c('a', 'a'), c(1, 2)), 'No pairs of sam
 expect_error(first_distances(dm, 'subject', 'state', meta[1:10, ]), 'have no row in `data`')
 expect_error(first_distances(dist(1), 1, 1), 'at least 2 samples')
 expect_error(volatility(cnt, 'subject', 'state', data = meta), 'numeric vector with one value per sample')
+expect_error(first_differences(v, meta$subject, meta$state, data = 1:3), '`data` must be a data.frame')
+expect_error(first_differences('shannon', 'subject', 'state', data = list(a = 1)), '`data` must be a data.frame')
+expect_error(first_differences(numeric(0), character(0), numeric(0)), '`x` has no values')
+expect_error(first_differences(v, meta$subject, replace(meta$state, 1, Inf)), '`states` must be finite numbers')
+expect_error(first_differences('shannon', 'subject', 'state', meta, replicates = 'drop', baseline = 'a'),
+             '`baseline` must be NULL or one of the states')
+
+# Names that can't label the samples (here duplicated) are dropped.
+vd <- v; names(vd)[2] <- names(vd)[1]
+expect_identical(
+  first_differences(vd, meta$subject, meta$state, replicates = 'drop')$difference,
+  first_differences(unname(v), meta$subject, meta$state, replicates = 'drop')$difference )
+
+# An unnamed count table: its features are numbered.
+fu <- first_differences(unname(cnt), meta$subject, meta$state, replicates = 'drop', norm = 'percent')
+expect_identical(setdiff(names(fu), c('sample', 'subject', 'state_from', 'state'))[1:2], c('1', '2'))
 
 # Two samples of one subject.
 x <- first_differences(c(1, 3), c('a', 'a'), c(5, 2))
@@ -438,6 +454,11 @@ expect_identical(par1[setdiff(names(par1), c('usr', 'xaxp', 'yaxp'))], par0[setd
 expect_error(plot(ft, feature = 'nope'), '`feature` must be the name')
 expect_error(plot(fd[0, ]), 'no rows')
 expect_error(plot(vo, legend = 'middle'), '`legend`')
+expect_error(plot(fd[, c('sample', 'subject', 'state_from', 'state')]), 'no values to draw')
+fn <- fdd; fn$distance <- NA_real_
+expect_true(suppressWarnings(drawn(fn)))
+vn <- vo; vn$means$mean[] <- NA_real_; vn$means$lower[] <- NA_real_; vn$means$upper[] <- NA_real_
+expect_true(suppressWarnings(drawn(vn, spaghetti = FALSE, limits = FALSE)))
 grDevices::dev.off()
 expect_identical(exists('.Random.seed', envir = globalenv()), had_seed)
 if (had_seed) expect_identical(get('.Random.seed', envir = globalenv()), seed0)

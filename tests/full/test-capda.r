@@ -3,8 +3,8 @@
   # Inputs and reference results, written by data-raw/expected/capda.r.
   ref <- readRDS(file.path('expected', 'capda.rds'))
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
   # `x` (without attributes) with each column's sign matched to `y`'s.
   match_signs <- function (x, y) {
@@ -22,85 +22,83 @@
 
   # Same as BiodiversityR::CAPdiscrim(): m, the classification success for
   # every m, the leave-one-out classes, delta^2, Pillai's trace and the
-  # scores. Stored results, so at home only. ====
-
-  if (at_home()) {
-
-    for (cs in ref$cases) {
-
-      lbl <- cs$name
-      ex  <- cs$expected
-      n   <- length(cs$groups)
-      g   <- nlevels(cs$groups)
-
-      # mmax = 10, as CAPdiscrim()'s default.
-      ord <- capda(cs$dm, cs$groups, max_pcoa_axes = 10, permutations = 0, cpus = 1)
-      m   <- attr(ord, 'n_pcoa_axes')
-      suc <- attr(ord, 'success')
-      k   <- min(g - 1L, m)
-
-      expect_identical(m, as.integer(ex$m), info = lbl)
-      expect_identical(suc$n_pcoa_axes, 1:10, info = lbl)
-      expect_equal(suc$overall * 100, ex$by_m[1:10], tolerance = 1e-12, info = lbl)
-      expect_equal(unlist(suc[m, levels(cs$groups)]) * 100, ex$percent_level, tolerance = 1e-12, info = lbl)
-      expect_identical(as.character(attr(ord, 'loo_class')), ex$cv, info = lbl)
-      expect_identical(
-        unclass(attr(ord, 'loo_table')),
-        unclass(table(group = cs$groups, loo_class = factor(ex$cv, levels(cs$groups)))), info = lbl )
-      expect_identical(dim(ord), c(n, min(k, 3L)), info = lbl)
-      expect_equal(attr(ord, 'eig'), ex$delta2[seq_len(ncol(ord))], tolerance = 1e-10, info = lbl)
-      expect_equal(attr(ord, 'trace_stat'), ex$pillai, tolerance = 1e-10, info = lbl)
-      all_ax <- capda(cs$dm, cs$groups, n_pcoa_axes = m, n_axes = 99, permutations = 0)
-      expect_equal(sum(attr(all_ax, 'eig')), ex$pillai, tolerance = 1e-10, info = lbl)
-      x <- ex$x[, seq_len(ncol(ord)), drop = FALSE]
-      expect_equal(match_signs(ord, x), x, tolerance = 1e-10, info = lbl)
-      expect_equal(attr(ord, 'prop'), attr(ord, 'eig') / ex$pillai, tolerance = 1e-10, info = lbl)
-
-      # The default search, up to 50 axes: every positive PCoA axis here.
-      # Leave-one-out refits agree for every m; CAPdiscrim() agrees but where
-      # MASS's posteriors underflow (mite, sample 67, m >= 20).
-      ord <- capda(cs$dm, cs$groups, permutations = 0, cpus = 1)
-      suc <- attr(ord, 'success')
-      ok  <- if (lbl == 'mite_shrub') 1:19 else seq_along(ex$by_m)
-      expect_identical(suc$n_pcoa_axes, seq_along(ex$by_m), info = lbl)
-      expect_equal(suc$overall * 100, ex$by_m_exact, tolerance = 1e-12, info = lbl)
-      expect_equal(suc$overall[ok] * 100, ex$by_m[ok], tolerance = 1e-12, info = lbl)
-      expect_identical(attr(ord, 'n_pcoa_axes'), which.max(ex$by_m_exact), info = lbl)
-    }
+  # scores. Stored results. ====
 
 
-    # A singleton group: as MASS::lda(CV = TRUE), whose class for it is NA,
-    # counted as misclassified.
-    s   <- ref$single
-    ord <- capda(s$dm, s$groups, permutations = 0, cpus = 1)
+  for (cs in ref$cases) {
+
+    lbl <- cs$name
+    ex  <- cs$expected
+    n   <- length(cs$groups)
+    g   <- nlevels(cs$groups)
+
+    # mmax = 10, as CAPdiscrim()'s default.
+    ord <- capda(cs$dm, cs$groups, max_pcoa_axes = 10, permutations = 0, cpus = 1)
+    m   <- attr(ord, 'n_pcoa_axes')
     suc <- attr(ord, 'success')
-    hit <- !is.na(s$cv) & s$cv == as.character(s$groups)
-    expect_equal(suc$overall, colMeans(hit), tolerance = 1e-15)
-    expect_identical(suc$a, rep(0, 14))
-    m <- attr(ord, 'n_pcoa_axes')
-    expect_identical(m, which.max(colSums(hit)))
-    expect_identical(as.character(attr(ord, 'loo_class')), s$cv[, m])
-    expect_true(is.na(attr(ord, 'loo_class')[[1]]))
-    expect_identical(colnames(attr(ord, 'loo_table')), c('a', 'b', 'c', NA))
-    expect_identical(sum(attr(ord, 'loo_table')), 20L)
+    k   <- min(g - 1L, m)
 
+    expect_identical(m, as.integer(ex$m), info = lbl)
+    expect_identical(suc$n_pcoa_axes, 1:10, info = lbl)
+    expect_equal(suc$overall * 100, ex$by_m[1:10], tolerance = 1e-12, info = lbl)
+    expect_equal(unlist(suc[m, levels(cs$groups)]) * 100, ex$percent_level, tolerance = 1e-12, info = lbl)
+    expect_identical(as.character(attr(ord, 'loo_class')), ex$cv, info = lbl)
+    expect_identical(
+      unclass(attr(ord, 'loo_table')),
+      unclass(table(group = cs$groups, loo_class = factor(ex$cv, levels(cs$groups)))), info = lbl )
+    expect_identical(dim(ord), c(n, min(k, 3L)), info = lbl)
+    expect_equal(attr(ord, 'eig'), ex$delta2[seq_len(ncol(ord))], tolerance = 1e-10, info = lbl)
+    expect_equal(attr(ord, 'trace_stat'), ex$pillai, tolerance = 1e-10, info = lbl)
+    all_ax <- capda(cs$dm, cs$groups, n_pcoa_axes = m, n_axes = 99, permutations = 0)
+    expect_equal(sum(attr(all_ax, 'eig')), ex$pillai, tolerance = 1e-10, info = lbl)
+    x <- ex$x[, seq_len(ncol(ord)), drop = FALSE]
+    expect_equal(match_signs(ord, x), x, tolerance = 1e-10, info = lbl)
+    expect_equal(attr(ord, 'prop'), attr(ord, 'eig') / ex$pillai, tolerance = 1e-10, info = lbl)
 
-    # The permutation test, with the references' permutations: Pillai's trace
-    # (MANOVA) of each permutation, and the p-value (also adonis2()'s).
-    p   <- ref$perm
-    ord <- capda(p$dm, p$groups, n_pcoa_axes = p$m, permutations = p$perms, cpus = 1)
-    expect_equal(attr(ord, 'trace_stat'), p$trace_obs, tolerance = 1e-10)
-    expect_equal(attr(ord, 'trace_perm'), p$trace_perm, tolerance = 1e-10)
-    expect_identical(attr(ord, 'p_value'), p$p_value)
-    expect_identical(attr(ord, 'p_value'), p$adonis_p)
-    expect_identical(attr(ord, 'n_perm'), 199L)
-
-    # Within strata: 9999 random permutations each, so the p-values agree
-    # statistically.
-    ord <- capda(p$dm, p$groups, n_pcoa_axes = p$m, strata = p$strata, permutations = 9999, seed = 3)
-    se  <- sqrt(2 * p$strata_p * (1 - p$strata_p) / 9999)
-    expect_true(abs(attr(ord, 'p_value') - p$strata_p) < 4 * se)
+    # The default search, up to 50 axes: every positive PCoA axis here.
+    # Leave-one-out refits agree for every m; CAPdiscrim() agrees but where
+    # MASS's posteriors underflow (mite, sample 67, m >= 20).
+    ord <- capda(cs$dm, cs$groups, permutations = 0, cpus = 1)
+    suc <- attr(ord, 'success')
+    ok  <- if (lbl == 'mite_shrub') 1:19 else seq_along(ex$by_m)
+    expect_identical(suc$n_pcoa_axes, seq_along(ex$by_m), info = lbl)
+    expect_equal(suc$overall * 100, ex$by_m_exact, tolerance = 1e-12, info = lbl)
+    expect_equal(suc$overall[ok] * 100, ex$by_m[ok], tolerance = 1e-12, info = lbl)
+    expect_identical(attr(ord, 'n_pcoa_axes'), which.max(ex$by_m_exact), info = lbl)
   }
+
+
+  # A singleton group: as MASS::lda(CV = TRUE), whose class for it is NA,
+  # counted as misclassified.
+  s   <- ref$single
+  ord <- capda(s$dm, s$groups, permutations = 0, cpus = 1)
+  suc <- attr(ord, 'success')
+  hit <- !is.na(s$cv) & s$cv == as.character(s$groups)
+  expect_equal(suc$overall, colMeans(hit), tolerance = 1e-15)
+  expect_identical(suc$a, rep(0, 14))
+  m <- attr(ord, 'n_pcoa_axes')
+  expect_identical(m, which.max(colSums(hit)))
+  expect_identical(as.character(attr(ord, 'loo_class')), s$cv[, m])
+  expect_true(is.na(attr(ord, 'loo_class')[[1]]))
+  expect_identical(colnames(attr(ord, 'loo_table')), c('a', 'b', 'c', NA))
+  expect_identical(sum(attr(ord, 'loo_table')), 20L)
+
+
+  # The permutation test, with the references' permutations: Pillai's trace
+  # (MANOVA) of each permutation, and the p-value (also adonis2()'s).
+  p   <- ref$perm
+  ord <- capda(p$dm, p$groups, n_pcoa_axes = p$m, permutations = p$perms, cpus = 1)
+  expect_equal(attr(ord, 'trace_stat'), p$trace_obs, tolerance = 1e-10)
+  expect_equal(attr(ord, 'trace_perm'), p$trace_perm, tolerance = 1e-10)
+  expect_identical(attr(ord, 'p_value'), p$p_value)
+  expect_identical(attr(ord, 'p_value'), p$adonis_p)
+  expect_identical(attr(ord, 'n_perm'), 199L)
+
+  # Within strata: 9999 random permutations each, so the p-values agree
+  # statistically.
+  ord <- capda(p$dm, p$groups, n_pcoa_axes = p$m, strata = p$strata, permutations = 9999, seed = 3)
+  se  <- sqrt(2 * p$strata_p * (1 - p$strata_p) / 9999)
+  expect_true(abs(attr(ord, 'p_value') - p$strata_p) < 4 * se)
 
 
 
@@ -248,6 +246,7 @@
   # Fewer positive PCoA axes than asked for.
   x <- cbind(1:10, 0)
   expect_error(capda(dist(x), rep(1:2, 5), n_pcoa_axes = 2), 'Only 1 PCoA axes have positive eigenvalues')
+  expect_error(capda(dist(rep(0, 6)), rep(1:2, each = 3)), 'no PCoA axes with positive eigenvalues')
 
   # A singular fit: the groups don't vary along the first PCoA axis.
   x <- rbind(c(0, 0), c(1, 0), c(2, 0), c(0, 5), c(1, 5), c(2, 5))

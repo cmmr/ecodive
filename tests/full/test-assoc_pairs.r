@@ -144,4 +144,16 @@
   expect_error(assoc_pairs(rp, alpha = 1.5), '`alpha`')
   expect_error(assoc_pairs(rp, p_adjust = 'foo'), '`p_adjust`')
 
+  # A method's own `threshold` attribute is its default cutoff.
+  rt <- r
+  attr(rt, 'threshold') <- 0.5
+  expect_identical(attr(assoc_pairs(rt), 'threshold'), 0.5)
+  expect_true(all(abs(assoc_pairs(rt)$association) >= 0.5))
+
+  # Without its threshold (attributes lost), it prints without a header.
+  b <- a[1:2, ]
+  attr(b, 'threshold') <- NULL
+  expect_null(assoc_pairs_label(b))
+  expect_true(length(utils::capture.output(print(b))) > 0)
+
 #})

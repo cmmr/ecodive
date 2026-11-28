@@ -239,6 +239,27 @@
   expect_error(lefse(-y, g), 'negative')
   expect_error(lefse(y, g, seed = 1.5), '`seed`')
   expect_error(lefse_details(y, g, jitter = matrix(1, 2, 2)), '`jitter`')
+  expect_error(lefse_details(y, g, boots = matrix(1, 2, 2)), '`boots` must be a 10 x 30 matrix')
+  expect_error(lefse(y), '`groups` is required')
+  expect_error(lefse_details(y), '`groups` is required')
+  expect_error(lefse(matrix('a', 16, 2), g), '`counts` must be numeric')
+  yn <- y; yn[1, 1] <- NA
+  expect_error(lefse(yn, g), '`counts` must not contain NA')
+
+  # A logical table is read as 0 and 1.
+  expect_identical(lefse(y > 25, g, cpus = 1L), lefse((y > 25) * 1, g, cpus = 1L))
+
+  # A feature of constant proportion is rounded (LEfSe's numerical_values()).
+  yc <- cbind(y, C = rowSums(y))
+  rc <- lefse(yc, g, p_adjust = 'none', cpus = 1L)
+  expect_false(rc$reject[rc$feature == 'C'])
+
+  # A constant feature in the LDA (given as its jittered values) scores 0.
+  d  <- lefse_details(y, g, p_adjust = 'none', cpus = 1L)
+  xj <- d$x; xj[, 2] <- 7
+  d2 <- lefse_details(y, g, p_adjust = 'none', cpus = 1L, jitter = xj, boots = d$boots)
+  expect_identical(d2$result$lda_score[d2$features[2]], 0)
+  expect_true(all(d2$result$lda_score[d2$features[-2]] > 4))
 
 
   # -----------------------------------------------------------------------

@@ -632,11 +632,11 @@ SEXP C_beta_phylo (
       bp.nb = (r0 + B <= n_draws) ? B : n_draws - r0;
       run_parallel(null_worker, nt, nt > 1 ? 1000 : 1);
       run_parallel(fold_worker, fold_nt, fold_nt > 1 ? 1000 : 1);
-      if (user_interrupted()) {
+      if (user_interrupted()) {       // # nocov start: needs a user interrupt
         memset(&bp, 0, sizeof(bp));
         UNPROTECT(5);
         error("Interrupted.");
-      }
+      }                               // # nocov end
     }
 
     for (int p = 0; p < P; p++) {
@@ -699,10 +699,10 @@ static inline uint32_t bounded32 (pcg32_random_t *rng, uint32_t bound) {
   uint32_t l = (uint32_t) m;
   if (l < bound) {
     uint32_t t = (uint32_t) (-bound) % bound;
-    while (l < t) {
+    while (l < t) {  // # nocov start: a rejection, with probability below bound / 2^32
       m = (uint64_t) pcg32_random_r(rng) * bound;
       l = (uint32_t) m;
-    }
+    }                // # nocov end
   }
   return (uint32_t) (m >> 32);
 }

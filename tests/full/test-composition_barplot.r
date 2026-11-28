@@ -1,7 +1,7 @@
 #test_that("composition_barplot", {
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
   # Draws on a null device; returns the visible-or-not result too.
   cb <- function (...) {
@@ -110,32 +110,30 @@
 
   # microshades 1.13's choice of members, and their shades. ====
 
-  if (at_home()) {
-    ref <- readRDS(file.path('expected', 'composition_barplot.rds'))
-    for (nm in names(ref)) {
-      cs <- ref[[nm]]
-      rr <- cb(cs$counts, feature_groups = cs$phylum, n_feature_groups = cs$n_feature_groups,
-               n_features = cs$n_features, clust = 'none')
-      seg <- rownames(rr$proportions)
-      # The groups, in order (microshades' are the largest summed proportions).
-      grp <- vapply(seg, function (s) {
-        if (s == 'Other') return (NA_character_)
-        if (startsWith(s, 'Other ')) return (substring(s, 7))
-        ph <- cs$phylum[match(s, colnames(cs$counts))]
-        if (is.na(ph)) 'Unassigned' else ph
-      }, '')
-      expect_identical(unique(grp[!is.na(grp)]), cs$selected, info = nm)
-      # The members, from the darkest shade to the lightest, then "Other".
-      ms <- ifelse(cs$cdf$subgroup == 'Other', paste('Other', cs$cdf$group), cs$cdf$subgroup)
-      expect_identical(seg[seg != 'Other'], ms, info = nm)
-      # Shades darken with abundance, and the group's "Other" is lightest:
-      # the same order of shade as microshades'.
-      lum <- function (cl) as.vector(grDevices::convertColor(
-        t(grDevices::col2rgb(cl)) / 255, from = 'sRGB', to = 'Lab')[, 1])
-      for (g in cs$selected) {
-        i <- which(grp == g)
-        expect_identical(order(lum(rr$col[i])), order(cs$cdf$shade[cs$cdf$group == g]), info = paste(nm, g))
-      }
+  ref <- readRDS(file.path('expected', 'composition_barplot.rds'))
+  for (nm in names(ref)) {
+    cs <- ref[[nm]]
+    rr <- cb(cs$counts, feature_groups = cs$phylum, n_feature_groups = cs$n_feature_groups,
+             n_features = cs$n_features, clust = 'none')
+    seg <- rownames(rr$proportions)
+    # The groups, in order (microshades' are the largest summed proportions).
+    grp <- vapply(seg, function (s) {
+      if (s == 'Other') return (NA_character_)
+      if (startsWith(s, 'Other ')) return (substring(s, 7))
+      ph <- cs$phylum[match(s, colnames(cs$counts))]
+      if (is.na(ph)) 'Unassigned' else ph
+    }, '')
+    expect_identical(unique(grp[!is.na(grp)]), cs$selected, info = nm)
+    # The members, from the darkest shade to the lightest, then "Other".
+    ms <- ifelse(cs$cdf$subgroup == 'Other', paste('Other', cs$cdf$group), cs$cdf$subgroup)
+    expect_identical(seg[seg != 'Other'], ms, info = nm)
+    # Shades darken with abundance, and the group's "Other" is lightest:
+    # the same order of shade as microshades'.
+    lum <- function (cl) as.vector(grDevices::convertColor(
+      t(grDevices::col2rgb(cl)) / 255, from = 'sRGB', to = 'Lab')[, 1])
+    for (g in cs$selected) {
+      i <- which(grp == g)
+      expect_identical(order(lum(rr$col[i])), order(cs$cdf$shade[cs$cdf$group == g]), info = paste(nm, g))
     }
   }
 
@@ -294,5 +292,12 @@
   expect_error(cb(x, heatmap = NA), '`heatmap` must be TRUE or FALSE')
   expect_error(cb(x, groups = 1:3), '`groups` has 3 values, but `counts` has 24 samples')
   expect_error(cb(x, pseudocount = -1), '`pseudocount`')
+  xn <- x; xn[1, 1] <- NA
+  expect_error(cb(xn), 'must not contain NA, NaN, or infinite values')
+  expect_error(cb(x, groups = 'g', data = list(g = 1)), '`data` must be a data.frame')
+  expect_error(cb(x, n_features = 2, col = list('red')), '`col` must be a vector of colours')
+
+  # A logical table: presence as 1.
+  expect_identical(cb(x > 0, n_features = 3)$proportions, cb((x > 0) * 1, n_features = 3)$proportions)
 
 #})

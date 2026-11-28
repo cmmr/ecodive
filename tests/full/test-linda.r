@@ -290,6 +290,15 @@
   expect_error(linda(p, ~ g, pm, p_adjust = 'nope'))
   expect_error(linda(p), 'formula')
 
+  # A sample whose only counts are winsorized away.
+  set.seed(1)
+  xw <- matrix(rpois(40 * 5, 20), 40, 5, dimnames = list(paste0('s', 1:40), paste0('f', 1:5)))
+  xw <- cbind(xw, r = 0)
+  xw[1, ] <- 0; xw[1, 'r'] <- 50
+  mw <- data.frame(g = rep(c('a', 'b'), 20), row.names = rownames(xw))
+  expect_error(linda(xw, ~ g, mw, cpus = 1L), 'adaptive zero handling can\'t test its total')
+  expect_error(linda(xw, ~ g, mw, zero_handling = 'imputation', cpus = 1L), 'its zeros can\'t be imputed')
+
 
   # -----------------------------------------------------------------------
   # Attributes, print and plot

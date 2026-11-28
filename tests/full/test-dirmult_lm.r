@@ -298,6 +298,13 @@
   m4 <- meta; m4$one <- 'a'
   expect_error(dirmult_lm(x, ~ grp + (1 | one), m4), 'at least two values')
   expect_error(dirmult_lm(x, ~ grp), '`data`')
+  expect_error(dirmult_lm(x, ~ grp, meta, se_type = NA), '`se_type`')
+  expect_error(dirmult_lm(x, ~ grp, meta, scale_model = 1), '`scale_model`')
+  expect_error(dirmult_lm(x, ~ grp + (1 | nope), meta), "Not found in `data`: 'nope'")
+  m6 <- meta; m6$id[2] <- NA
+  expect_error(dirmult_lm(x, ~ grp + (1 | id), m6), 'Missing values \\(NA\\)')
+  m6$id <- paste0('u', seq_len(n))
+  expect_error(dirmult_lm(x, ~ grp + (1 | id), m6), 'fewer values than there are samples')
 
   # load_sd per sample, or a column of `data`.
   m5 <- meta; m5$lsd <- seq(0.1, 0.5, length.out = n)
@@ -314,6 +321,7 @@
   expect_identical(ecodive:::da_plot_title(r1), 'Volcano plot of Dirichlet-Multinomial Linear Model')
   expect_identical(ecodive:::dirmult_lm_scale_label(r1), 'scale model: clr, scale_sd = 0.5')
   expect_identical(ecodive:::dirmult_lm_scale_label(a), 'scale model: measured load')
+  expect_null(dirmult_lm_scale_label(structure(1, scale_model = NULL)))
   expect_true(any(grepl('Dirichlet-Multinomial Linear Model', capture.output(print(r1)))))
   pdf(NULL)
   expect_identical(withVisible(plot(r1))$visible, FALSE)

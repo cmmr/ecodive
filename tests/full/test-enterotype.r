@@ -1,7 +1,7 @@
 #test_that("enterotype", {
 
-  # Threads: on CRAN, at most 2 (_R_CHECK_LIMIT_CORES_).
-  max_cpus <- if (at_home()) 4L else 2L
+  # Threads compared for identical results.
+  max_cpus <- 4L
 
   props <- function (m) m / rowSums(m)
 
@@ -22,72 +22,70 @@
   # Stored results from cluster::pam(), cluster::silhouette() and
   # clusterSim::index.G1() (data-raw/expected/enterotype.r). ====
 
-  if (at_home()) {
 
-    ref <- readRDS(file.path('expected', 'enterotype.rds'))
+  ref <- readRDS(file.path('expected', 'enterotype.rds'))
 
-    inputs <- list(
-      dirichlet = list(d = jensen(ref$dirichlet_counts), x = ref$dirichlet_counts),
-      ex_counts = list(d = jensen(ecodive::ex_counts),   x = ecodive::ex_counts),
-      varespec  = list(d = jensen(ref$varespec_counts),  x = ref$varespec_counts),
-      ties      = list(d = dist(ref$ties_x, 'manhattan'), x = NULL) )
+  inputs <- list(
+    dirichlet = list(d = jensen(ref$dirichlet_counts), x = ref$dirichlet_counts),
+    ex_counts = list(d = jensen(ecodive::ex_counts),   x = ecodive::ex_counts),
+    varespec  = list(d = jensen(ref$varespec_counts),  x = ref$varespec_counts),
+    ties      = list(d = dist(ref$ties_x, 'manhattan'), x = NULL) )
 
-    for (nm in names(inputs)) {
+  for (nm in names(inputs)) {
 
-      d  <- inputs[[nm]]$d
-      ks <- vapply(ref[[nm]]$fits, `[[`, 0L, 'k')
+    d  <- inputs[[nm]]$d
+    ks <- vapply(ref[[nm]]$fits, `[[`, 0L, 'k')
 
-      # The whole procedure: the CH index measures spread between the
-      # samples' proportions. (For `ties`, index.G1() was given the points,
-      # so the CH index is checked below, from the points.)
-      et <- if (!is.null(inputs[[nm]]$x)) enterotype(inputs[[nm]]$x, n_types = ks)
-      sel <- if (!is.null(et)) attr(et, 'selection')
+    # The whole procedure: the CH index measures spread between the
+    # samples' proportions. (For `ties`, index.G1() was given the points,
+    # so the CH index is checked below, from the points.)
+    et <- if (!is.null(inputs[[nm]]$x)) enterotype(inputs[[nm]]$x, n_types = ks)
+    sel <- if (!is.null(et)) attr(et, 'selection')
 
-      for (i in seq_along(ks)) {
+    for (i in seq_along(ks)) {
 
-        f    <- ref[[nm]]$fits[[i]]
-        k    <- f$k
-        info <- paste(nm, k)
-        fit  <- pam_of(d, k)
+      f    <- ref[[nm]]$fits[[i]]
+      k    <- f$k
+      info <- paste(nm, k)
+      fit  <- pam_of(d, k)
 
-        expect_identical(fit$medoids, sort(as.integer(f$id_med)), info = info)
-        expect_true(same_partition(fit$clustering, f$clustering), info = info)
-        expect_equal(fit$objective, f$objective, tolerance = 1e-12, info = info)
+      expect_identical(fit$medoids, sort(as.integer(f$id_med)), info = info)
+      expect_true(same_partition(fit$clustering, f$clustering), info = info)
+      expect_equal(fit$objective, f$objective, tolerance = 1e-12, info = info)
 
-        # Types are numbered by their medoids' positions.
-        expect_identical(fit$clustering[fit$medoids], seq_len(k), info = info)
+      # Types are numbered by their medoids' positions.
+      expect_identical(fit$clustering[fit$medoids], seq_len(k), info = info)
 
-        dv  <- dist_vector(d)
-        sil <- .Call(C_silhouette, dv$dm, dv$n, fit$clustering, k, 1L)[[1]]
-        expect_equal(sil, f$silhouette, tolerance = 1e-12, info = info)
+      dv  <- dist_vector(d)
+      sil <- .Call(C_silhouette, dv$dm, dv$n, fit$clustering, k, 1L)[[1]]
+      expect_equal(sil, f$silhouette, tolerance = 1e-12, info = info)
 
-        if (is.null(et)) {
-          ch <- .Call(C_calinski, dv$dm, dv$n, fit$clustering, k, 1L, ref$ties_x * 1)
-          expect_equal(ch, f$ch_medoids, tolerance = 1e-12, info = info)
-          next
-        }
-
-        expect_equal(sel$ch[[i]], f$ch_medoids, tolerance = 1e-12, info = info)
-        expect_equal(sel$silhouette[[i]], mean(f$silhouette), tolerance = 1e-12, info = info)
-        expect_equal(sel$objective[[i]], f$objective[[2]], tolerance = 1e-12, info = info)
+      if (is.null(et)) {
+        ch <- .Call(C_calinski, dv$dm, dv$n, fit$clustering, k, 1L, ref$ties_x * 1)
+        expect_equal(ch, f$ch_medoids, tolerance = 1e-12, info = info)
+        next
       }
 
-      if (is.null(et)) next
-
-      best <- which.max(vapply(ref[[nm]]$fits, `[[`, 0, 'ch_medoids'))
-      expect_identical(which(sel$selected), best, info = nm)
-      expect_equal(et$silhouette, ref[[nm]]$fits[[best]]$silhouette, tolerance = 1e-12, info = nm)
-      expect_true(same_partition(et$type, ref[[nm]]$fits[[best]]$clustering), info = nm)
+      expect_equal(sel$ch[[i]], f$ch_medoids, tolerance = 1e-12, info = info)
+      expect_equal(sel$silhouette[[i]], mean(f$silhouette), tolerance = 1e-12, info = info)
+      expect_equal(sel$objective[[i]], f$objective[[2]], tolerance = 1e-12, info = info)
     }
 
-    # The centroid form: index.G1() on the data (Calinski & Harabasz's
-    # index) for Euclidean distances.
-    et <- enterotype(dist(iris[, 1:4]), n_types = 2:5, ch = 'centroids')
-    expect_equal(
-      attr(et, 'selection')$ch,
-      vapply(ref$euclid$fits, `[[`, 0, 'ch_centroids'),
-      tolerance = 1e-12 )
+    if (is.null(et)) next
+
+    best <- which.max(vapply(ref[[nm]]$fits, `[[`, 0, 'ch_medoids'))
+    expect_identical(which(sel$selected), best, info = nm)
+    expect_equal(et$silhouette, ref[[nm]]$fits[[best]]$silhouette, tolerance = 1e-12, info = nm)
+    expect_true(same_partition(et$type, ref[[nm]]$fits[[best]]$clustering), info = nm)
   }
+
+  # The centroid form: index.G1() on the data (Calinski & Harabasz's
+  # index) for Euclidean distances.
+  et <- enterotype(dist(iris[, 1:4]), n_types = 2:5, ch = 'centroids')
+  expect_equal(
+    attr(et, 'selection')$ch,
+    vapply(ref$euclid$fits, `[[`, 0, 'ch_centroids'),
+    tolerance = 1e-12 )
 
 
 
@@ -342,6 +340,12 @@
   expect_error(enterotype(counts, margin = 3), '`margin`')
   expect_error(enterotype(counts, cpus = 0), '`cpus`')
 
+  # A slam table: the same types and profiles as the matrix.
+  e1 <- enterotype(counts, n_types = 2:3, cpus = 1L)
+  e2 <- enterotype(slam::as.simple_triplet_matrix(counts), n_types = 2:3, cpus = 1L)
+  expect_identical(e2$type, e1$type)
+  expect_identical(attr(e2, 'profiles'), attr(e1, 'profiles'))
+
 
 
   # print() and plot(). ====
@@ -359,6 +363,9 @@
   expect_identical(out4[[2]], '# 105 samples in 4 types')
   expect_false(any(out4 == '# Selection:'))
   expect_identical(print_range(c(2, 4, 7)), '2, 4 and 7')
+  expect_identical(print_range(c(3, 3)), '3')
+  expect_null(community_types_row(structure(list(), method = 'nope')))
+  expect_identical(types_top_feature(matrix(c(0.1, 0.8, 0.9, 0.2), 2), 2), c('2', '1'))
 
   grDevices::pdf(NULL)
   expect_identical(plot(et), et)
@@ -369,6 +376,15 @@
   expect_error(plot(et2), 'no profiles')
   expect_identical(plot(et2, 'selection'), et2)
   expect_error(plot(et, 'scores'))
+  # Unnamed features are numbered.
+  pu <- et; pr <- attr(pu, 'profiles'); colnames(pr) <- NULL; attr(pu, 'profiles') <- pr
+  expect_identical(plot(pu), pu)
+  # Scores with no sample assigned a type.
+  sc <- structure(
+    data.frame(type = NA_character_, score = NA_real_),
+    class = c('ecodive_types', 'data.frame'), method = 'valencia', scores = matrix(0),
+    types = data.frame(type = 'I-A', n_samples = 0L) )
+  expect_error(plot(sc, 'scores'), 'No sample was assigned a type')
   grDevices::dev.off()
 
 #})

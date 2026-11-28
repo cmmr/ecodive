@@ -428,7 +428,7 @@ linda_fit <- function (env) {
 
   est <- sweep(B, 2L, mode)
   se  <- res$se[, keep, drop = FALSE]
-  if (!mixed && !(dof > 0)) se[] <- NaN
+  if (!mixed && !(dof > 0)) se[] <- NaN  # nocov: linda() needs more samples than design columns
   tstat <- est / se
   pval  <- 2 * stats::pt(-abs(tstat), dof)
 
@@ -531,7 +531,7 @@ linda_lm_p <- function (fit) {
   dfr <- length(fit$residuals) - r
   p   <- length(fit$coefficients)
   out <- rep(NaN, p - 1L)
-  if (dfr <= 0 || r < 1) return (out)
+  if (dfr <= 0 || r < 1) return (out)  # nocov: linda() needs more samples than design columns
   piv <- fit$qr$pivot[seq_len(r)]
   rinv <- chol2inv(fit$qr$qr[seq_len(r), seq_len(r), drop = FALSE])
   s2  <- sum(fit$residuals^2) / dfr

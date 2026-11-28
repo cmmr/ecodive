@@ -481,6 +481,7 @@
   expect_identical(names(list_feature_assocs('func')), list_feature_assocs('id'))
   expect_identical(list_feature_assocs('list')$sparcc$fisher_z, TRUE)
   expect_identical(rownames(list_feature_assocs(nm = 'id')), list_feature_assocs('id'))
+  expect_identical(names(list_feature_assocs('id', nm = 'name')), list_feature_assocs('name'))
   expect_false('alt_ids' %in% names(list_feature_assocs()))
   for (nm in c('rho', 'propr', 'RhoP', 'rho_p'))      expect_identical(match_feature_assoc(nm)$id, 'rho_p', info = nm)
   for (nm in c('phi', 'phs', 'phi_s'))               expect_identical(match_feature_assoc(nm)$id, 'phi_s', info = nm)
@@ -544,5 +545,32 @@
   expect_error(assoc_network_diff(m1, m2, n_samples = c(1, 2, 3)), '`n_samples`')
   expect_error(assoc_network_diff(m1, m2, n_samples = 3), 'more than 3')
   expect_error(assoc_network_diff(rx, ry, alpha = 0), '`alpha`')
+  expect_error(assoc_network(rp, alpha = 2), '`alpha` must be NULL')
+  expect_error(assoc_network_compare(nx, ny, assoc_args = 1), 'must be lists')
+  nz <- nx; nz$nodes$feature[1] <- 'zzz'
+  expect_error(assoc_network_compare(nz, nx), 'same features')
+
+  # An edge of weight 0 (r = -1, signed) is no edge.
+  neg <- assoc_network(matrix(c(1, -1, -1, 1), 2))
+  expect_identical(nrow(neg$edges), 0L)
+
+  # print() with p-values.
+  na <- assoc_network(sp, alpha = 0.5)
+  expect_true(any(grepl('-adjusted p <= 0.5', utils::capture.output(print(na)))))
+
+  # print() of a comparison of groups.
+  expect_true(any(grepl('^Groups: ', utils::capture.output(print(gr)))))
+
+  # The adjusted Rand index of one sample, and of two labelings that are
+  # both one cluster.
+  expect_identical(adjusted_rand(1, 1), NA_real_)
+  expect_identical(adjusted_rand(c(1, 1, 1), c(2, 2, 2)), 1)
+
+  # Per-pair sample sizes (an `n_pairs` attribute) override `n_samples`.
+  rxp <- rx
+  attr(rxp, 'n_pairs') <- rep(25, length(rx))
+  dp <- assoc_network_diff(rxp, ry)
+  ij <- cbind(dp$feature1, dp$feature2)
+  expect_equal(dp$z, (atanh(mx[ij]) - atanh(my[ij])) / sqrt(1 / 22 + 1 / 27), tolerance = 1e-14)
 
 #})

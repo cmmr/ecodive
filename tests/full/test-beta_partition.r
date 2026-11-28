@@ -151,6 +151,8 @@
   expect_error(bray_gradient(x, norm = 'rclr'), 'negative values')
   expect_error(soergel_balanced(x, norm = 'cl'), 'negative values')
   expect_error(bray_balanced(x, norm = 'nonsense'))
+  expect_error(bray_balanced(x, norm = 1), '`norm` must be a single string')
+  expect_error(bray_balanced(x, norm = c('none', 'percent')), '`norm` must be a single string')
   expect_error(sorensen_turnover(-x), 'negative values')
   expect_error(beta_partition(-x, 'bray'), 'negative values')
   expect_error(beta_partition_multi(x[1, , drop = FALSE]), 'at least two samples')
@@ -345,6 +347,8 @@
   p <- plot_text(plot(beta_partition(x[-2, ], clust = 'average'), groups = rep(c('a', 'b'), length.out = 39)))
   expect_true('Partition of Sorensen Dissimilarity' %in% p$txt)
   expect_error(plot(beta_partition(x), groups = 1:3), '`groups` must have one value per sample')
+  p <- plot_text(plot(bp, col = 'red'))
+  expect_true('Partition of Bray-Curtis Dissimilarity' %in% p$txt)
 
   bm <- beta_partition_multi(x, 'ruzicka', n_sites = 5, n_draws = 30)
   p  <- plot_text(plot(bm))

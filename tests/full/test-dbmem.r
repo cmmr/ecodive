@@ -44,74 +44,71 @@
 
   # Same MEMs, eigenvalues and Moran's I as adespatial 0.3.30's dbmem()
   # (Moran's I from spdep 1.3.1's moran() with adespatial's weights), and the
-  # same threshold as vegan's spantree(): stored results, so at home
-  # only. ====
+  # same threshold as vegan's spantree(): stored results. ====
 
-  if (at_home()) {
-    for (cs in names(ex)) {
+  for (cs in names(ex)) {
 
-      k <- ex[[cs]]
-      n <- if (inherits(k$space, 'dist')) attr(k$space, 'Size') else nrow(k$space)
+    k <- ex[[cs]]
+    n <- if (inherits(k$space, 'dist')) attr(k$space, 'Size') else nrow(k$space)
 
-      for (a in autocors) {
+    for (a in autocors) {
 
-        info <- paste(cs, a)
-        res  <- if (cs == 'mite_dist_t08') {
-          expect_warning(
-            dbmem(k$space, threshold = k$threshold, autocor = a, cpus = 1),
-            'below the longest edge of the minimum spanning tree', info = info )
-          suppressWarnings(dbmem(k$space, threshold = k$threshold, autocor = a, cpus = 1))
-        } else {
-          dbmem(k$space, threshold = k$threshold, autocor = a, cpus = 1)
-        }
-
-        v <- k$values[[a]]
-        expect_identical(ncol(res), length(v), info = info)
-        expect_equal(unname(attr(res, 'values')), v, tolerance = 1e-12, scale = 1, info = info)
-        expect_equal(attr(res, 'threshold'), k$t, tolerance = 1e-15, info = info)
-        expect_equal(attr(res, 'threshold'), if (is.null(k$threshold)) k$mst else k$threshold, info = info)
-
-        # The stored MEMs are those of "all" (or of "positive", the first
-        # columns of those of "all"); each autocor's MEMs are some of them,
-        # in order.
-        va  <- k$values$all
-        tol <- sqrt(.Machine$double.eps) * max(abs(va))
-        sel <- switch(a,
-          positive   = which(va >  tol),
-          negative   = which(va < -tol),
-          `non-null` = which(abs(va) > tol),
-          all        = seq_along(va) )
-        cols <- which(sel <= ncol(k$vectors))
-        j    <- sel[cols]
-        if (length(j)) {
-          expect_true(
-            mem_diff(res[, cols, drop = FALSE], k$vectors[, j, drop = FALSE], va[j]) < 1e-10,
-            info = info )
-          expect_equal(
-            unname(attr(res, 'moran_i'))[cols], k$moran[j],
-            tolerance = 1e-12, scale = 1, info = info )
-        }
+      info <- paste(cs, a)
+      res  <- if (cs == 'mite_dist_t08') {
+        expect_warning(
+          dbmem(k$space, threshold = k$threshold, autocor = a, cpus = 1),
+          'below the longest edge of the minimum spanning tree', info = info )
+        suppressWarnings(dbmem(k$space, threshold = k$threshold, autocor = a, cpus = 1))
+      } else {
+        dbmem(k$space, threshold = k$threshold, autocor = a, cpus = 1)
       }
 
-      # vegan's pcnm(): PCoA of the truncated distances, with eigenvalues
-      # 8 t^2 (n * values + 1) (the positive ones are compared: with
-      # duplicate positions, pcnm() leaves some others out), and (for mite)
-      # its unit eigenvectors.
-      if (!is.null(k$pcnm)) {
-        all <- dbmem(k$space, threshold = k$threshold, autocor = 'all', cpus = 1)
-        pv  <- 8 * k$t^2 * (n * unname(attr(all, 'values')) + 1)
-        np  <- sum(k$pcnm$values > 1e-8 * max(k$pcnm$values))
-        expect_true(np > 0 && all(pv[seq_len(np)] > 0) && !(pv[[np + 1]] > 1e-8 * max(pv)), info = cs)
-        expect_equal(pv[seq_len(np)], k$pcnm$values[seq_len(np)], tolerance = 1e-12, scale = max(pv), info = cs)
-        if (length(k$pcnm$values) == n - 1)
-          expect_equal(pv, k$pcnm$values, tolerance = 1e-12, scale = max(pv), info = cs)
-        expect_equal(k$pcnm$threshold, k$t, info = cs)
-        if (!is.null(k$pcnm$vectors)) {
-          expect_identical(ncol(k$pcnm$vectors), np, info = cs)
-          expect_true(
-            mem_diff(all[, seq_len(np)] / sqrt(n), k$pcnm$vectors, pv[seq_len(np)]) < 1e-10,
-            info = cs )
-        }
+      v <- k$values[[a]]
+      expect_identical(ncol(res), length(v), info = info)
+      expect_equal(unname(attr(res, 'values')), v, tolerance = 1e-12, scale = 1, info = info)
+      expect_equal(attr(res, 'threshold'), k$t, tolerance = 1e-15, info = info)
+      expect_equal(attr(res, 'threshold'), if (is.null(k$threshold)) k$mst else k$threshold, info = info)
+
+      # The stored MEMs are those of "all" (or of "positive", the first
+      # columns of those of "all"); each autocor's MEMs are some of them,
+      # in order.
+      va  <- k$values$all
+      tol <- sqrt(.Machine$double.eps) * max(abs(va))
+      sel <- switch(a,
+        positive   = which(va >  tol),
+        negative   = which(va < -tol),
+        `non-null` = which(abs(va) > tol),
+        all        = seq_along(va) )
+      cols <- which(sel <= ncol(k$vectors))
+      j    <- sel[cols]
+      if (length(j)) {
+        expect_true(
+          mem_diff(res[, cols, drop = FALSE], k$vectors[, j, drop = FALSE], va[j]) < 1e-10,
+          info = info )
+        expect_equal(
+          unname(attr(res, 'moran_i'))[cols], k$moran[j],
+          tolerance = 1e-12, scale = 1, info = info )
+      }
+    }
+
+    # vegan's pcnm(): PCoA of the truncated distances, with eigenvalues
+    # 8 t^2 (n * values + 1) (the positive ones are compared: with
+    # duplicate positions, pcnm() leaves some others out), and (for mite)
+    # its unit eigenvectors.
+    if (!is.null(k$pcnm)) {
+      all <- dbmem(k$space, threshold = k$threshold, autocor = 'all', cpus = 1)
+      pv  <- 8 * k$t^2 * (n * unname(attr(all, 'values')) + 1)
+      np  <- sum(k$pcnm$values > 1e-8 * max(k$pcnm$values))
+      expect_true(np > 0 && all(pv[seq_len(np)] > 0) && !(pv[[np + 1]] > 1e-8 * max(pv)), info = cs)
+      expect_equal(pv[seq_len(np)], k$pcnm$values[seq_len(np)], tolerance = 1e-12, scale = max(pv), info = cs)
+      if (length(k$pcnm$values) == n - 1)
+        expect_equal(pv, k$pcnm$values, tolerance = 1e-12, scale = max(pv), info = cs)
+      expect_equal(k$pcnm$threshold, k$t, info = cs)
+      if (!is.null(k$pcnm$vectors)) {
+        expect_identical(ncol(k$pcnm$vectors), np, info = cs)
+        expect_true(
+          mem_diff(all[, seq_len(np)] / sqrt(n), k$pcnm$vectors, pv[seq_len(np)]) < 1e-10,
+          info = cs )
       }
     }
   }
@@ -151,29 +148,27 @@
     expect_equal(mi$statistic[['I']], unname(attr(res, 'moran_i'))[[j]], tolerance = 1e-12, info = j)
   }
 
-  # A larger set, against R's eigen() (BLAS-dependent, so at home only). Its
+  # A larger set, against R's eigen() (BLAS-dependent). Its
   # closest eigenvalues are 1.8e-5 apart, so eigenvectors from two correct
   # solvers can differ by about 1e-9 there: the MEMs are checked by their
   # residuals and orthogonality instead, and the eigenvalues (which are
   # well-conditioned) against eigen()'s.
-  if (at_home()) {
-    set.seed(2)
-    xy <- matrix(runif(600), ncol = 2)
-    r  <- dbmem(xy, autocor = 'all', cpus = 2)
-    Dx <- as.matrix(dist(xy)); tx <- attr(r, 'threshold')
-    Wx <- ifelse(Dx <= tx, 1 - (Dx / (4 * tx))^2, 0); diag(Wx) <- 0
-    Cx <- diag(300) - 1 / 300
-    Ax <- Cx %*% Wx %*% Cx
-    e  <- eigen(Ax, symmetric = TRUE)
-    ev <- e$values[order(abs(e$values))][-1]       # without the ones vector's 0
-    ev <- sort(ev, decreasing = TRUE)
-    lx <- 300 * unname(attr(r, 'values'))
-    expect_equal(lx, ev, tolerance = 1e-11, scale = 1)
-    Mx <- unclass(r); attributes(Mx) <- list(dim = dim(Mx))
-    expect_true(max(abs(Ax %*% Mx - sweep(Mx, 2, lx, '*'))) < 1e-10)
-    expect_true(max(abs(crossprod(Mx) - diag(300, 299))) < 1e-10)
-    expect_true(max(abs(colSums(Mx))) < 1e-10)
-  }
+  set.seed(2)
+  xy <- matrix(runif(600), ncol = 2)
+  r  <- dbmem(xy, autocor = 'all', cpus = 2)
+  Dx <- as.matrix(dist(xy)); tx <- attr(r, 'threshold')
+  Wx <- ifelse(Dx <= tx, 1 - (Dx / (4 * tx))^2, 0); diag(Wx) <- 0
+  Cx <- diag(300) - 1 / 300
+  Ax <- Cx %*% Wx %*% Cx
+  e  <- eigen(Ax, symmetric = TRUE)
+  ev <- e$values[order(abs(e$values))][-1]       # without the ones vector's 0
+  ev <- sort(ev, decreasing = TRUE)
+  lx <- 300 * unname(attr(r, 'values'))
+  expect_equal(lx, ev, tolerance = 1e-11, scale = 1)
+  Mx <- unclass(r); attributes(Mx) <- list(dim = dim(Mx))
+  expect_true(max(abs(Ax %*% Mx - sweep(Mx, 2, lx, '*'))) < 1e-10)
+  expect_true(max(abs(crossprod(Mx) - diag(300, 299))) < 1e-10)
+  expect_true(max(abs(colSums(Mx))) < 1e-10)
 
 
 
@@ -260,7 +255,7 @@
 
   set.seed(3)
   big <- matrix(runif(2 * 250), ncol = 2)
-  cpus <- if (at_home()) c(1, 2, 3, 4, 8) else c(1, 2)
+  cpus <- c(1, 2, 3, 4, 8)
   for (a in c('positive', 'all')) {
     ref <- dbmem(big, autocor = a, cpus = 1)
     for (cp in cpus[-1])
@@ -289,6 +284,14 @@
   expect_error(plot(r0), 'no MEMs')
   x_lost <- r_d; attr(x_lost, 'moran_i') <- NULL
   expect_error(plot(x_lost), 'lost its Moran')
+  expect_error(plot(r0, tri), 'no MEMs')
+  expect_error(plot(r_d, as.list(pts)), '`coords` must be a matrix or data frame')
+  pn <- pts; pn[1, 1] <- NA
+  expect_error(plot(r_d, pn), '`coords` must not contain NA')
+  # Unnamed MEMs: numbered.
+  ru <- r_d; colnames(ru) <- NULL
+  expect_identical(plot(ru), ru)
+  expect_true(any(grepl('[,1]', capture.output(print(ru)), fixed = TRUE)))
   dev.off()
 
 
@@ -310,5 +313,17 @@
   expect_error(dbmem(data.frame(x = c(1, NA, 3))), 'must not contain NA')
   expect_error(dbmem(list(1, 2)), '`space` must be')
   expect_error(dbmem(d, cpus = 0))
+
+
+
+  # Regular grids and a line (tied distances, equal eigenvalues): the MEMs
+  # are centred and orthogonal, with squared norm n.
+  for (g in list(expand.grid(x = 1:3, y = 1:3), expand.grid(x = 1:4, y = 1:2), data.frame(x = 1:5, y = 0))) {
+    rg <- suppressWarnings(dbmem(g, autocor = 'all', cpus = 1))
+    expect_true(all(is.finite(rg)))
+    v  <- unclass(rg); attributes(v) <- list(dim = dim(rg))
+    expect_equal(crossprod(v), diag(nrow(g), ncol(v)), tolerance = 1e-10)
+    expect_true(max(abs(colSums(v))) < 1e-10)
+  }
 
 #})
