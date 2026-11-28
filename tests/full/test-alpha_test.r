@@ -697,4 +697,73 @@
   expect_identical(ecodive:::alpha_metric_name('shannon'), 'Shannon Diversity Index')
   expect_identical(ecodive:::alpha_metric_name('q1'), 'q1')
 
+
+
+  #--------------------------------------------------------
+  # More inputs and errors.
+  #--------------------------------------------------------
+
+  expect_identical(names(list_alpha_tests('list')), df$id)
+  expect_identical(list_alpha_tests('list')[['alpha_lm']], match_alpha_test('alpha_lm'))
+  expect_error(match_alpha_test('alpha'), 'matches multiple options')
+
+  # `groups` is required by every wrapper but alpha_lm().
+  expect_error(alpha_wilcoxon(x), '`groups` is required')
+  expect_error(alpha_ttest(x), '`groups` is required')
+  expect_error(alpha_cor(x), '`groups` is required')
+  expect_error(alpha_kruskal(x), '`groups` is required')
+  expect_error(alpha_kruskal(matrix('a', 3, 1), 1:3), 'numeric vector')
+
+  # Sample names with NA are ignored; `data` as a vector, a matrix, or not
+  # a table; a factor's NA level is a group.
+  xu <- x; rownames(xu) <- NULL
+  k0 <- alpha_kruskal(xu, meta$g, cpus = 1)
+  xn <- x; rownames(xn)[1] <- NA
+  expect_identical(alpha_kruskal(xn, meta$g, cpus = 1), k0)
+  expect_identical(alpha_kruskal(x, 'group', stats::setNames(meta$g, rownames(x)), cpus = 1)$p_value,
+                   k0$p_value)
+  expect_identical(alpha_kruskal(x, 'g', as.matrix(meta), cpus = 1)$p_value, k0$p_value)
+  expect_error(alpha_kruskal(x, 'g', list(g = meta$g)), '`data` must be a data.frame, matrix, vector, or factor')
+  expect_identical(alpha_kruskal(x, factor(meta$g), cpus = 1)$p_value, k0$p_value)
+  gna <- addNA(factor(replace(meta$g, meta$g == 'c', NA)))
+  expect_identical(alpha_kruskal(x, gna, cpus = 1)$p_value, k0$p_value)
+  expect_identical(levels(attr(alpha_kruskal(x, gna, cpus = 1), 'values')$group),
+                   c('a', 'b', 'NA'))
+
+  # alpha_lm()'s `groups` as values, with or without `data`; its errors.
+  l0 <- alpha_lm(x, ~ g, meta, cpus = 1)
+  expect_identical(alpha_lm(x, groups = meta$g, cpus = 1)$p_value, l0$p_value)
+  expect_identical(alpha_lm(x, data = meta['age'], groups = meta$g, cpus = 1)$p_value, l0$p_value)
+  expect_error(alpha_lm(x, groups = list(meta$g)), '`groups` must be the name of a column of `data`')
+  expect_error(alpha_lm(x, data = data.frame(group = 1:40), groups = meta$g), 'already has a column named "group"')
+  expect_error(alpha_lm(x, ~ g), '`data` is required')
+  expect_error(alpha_lm(x, ~ 1, meta, by = 'margin'), '`formula` has no terms to test')
+  # by = 'margin' for a model without an intercept: the term is all.
+  r0 <- alpha_lm(x, ~ 0 + age, meta, by = 'margin', cpus = 1)
+  expect_true(all(r0$df == 1))
+  expect_equal(r0$sum_sq, unname(colSums(x^2) - colSums(stats::lm.fit(cbind(meta$age), x)$residuals^2)),
+               tolerance = 1e-10)
+
+  # Mixed models: a random intercept of one value, a design not of full
+  # rank, and a metric that can't be fitted.
+  rm1 <- cbind(rm, one = 'x', t2 = 2 * rm$time)
+  expect_error(alpha_lm(rx, ~ trt + (1 | one), rm1), 'must have at least two values')
+  expect_error(suppressWarnings(alpha_lm(rx, ~ trt + time + t2 + (1 | subject), rm1)), 'design of full rank')
+  bad <- cbind(rx, few = NA)
+  bad[1:3, 'few'] <- 1:3
+  w <- character(0)
+  r <- withCallingHandlers(alpha_lm(bad, ~ trt + time + (1 | subject), rm, cpus = 1),
+    warning = function (e) { w <<- c(w, conditionMessage(e)); invokeRestart('muffleWarning') })
+  expect_true(any(grepl('could not be fitted to metric .few.', w)))
+  expect_true(all(is.nan(r$p_value[r$metric == 'few'])))
+  # Fai & Cornelius' df when a contrast's Satterthwaite df can't be found.
+  expect_identical(ecodive:::lmm_ftest(diag(2), c(1, 1), diag(2), matrix(0, 2, 2), c(0, 0, 0), 1),
+                   c(1, NaN))
+
+  # print() without the method; Pearson's correlation.
+  r0 <- k0; attr(r0, 'method') <- NULL
+  expect_null(ecodive:::alpha_print_label(r0))
+  expect_true(any(grepl("Pearson's correlation",
+                        capture.output(print(alpha_cor(x, 'age', meta, method = 'pearson', cpus = 1))))))
+
 #})

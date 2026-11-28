@@ -333,6 +333,66 @@
   expect_identical(plot(res, n_x = 5, n_y = 3, clust = 'none', stars = NULL, key = FALSE), res)
   expect_identical(plot(rp, main = 'Mine', xlab = 'Variables'), rp)
   expect_identical(plot(res[res$y == 'ph', ]), res[res$y == 'ph', ])
+  expect_identical(plot(res, n_x = 2, n_y = 2), res)          # too few to cluster
+  expect_error(plot(res, key = 'x'), '`key` must be TRUE or FALSE')
+  expect_error(plot(res, n_x = 0), '`n_x` must be a number of at least 1')
+  expect_error(plot(res, clust = NA), '`clust` must be')
+  r0 <- res[0, ]; attr(r0, 'x_features') <- NULL
+  expect_error(plot(r0), '`x` has no pairs to plot')
   grDevices::dev.off()
+
+
+
+  # More inputs and errors. ====
+
+  # x: logical tables as 0 and 1; non-numeric tables.
+  expect_identical(cross_assoc(cnt[, 1:3] > 3, env['ph'], norm = 'none'),
+                   cross_assoc((cnt[, 1:3] > 3) + 0, env['ph'], norm = 'none'))
+  expect_error(cross_assoc(data.frame(a = letters[1:40], b = 1:40), env), "`x` column 'a' is not numeric")
+  expect_error(cross_assoc(matrix(letters[1:40], 40, 1), env), '`x` must be numeric')
+
+  # y: required; sparse; a numeric vector or table, not groups or lists;
+  # duplicated row names are ignored (rows then match by position).
+  y2 <- env[c('ph', 'od')]
+  r2 <- cross_assoc(cnt[, 1:3], y2)
+  expect_error(cross_assoc(cnt, NULL), '`y` is required')
+  ym <- as.matrix(y2); ym[is.na(ym)] <- 0
+  r0 <- cross_assoc(cnt[, 1:3], ym)
+  if (requireNamespace('slam', quietly = TRUE))
+    expect_identical(cross_assoc(cnt[, 1:3], slam::as.simple_triplet_matrix(ym)), r0)
+  if (requireNamespace('Matrix', quietly = TRUE))
+    expect_identical(cross_assoc(cnt[, 1:3], Matrix::Matrix(ym, sparse = TRUE)), r0)
+  expect_error(cross_assoc(cnt, factor(letters[1:40])), '`y` is not numeric; use da_test')
+  expect_error(cross_assoc(cnt, list(1:40)), '`y` must be a numeric matrix or data frame')
+  expect_error(cross_assoc(cnt, matrix(letters[1:40], 40, 1)), '`y` is not numeric; use da_test')
+  expect_error(cross_assoc(cnt, env[, 0]), '`y` has no columns')
+  expect_error(cross_assoc(cnt, replace(env['ph'], 1, Inf)), '`y` must not contain infinite values')
+  yd <- as.matrix(y2); rownames(yd) <- rep('a', 40)
+  expect_identical(cross_assoc(cnt[, 1:3], yd), r2)
+
+  # given: every form, and its errors.
+  z  <- f$z
+  ra <- cross_assoc(cnt[, 1:3], y2, given = z['age'])
+  expect_identical(cross_assoc(cnt[, 1:3], y2, given = stats::setNames(z$age, rownames(z)))$association, ra$association)
+  expect_identical(cross_assoc(cnt[, 1:3], y2, given = as.matrix(z['age'])), ra)
+  zd <- z['age']; attr(zd, 'row.names') <- rep('s', 40)
+  expect_identical(cross_assoc(cnt[, 1:3], y2, given = zd), ra)
+  expect_error(cross_assoc(cnt, env, data = z, given = ph ~ age), 'one-sided formula')
+  expect_error(cross_assoc(cnt, env, given = 'age'), '`given` names columns, but `data` is not given')
+  expect_error(cross_assoc(cnt, env, data = z, given = c('age', 'bmi')), "`given` names 'bmi', not column of `data`")
+  expect_error(cross_assoc(cnt, env, given = list(1)), '`given` must be a formula, column names')
+  expect_error(cross_assoc(cnt, env, data = z, given = ~ 1), '`given` has no covariates')
+  # A y explained by `given` alone is constant once adjusted.
+  ry <- suppressWarnings(cross_assoc(cnt[, 1:3], data.frame(a = 2 * z$age + 1, row.names = rownames(z)),
+                                     given = z['age'], method = 'pearson'))
+  expect_true(all(is.na(ry$association)))
+
+  # print() without the method's attributes; as.matrix() without the
+  # feature lists, and of a column that isn't there.
+  rs <- res; attr(rs, 'method') <- NULL
+  expect_stdout(print(rs), 'association')
+  rs <- res; attr(rs, 'x_features') <- NULL; attr(rs, 'y_features') <- NULL
+  expect_identical(as.matrix(rs), as.matrix(res)[unique(res$x), unique(res$y)])
+  expect_error(as.matrix(res, 'nope'), '`what` must be the name of a column')
 
 #})
