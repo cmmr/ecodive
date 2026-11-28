@@ -626,6 +626,8 @@
                                 center = TRUE, ellipses = 'confidence'))
   expect_true(!z$visible && nrow(z$value) == 20L && all(abs(rowSums(z$value[, 1:3]) - 1) < 1e-12) &&
               length(attr(z$value, 'ellipses')) == 2L)
+  z <- withVisible(abundance_heatmap(counts, 'grp', meta, n_features = 8, cpus = cpus))
+  expect_true(!z$visible && identical(dim(z$value$values), c(8L, 20L)) && all(is.finite(z$value$values)))
   expect_true(drawn(variation_array(counts, cpus = cpus)))
   expect_true(drawn(zero_pattern(counts - 1L), n_patterns = 5, n_features = 8))
   grDevices::dev.off()

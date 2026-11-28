@@ -308,7 +308,8 @@ output.
 - Optimal leaf ordering of the dendrograms (Bar-Joseph et al. 2001), which
   microViz uses through seriation (GPL): a short algorithm from the paper.
 - Cutting the trees into k clusters with gaps (pheatmap's `cutree_*`).
-- Group-mean columns and cell values (open questions 4 and 5).
+- ~~Group-mean columns and cell values (open questions 4 and 5).~~ Built
+  (the user's answer; see "Decisions made while implementing").
 
 
 ## References
@@ -334,3 +335,147 @@ output.
 - Bar-Joseph, Z., Gifford, D. K., & Jaakkola, T. S. (2001). Fast optimal
   leaf ordering for hierarchical clustering. *Bioinformatics*, 17(suppl 1),
   S22–S29. doi:10.1093/bioinformatics/17.suppl_1.S22
+
+
+## Decisions made while implementing
+
+Asked up front (2026-11-28), the user's answers:
+
+- **Colour scale:** `col_scale = 'log'` by default, zeros drawn white and
+  apart (a "0" box under the key), as recommended.
+- **Samples clustered over all features** (the community distance, the
+  same order as `plot(beta_div(...))`), as recommended.
+- **Features clustered on Euclidean distances of the drawn values**, as
+  recommended.
+- **All three of ampvis2's extras now** (not the recommendation):
+  - `group_means = TRUE` (ampvis2's `group_by`): with `groups`, one column
+    per group, the mean of its samples' values (percent, or centred clr),
+    in the groups' order. The columns are never clustered (the groups keep
+    a factor's level order, as panels do); `dm` with `group_means` is an
+    error, and `metric` is unused. `annotations` must then have one value
+    per group (an error otherwise); the groups' bar stays on top.
+  - `cell_values = TRUE` (ampvis2's `plot_values`): each cell's value to 2
+    significant digits (`formatC(format = "fg", flag = "#")`, a trailing
+    "." dropped: "0.012", "2.0", "38", "100"), black on light cells and
+    white on dark ones (luminance below 0.5). Text shrinks to fit the cells
+    (at most `cex = 0.7`); below `cex = 0.4` nothing is printed and a
+    warning says the cells are too small.
+  - `other = TRUE` (ampvis2's `showRemainingTaxa`): a last row `"Other"`,
+    100 minus the drawn features' percentages (`C_comp_bar_segments()`'s
+    "Other" segment), never clustered, coloured on the same scale, and left
+    out when the other features are all zero (as `composition_barplot()`).
+    An error with `norm = 'clr'`. Its name is made unique if a feature is
+    called "Other".
+
+Made while implementing:
+
+- **Shared kernel `C_feature_prevalence()`** (`src/feature_prevalence.c`):
+  item 61 (`core_features()`) had not landed when this was written, so it
+  is written here to `plans/core_features.md`'s spec: `da_table_init()`
+  with norm 0 (none) or 1 (percent), one thread per feature, the non-zero
+  values copied into per-group slices of an n-length per-thread scratch in
+  sample order (sums in that order), `qsort()`ed, `n_present` by binary
+  search per detection, R's `median()` with the implicit zeros (the mean of
+  the two middle values in long double), `max` the last sorted value (0
+  with no non-zero values). An empty group's `median` and `max` are `NaN`.
+  `abundance_heatmap()` uses it for `rank = 'median'`, `'max'` and
+  `'prevalence'` (one group, detection 0); `'mean'` uses
+  `C_comp_bar_means()`. Tested against direct R (sums, medians, maxima,
+  counts above 4 detections, an empty group, `norm` none and percent) and
+  for identical output with 1 to 4 threads, either margin, dense,
+  `dgCMatrix` and slam.
+- **Values** come from `C_comp_bar_segments()` with each drawn feature as
+  its own segment (and the rest as "Other"), on the drawn samples in input
+  order, then reordered; the clr is `composition_barplot()`'s (same
+  pseudocount rule, silent; centred over the drawn samples).
+- **Ties** in `rank` go to the feature first in `counts`; `'prevalence'`
+  ties are broken by the mean, then input order. Features whose proportion
+  is zero in every drawn sample are never drawn unless named in
+  `n_features`; a named feature that is all zero is drawn (blank on the log
+  scale).
+- **`n_features` as names** keeps the given order when `clust = 'none'`
+  (the "rank order" of named features is the user's).
+- **Distances:** `beta_div(counts, metric, margin, pseudocount)` over all
+  samples, then the drawn samples' distances taken from the packed
+  triangle when some were left out (`cb_dist_subset()`). `dm` is matched
+  by labels when both have them (a `dm` with extra samples is fine; a
+  sample missing from it is an error naming it), else by position (its
+  size must equal the samples of `counts`); a new `ah_dist_subset()` takes
+  distances in any order (`cb_dist_subset()` assumes increasing
+  positions). `dm` with `NA`s is an error. A metric that needs a `tree` or
+  `taxa_dm` (`match_metric()`'s `phylo`, or those parameters) errors with a
+  hint to pass `dm`.
+- **Clustering** calls `stats::hclust()` itself for a linkage, exactly as
+  `dist_clust_order()` does (similarities as 1 − x), so that the tree is
+  returned (`hclust_samples`, `hclust_features`) and drawn; `'pcoa'` goes
+  through `dist_clust_order()` with `pcoa()`'s warning about identical
+  elements muffled (as `composition_barplot()`). Tests check that every
+  `DIST_CLUST` value gives `dist_clust_order()`'s order. With `groups`, the
+  sample tree is still returned (it ordered the samples within groups) but
+  not drawn.
+- **The features' clustering** uses the drawn scale's values, clamped to
+  the colour scale (log10 percent with zeros, and values below `zlim[1]`,
+  at the scale's bottom; square roots; percent; or centred clr). The
+  "Other" row is left out of it. `hclust_features` is labelled with the
+  feature names.
+- **Colour scale:** log: from `10^floor(log10(smallest non-zero))` to the
+  largest value (one decade up when they are equal; 0.1 to 100 when all
+  drawn values are 0); ticks at the powers of 10 in range, or 1, 2, 5
+  times them when fewer than 2 fit. sqrt and linear: from 0 to the largest
+  value, ticks from `pretty()` in percent (placed at their square roots for
+  sqrt). clr: symmetric about 0. `zlim` (in `...`, percent or clr) sets the
+  range; values outside take the end colours. `breaks` are returned in the
+  mapped units (log10 percent, sqrt percent, percent, clr). The key is
+  drawn by a small local function (`ah_draw_key()`), not
+  `dist_plot_key()`, because its ticks are in percent on a transformed
+  scale and it has the separate "0" box.
+- **Layout:** one plot region (the cells), everything else drawn around it
+  with `xpd = NA` from inch sizes computed from the figure (`strwidth()`,
+  `par('csi')`): title and subtitle, the sample tree (0.6 in), the
+  annotation bars (0.15 in each, 0.04 in apart, labelled at the left), the
+  feature tree and feature-group bar at the left, feature names at the
+  right (`cex` up to 0.7, shrunk to the row height), sample names beneath
+  (up to 60 columns; `cex` shrunk to the column width) and group labels
+  under them. The plan's `layout()` panels and `plot(as.dendrogram(...))`
+  were not used: drawing the trees with `segments()` from `hclust()`'s
+  `merge` matrix (each merge midway between its branches, at its height)
+  in the same coordinates puts every leaf exactly on its cell, and only
+  `par('mai')` changes (restored on exit; `mfrow` is never touched).
+  Inversions (centroid, median linkage) are drawn as they come.
+- **Legends:** the colour key always on the right (`key = FALSE` drops it);
+  one block per bar (groups, each annotation, feature groups) on the right
+  under the key, flowing into further columns when they don't fit the
+  height (`legend = 'right'`), or in rows across the bottom (`'bottom'`),
+  or none (`NULL`, `FALSE`, `NA`; `cb_legend()`). Factor, character and
+  logical bars use `ord_plot_look()` (`plot_palette()` by level, unused
+  factor levels keeping their colours; `NA` a level of its own), numeric
+  ones its `"Viridis"` gradient with a few `pretty()` values in the legend
+  and `NA` grey. The groups' bar is titled by `groups` when it names a
+  column of `data`, else "Group"; the feature bar's legend "Feature
+  group".
+- **Gaps** between groups are one blank column (NA cells), in the bars too.
+- **Subtitle:** "30 of 412 features, by mean relative abundance; samples
+  clustered by Bray-Curtis (average linkage)" (the metric's display name
+  without " Dissimilarity" / " Distance"; `dm`'s title, or "the given
+  distances"); "ordered by ... PCoA axis 1"; "samples in input order"
+  (also below 3 samples); " within groups"; "columns are group means";
+  "4 named features of 412". Wrapped to the figure's width.
+- **Value:** the plan's list. `values` has `"Other"` as its last row when
+  drawn; `features` doesn't. With `group_means`, `values`' columns are the
+  groups and `samples` lists the samples that were averaged, in group
+  order.
+- **`heatmap_panel()` and `heatmap_tree()`** are in the new `R/plot_heatmap.r`
+  (the plan's refactor); only `abundance_heatmap()` uses them for now.
+- **No `print()`/`display`:** the function draws and returns a plain list,
+  as `composition_barplot()`.
+- **References:** the pheatmap fixture (average and complete linkage) and
+  ComplexHeatmap 2.18.0 (Bioconductor 3.18) with `row_dend_reorder =
+  FALSE` give exactly ecodive's orders; with its default reordering they
+  differ (as documented). seaborn 0.13.2 / SciPy 1.18.1 `clustermap` on
+  `log10(count + 1)` (q2-feature-table's heatmap) gives the same tree
+  (cophenetic distances to 4e-16) and, on this table, the same leaf order
+  as `abundance_heatmap(dm = dist(log10(counts + 1)))`. ampvis2 2.8.11 was
+  downloaded (jsDelivr) but its installation was refused by the session's
+  permission classifier, so its group means and top-N were not compared
+  with its output; `group_means` is tested against `rowMeans()` of the
+  per-sample percentages, which is what its documentation describes.

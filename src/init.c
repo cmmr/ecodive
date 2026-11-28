@@ -54,6 +54,7 @@ extern SEXP C_lefse_wilcoxon(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEX
 extern SEXP C_lefse_lda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lmm(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_feature_prevalence(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dirmult_ttest(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dirmult_lm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dmm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -208,6 +209,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_lefse_lda",      (DL_FUNC) &C_lefse_lda,      13},
   {"C_feature_lm",    (DL_FUNC) &C_feature_lm,    4},
   {"C_feature_lmm",   (DL_FUNC) &C_feature_lmm,   4},
+  {"C_feature_prevalence", (DL_FUNC) &C_feature_prevalence, 7},
   {"C_dirmult_ttest", (DL_FUNC) &C_dirmult_ttest, 11},
   {"C_dirmult_lm",    (DL_FUNC) &C_dirmult_lm, 17},
   {"C_dmm",           (DL_FUNC) &C_dmm,           11},
