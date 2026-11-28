@@ -109,6 +109,7 @@ Chen, J., Bittinger, K., Charlson, E. S., Hoffmann, C., Lewis, J., Wu, G. D., ..
 \code{beta_div()}, \code{vignette('bdiv')}, \code{vignette('bdiv_guide')}
 
 Other Phylogenetic metrics:
+\code{\link[=beta_mpd]{beta_mpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=mpd]{mpd()}},
 \code{\link[=mpd_ses]{mpd_ses()}},

@@ -22,7 +22,7 @@ with large datasets. `ecodive` addresses this by providing:
 
 * **Zero Dependencies:** The package has no external R dependencies, making it lightweight, stable, and easy to install. This also makes it an ideal and secure backend for other R packages.
 
-* **Comprehensive Metrics:** It implements 25 alpha and 55 beta diversity metrics, including classic and phylogenetic-aware methods like **Faith's PD**, the **complete UniFrac family** and the compositional **PhILR distance**.
+* **Comprehensive Metrics:** It implements 29 alpha and 59 beta diversity metrics, including classic and phylogenetic-aware methods like **Faith's PD**, the **complete UniFrac family** and the compositional **PhILR distance**.
 
 * **Ordination and Statistics:** Ten ordination methods (PCoA, NMDS, UMAP, t-SNE, db-RDA, robust Aitchison PCA, and more), biplots, and five permutation tests (PERMANOVA, PERMDISP, ANOSIM, MRPP, and Mantel), so a whole analysis needs no other package.
 
@@ -38,7 +38,7 @@ with large datasets. `ecodive` addresses this by providing:
 | :----------------------- | :---------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Alpha diversity          | `alpha_div()`     | `shannon()`, `simpson()`, `chao1()`, `faith()`, `pielou()`, `hill()`, `mpd()`, `mntd()`, and 21 more; `hill_extrapolation()`, `hill_standardize()`       |
 | Alpha diversity tests    | `alpha_test()`    | `alpha_wilcoxon()`, `alpha_kruskal()`, `alpha_ttest()`, `alpha_lm()`, `alpha_cor()`                                                                       |
-| Beta diversity           | `beta_div()`      | `bray()`, `jaccard()`, `aitchison()`, `weighted_unifrac()`, and 51 more                                                                                   |
+| Beta diversity           | `beta_div()`      | `bray()`, `jaccard()`, `aitchison()`, `weighted_unifrac()`, `beta_mntd()`, and 54 more                                                                    |
 | Ordination               | `dist_ord()`      | `pcoa()`, `mds()`, `nmds()`, `isomap()`, `tsne()`, `umap()`, `diffusion_map()`, `dbrda()`, `capscale()`, `capda()`                                        |
 | Ordination of counts     | `count_ord()`     | `pca()`, `rpca()`, `rpca_phylo()`, `dpcoa()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()`                                                    |
 | Biplots                  |                   | `pcoa_biplot()`, `envfit()`                                                                                                                               |
@@ -54,7 +54,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Community types          |                   | `enterotype()`, `valencia()`, `dmm()`                                                                                                                     |
 | Source tracking          |                   | `sourcetracker()`                                                                                                                                         |
 | Quality control          |                   | `decontam()`                                                                                                                                              |
-| Community assembly       |                   | `neutral_model()`, `mpd_ses()` (NRI), `mntd_ses()` (NTI)                                                                                                  |
+| Community assembly       |                   | `neutral_model()`, `mpd_ses()` (NRI), `mntd_ses()` (NTI), `beta_nti()`, `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` (QPEN)          |
 | Longitudinal             |                   | `first_differences()`, `first_distances()`, `volatility()`, `nmit()`, `feature_volatility()`                                                              |
 | Batch correction         |                   | `batch_mmuphin()`, `batch_combat()`                                                                                                                       |
 | Prediction               |                   | `random_forest()`, `coda_lasso()`, `coda_lasso_pairwise()`                                                                                                |

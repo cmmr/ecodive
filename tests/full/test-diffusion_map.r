@@ -81,10 +81,12 @@
         expect_true(max(abs(q / fx$q - 1)) < 1e-13, info = name)
 
         # pydiffmap's own outputs: eigenvalues of L = (P - I) / eps, and
-        # unit eigenvectors scaled by sqrt(-1 / evals).
+        # unit eigenvectors scaled by sqrt(-1 / evals). Compared as
+        # 1 + eps * evals, since lambda - 1 loses most of its digits
+        # when lambda is within 1e-5 of 1 (as for swiss_eps).
         if (!split) {
           eps <- fx$eps_used
-          expect_true(max(abs((attr(ord, 'eig') - 1) / eps / fx$pydiffmap_evals - 1)) < 1e-9, info = name)
+          expect_true(max(abs(1 + eps * fx$pydiffmap_evals - attr(ord, 'eig'))) < 1e-13, info = name)
           unit <- sweep(vals(ord), 2, sqrt(colSums(vals(ord)^2)), '/')
           expect_true(coord_diff(sweep(unit, 2, sqrt(-1 / fx$pydiffmap_evals), '*'), fx$pydiffmap_dmap) < 2e-10, info = name)
         }

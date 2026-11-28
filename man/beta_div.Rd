@@ -13,6 +13,7 @@ beta_div(
   power = 1.5,
   alpha = 0.5,
   tree = NULL,
+  taxa_dm = NULL,
   pairs = NULL,
   clust = NULL,
   cpus = n_cpus()
@@ -23,7 +24,7 @@ beta_div(
 Typically contains absolute abundances (integer counts), though
 proportions are also accepted by some diversity metrics.}
 
-\item{metric}{The name of a beta diversity metric. One of \code{c('aitchison', 'alt_gower', 'bhattacharyya', 'binomial_deviance', 'bray', 'bray_balanced', 'bray_gradient', 'canberra', 'cao', 'chao_jaccard', 'chebyshev', 'chisq_distance', 'chord', 'clark', 'divergence', 'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger', 'horn', 'jaccard', 'jaccard_nestedness', 'jaccard_turnover', 'jensen', 'jsd', 'kulczynski', 'lorentzian', 'mahalanobis_distance', 'manhattan', 'matusita', 'minkowski', 'morisita', 'motyka', 'mountford', 'normalized_unifrac', 'ochiai', 'philr_distance', 'psym_chisq', 'raup_crick', 'robust_aitchison', 'soergel', 'soergel_balanced', 'soergel_gradient', 'sorensen', 'sorensen_nestedness', 'sorensen_turnover', 'squared_chisq', 'squared_chord', 'squared_euclidean', 'topsoe', 'unweighted_unifrac', 'variance_adjusted_unifrac', 'wave_hedges', 'weighted_unifrac')}. Flexible
+\item{metric}{The name of a beta diversity metric. One of \code{c('aitchison', 'alt_gower', 'beta_mntd', 'beta_mpd', 'bhattacharyya', 'binomial_deviance', 'bray', 'bray_balanced', 'bray_gradient', 'canberra', 'cao', 'chao_jaccard', 'chebyshev', 'chisq_distance', 'chord', 'clark', 'divergence', 'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger', 'horn', 'jaccard', 'jaccard_nestedness', 'jaccard_turnover', 'jensen', 'jsd', 'kulczynski', 'lorentzian', 'mahalanobis_distance', 'manhattan', 'matusita', 'minkowski', 'morisita', 'motyka', 'mountford', 'normalized_unifrac', 'ochiai', 'philr_distance', 'psym_chisq', 'raup_crick', 'robust_aitchison', 'soergel', 'soergel_balanced', 'soergel_gradient', 'sorensen', 'sorensen_nestedness', 'sorensen_turnover', 'squared_chisq', 'squared_chord', 'squared_euclidean', 'topsoe', 'unweighted_unifrac', 'variance_adjusted_unifrac', 'wave_hedges', 'weighted_beta_mntd', 'weighted_beta_mpd', 'weighted_unifrac')}. Flexible
 matching is supported (see below). Programmatic access via
 \code{list_metrics('beta')}.}
 
@@ -64,6 +65,10 @@ representing the phylogenetic tree for the OTUs in \code{counts}. The OTU
 identifiers given by \code{colnames(counts)} must be present in \code{tree}. Can
 be omitted if a tree is embedded with the \code{counts} object or as
 \code{attr(counts, 'tree')}.}
+
+\item{taxa_dm}{For \code{\link[=beta_mpd]{beta_mpd()}}, \code{\link[=beta_mntd]{beta_mntd()}}, \code{\link[=weighted_beta_mpd]{weighted_beta_mpd()}}
+and \code{\link[=weighted_beta_mntd]{weighted_beta_mntd()}} only: dissimilarities among the taxa,
+instead of \code{tree} (see \code{\link[=beta_mpd]{beta_mpd()}}).}
 
 \item{pairs}{Which combinations of samples should distances be
 calculated for? The default value (\code{NULL}) calculates all-vs-all.
@@ -120,6 +125,8 @@ Beta Diversity Wrapper Function
    Option / Function Name \tab Metric Name \cr
    \code{aitchison} \tab Aitchison distance \cr
    \code{alt_gower} \tab Alternative Gower distance \cr
+   \code{beta_mntd} \tab Beta mean nearest taxon distance (betaMNTD) \cr
+   \code{beta_mpd} \tab Beta mean pairwise distance (betaMPD) \cr
    \code{bhattacharyya} \tab Bhattacharyya distance \cr
    \code{binomial_deviance} \tab Binomial deviance dissimilarity \cr
    \code{bray} \tab Bray-Curtis dissimilarity \cr
@@ -171,6 +178,8 @@ Beta Diversity Wrapper Function
    \code{unweighted_unifrac} \tab Unweighted UniFrac \cr
    \code{variance_adjusted_unifrac} \tab Variance-Adjusted Weighted UniFrac (VAW-UniFrac) \cr
    \code{wave_hedges} \tab Wave Hedges distance \cr
+   \code{weighted_beta_mntd} \tab Abundance-weighted beta MNTD \cr
+   \code{weighted_beta_mpd} \tab Abundance-weighted beta MPD \cr
    \code{weighted_unifrac} \tab Weighted UniFrac \cr
 }
 

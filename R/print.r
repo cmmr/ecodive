@@ -409,6 +409,8 @@ print.ecodive_mpd_ses         <- print_table_result
 #' @export
 print.ecodive_mntd_ses        <- print_table_result
 #' @export
+print.ecodive_assembly        <- print_table_result
+#' @export
 print.ecodive_first_differences <- print_table_result
 #' @export
 print.ecodive_first_distances <- print_table_result

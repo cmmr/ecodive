@@ -16,10 +16,14 @@ METRICS <- local({
     text             = "
       name,                                          id,                        phylo, weighted, int_only, true_metric, div,   alt_ids
       Abundance-based Coverage Estimator (ACE),      ace,                       NO,    YES,      YES,      NA,          alpha, 
+      Abundance-Weighted Beta Mean Nearest Taxon Distance, weighted_beta_mntd, YES, YES,   NO,       NO,          beta,  wbmntd
+      Abundance-Weighted Beta Mean Pairwise Distance, weighted_beta_mpd,   YES,   YES,      NO,       NO,          beta,  wbmpd
       Abundance-Weighted Mean Nearest Taxon Distance, weighted_mntd,            YES,   YES,      NO,       NA,          alpha, wmntd
       Abundance-Weighted Mean Pairwise Distance,     weighted_mpd,              YES,   YES,      NO,       NA,          alpha, wmpd
       Aitchison Distance,                            aitchison,                 NO,    YES,      NO,       YES,         beta,  
       Alternative Gower Distance,                    alt_gower,                 NO,    YES,      NO,       NO,          beta,  altgower modifiedmeancharacterdifference
+      Beta Mean Nearest Taxon Distance (betaMNTD),   beta_mntd,                 YES,   NO,       NO,       NO,          beta,  bmntd
+      Beta Mean Pairwise Distance (betaMPD),         beta_mpd,                  YES,   NO,       NO,       NO,          beta,  bmpd
       Berger-Parker Index,                           berger,                    NO,    YES,      NO,       NA,          alpha, bergerparkerd
       Bhattacharyya Distance,                        bhattacharyya,             NO,    YES,      NO,       YES,         beta,  
       Binomial Deviance Dissimilarity,               binomial_deviance,         NO,    YES,      NO,       NO,          beta,  binomial

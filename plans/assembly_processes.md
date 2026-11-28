@@ -1,6 +1,6 @@
 # `beta_mntd()`, `beta_mpd()`, `beta_nti()`, `raup_crick_bray()`, `assembly_processes()`: the Stegen community-assembly framework
 
-**Priority:** 91. **Tier:** **clean room**. Every reference is GPL or
+**Priority:** 73. **Tier:** **clean room**. Every reference is GPL or
 unlicensed, all verified 2026-11-20:
 
 | Reference | Licence (how verified) | Use |
@@ -407,3 +407,173 @@ NEWS.
 - Efraimidis, P. S., & Spirakis, P. G. (2006). Weighted random sampling
   with a reservoir. *Information Processing Letters*, 97, 181–185.
   doi:10.1016/j.ipl.2005.11.003
+
+
+## Decisions made while implementing
+
+Answers from the user (one round of questions, 2026-11-28):
+
+- **Name:** `assembly_processes()`, with "QPEN" in the title and docs.
+- **`raup_crick_null()` added:** Chase et al.'s incidence-based
+  Raup-Crick, matched to vegan's `raupcrick()`.
+- **RC_bray null communities: one per sample in each draw, reused for
+  all its pairs** (as iCAMP does). The user first chose fresh draws for
+  every pair, on my question's (wrong) premise that iCAMP also drew fresh;
+  once its outputs showed iCAMP reuses each sample's null community (see
+  below) and fresh draws measured 326 s / 86 s (1 / 4 threads) against
+  iCAMP's ~204 s for 100 samples × 999 draws, the user chose per-sample
+  reuse: 6.9 s / 2.4 s. Each pair's null distribution is the same either
+  way; only the correlation between pairs differs.
+- **Stegen's scripts were neither read nor run**; iCAMP, NST (installed,
+  not needed in the end), picante and vegan are the references.
+- From item 72's round: **METRICS rows with fixed weighting**:
+  `beta_mpd`, `weighted_beta_mpd`, `beta_mntd`, `weighted_beta_mntd`.
+
+Black-box findings (outputs only; no GPL source read):
+
+- picante 1.8.4's `comdistnt()`: weighted = ½ [Σ_i p_ik min_j d_ij +
+  Σ_j p_jl min_i d_ij] (relative abundances), but **unweighted = [Σ_i
+  min_j d_ij + Σ_j min_i d_ij] / (S_k + S_l)**, the mean over all the
+  taxa of both samples, not ½ of two means. `comdist()`: Σ p_ik p_jl
+  d_ij (unweighted: the mean of the cross block); its diagonal is set to
+  0. iCAMP 1.9.1's `bmntd()` and `bmpd()` agree (≤ 7e-16).
+- iCAMP's `bNTIn.p()` index is exactly (obs − mean) / sd of its own
+  `detail.null` values (difference 0); its shuffle runs over **every tip
+  of the `dis` it is given** (a 10-tip `dis` for a 5-taxon table gave the
+  all-tip null mean). ecodive prunes the tree (or `taxa_dm`) to the
+  table's taxa first, as the plan said Stegen did; the two agree when the
+  tree's tips are the table's taxa (the usual case, and the fixtures').
+  Taxa absent from every sample stay in the pool.
+- iCAMP's `RC.pc()` index is exactly (2 α − 1), α = (#{null < obs} +
+  #{null = obs}/2) / rand (difference 0). Its null communities: taxa
+  drawn ∝ occupancy (a single-individual sample's null BC mean matched
+  1 − Σ p² for p ∝ occupancy, not ∝ abundance), the remaining
+  individuals ∝ **mean relative abundance** (its documented `meta.ab`
+  default; the null BC distribution of a crafted table matched that and
+  not total counts or occupancy, over 20,000 draws). For rarefied counts
+  this is proportional to total counts.
+- **iCAMP reuses each sample's null community within a draw**: the null
+  values of two pairs sharing a sample are correlated (r = 0.10–0.23 over
+  3,000 draws, SE 0.018), those of disjoint pairs not (|r| < 0.04).
+- vegan 2.6-4's `raupcrick()` (Debian's build; the plan named 2.7-8) =
+  (1 + #{null shared ≥ obs shared}) / (nsimul + 1), one null table per
+  simulation for all pairs; its null tables are exactly those of
+  `oecosimu(comm, function (x) as.vector(x), method = 'r1')` after the
+  same `set.seed()`, so the fixture rebuilds them and ecodive's internal
+  hook reproduces `raupcrick()` exactly (difference 0).
+- iCAMP's `qpen()`: strict inequalities at both thresholds (βNTI = 1.96
+  and RC = ±0.95 are not significant at `sig.bNTI = 1.96`).
+
+My own calls:
+
+- **βMNTD with a tree:** per sample l, the distance from every node to
+  the nearest tip of l (bottom-up, then top-down, on `ptree_t`'s preorder
+  arrays: O(T) per sample), then each partner's term by lookups. A pair's
+  two terms go to two slots written by the two samples' passes and are
+  summed in a fixed order, so samples can run on any thread. Not the
+  virtual tree: one pass per sample serves all its pairs.
+- **βMPD with a tree:** per pair, the virtual tree of the union of the two
+  samples' tips (`ptree_vtree()`), with the tips' slots passed as their
+  "weights" to recover both samples' weights, and Σ_e L_e (w_A (W_B −
+  w_B) + w_B (W_A − w_A)) / (W_A W_B). No null draws for βMPD are exposed
+  (βNRI is the iCAMP phase), though `C_beta_phylo()` supports them.
+- **βNTI:** one shuffle per draw for all pairs (PCG stream r), Fisher-Yates
+  over the pruned tips. Draws run in rounds (a 64 MB buffer, or one draw
+  per thread if more), folded per pair by Welford in draw order. sd = 0 (all
+  null values equal) gives βNTI = 0 when obs equals the null mean within
+  1e-12 (relative), as iCAMP, else ±Inf. `n_draws = 1`: NA.
+- **Raup-Crick streams:** each draw r makes one null table, sample k from
+  stream r · n + k, for both `raup_crick_bray()` and `raup_crick_null()`,
+  so a pair's value doesn't depend on `pairs` or `cpus`. Draws are the
+  parallel tasks (rounds of a 32 MB buffer of pair values, at least one
+  draw per thread), tallied per pair in draw order.
+- **Null-community sampler:** the S taxa by rejection from the table's
+  non-zero entries (taxon i has o_i of them) while the drawn taxa hold
+  under half of them, then from a Fenwick tree of the remaining integer
+  occupancies (exact; restored after each community). The N − S
+  individuals: an alias table (Vose 1991) with one 32-bit PCG number per
+  individual (high half: slot, low half: alias coin; probabilities within
+  about S / 2³²) when N − S ≤ 12 S, else conditional binomials
+  (`rng_multinom()`, the NumPy port). Profiling showed the per-individual
+  draws dominating; two 32-bit calls and a double per individual cost 40%
+  more, and binomials cost about 12 alias draws each. Lemire's nearly
+  divisionless bounded draw for the taxa.
+- **Bray-Curtis of null communities** as (N_k + N_l − 2 Σ min) / (N_k +
+  N_l) in exact integers, so equal ratios tie exactly with the observed.
+- **`assembly_processes()`** computes RC_bray for every pair (not only
+  the non-selection ones), so its result shows both and other thresholds
+  can be tried by passing `beta_nti` and `rc_bray`; `counts` may then be
+  `NULL`. One `seed` serves both statistics. `groups` restricts to
+  within-group pairs (built into `pairs`); proportions are given for
+  "all" and each group. Rows: pairs with a non-NA βNTI.
+- **`beta_nti()` and `raup_crick_*()` take no `clust`** (their values are
+  statistics, often with `pairs` NAs); `plot()` clusters as for any
+  `ecodive_dist`.
+- **Titles in ASCII** ("Beta Nearest Taxon Index (betaNTI)"), since a
+  `β` title warns in non-UTF-8 locales.
+- **Registry:** `ASSEMBLY_DISTS` (title, key label, diverging, threshold
+  marks, range) for `beta_nti`, `raup_crick_bray`, `raup_crick_null`;
+  `plot.ecodive_dist()` reads it for the diverging palette, symmetric
+  limits and the threshold lines on the key. `DIST_PARALLEL` gains
+  `beta_mntd`, `null_mean`, `null_sd`, `bray`, `shared`.
+- **`beta_div()` gains `taxa_dm = NULL`, after `tree`** (item 72 put
+  `alpha_div()`'s last; for `beta_div()` a test requires `cpus` last, the
+  package convention, so positional calls that give `pairs`, `clust` or
+  `cpus` by position would shift; none in the package or its docs do).
+- **Aliases:** `bmpd`, `bmntd`, `wbmpd`, `wbmntd` (checked against every
+  registry). Not `comdist` / `comdistnt`: `make_haystack()` drops an alias
+  that prefixes one already present, so `comdist` would have matched
+  `comdistnt`. `raupcrick` stays item 79's alias for `raup_crick()`; the
+  docs of both functions explain the difference.
+- **Internal hooks for exact comparisons:** `beta_nti_core(null_perms =)`
+  (shuffles as taxon → taxon-whose-tip-it-takes) and
+  `raup_crick_core(null_tables =)` (one null table per draw, both
+  modes).
+- Not offered: `exclude.conspecifics`, iCAMP's `correct.special`,
+  `dirichlet`, `taxo.metric`, `transform.method`.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `b5e0b19c` (the implementation), merged with items 65
+  (SPIEC-EASI), 48 (`alpha_test()`) and 70 (`diffusion_map()`) in
+  `0fb15402` (one conflict, the README "What's Included" table: kept both
+  sides), then this bookkeeping commit.
+- **Exports:** `beta_mpd()`, `weighted_beta_mpd()`, `beta_mntd()`,
+  `weighted_beta_mntd()` (beta METRICS rows, aliases `bmpd`, `wbmpd`,
+  `bmntd`, `wbmntd`; `beta_div()` gains `taxa_dm`), `beta_nti()`,
+  `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` with
+  `print()` and `plot()` (bars or `type = "scatter"`); `plot()` of
+  `beta_nti()` / `raup_crick_bray()` uses a diverging key with the
+  thresholds marked. Files: `R/assembly_processes.r`, `src/assembly.c`,
+  `tests/tinytests/test-assembly_processes.r` (204 results),
+  `data-raw/expected/assembly_processes.r` and its 62 KB `.rds`.
+- **Tests:** 39,597 at home and 566 in CRAN mode before the merge
+  (baseline 39,354 / 547); 41,686 / 596 on the merged tree, all OK.
+  `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  pre-existing).
+- **References:** observed βMNTD / βMPD vs picante 1.8.4's `comdistnt()` /
+  `comdist()`, both weightings, tree and `taxa_dm` routes: ≤ 9e-16 on the
+  fixture (≤ 7.6e-14 on a 100 × 2,000 benchmark table); iCAMP's `bmntd()`
+  agrees. Given picante-style shuffles, βNTI null means, sds and indices
+  equal picante's `comdistnt()` on the shuffled matrices to ≤ 1e-12
+  (tests use 1e-12); iCAMP's `bNTIn.p()` and `RC.pc()` indices equal the
+  documented formulas on their own null values exactly. Given vegan's
+  null tables (rebuilt from `oecosimu()`), `raup_crick_null()` equals
+  `raupcrick()` exactly. Statistically: βNTI null mean and sd (9,999
+  draws) within 4.5 SE of iCAMP's (2,000), RC_bray within 4.5 SE of
+  iCAMP's, the incidence RC within 4.5 SE of vegan's (1,999); RC_bray on a
+  3-taxon table within 4 SE of its exactly enumerated value. `qpen()`'s
+  classes reproduced on a crafted case with values at the thresholds.
+- **Speed** (100 samples × 2,000 taxa, ~810 per sample, 999 draws, 4-core
+  container): `beta_nti()` 7.4 s on 1 thread, 2.1 s on 4 (iCAMP
+  `bNTIn.p()` ≈ 32 min with 1 worker, 14 min with 4, extrapolated from 20
+  draws); `raup_crick_bray()` 6.9 s / 2.4 s (iCAMP `RC.pc()` ≈ 3.4 min with
+  1 or 4 workers; fresh-per-pair draws had taken 326 s / 86 s);
+  `raup_crick_null()` 3.3 s / 1.4 s (vegan `raupcrick()` 54 s);
+  `weighted_beta_mntd()` 0.014 s and `weighted_beta_mpd()` 0.30 s (picante
+  121 s and 136 s, plus a 0.3 s cophenetic matrix).
+- **Open:** NST was installed but not needed (iCAMP's outputs settled
+  every point); Stegen's scripts were not run (the user's choice). The
+  iCAMP phase (binning, βNRI per bin) remains a separate item; the C code
+  already supports βMPD null draws and pair subsets.

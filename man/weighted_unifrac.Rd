@@ -99,6 +99,7 @@ Lozupone, C. A., Hamady, M., Kelley, S. T., & Knight, R. (2007). Quantitative an
 \code{beta_div()}, \code{vignette('bdiv')}, \code{vignette('bdiv_guide')}
 
 Other Phylogenetic metrics:
+\code{\link[=beta_mpd]{beta_mpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
 \code{\link[=mpd]{mpd()}},

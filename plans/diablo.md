@@ -3,7 +3,7 @@
 **Priority:** 95 (added 2026-11-28). **Tier:** clean room. Write it
 from Singh et al. (2019), Tenenhaus et al. (2014, SGCCA), Tenenhaus &
 Tenenhaus (2011, RGCCA) and Lê Cao et al. (2011, sPLS-DA). mixOmics is
-output-only. **Build after `splsda()`** (item 84,
+output-only. **Build after `splsda()`** (item 85,
 [splsda.md](splsda.md)), whose sparse weight step and deflated tables this
 reuses; read [plsda_oplsda.md](plsda_oplsda.md)'s "Decisions made while
 implementing", which define the PLS core (`src/plsda.c`). Read
@@ -181,7 +181,7 @@ mixOmics hard-codes: "scheme ... hardcoded to 'horst' and 'init' to
      `'circos'`;
    - `'heatmap'` (cimDiablo-like) is optional.
 
-### What `splsda()` (item 84) must expose for this
+### What `splsda()` (item 85) must expose for this
 
 splsda.md is still open. When it is implemented, these pieces should be
 internal functions or C entry points (declared in `src/ecodive.h`) that
@@ -485,7 +485,7 @@ Follows [README.md](README.md) § "Result attributes and plots".
    `random_forest()`), or a separate `block_splsda_tune()`?
 4. The pkgdown home: Ordination → Supervised, or a new "Multi-omics
    integration" group with `coinertia()` and `rpca_joint()`?
-5. Should `splsda()` (item 84) be written with the shared core described
+5. Should `splsda()` (item 85) be written with the shared core described
    above even though only DIABLO needs it (recommended: yes, it costs
    little at that point)?
 

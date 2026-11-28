@@ -1,6 +1,6 @@
 # `sourcetracker()` and `feast()`: microbial source tracking
 
-**Priority:** 36 (`sourcetracker()`) and 85 (`feast()`). **Tier:**
+**Priority:** 36 (`sourcetracker()`) and 86 (`feast()`). **Tier:**
 - `sourcetracker()` is a port of SourceTracker2 (Python, **BSD-3**,
   github.com/biota/sourcetracker2, master 2.0.1-dev).
 - `feast()` is **clean room**: FEAST's code is CC BY-NC-SA 4.0, which is

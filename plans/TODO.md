@@ -110,31 +110,31 @@ exception: it is historical and uses the survey's own numbering.
 | 68 | [ ] Ellipses, hulls and spiders on ordination plots (`plot(ord, ellipses =, hulls =, spiders =)`) | [ord_ellipses.md](ord_ellipses.md) | formula (vegan and car GPL, output-only; ggplot2's ellipse says it was adapted from car) | On most published ordinations (5,760 microbiome papers mention ellipses with PCoA, NMDS or PCA); R only, over `ternary_plot()`'s ellipse helper (item 54). |
 | 69 | [x] `mantel_regression()` (MRM) (d496ac7) | [mantel_regression.md](mantel_regression.md) | clean room | Simple algebra; biogeography. |
 | 70 | [x] `diffusion_map()` (e652583) | [diffusion_map.md](diffusion_map.md) | port (pydiffmap MIT / scanpy BSD-3) | Growing use; uses neighbour and eigensolver code ecodive already has. |
-| 71 | [ ] `maaslin2()` (joins `da_test()`; phase 1: the linear model) | [maaslin2.md](maaslin2.md) | port (Maaslin2, MIT) on `maaslin3()`'s code | The most cited DA paper (2,656 citations, 2,327 mentions); cheap on item 49's code. Not compositional, which the docs say, as `lefse()`'s do. CSS and TMM wait for item 75. |
-| 72 | [x] `mpd()`, `mntd()`, `weighted_mpd()`, `weighted_mntd()`, `mpd_ses()`, `mntd_ses()` (NRI / NTI) (`c3aad31`) | [phylo_structure.md](phylo_structure.md) | clean room (picante GPL) + port (phylocom, BSD-3) | The standard phylogenetic-structure summary (picante 3,272 citations); 999-draw null models are slow in R; tree-based threaded C avoids the cophenetic matrix; medium-to-high effort. Item 91 shares its tree code. |
-| 73 | [ ] `species_accumulation()`, `species_pool()`, `species_pool_accumulation()` | [species_accumulation.md](species_accumulation.md) | clean room (vegan GPL) + published formulas | Species accumulation curves are in 1,564 microbiome papers 2022–26, rising (257 → 452 a year); closed forms on items 38 and 64's helpers. Shares the exact curve's C with item 88. |
+| 71 | [ ] `maaslin2()` (joins `da_test()`; phase 1: the linear model) | [maaslin2.md](maaslin2.md) | port (Maaslin2, MIT) on `maaslin3()`'s code | The most cited DA paper (2,656 citations, 2,327 mentions); cheap on item 49's code. Not compositional, which the docs say, as `lefse()`'s do. CSS and TMM wait for item 76. |
+| 72 | [x] `mpd()`, `mntd()`, `weighted_mpd()`, `weighted_mntd()`, `mpd_ses()`, `mntd_ses()` (NRI / NTI) (`c3aad31`) | [phylo_structure.md](phylo_structure.md) | clean room (picante GPL) + port (phylocom, BSD-3) | The standard phylogenetic-structure summary (picante 3,272 citations); 999-draw null models are slow in R; tree-based threaded C avoids the cophenetic matrix; medium-to-high effort. Item 73 shares its tree code. |
+| 73 | [x] `beta_mntd()`, `beta_mpd()`, `weighted_beta_mntd()`, `weighted_beta_mpd()`, `beta_nti()`, `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` (Stegen framework; iCAMP later) (`b5e0b19c`) | [assembly_processes.md](assembly_processes.md) | **clean room** (Stegen's scripts unlicensed; iCAMP, NST, picante GPL) | Surging (Stegen 2013: 2,024 citations, 317 → 479 a year; iCAMP 136 → 420); 999 randomizations per sample pair is where threaded deterministic C wins; high effort. Needs item 72. |
 | 74 | [x] `coda_lasso()`, then `coda_lasso_pairwise()` (1104dfd) | [coda_lasso.md](coda_lasso.md) | port (zeroSum MIT; coda4microbiome MIT; glmnet output-only) | Compositional ML: log-contrast lasso / elastic net for prediction and taxon selection (coda4microbiome, selbal); moderate effort; CV folds thread naturally. Item 99's ConQuR reuses its lasso. |
-| 75 | [ ] Normalization `norm` choices: CSS, TMM, RLE, GMPR | [normalization_factors.md](normalization_factors.md) | port (CSS, Artistic-2.0) + clean room | Low effort each; CSS and TMM are mentioned ~120–145 times a year; they can later centre scale models. RLE is shared with item 83 (whichever lands first writes it; PyDESeq2, MIT, can settle RLE's open points). |
-| 76 | [ ] Zi–Pi roles and natural connectivity in `assoc_network()`; then `assoc_network_robustness()`, `assoc_network_vulnerability()`; then `assoc_cohesion()` | [network_roles.md](network_roles.md) | formula + clean room (the cohesion script is GPL-2; ggClusterNet and Yuan et al.'s code are unlicensed) | Standard in microbial network papers (Zi–Pi 606, robustness 440, cohesion 156 mentions; Yuan et al. 2021: 2,315 citations); the cohesion script takes 30–60 minutes for 500 taxa. Builds on item 33. |
-| 77 | [ ] `root_midpoint()` | [root_midpoint.md](root_midpoint.md) | port (scikit-bio, BSD-3) | `faith()`, most UniFrac variants and `rpca_phylo()` treat an unrooted tree's basal node as the root without a warning; QIIME 2 midpoint-roots every tree; a short port (584 mentions). |
+| 75 | [ ] `species_accumulation()`, `species_pool()`, `species_pool_accumulation()` | [species_accumulation.md](species_accumulation.md) | clean room (vegan GPL) + published formulas | Species accumulation curves are in 1,564 microbiome papers 2022–26, rising (257 → 452 a year); closed forms on items 38 and 64's helpers. Shares the exact curve's C with item 89. |
+| 76 | [ ] Normalization `norm` choices: CSS, TMM, RLE, GMPR | [normalization_factors.md](normalization_factors.md) | port (CSS, Artistic-2.0) + clean room | Low effort each; CSS and TMM are mentioned ~120–145 times a year; they can later centre scale models. RLE is shared with item 84 (whichever lands first writes it; PyDESeq2, MIT, can settle RLE's open points). |
+| 77 | [ ] Zi–Pi roles and natural connectivity in `assoc_network()`; then `assoc_network_robustness()`, `assoc_network_vulnerability()`; then `assoc_cohesion()` | [network_roles.md](network_roles.md) | formula + clean room (the cohesion script is GPL-2; ggClusterNet and Yuan et al.'s code are unlicensed) | Standard in microbial network papers (Zi–Pi 606, robustness 440, cohesion 156 mentions; Yuan et al. 2021: 2,315 citations); the cohesion script takes 30–60 minutes for 500 taxa. Builds on item 33. |
 | 78 | [x] `dbmem()` (`9325494`) | [dbmem.md](dbmem.md) | clean room | Spatial ecology. Needs item 59. |
 | 79 | [x] `kulczynski()`, `mountford()`, `raup_crick()`, `binomial_deviance()`, `chao_jaccard()`, `cao()`, `mahalanobis_distance()`, `alt_gower()`, `chisq_distance()`, and `norm = 'chisq'` (`4c816f8`) | [vegdist_metrics.md](vegdist_metrics.md) | formula; clean room (vegan GPL) | Completes `vegdist()` parity so vegan users find every metric, threaded; each is a small C kernel; low demand ("Kulczynski": 32 mentions). |
 | 80 | [x] `fastancom()` (08c2201) | [fastancom.md](fastancom.md) | clean room (GPL) | Low effort; the only microbiome-specific method Wirbel (2024) found to control FDR, but little use (22 citations). |
-| 81 | [ ] `niche_breadth()`, `niche_breadth_test()`, `niche_breadth_community()` | [niche_breadth.md](niche_breadth.md) | port (EcoNiche, MIT) + clean room null model (vegan docs) | Rising in environmental microbiome papers (688 mentions, 91 → 206 a year), reported beside item 91; the 1,000-table null model is where threaded C wins. Shares `src/null_models.c` with item 89. |
-| 82 | [ ] `permanova_power()`, `alpha_power()`; then `dirmult_power()` | [power_analysis.md](power_analysis.md) | port (scikit-bio 0.7.4 and Evident, BSD-3; HMP, Apache-2.0) + clean room (micropower GPL-2) | Reviewers ask "how many samples?" (about 1,400 mentions each with beta and alpha diversity); a thin threaded layer over `permanova()` and the alpha-test kernels. |
-| 83 | [ ] `deseq2()` (joins `da_test()`; phased: Wald, then LRT, then shrinkage) | [deseq2.md](deseq2.md) | port (PyDESeq2, MIT) + clean room (LRT, R's `lowess()`; DESeq2 LGPL output-only) | Very high demand (10,234 microbiome mentions) but high effort: a large per-feature NB GLM pipeline. Benchmarks show inflated FDR on microbiome data, so it comes after the cheaper items. |
-| 84 | [ ] `splsda()` | [splsda.md](splsda.md) | clean room | mixOmics users; sparse PLS-DA is its own algorithm; medium effort. |
-| 85 | [ ] `feast()` | [source_tracking.md](source_tracking.md) | **clean room** (FEAST is CC BY-NC-SA: non-commercial; even its outputs as fixtures need the user's OK) | FEAST is the other standard source-tracking method, rising (~140 citations a year); an EM fully stated in the paper, but its initialisation must be settled first. |
-| 86 | [ ] `limma_voom()`, `limma()` (join `da_test()`) | [edger.md](edger.md) | clean room (limma GPL) | In the main DA benchmarks (Nearing 2022, Pelto 2025; voom 543 mentions); cheaper and better behaved than edgeR. Writes `src/ebayes.c`, which items 93 and 94 reuse. Needs item 75 (TMM). |
-| 87 | [ ] `pacmap()` | [pacmap.md](pacmap.md) | port (PaCMAP, Apache-2.0) | Growing use; keep the Apache notices. |
-| 88 | [ ] `hill_extrapolation(incidence = TRUE)`, `hill_standardize(incidence = TRUE)` | [hill_incidence.md](hill_incidence.md) | clean room (iNEXT GPL) | Item 64's code with two constants changed: gamma diversity of a site or arm at equal sample counts or coverage. Modest uptake (iNEXT with incidence data: 43 mentions). |
-| 89 | [ ] `nodf()`, `weighted_nodf()`, `nodf_test()` | [nestedness.md](nestedness.md) | port (FALCON and nestedness_calculator, MIT) + clean room null models | How microbiome papers, the EMP among them, test nestedness; only co-occurring pairs, on threaded null draws. Low uptake (279 mentions). Moves item 72's swaps into `src/null_models.c`. |
-| 90 | [ ] `hill_phylo()`, `shannon_phylo()`, `bwpd()`; Rao's Q as aliases of `weighted_mpd()` | [phylo_hill.md](phylo_hill.md) | formula + port (scikit-bio's `phydiv`, BSD-3) | The abundance-weighted generalisations of Faith's PD; short formulas in the alpha C switch; modest uptake (47 mentions). After item 77, because two of them depend on the root. |
-| 91 | [ ] `beta_mntd()`, `beta_mpd()`, `beta_nti()`, `raup_crick_bray()`, `assembly_processes()` (Stegen framework; iCAMP later) | [assembly_processes.md](assembly_processes.md) | **clean room** (Stegen's scripts unlicensed; iCAMP, NST, picante GPL) | Surging (Stegen 2013: 2,024 citations, 317 → 479 a year; iCAMP 136 → 420); 999 randomizations per sample pair is where threaded deterministic C wins; high effort. Needs item 72. |
+| 81 | [ ] `root_midpoint()` | [root_midpoint.md](root_midpoint.md) | port (scikit-bio, BSD-3) | `faith()`, most UniFrac variants and `rpca_phylo()` treat an unrooted tree's basal node as the root without a warning; QIIME 2 midpoint-roots every tree; a short port (584 mentions). |
+| 82 | [ ] `niche_breadth()`, `niche_breadth_test()`, `niche_breadth_community()` | [niche_breadth.md](niche_breadth.md) | port (EcoNiche, MIT) + clean room null model (vegan docs) | Rising in environmental microbiome papers (688 mentions, 91 → 206 a year), reported beside item 73; the 1,000-table null model is where threaded C wins. Shares `src/null_models.c` with item 90. |
+| 83 | [ ] `permanova_power()`, `alpha_power()`; then `dirmult_power()` | [power_analysis.md](power_analysis.md) | port (scikit-bio 0.7.4 and Evident, BSD-3; HMP, Apache-2.0) + clean room (micropower GPL-2) | Reviewers ask "how many samples?" (about 1,400 mentions each with beta and alpha diversity); a thin threaded layer over `permanova()` and the alpha-test kernels. |
+| 84 | [ ] `deseq2()` (joins `da_test()`; phased: Wald, then LRT, then shrinkage) | [deseq2.md](deseq2.md) | port (PyDESeq2, MIT) + clean room (LRT, R's `lowess()`; DESeq2 LGPL output-only) | Very high demand (10,234 microbiome mentions) but high effort: a large per-feature NB GLM pipeline. Benchmarks show inflated FDR on microbiome data, so it comes after the cheaper items. |
+| 85 | [ ] `splsda()` | [splsda.md](splsda.md) | clean room | mixOmics users; sparse PLS-DA is its own algorithm; medium effort. |
+| 86 | [ ] `feast()` | [source_tracking.md](source_tracking.md) | **clean room** (FEAST is CC BY-NC-SA: non-commercial; even its outputs as fixtures need the user's OK) | FEAST is the other standard source-tracking method, rising (~140 citations a year); an EM fully stated in the paper, but its initialisation must be settled first. |
+| 87 | [ ] `limma_voom()`, `limma()` (join `da_test()`) | [edger.md](edger.md) | clean room (limma GPL) | In the main DA benchmarks (Nearing 2022, Pelto 2025; voom 543 mentions); cheaper and better behaved than edgeR. Writes `src/ebayes.c`, which items 93 and 94 reuse. Needs item 76 (TMM). |
+| 88 | [ ] `pacmap()` | [pacmap.md](pacmap.md) | port (PaCMAP, Apache-2.0) | Growing use; keep the Apache notices. |
+| 89 | [ ] `hill_extrapolation(incidence = TRUE)`, `hill_standardize(incidence = TRUE)` | [hill_incidence.md](hill_incidence.md) | clean room (iNEXT GPL) | Item 64's code with two constants changed: gamma diversity of a site or arm at equal sample counts or coverage. Modest uptake (iNEXT with incidence data: 43 mentions). |
+| 90 | [ ] `nodf()`, `weighted_nodf()`, `nodf_test()` | [nestedness.md](nestedness.md) | port (FALCON and nestedness_calculator, MIT) + clean room null models | How microbiome papers, the EMP among them, test nestedness; only co-occurring pairs, on threaded null draws. Low uptake (279 mentions). Moves item 72's swaps into `src/null_models.c`. |
+| 91 | [ ] `hill_phylo()`, `shannon_phylo()`, `bwpd()`; Rao's Q as aliases of `weighted_mpd()` | [phylo_hill.md](phylo_hill.md) | formula + port (scikit-bio's `phydiv`, BSD-3) | The abundance-weighted generalisations of Faith's PD; short formulas in the alpha C switch; modest uptake (47 mentions). After item 81, because two of them depend on the root. |
 | 92 | [ ] `tree_plot()`, with the LEfSe cladogram (phased: `lefse(taxonomy =)`, then the rectangular drawer, then the circular cladogram) | [tree_plot.md](tree_plot.md) | first principles (ape GPL) + port (LEfSe's cladogram, MIT) | High effort (a base-R tree drawer); shows `rpca_phylo()` clade loadings and `philr()` balances on the tree. Rescored 2026-11-28 for the LEfSe cladogram, which is in 5,115 microbiome papers 2022–26 (about a quarter of LEfSe papers); phase 1 alone lets `lefse()` run over every rank at once. Item 102 reuses its tree walk. |
-| 93 | [ ] `edger()` (quasi-likelihood F-test; joins `da_test()`) | [edger.md](edger.md) | clean room (edgeR GPL) | The second most mentioned count model after DESeq2 (2,790 mentions), but its FDR is inflated in benchmarks; two pieces have no published spec and must be matched from outputs. After items 75, 83 and 86; shares edgeR's dispersion code with item 99 (whichever lands first writes it). |
-| 94 | [ ] `metagenomeseq()` (fitFeatureModel), `metagenomeseq_zig()` (fitZig) | [metagenomeseq.md](metagenomeseq.md) | port (metagenomeSeq, Artistic-2.0) + clean room (limma's empirical Bayes) | Moderate demand (816 mentions; Paulson 2013: 1,104 citations); the docs must warn on fitZig's FDR. After items 75 (CSS) and 101 (`src/ebayes.c`). |
-| 95 | [ ] `block_splsda()` (DIABLO) | [diablo.md](diablo.md) | clean room (mixOmics AGPL-3; no permissive SGCCA exists) | The standard supervised multi-omics integration (Singh 2019: 1,003 citations, rising); its tuning refits over every keepX, fold and repeat. Needs item 84. |
+| 93 | [ ] `edger()` (quasi-likelihood F-test; joins `da_test()`) | [edger.md](edger.md) | clean room (edgeR GPL) | The second most mentioned count model after DESeq2 (2,790 mentions), but its FDR is inflated in benchmarks; two pieces have no published spec and must be matched from outputs. After items 76, 84 and 87; shares edgeR's dispersion code with item 99 (whichever lands first writes it). |
+| 94 | [ ] `metagenomeseq()` (fitFeatureModel), `metagenomeseq_zig()` (fitZig) | [metagenomeseq.md](metagenomeseq.md) | port (metagenomeSeq, Artistic-2.0) + clean room (limma's empirical Bayes) | Moderate demand (816 mentions; Paulson 2013: 1,104 citations); the docs must warn on fitZig's FDR. After items 76 (CSS) and 101 (`src/ebayes.c`). |
+| 95 | [ ] `block_splsda()` (DIABLO) | [diablo.md](diablo.md) | clean room (mixOmics AGPL-3; no permissive SGCCA exists) | The standard supervised multi-omics integration (Singh 2019: 1,003 citations, rising); its tuning refits over every keepX, fold and repeat. Needs item 85. |
 | 96 | [ ] `secom_pearson()`, `secom_distance()` | [secom.md](secom.md) | port (ANCOMBC, Artistic-2.0) | Bias-corrected correlations (its own closed-form sample-bias estimate, not ANCOM-BC's EM); rising (195 citations); medium effort; three GPL helpers it calls must be written clean-room. |
 | 97 | [ ] `mirkat()` | [mirkat.md](mirkat.md) | clean room | In demand in microbiome methods work; needs Davies or Liu p-values written from the papers. |
 | 98 | [ ] `coinertia()` | [coinertia.md](coinertia.md) | clean room (RV from hoggorm, BSD-2) | Multi-omics; medium effort. |
@@ -193,31 +193,31 @@ changes.
 | 68 | ordination ellipses | 4 | 1 | 3 | 54 (done) |
 | 69 | `mantel_regression()` | 2 | 2 | 0 | |
 | 70 | `diffusion_map()` | 2 | 2 | 0 | |
-| 71 | `maaslin2()` | 4 | 2 | 2 | 49 (done); 75 for CSS and TMM |
+| 71 | `maaslin2()` | 4 | 2 | 2 | 49 (done); 76 for CSS and TMM |
 | 72 | `mpd()` ... `mntd_ses()` | 3 | 4 | −1 | |
-| 73 | `species_accumulation()` | 4 | 2 | 2 | 38, 64 (done) |
+| 73 | assembly processes | 4 | 5 | −1 | 72 |
 | 74 | `coda_lasso()` | 2 | 3 | −1 | |
-| 75 | normalization factors | 3 | 1 | 2 | |
-| 76 | network roles, robustness, cohesion | 4 | 3 | 1 | 33 (done) |
-| 77 | `root_midpoint()` | 3 | 2 | 1 | |
+| 75 | `species_accumulation()` | 4 | 2 | 2 | 38, 64 (done) |
+| 76 | normalization factors | 3 | 1 | 2 | |
+| 77 | network roles, robustness, cohesion | 4 | 3 | 1 | 33 (done) |
 | 78 | `dbmem()` | 2 | 3 | −1 | 59 |
 | 79 | vegdist metrics | 1 | 2 | −1 | |
 | 80 | `fastancom()` | 1 | 2 | −1 | |
-| 81 | `niche_breadth()` | 3 | 2 | 1 | |
-| 82 | power analysis | 3 | 2 | 1 | |
-| 83 | `deseq2()` | 5 | 5 | 0 | 75 (shares RLE) |
-| 84 | `splsda()` | 3 | 3 | 0 | |
-| 85 | `feast()` | 3 | 3 | 0 | (licence: ask the user) |
-| 86 | `limma_voom()`, `limma()` | 3 | 3 | 0 | 75 |
-| 87 | `pacmap()` | 2 | 2 | 0 | |
-| 88 | `hill_extrapolation(incidence =)` | 2 | 2 | 0 | 64 (done) |
-| 89 | `nodf()` and its test | 2 | 2 | 0 | 72 (done) |
-| 90 | `hill_phylo()`, `shannon_phylo()`, `bwpd()` | 2 | 2 | 0 | 77 |
-| 91 | assembly processes | 4 | 5 | −1 | 72 |
+| 81 | `root_midpoint()` | 3 | 2 | 1 | |
+| 82 | `niche_breadth()` | 3 | 2 | 1 | |
+| 83 | power analysis | 3 | 2 | 1 | |
+| 84 | `deseq2()` | 5 | 5 | 0 | 76 (shares RLE) |
+| 85 | `splsda()` | 3 | 3 | 0 | |
+| 86 | `feast()` | 3 | 3 | 0 | (licence: ask the user) |
+| 87 | `limma_voom()`, `limma()` | 3 | 3 | 0 | 76 |
+| 88 | `pacmap()` | 2 | 2 | 0 | |
+| 89 | `hill_extrapolation(incidence =)` | 2 | 2 | 0 | 64 (done) |
+| 90 | `nodf()` and its test | 2 | 2 | 0 | 72 (done) |
+| 91 | `hill_phylo()`, `shannon_phylo()`, `bwpd()` | 2 | 2 | 0 | 81 |
 | 92 | `tree_plot()` | 4 | 5 | −1 | (rescored 2026-11-28: LEfSe cladogram added; was 2 / 4) |
-| 93 | `edger()` | 4 | 5 | −1 | 75, 83, 86 (shares code with 99; effort 4 if 99 lands first) |
-| 94 | `metagenomeseq()`, `metagenomeseq_zig()` | 3 | 4 | −1 | 75, 86 |
-| 95 | `block_splsda()` | 3 | 4 | −1 | 84 |
+| 93 | `edger()` | 4 | 5 | −1 | 76, 84, 87 (shares code with 99; effort 4 if 99 lands first) |
+| 94 | `metagenomeseq()`, `metagenomeseq_zig()` | 3 | 4 | −1 | 76, 87 |
+| 95 | `block_splsda()` | 3 | 4 | −1 | 85 |
 | 96 | `secom_*()` | 2 | 3 | −1 | |
 | 97 | `mirkat()` | 2 | 3 | −1 | |
 | 98 | `coinertia()` | 2 | 3 | −1 | |
@@ -269,7 +269,7 @@ are too small for deep learning, and ranger and XGBoost are already fast,
 multithreaded and reproducible. The answer was yes for costly methods
 specific to microbiome data, which don't yet have a fast, reproducible
 implementation: `sourcetracker()` (now 36), `coda_lasso()` (now 74) and
-`feast()` (now 85). SparCC was unplanned then; it was added later (item
+`feast()` (now 86). SparCC was unplanned then; it was added later (item
 32, done).
 
 **Second compositional batch (2026-11-20).** The plans of the 2026-11-19
@@ -287,7 +287,7 @@ coverage-based extrapolation, decontamination) and ecological
 interpretation (indicator species, community assembly, beta partitioning,
 the neutral model), plus LEfSe, DESeq2, two-table associations, batch
 correction, q2-longitudinal and random forests. The user approved all of
-them (items 37–41, 48, 50–53, 56, 62–64, 72, 79, 83, 91, 99, 101) and
+them (items 37–41, 48, 50–53, 56, 62–64, 72, 73, 79, 84, 99, 101) and
 `maaslin3()`'s widened scope (item 49). This reverses the 2026-11-19 "no"
 for one general-purpose learner: **random forests are in** (item 62),
 because they are the machine learning microbiome papers actually use;
@@ -315,8 +315,9 @@ matrices and phyloseq, rbiom and TreeSummarizedExperiment objects.
 **Second gap review batch (2026-11-28).** The same review found what
 else still sends users to other packages, and the user approved planning
 all of it. First numbered 91–107 (commit 9d1dec4a), they became items 43,
-61, 67, 68, 71, 73, 76, 77, 81, 82, 86, 88, 89, 90, 93, 94 and 95 when the
-open items were renumbered the same day. They cover:
+61, 67, 68, 71, 75, 77, 81, 82, 83, 87, 89, 90, 91, 93, 94 and 95 when the
+open items were renumbered the same day (see "Renumbering map
+(2026-11-28)"). They cover:
 
 - everyday figures: abundance heatmaps, core-microbiome summaries, Venn
   and UpSet diagrams of shared features, and ellipses on ordinations;
@@ -365,22 +366,25 @@ below to get today's.
 
 ## Renumbering map (2026-11-28)
 
-Old number → new number. Completed items kept their numbers; the 36 open
-items took the open numbers in score order. Old numbers 91–107 existed
-only in commit 9d1dec4a, the same day.
+Old number → new number. Completed items kept their numbers; the open
+items took the open numbers in score order. Item 73 (the Stegen
+framework, b5e0b19c) was finished upstream the same day, so it kept its
+number too. Old numbers 91–107 existed only in commit 9d1dec4a. Commit
+8d819015 used interim numbers that moved assembly processes to 91 and put
+items 73–90 one slot earlier; the table gives the final numbers.
 
 | Old | New | | Old | New | | Old | New | | Old | New |
 |--:|--:|:-|--:|--:|:-|--:|--:|:-|--:|--:|
-| 43 | 75 | | 81 | 99 | | 88 | 105 | | 98 | 77 |
-| 61 | 83 | | 82 | 100 | | 89 | 106 | | 99 | 81 |
-| 67 | 84 | | 83 | 92 | | 90 | 107 | | 100 | 82 |
-| 68 | 85 | | 84 | 101 | | 91 | 43 | | 101 | 86 |
-| 71 | 87 | | 85 | 102 | | 92 | 61 | | 102 | 88 |
-| 73 | 91 | | 86 | 103 | | 93 | 67 | | 103 | 89 |
-| 75 | 96 | | 87 | 104 | | 94 | 68 | | 104 | 90 |
+| 43 | 76 | | 81 | 99 | | 88 | 105 | | 98 | 81 |
+| 61 | 84 | | 82 | 100 | | 89 | 106 | | 99 | 82 |
+| 67 | 85 | | 83 | 92 | | 90 | 107 | | 100 | 83 |
+| 68 | 86 | | 84 | 101 | | 91 | 43 | | 101 | 87 |
+| 71 | 88 | | 85 | 102 | | 92 | 61 | | 102 | 89 |
+| 73 | 73 | | 86 | 103 | | 93 | 67 | | 103 | 90 |
+| 75 | 96 | | 87 | 104 | | 94 | 68 | | 104 | 91 |
 | 76 | 97 | | | | | 95 | 71 | | 105 | 93 |
-| 77 | 98 | | | | | 96 | 73 | | 106 | 94 |
-| | | | | | | 97 | 76 | | 107 | 95 |
+| 77 | 98 | | | | | 96 | 75 | | 106 | 94 |
+| | | | | | | 97 | 77 | | 107 | 95 |
 
 
 ## Existing functions checked for splitting

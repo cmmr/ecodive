@@ -1,6 +1,6 @@
 # `permanova_power()`, `alpha_power()` (then `dirmult_power()`): power and sample size for microbiome studies
 
-**Priority:** 82 (added 2026-11-28). **Tier:** port (scikit-bio
+**Priority:** 83 (added 2026-11-28). **Tier:** port (scikit-bio
 `skbio.stats.power`, BSD-3; Evident, BSD-3; HMP, Apache-2.0 for phase 2)
 + derived (on `permanova()`'s and the alpha tests' kernels); micropower
 (GPL-2) is clean room, docs and outputs only. Read [README.md](README.md)

@@ -123,7 +123,7 @@ dist_clust_order <- function (d, clust, cpus = 1L) {
 # triangle, in the same order (such as sparcc()'s `p_value`): dist_reorder()
 # reorders them with the triangle. Listed here rather than found by length,
 # which can match by chance (at n = 3, `order` has length 3 too).
-DIST_PARALLEL <- c('p_value', 'stability', 'n_pairs')
+DIST_PARALLEL <- c('p_value', 'stability', 'n_pairs', 'beta_mntd', 'null_mean', 'null_sd', 'bray', 'shared')
 
 
 # `d` with its samples in the order `ord` (a permutation of their positions):
