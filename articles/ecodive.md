@@ -223,7 +223,10 @@ tree for the genera in `ex_counts`. For your own datasets, you can use
 ecodive’s
 [`read_tree()`](https://cmmr.github.io/ecodive/reference/read_tree.md)
 function to import a phylogenetic tree from a newick formatted string or
-file.
+file. Trees from FastTree, IQ-TREE and RAxML are unrooted, and Faith’s
+PD and most UniFrac variants depend on where the root is, so root such a
+tree first, as QIIME 2 does:
+`tree <- root_midpoint(read_tree("tree.nwk"))`.
 
 ``` r
 

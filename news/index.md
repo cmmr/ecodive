@@ -1808,6 +1808,27 @@
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws a dot
   chart of NRI (NTI) per sample.
 
+- New
+  [`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md)
+  roots a tree at its midpoint, halfway along the longest path between
+  two tips, as QIIME 2 roots the unrooted trees that FastTree, IQ-TREE
+  and RAxML write. It ports scikit-bio’s `TreeNode.root_at_midpoint()`
+  (BSD-3) and matches it exactly, ties included; `edge_labels = TRUE`
+  moves node labels with their branches, for support values. One O(n)
+  pass in C (0.1 s for 100,000 tips).
+  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
+  [`unweighted_unifrac()`](https://cmmr.github.io/ecodive/reference/unweighted_unifrac.md),
+  [`normalized_unifrac()`](https://cmmr.github.io/ecodive/reference/normalized_unifrac.md),
+  [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
+  [`variance_adjusted_unifrac()`](https://cmmr.github.io/ecodive/reference/variance_adjusted_unifrac.md),
+  [`philr()`](https://cmmr.github.io/ecodive/reference/philr.md),
+  [`philr_distance()`](https://cmmr.github.io/ecodive/reference/philr_distance.md)
+  and
+  [`rpca_phylo()`](https://cmmr.github.io/ecodive/reference/rpca_phylo.md),
+  whose results depend on the root, now warn when the tree looks
+  unrooted: its root (node `Ntip + 1`) has three or more children and
+  isn’t at the midpoint.
+
 - Stegen et al.’s community-assembly framework (2012, 2013, 2015):
 
   - New

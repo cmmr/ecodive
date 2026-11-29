@@ -55,6 +55,20 @@ the root is accepted but discarded. Malformed input, such as an unclosed
 quote, comment, or parenthesis, raises an error giving the position of
 the problem.
 
+**Rooting.** The tree is kept as written: its outermost node becomes the
+root (node `Ntip + 1`). Trees from FastTree, IQ-TREE and RAxML are
+unrooted (their outermost node has three children), and the results of
+[`faith()`](https://cmmr.github.io/ecodive/reference/faith.md), most
+UniFrac variants,
+[`philr()`](https://cmmr.github.io/ecodive/reference/philr.md) and
+[`rpca_phylo()`](https://cmmr.github.io/ecodive/reference/rpca_phylo.md)
+depend on where the tree is rooted: root such a tree first, e.g. with
+[`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md).
+
+## See also
+
+[`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md)
+
 ## Examples
 
 ``` r

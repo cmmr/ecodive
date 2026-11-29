@@ -205,7 +205,10 @@ child node, joined by a zero-length branch, that holds \(c_2, \dots,
    c_k\) (and so on), as <code>ape::multi2di(random = FALSE)</code> does. An unrooted
 tree (three children at the root) is resolved the same way. Results
 then depend on the order of the children: to choose the resolution,
-resolve the tree first.</p></li>
+resolve the tree first. Rooting matters most: an unrooted tree (for
+example from FastTree) should be rooted first, e.g. with
+<code><a href="root_midpoint.html">root_midpoint()</a></code>, and gets a second warning when its root isn't at
+the midpoint.</p></li>
 </ol><p>Coordinates are in the order of the internal nodes' numbers in <code>tree</code>
 (the root first), or, when a step changed the tree, in preorder of the
 new tree (which is also the order of <code>ape::multi2di()</code>'s and

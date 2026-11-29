@@ -297,7 +297,11 @@ diversity) are examples of phylogenetic metrics.</p>
 <p>The <code>ex_tree</code> object included with ecodive provides the
 phylogenetic tree for the genera in <code>ex_counts</code>. For your own
 datasets, you can use ecodive’s <code><a href="../reference/read_tree.html">read_tree()</a></code> function to
-import a phylogenetic tree from a newick formatted string or file.</p>
+import a phylogenetic tree from a newick formatted string or file. Trees
+from FastTree, IQ-TREE and RAxML are unrooted, and Faith’s PD and most
+UniFrac variants depend on where the root is, so root such a tree first,
+as QIIME 2 does:
+<code>tree &lt;- root_midpoint(read_tree("tree.nwk"))</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Alpha Diversity -------------------</span></span>
 <span></span>

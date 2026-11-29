@@ -45,7 +45,11 @@ rpca_phylo(
   Its branch lengths must be non-negative; missing ones (`NA`) count
   as 0. Its root length, `tree$root.edge`, only counts if the root is
   left with a single child (see "Method"). Can be omitted if a tree is
-  embedded with the `counts` object or as `attr(counts, 'tree')`.
+  embedded with the `counts` object or as `attr(counts, 'tree')`. The
+  result depends on where the tree is rooted; an unrooted tree (for
+  example from FastTree) should be rooted first, e.g. with
+  [`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md),
+  and gets a warning when its root isn't at the midpoint.
 
 - margin:
 

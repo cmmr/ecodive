@@ -845,6 +845,8 @@ Tools for programmatic access, data manipulation, and configuration.
   : Find and Browse Available Metrics
 - [`read_tree()`](https://cmmr.github.io/ecodive/reference/read_tree.md)
   : Read a newick formatted phylogenetic tree.
+- [`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md)
+  : Root a phylogenetic tree at its midpoint
 - [`rarefy()`](https://cmmr.github.io/ecodive/reference/rarefy.md) :
   Rarefy Observation Counts
 - [`beta_div_rarefied()`](https://cmmr.github.io/ecodive/reference/rarefied_diversity.md)

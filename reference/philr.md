@@ -187,7 +187,10 @@ made one in three steps (the result is the `tree` attribute):
     (and so on), as `ape::multi2di(random = FALSE)` does. An unrooted
     tree (three children at the root) is resolved the same way. Results
     then depend on the order of the children: to choose the resolution,
-    resolve the tree first.
+    resolve the tree first. Rooting matters most: an unrooted tree (for
+    example from FastTree) should be rooted first, e.g. with
+    [`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md),
+    and gets a second warning when its root isn't at the midpoint.
 
 Coordinates are in the order of the internal nodes' numbers in `tree`
 (the root first), or, when a step changed the tree, in preorder of the

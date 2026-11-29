@@ -40,7 +40,14 @@ beta_nti(
   A `phylo`-class object representing the phylogenetic tree for the OTUs
   in `counts`. The OTU identifiers given by `colnames(counts)` must be
   present in `tree`. Can be omitted if a tree is embedded with the
-  `counts` object or as `attr(counts, 'tree')`.
+  `counts` object or as `attr(counts, 'tree')`. For
+  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md) and the
+  UniFrac variants other than
+  [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md),
+  the result depends on where the tree is rooted; an unrooted tree (for
+  example from FastTree) should be rooted first, e.g. with
+  [`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md),
+  and gets a warning when its root isn't at the midpoint.
 
 - taxa_dm:
 

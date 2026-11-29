@@ -193,7 +193,11 @@ class (e.g. <code>phyloseq</code>). Default: <code>1</code></p></dd>
 <dd><p>A <code>phylo</code>-class object representing the phylogenetic tree for
 the OTUs in <code>counts</code>. The OTU identifiers given by <code>colnames(counts)</code>
 must be present in <code>tree</code>. Can be omitted if a tree is embedded with
-the <code>counts</code> object or as <code>attr(counts, 'tree')</code>.</p></dd>
+the <code>counts</code> object or as <code>attr(counts, 'tree')</code>. For <code><a href="faith.html">faith()</a></code> and
+the UniFrac variants other than <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code>, the result
+depends on where the tree is rooted; an unrooted tree (for example
+from FastTree) should be rooted first, e.g. with <code><a href="root_midpoint.html">root_midpoint()</a></code>,
+and gets a warning when its root isn't at the midpoint.</p></dd>
 
 </dl></div>
     <div class="section level2">

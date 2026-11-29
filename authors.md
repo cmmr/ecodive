@@ -16,13 +16,13 @@
   uwot's C++ header library, followed by the UMAP code
 
 - **scikit-bio development team**. Contributor, copyright holder.  
-  phylogenetic tree pruning and node numbering (rpca_phylo()), PCoA
-  biplot scores, BIOENV, the alr and ilr transforms and balances,
-  multiplicative zero replacement, the variance of log ratios, ANCOM,
-  ANCOM-BC and ANCOM-BC2, Dirichlet-multinomial t-tests, and alpha
-  diversity metrics (evenness, coverage, Hill numbers, Renyi and Tsallis
-  entropies, dominance, the Gini index, and the bias-corrected Chao1),
-  from scikit-bio
+  phylogenetic tree pruning and node numbering (rpca_phylo()), midpoint
+  rooting (root_midpoint()), PCoA biplot scores, BIOENV, the alr and ilr
+  transforms and balances, multiplicative zero replacement, the variance
+  of log ratios, ANCOM, ANCOM-BC and ANCOM-BC2, Dirichlet-multinomial
+  t-tests, and alpha diversity metrics (evenness, coverage, Hill
+  numbers, Renyi and Tsallis entropies, dominance, the Gini index, and
+  the bias-corrected Chao1), from scikit-bio
 
 - **Makoto Matsumoto**. Copyright holder.  
   MT19937, in random_forest()'s parity mode
