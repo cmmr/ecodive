@@ -92,6 +92,14 @@
   z <- hill_standardize(counts, n_boot = 2, cpus = cpus)
   expect_true(is.matrix(z) && identical(dim(z), c(20L, 3L)) && all(is.finite(z)) && is.matrix(attr(z, 'lower')))
 
+  # Species accumulation and pool estimates.
+  z <- species_accumulation(counts, 'random', permutations = 9, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_species_accumulation') && nrow(z) == 20L && all(is.finite(z$richness)))
+  z <- species_pool(counts, groups = 'grp', data = meta, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_species_pool') && nrow(z) == 2L && all(is.finite(z$chao2)))
+  z <- species_pool_accumulation(counts, permutations = 9, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_species_pool_accumulation') && nrow(z) == 6L * 18L && all(is.finite(z$mean)))
+
   # Absolute abundance.
   load <- seq(1, 2, length.out = 20) * 1e9
   z <- qmp_scale(counts, load, cpus = cpus)
@@ -195,6 +203,12 @@
   expect_true(inherits(cf1, 'ecodive_core_features') && nrow(cf1) == 6L && is.matrix(attr(cf1, 'core_sizes')))
   ca <- core_abundance(counts, detection = 0.05, cpus = cpus)
   expect_true(is.numeric(ca) && length(ca) == 20L && all(ca >= 0 & ca <= 1 + 1e-12))
+
+  # Shared features of groups.
+  sf <- shared_features(ecodive::ex_counts, c('oral', 'oral', 'skin', 'gut'), cpus = cpus)
+  expect_true(inherits(sf, 'ecodive_shared_features') && nrow(sf) == 3L && sum(sf$n_features) == 6L)
+  sf5 <- shared_features(counts, rep(c('a', 'b', 'c', 'd', 'e'), 4), cpus = cpus)
+  expect_true(inherits(sf5, 'ecodive_shared_features') && is.matrix(attr(sf5, 'patterns')))
 
   # Phylogenetic structure: MPD, MNTD, NRI, NTI.
   for (f in list(mpd, mntd, weighted_mpd, weighted_mntd)) {
@@ -357,6 +371,9 @@
   z <- maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)
   expect_true(inherits(z, 'ecodive_maaslin3') && nrow(z) == 24L && !anyNA(z$reject) && identical(attr(z, 'method'), 'maaslin3'))
   expect_true(all(z$p_value >= 0 & z$p_value <= 1, na.rm = TRUE) && any(is.finite(z$coef_abundance)))
+  z <- maaslin2(cz, ~ grp + x, meta, min_prevalence = 0, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_maaslin2') && nrow(z) == 24L && !anyNA(z$reject) && identical(attr(z, 'method'), 'maaslin2'))
+  expect_true(all(z$p_value >= 0 & z$p_value <= 1, na.rm = TRUE) && any(is.finite(z$coef)))
   z <- suppressWarnings(fastancom(cz, ~ grp + x, meta, groups = 'grp', cpus = cpus))
   expect_true(inherits(z, 'ecodive_fastancom') && nrow(z) == 12L && identical(attr(z, 'method'), 'fastancom'))
   expect_true(all(is.finite(z$log2_fc)) && all(z$w >= 0L & z$w <= 11L) && is.logical(z$reject) && !anyNA(z$reject))
@@ -610,6 +627,9 @@
   expect_true(drawn(nmod))   # neutral_model()
   expect_true(drawn(cf))     # core_features()
   expect_true(drawn(cf1))
+  expect_true(drawn(sf))     # shared_features()
+  expect_true(drawn(sf5))
+  expect_true(drawn(sf5, 'venn'))
   expect_true(drawn(nri))    # mpd_ses()
   expect_true(drawn(nti))    # mntd_ses()
   expect_true(drawn(bnt))    # beta_nti()
@@ -634,6 +654,7 @@
   expect_true(drawn(fastancom(counts, ~ grp + x, meta, groups = 'grp', cpus = cpus)))
   expect_true(drawn(fastancom(counts, 'grp', meta, cpus = cpus), type = 'volcano'))
   expect_true(drawn(maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)))
+  expect_true(drawn(maaslin2(cz, ~ grp + x, meta, min_prevalence = 0, cpus = cpus)))
   expect_true(drawn(alpha_kruskal(adiv, 'a3', ameta, pairwise = TRUE, cpus = cpus)))
   expect_true(drawn(alpha_wilcoxon(adiv, 'grp', meta, cpus = cpus), type = 'forest'))
   expect_true(drawn(alpha_ttest(adiv, 'grp', meta, cpus = cpus)))

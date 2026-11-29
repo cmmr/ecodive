@@ -181,9 +181,9 @@
                    maaslin3(tb$x, fm, tb$meta, groups = 'grp', n_sims = 500L, cpus = 1L))
   expect_identical(da_test(tb$x, 'MaAsLin 3', 'grp', tb$meta, n_sims = 500L, cpus = 1L),
                    maaslin3(tb$x, groups = 'grp', data = tb$meta, n_sims = 500L, cpus = 1L))
-  expect_identical(match_da_test('maaslin')$id, 'maaslin3')
+  expect_error(match_da_test('maaslin'), 'maaslin2, maaslin3')
   expect_identical(match_da_test('MaAsLin3')$id, 'maaslin3')
-  expect_error(match_da_test('MaAsLin2'), 'MaAsLin 3')
+  expect_identical(match_da_test('MaAsLin2')$id, 'maaslin2')
   expect_identical(list_da_tests()$effect[list_da_tests()$id == 'maaslin3'], 'coef_abundance')
 
   # da_sensitivity(): maaslin3 has nothing to vary.

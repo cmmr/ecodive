@@ -36,7 +36,7 @@ with large datasets. `ecodive` addresses this by providing:
 
 | Task                     | Wrapper           | Functions                                                                                                                                                 |
 | :----------------------- | :---------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Alpha diversity          | `alpha_div()`     | `shannon()`, `simpson()`, `chao1()`, `faith()`, `pielou()`, `hill()`, `mpd()`, `mntd()`, and 21 more; `hill_extrapolation()`, `hill_standardize()`       |
+| Alpha diversity          | `alpha_div()`     | `shannon()`, `simpson()`, `chao1()`, `faith()`, `pielou()`, `hill()`, `mpd()`, `mntd()`, and 21 more; `hill_extrapolation()`, `hill_standardize()`, `species_accumulation()`, `species_pool()`, `species_pool_accumulation()` |
 | Alpha diversity tests    | `alpha_test()`    | `alpha_wilcoxon()`, `alpha_kruskal()`, `alpha_ttest()`, `alpha_lm()`, `alpha_cor()`                                                                       |
 | Beta diversity           | `beta_div()`      | `bray()`, `jaccard()`, `aitchison()`, `weighted_unifrac()`, `beta_mntd()`, and 54 more                                                                    |
 | Ordination               | `dist_ord()`      | `pcoa()`, `mds()`, `nmds()`, `isomap()`, `tsne()`, `umap()`, `diffusion_map()`, `dbrda()`, `capscale()`, `capda()`                                        |
@@ -47,14 +47,14 @@ with large datasets. `ecodive` addresses this by providing:
 | Statistical tests        | `dist_test()`     | `permanova()`, `permdisp()`, `anosim()`, `mrpp()`, `mantel()`, `mantel_partial()`                                                                         |
 | Interpreting differences |                   | `simper()`                                                                                                                                                |
 | Spatial                  |                   | `moran_i()`, `dbmem()`, `mantel_correlogram()`                                                                                                            |
-| Differential abundance   | `da_test()`       | `ancom()`, `ancombc()`, `fastancom()`, `linda()`, `maaslin3()`, `dirmult_ttest()`, `dirmult_lm()`, `lefse()`, `indicator_species()`, `da_wilcoxon()`, `da_sensitivity()` |
+| Differential abundance   | `da_test()`       | `ancom()`, `ancombc()`, `fastancom()`, `linda()`, `maaslin2()`, `maaslin3()`, `dirmult_ttest()`, `dirmult_lm()`, `lefse()`, `indicator_species()`, `da_wilcoxon()`, `da_sensitivity()` |
 | Compositional data       | `replace_zeros()` | `replace_zeros_mult()`, `replace_zeros_gbm()`, `replace_zeros_sq()`, `replace_zeros_bl()`, `replace_zeros_czm()`, `alr()`, `ilr()`, `philr()`, `log_ratio()`, `balance()`, `log_ratio_features()`, `variation_array()`, `zero_pattern()` |
 | Feature associations     | `feature_assoc()` | `vlr()`, `rho_p()`, `phi_s()`, `sparcc()`, `spiec_easi_mb()`, `spiec_easi_glasso()`, `assoc_pairs()`, `assoc_network()`, `cross_assoc()`                  |
 | Absolute abundance       |                   | `qmp_scale()`, `qmp_rarefy()`                                                                                                                             |
 | Community types          |                   | `enterotype()`, `valencia()`, `dmm()`                                                                                                                     |
 | Source tracking          |                   | `sourcetracker()`                                                                                                                                         |
 | Quality control          |                   | `decontam()`                                                                                                                                              |
-| Core and shared features |                   | `core_features()`, `core_abundance()`                                                                                                                     |
+| Core and shared features |                   | `core_features()`, `core_abundance()`, `shared_features()` (Venn and UpSet plots)                                                                         |
 | Community assembly       |                   | `neutral_model()`, `mpd_ses()` (NRI), `mntd_ses()` (NTI), `beta_nti()`, `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` (QPEN)          |
 | Longitudinal             |                   | `first_differences()`, `first_distances()`, `volatility()`, `nmit()`, `feature_volatility()`                                                              |
 | Batch correction         |                   | `batch_mmuphin()`, `batch_combat()`                                                                                                                       |

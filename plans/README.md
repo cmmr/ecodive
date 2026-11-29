@@ -359,7 +359,7 @@ can't be mistaken for one another:
 | Composition | ✓ `simper`, ✓ `indicator_species` |
 | Alpha metrics (`alpha_div`) | ✓ `pielou`, ✓ `heip`, ✓ `simpson_evenness`, ✓ `mcintosh_evenness`, ✓ `goods_coverage`, ✓ `hill`, ✓ `renyi`, ✓ `tsallis`, ✓ `dominance`, ✓ `strong`, ✓ `gini` (id `gini`, not `gini_index`: the user's choice, 2026-11-24), ✓ `mpd`, ✓ `mntd`, ✓ `weighted_mpd`, ✓ `weighted_mntd` (item 72), `hill_phylo`, `shannon_phylo`, `bwpd` |
 | Alpha diversity tests (`alpha_test`) | ✓ `alpha_wilcoxon`, ✓ `alpha_kruskal`, ✓ `alpha_ttest`, ✓ `alpha_lm`, ✓ `alpha_cor` |
-| Sampling effort | ✓ `rarefaction_curve`, ✓ `hill_extrapolation`, ✓ `hill_standardize`, `species_accumulation`, `species_pool`, `species_pool_accumulation` |
+| Sampling effort | ✓ `rarefaction_curve`, ✓ `hill_extrapolation`, ✓ `hill_standardize`, ✓ `species_accumulation`, ✓ `species_pool`, ✓ `species_pool_accumulation` (item 75) |
 | Beta metrics (`beta_div`) | ✓ `beta_mpd`, ✓ `beta_mntd`, ✓ `weighted_beta_mpd`, ✓ `weighted_beta_mntd` (item 73), ✓ `philr_distance`, ✓ `sorensen_turnover`, ✓ `sorensen_nestedness`, ✓ `jaccard_turnover`, ✓ `jaccard_nestedness`, ✓ `bray_balanced`, ✓ `bray_gradient`, ✓ `soergel_balanced`, ✓ `soergel_gradient`, ✓ `kulczynski`, ✓ `mountford`, ✓ `raup_crick`, ✓ `binomial_deviance`, ✓ `chao_jaccard`, ✓ `cao`, ✓ `mahalanobis_distance`, ✓ `alt_gower`, ✓ `chisq_distance` |
 | Beta partitioning | ✓ `beta_partition`, ✓ `beta_partition_multi` |
 | Community assembly | ✓ `mpd`, ✓ `mntd`, ✓ `weighted_mpd`, ✓ `weighted_mntd` (also alpha metrics), ✓ `mpd_ses`, ✓ `mntd_ses`, ✓ `beta_mntd`, ✓ `beta_mpd`, ✓ `weighted_beta_mntd`, ✓ `weighted_beta_mpd` (also beta metrics; item 73), ✓ `beta_nti`, ✓ `raup_crick_bray`, ✓ `raup_crick_null`, ✓ `assembly_processes`, ✓ `neutral_model` |
@@ -367,7 +367,7 @@ can't be mistaken for one another:
 | Log-ratio transforms | ✓ `alr`, ✓ `ilr`, ✓ `philr` (clr and rclr stay `norm` choices) |
 | Log ratios | ✓ `log_ratio`, ✓ `balance`, ✓ `log_ratio_features` |
 | Proportionality | ✓ `vlr`, ✓ `rho_p`, ✓ `phi_s` |
-| Differential abundance (`da_test`) | ✓ `ancom`, ✓ `ancombc`, ✓ `ancombc2`, ✓ `ancombc_global`, ✓ `ancombc_pairwise`, ✓ `ancombc_dunnett`, ✓ `ancombc_trend`, ✓ `structural_zeros`, ✓ `dirmult_ttest`, ✓ `dirmult_lm`, ✓ `da_wilcoxon`, ✓ `da_ttest`, ✓ `da_lm`, ✓ `linda`, ✓ `maaslin3`, ✓ `fastancom`, `rademu`, ✓ `lefse`, `deseq2`, `maaslin2`, `limma_voom`, `limma`, `edger`, `metagenomeseq`, `metagenomeseq_zig`, ✓ `da_sensitivity` |
+| Differential abundance (`da_test`) | ✓ `ancom`, ✓ `ancombc`, ✓ `ancombc2`, ✓ `ancombc_global`, ✓ `ancombc_pairwise`, ✓ `ancombc_dunnett`, ✓ `ancombc_trend`, ✓ `structural_zeros`, ✓ `dirmult_ttest`, ✓ `dirmult_lm`, ✓ `da_wilcoxon`, ✓ `da_ttest`, ✓ `da_lm`, ✓ `linda`, ✓ `maaslin3`, ✓ `fastancom`, `rademu`, ✓ `lefse`, `deseq2`, ✓ `maaslin2`, `limma_voom`, `limma`, `edger`, `metagenomeseq`, `metagenomeseq_zig`, ✓ `da_sensitivity` |
 | Absolute abundance | ✓ `qmp_scale`, ✓ `qmp_rarefy` |
 | Rarefied diversity | ✓ `beta_div_rarefied`, ✓ `alpha_div_rarefied` |
 | Normalization | ✓ `normalize`, ✓ `size_factors` (✓ `norm` choices `css`, `tmm`, `rle`, `rle_poscounts`, `gmpr`: see [normalization_factors.md](normalization_factors.md)) |
@@ -382,7 +382,7 @@ can't be mistaken for one another:
 | Batch correction (`batch_correct`) | ✓ `batch_mmuphin`, ✓ `batch_combat`, `batch_combat_seq`, `batch_conqur` |
 | Longitudinal | ✓ `first_differences`, ✓ `first_distances`, ✓ `volatility`, ✓ `nmit`, ✓ `feature_volatility` |
 | Prediction | ✓ `random_forest` |
-| Summaries and figures | ✓ `core_features` (and `core_abundance`), `shared_features`, ✓ `abundance_heatmap` (and ✓ ellipses, hulls and spiders on `plot()` of ordinations, item 68) |
+| Summaries and figures | ✓ `core_features` (and `core_abundance`), ✓ `shared_features`, ✓ `abundance_heatmap` (and ✓ ellipses, hulls and spiders on `plot()` of ordinations, item 68) |
 | Nestedness and niche breadth | `nodf`, `weighted_nodf`, `nodf_test`, `niche_breadth`, `niche_breadth_test`, `niche_breadth_community` |
 | Power analysis | `permanova_power`, `alpha_power`, `dirmult_power` |
 | Trees | ✓ `read_tree`, `root_midpoint` |

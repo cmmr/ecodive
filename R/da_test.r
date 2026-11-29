@@ -49,7 +49,8 @@ DA_TESTS <- local({
       Linear Model,                            da_lm,         formula, estimate,    norm, TRUE,         TRUE,   lm linearregression ols
       fastANCOM,                               fastancom,     formula, log2_fc,     2,    TRUE,         TRUE,
       LinDA,                                   linda,         formula, log2_fc,     2,    TRUE,         TRUE,
-      MaAsLin 3,                               maaslin3,      formula, coef_abundance, 2, FALSE,        TRUE,   maaslin
+      MaAsLin 2,                               maaslin2,      formula, coef,        2,    TRUE,         TRUE,
+      MaAsLin 3,                               maaslin3,      formula, coef_abundance, 2, FALSE,        TRUE,
       LEfSe,                                   lefse,         groups,  lda_score,   ,     TRUE,         FALSE,  lefser
       Indicator Species Analysis,              indicator_species, groups, stat,     ,     FALSE,        FALSE,  indval multipatt indicatorvalue multilevelpatternanalysis
   " )
@@ -77,7 +78,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' @param method   The name of a DA method: `"ancom"`, `"ancombc"`,
 #'        `"ancombc2"`, `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`,
 #'        `"dirmult_lm"`, `"dirmult_ttest"`, `"fastancom"`,
-#'        `"indicator_species"`, `"lefse"`, `"linda"`, or `"maaslin3"`. Flexible matching is supported
+#'        `"indicator_species"`, `"lefse"`, `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is supported
 #'        (see below). Programmatic access via `list_da_tests()`.
 #'
 #' @param groups  The grouping to compare: the name of a column of `data`,
@@ -100,7 +101,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        method keeps its own defaults; see [ancom()], [ancombc()],
 #'        [ancombc2()], [da_lm()], [da_ttest()], [da_wilcoxon()],
 #'        [dirmult_lm()], [dirmult_ttest()], [fastancom()],
-#'        [indicator_species()], [lefse()], [linda()], and [maaslin3()]. `seed` is ignored by the methods that
+#'        [indicator_species()], [lefse()], [linda()], [maaslin2()], and [maaslin3()]. `seed` is ignored by the methods that
 #'        have no random parts (all but [dirmult_lm()], [dirmult_ttest()],
 #'        [indicator_species()], [lefse()] and [maaslin3()]).
 #'
@@ -127,6 +128,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' | `indicator_species`    | Indicator species analysis (IndVal, multilevel pattern analysis) | groups |
 #' | `lefse`                | LDA effect size (LEfSe)                | groups  |
 #' | `linda`                | Linear models for differential abundance (LinDA) | formula |
+#' | `maaslin2`             | Linear models of log relative abundance (MaAsLin 2) | formula |
 #' | `maaslin3`             | Abundance and prevalence models with a median comparison (MaAsLin 3) | formula |
 #'
 #' **Groups and models.** *Group methods* compare the samples of one
@@ -158,8 +160,9 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' `dirmult_ttest`, an ALDEx2-style method (not ALDEx2 itself, whose
 #' results agree with it in direction and rough size only); `'ALDEx3'`
 #' selects `dirmult_lm`, a port of ALDEx3's linear models; `'IndVal'` or
-#' `'multipatt'` selects `indicator_species`; `'MaAsLin 3'` or `'maaslin'`
-#' selects `maaslin3` (MaAsLin 2 isn't in ecodive).
+#' `'multipatt'` selects `indicator_species`; `'MaAsLin 2'` selects
+#' `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
+#' ambiguous, an error).
 #'
 #' Finished code should always use the full primary option name to avoid
 #' ambiguity with future additions to the list of methods.
@@ -188,7 +191,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' \doi{10.1093/bib/bbaf130}
 #'
 #' @seealso [ancom()], [ancombc()], [da_lm()], [da_ttest()],
-#'   [da_wilcoxon()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [linda()], [maaslin3()], [list_da_tests()];
+#'   [da_wilcoxon()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
 #'   [replace_zeros()] for the zeros; [da_sensitivity()] to rerun a method
 #'   over pseudocounts, zero replacements and scale uncertainties.
 #'
@@ -392,10 +395,10 @@ match_da_test <- function (method) {
   # drops: 'ANCOM-BC2' is ancombc2, 'ANCOM-BC' is ancombc, 'ALDEx3' is
   # dirmult_lm (and 'ALDEx2' dirmult_ttest, by its letters).
   digits <- gsub('[^a-z0-9]', '', tolower(method))
-  if (grepl('^maaslin[0-24-9]', digits))
+  if (grepl('^maaslin[014-9]', digits))
     stop(
       '`method = "', method, '"`: of the MaAsLin methods, ecodive has ',
-      'MaAsLin 3 (`maaslin3`), the successor of MaAsLin 2.', call. = FALSE )
+      'MaAsLin 2 (`maaslin2`) and MaAsLin 3 (`maaslin3`).', call. = FALSE )
   keys   <- gsub('[^a-z0-9]', '', tolower(c(df$id, df$name, names(DA_DIGIT_ALIASES))))
   hit    <- unique(c(df$id, df$id, unname(DA_DIGIT_ALIASES))[keys == digits])
   if (length(hit) == 1L)
@@ -425,6 +428,10 @@ match_da_test <- function (method) {
         '.', call. = FALSE )
 
   match <- match_name(needle, 'DA_TESTS', df$id)
+
+  # 'MaAsLin' without its digit names both (the haystack keeps the first).
+  if (startsWith('maaslin', needle) && any(c('maaslin2', 'maaslin3') %in% match))
+    match <- union(match, c('maaslin2', 'maaslin3'))
 
   if (length(match) > 1) stop(
     '`method = "', method, '"` matches multiple options: ',

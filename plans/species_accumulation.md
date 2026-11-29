@@ -541,3 +541,154 @@ is a count table with no title, so there is no `display`.
 - Ugland, K. I., Gray, J. S., & Ellingsen, K. E. (2003). The
   species-accumulation curve and estimation of species richness. *Journal
   of Animal Ecology*, 72, 888–897. doi:10.1046/j.1365-2656.2003.00748.x
+
+
+## Decisions made while implementing (2026-11-29)
+
+The user's answers to the upfront questions:
+
+- **Q1, Q2:** `species_accumulation()` keeps `exact`, with vegan's defaults
+  (`conditioned = TRUE`, `gamma = 'jack1'`). The exact conditional variance
+  (`conditioned = 'exact'`) is not offered.
+- **Q3:** `species_pool()` takes `bias_corrected`, default `FALSE`: vegan's
+  and iNEXT's classic Chao2, switching to the bias-corrected form only when
+  Q₂ = 0. `TRUE` uses Q₁(Q₁ − 1)/(2(Q₂ + 1)) always.
+- **Q4:** names as planned (`species_pool()`, `species_pool_accumulation()`,
+  `conditioned`, `gamma`, `min_sites`, `small_sample`).
+- **Scope:** vegan's `estaccumR()` (as `species_pool_accumulation(abundance =
+  TRUE)`) and ICE (a `species_pool()` column and an accumulated estimator)
+  were added now, from "Later".
+
+Settled from vegan 2.7-8's outputs (the black-box protocol; ✱ items), each
+matched to ≤ 1e-12 on dune, BCI, a 60-sample table and the edge tables:
+
+- **✱1** The conditional sd is Σᵢⱼ rᵢⱼ wᵢ wⱼ with rᵢⱼ Pearson's correlation
+  of the 0/1 presences and rᵢᵢ = 1 (the vignette's missing Σ is a typo);
+  features in every sample have σ = 0 and pᵢ = 0 and add nothing (vegan's
+  `cor()` gives NA for them). Computed as the variance (divisor N) over
+  samples of yₛ = Σ_{i∈s} vᵢ, vᵢ = wᵢ/σᵢ, which depends only on Yᵢ, so a row
+  costs one pass over the stored values. **Coleman's** fᵢ is the incidence
+  Yᵢ, and the base is 1 − m/N (the vignette's 1 − 1/n is a typo).
+- **✱2** The unconditional sd is √(Σₖ Qₖ(1 − aₖ)² − S(m)²/Ŝ), Ŝ from
+  `specpool()` with its defaults; vegan gives NaN where the variance is
+  negative (e.g. `gamma = 'jack2'` below S_obs), and so does ecodive.
+- **✱3** Random curves' and pool accumulations' sds divide by n − 1
+  (`sd()`); one order gives `NA`.
+- **✱4** `rarefaction` takes d = `round(m * n / N)` (R's `round()`, half to
+  even, of m n / N computed in that order: 5 reads in 6 samples give 2 at
+  m = 3). vegan's `sites` is d/(n/N); ecodive's `sites` is m and d is
+  `individuals`. Depth 0 (fewer reads than samples) gives richness 0.
+- **✱5** vegan's first-jackknife variance subtracts **Q₁/N** (as its
+  vignette prints), where Smith & van Belle's and Heltshe & Forrester's
+  jackknife variance, (N − 1)/N Σₛ(rₛ − r̄)², has **Q₁²/N**. Judged a
+  transcription slip; ecodive uses Q₁²/N, documents it under "Differences
+  from vegan", and the tests check vegan's value through the exact relation
+  se²_vegan − se² = (Q₁² − Q₁)(N − 1)/N². **The user confirmed this on
+  2026-11-29: keep the corrected SE.** The bootstrap's pair sum is
+  over unordered pairs (the vignette's i ≠ j double counts). The first
+  jackknife always has the (N − 1)/N factor: `smallsample` changes Chao2
+  only (estimate and SE). Chao2's SE is the delta method under a
+  multinomial model for the Qₖ, which gives both of vegan's printed forms
+  exactly: Var = f₀ + Σₖ eₖ²Qₖ − (Σₖ eₖQₖ − f₀)²/Ŝ, eₖ = ∂f₀/∂Qₖ.
+- **✱6** `summary.poolaccum()`'s quantiles are type 7. It fails on NaN
+  (estaccumR's ACE is NaN when every rare feature is a singleton); ecodive
+  returns `NA` mean, sd and limits there.
+- Empty samples count in N (`specpool()` and `specaccum()` both).
+  `poolaccum()` reports m = `minsize` .. N; `estaccumR()` 1 .. N.
+- With one sample, vegan returns S_obs for every estimate; ecodive returns
+  `NA` with a warning, as planned. The exact curve's sd is 0 there.
+
+Other decisions:
+
+- **ICE** follows SpadeR's `ChaoSpecies()` (Chao & Chiu 2016, Eq. 12b): the
+  infrequent features' coverage uses (T − 1)Q₁/((T − 1)Q₁ + 2Q₂) (the Q₂ = 0
+  form with Q₁ − 1), γ² = max(S_infr/C · T/(T − 1) · Σ k(k−1)Qₖ /
+  (U(U − 1)) − 1, 0), T = all samples, `cutoff = 10` (a new argument, as
+  `ace()`'s). Its SE is the delta method with analytic derivatives (SpadeR
+  agrees to its 3 printed decimals for Q₁ ≥ 2). With no infrequent features
+  ICE = S_obs, SE 0; with U ≤ 1, γ² = 0. At Q₂ = 0 the derivative is taken
+  within that branch.
+- **iNEXT and SpadeR** switch to other variances for Q₁ ≤ 1 (iNEXT's Chao2
+  SE is 0.428 with Q₁ = 0, where vegan's is 0); ecodive keeps the delta
+  method throughout and documents it. iNEXT's `ChaoRichness()` rounds to 3
+  decimals, so the 1e-10 check uses its unrounded `AsyEst` estimate; the SE
+  and interval are checked to 5e-4. SpadeR's bias-corrected Chao2 SE uses
+  Chao's approximation (0.3% off the delta method on dune).
+- **Intervals:** Chao's log-linear interval for Chao2 and ICE; with Ŝ =
+  S_obs it is [S_obs, S_obs].
+- **Bootstrap variance** split as planned: class pairs as if no pair met,
+  then each co-occurring pair corrected, with (z/N)^N tabulated for z = 0..N
+  so a pair costs a lookup. A class pair with a + b > N gets 0 in the class
+  sum (its pairs all meet). In the pool accumulation the bootstrap term sums
+  classes k ≤ 40 only: (1 − k/m)^m ≤ e^(−k), so the rest is under 2e-18 of
+  the estimate.
+- **Abundance accumulation** (`abundance = TRUE`) mirrors `chao1()` and
+  `ace()`'s arithmetic on the pooled reads (tested equal at 1e-14).
+  `bias_corrected = NULL` and `min_sites = NULL` mean vegan's choice per data
+  type (Chao2 classic and 3 samples; Chao1 bias-corrected and 1 sample).
+  With `min_sites = 1` the incidence estimators are `NA` at m = 1.
+- **Groups:** factor levels (unused dropped), else sorted; `NA` groups left
+  out. Group g's order k uses the same stream (seed, k) as an ungrouped run,
+  so a group's result is identical to running its samples alone (tested
+  for every method). A `permutations` matrix needs `groups = NULL`.
+  `collector` uses each group's samples in input order.
+- **Results:** `species_accumulation()` as planned (`sites` an integer m;
+  `richness_perm` orders × samples, a list by group with groups; `n_sites`
+  named by group). `species_pool()` adds `ice`, `ice_se`, `ice_lower`,
+  `ice_upper`, and the attributes `bias_corrected` and `cutoff` (they
+  qualify columns). `species_pool_accumulation()` rows go by group,
+  estimator, then sites; attributes `n_perm`, `conf_level`, `n_sites`.
+- **Threads:** random orders in tasks of 8 per group; closed forms by row;
+  bootstrap pairs by feature into per-feature slots summed in order;
+  summaries by column. All `identical()` for `cpus` 1, 2, 4.
+- **No ported code**, so no `inst/COPYRIGHTS` stanza or `Authors@R` change.
+- **Plots:** as planned; the pool-accumulation subtitle is "Mean of N orders;
+  bands: 95% of orders".
+- The plan's identity "exact = `hill_extrapolation(incidence = TRUE, q =
+  0)`" waits for item 89.
+
+
+## Outcome (from the implementing session's final report)
+
+Committed in 96ec2e6 (2026-11-29), merged with items 67 and 71 in a18d841.
+
+- **Reference comparisons** (vegan 2.7-8 on dune, BCI, a 60-sample table
+  with an empty sample, and edge tables with Q₂ = 0, Q₁ = 0, Q₁ = Q₂ = 0,
+  Q₁ = 1, N = 2): `specaccum()` exact (conditional sd, and unconditional
+  with each `gamma`), coleman, collector and random (given vegan's
+  permutation matrix, per-order curves identical) all ≤ 1e-12 relative
+  (largest absolute: 3.7e-13 on BCI's exact curve); rarefaction's richness
+  ≤ 1e-12 and its sd ≤ 1e-9 relative (4.7e-10 absolute on BCI: vegan's
+  `lchoose()` path; ecodive's is rarefaction_curve()'s running products).
+  `specpool()` (both `smallsample`) ≤ 1e-12, except `jack1.se` by design
+  (✱5; the exact relation is tested). `poolaccum()` and `estaccumR()`
+  means, sd and type-7 envelopes ≤ 1e-12. iNEXT 3.0.2: Chao2 equals the
+  unrounded `AsyEst` to 1e-12; `ChaoRichness()`'s SE and interval to its 3
+  printed decimals (Q₁ ≥ 2). SpadeR 0.1.1: ICE estimate, SE and interval,
+  Chao2 and both jackknives to its 3 decimals (Q₁ ≥ 2); bias-corrected
+  Chao2's SE within 0.3% (SpadeR's approximation).
+- **Tests:** 779 in test-species_accumulation.r and 3 smoke tests; 100% line
+  coverage of the new R and C code. Both suites on an -O2 install: CRAN 610
+  and full 44,227 (baseline 607 and 43,448), and after merging items 67 and
+  71, 618 and 45,387, all ok. `R CMD check --no-manual --ignore-vignettes`:
+  1 NOTE (installed size, as before).
+- **Speed** (4-core container). 400 samples × 5,000 features (3% dense):
+  vegan's exact curve 226 s (its D × D correlation matrix), ecodive 0.015 s
+  on 1 thread; random 5.0 s vs 0.013 s; `specpool()` 5.2 s vs 0.036 s;
+  `poolaccum()` 12.9 s vs 0.042 s; `estaccumR()` 115 s vs 0.04 s. 1,000
+  samples × 20,000 features (400,000 non-zeros), 1 / 4 threads: exact
+  0.24 / 0.10 s, unconditional 0.63 / 0.25 s, random (100 orders) 0.06 /
+  0.04 s, `species_pool()` 0.53 / 0.25 s, pool accumulation 0.15 / 0.09 s,
+  abundance 0.17 / 0.09 s; vegan took 110 s (random), 267 s (`specpool()`)
+  and 198 s (`poolaccum()`) on the dense copy.
+- **For item 89 (`hill_extrapolation(incidence = TRUE)`):** in
+  `src/species_accumulation.c`, `sa_setup()` builds each group's incidence
+  table (samples' feature lists, each feature's Yᵢ, the distinct classes
+  `sa_kval`/`sa_kQ`), from which `rc_absence()` gives the q = 0
+  interpolation exactly as `closed_worker()` does; `chao2_est()` (with the
+  (T − 1)/T factor), `ice_est()` and `delta_var()` are static there and can
+  move to `ecodive.h` if item 89 wants Chao2 or ICE asymptotes. The plan's
+  identity tests (exact curve = q = 0 interpolation; Chao2 = q = 0
+  asymptote) belong to item 89.
+- **Open:** the exact conditional variance (Q2's `conditioned = 'exact'`);
+  weights and `fitspecaccum()` models (Later).

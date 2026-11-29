@@ -1127,6 +1127,22 @@
   2,000 features in about a second on one core). One of `da_test()`'s
   methods, with volcano, MA, forest and rank plots of either model.
 
+* New `maaslin2()`: MaAsLin 2 (Mallick et al. 2021), ported from Maaslin2
+  1.28.0: per-feature linear models of any `formula` on filtered,
+  normalized and transformed abundances (by default log2 proportions,
+  zeros replaced by half each feature's smallest proportion), with one
+  adjustment over every feature and covariate. MaAsLin 2's filters
+  (`min_abundance`, `min_prevalence`, `min_variance`, with its defaults),
+  normalizations (`norm = 'percent'`, `'clr'`, `'none'`) and transforms
+  (`'log'`, `'logit'`, `'ast'`, `'none'`) are ported, and a random
+  intercept, `~ group + (1 | subject)`, gives REML fits with Satterthwaite
+  degrees of freedom, as its `lmerTest::lmer()`. It matches Maaslin2 to
+  about 1e-10 (1e-6 with a random intercept, where lme4 stops short of the
+  optimum), reports every feature (the filtered ones flagged), and fits in
+  parallel C from a sparse table, the same for any `cpus`. One of
+  `da_test()`'s methods (`'MaAsLin 2'`; `'MaAsLin'` alone is now an error
+  naming both), with volcano, MA, forest and rank plots.
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported
@@ -1185,6 +1201,20 @@
   `prevalence`, q2 and ecodive at least). One threaded pass over a sparse
   table, the same for any `cpus`, by a kernel that `shared_features()` and
   `abundance_heatmap()` will share.
+
+* New `shared_features()` counts the features that groups of samples share:
+  which groups each feature is in (by `core_features()`'s rule per group:
+  above `detection` in at least a fraction `prevalence` of the group's
+  samples; by default any read in any sample, as MicEco's `ps_venn()`), and
+  the number in each exclusive combination of groups, with each combination's
+  inclusive size, its features, and its share of the features and of their
+  abundance (MicEco's `weight`). `plot()` draws a Venn diagram (2 to 5 groups; the
+  circles and ellipses of `plot.ecodive_varpart()`, plus a new layout of five
+  ellipses) or an UpSet plot (any number of groups; UpSetR's layout and
+  defaults), optionally weighted by abundance. Its regions and weights match
+  MicEco's `ps_venn()`, and its counts match UpSetR, ComplexHeatmap,
+  UpSetPlot, VennDiagram and ggVennDiagram on the same membership lists. One threaded pass over a sparse table, shared with
+  `core_features()`.
 
 * New `mpd()`, `mntd()`, `weighted_mpd()` and `weighted_mntd()`: the mean
   pairwise and mean nearest taxon distances among each sample's taxa (Webb
@@ -1441,6 +1471,29 @@
   to rounding; the bootstrap runs in C, with one random stream per
   replicate, so results are the same for any `cpus`, and is a few hundred
   times faster than iNEXT per thread at microbiome depths.
+
+* New `species_accumulation()`: species accumulation curves, the number of
+  features found as samples (not reads) are added, by each of
+  `vegan::specaccum()`'s methods: `"exact"` (the expected curve over all
+  orders of the samples, with vegan's conditional or the unconditional
+  standard deviation), `"random"`, `"collector"`, `"coleman"` and
+  `"rarefaction"` (of the pooled reads), with `groups` for one curve per
+  group and a `plot()` (curves with bands, or boxplots of the random
+  orders). New `species_pool()`: the incidence-based estimates of total
+  richness, Chao2 (with its log-linear interval), the first- and
+  second-order jackknife, the bootstrap and ICE, with standard errors, for
+  all samples or per group, as `vegan::specpool()`; and
+  `species_pool_accumulation()`: those estimates (or with `abundance =
+  TRUE`, Chao1 and ACE of the pooled reads) as samples are added in random
+  orders, with their envelopes and a `plot()`, as `vegan::poolaccum()` and
+  `estaccumR()`. Every result equals vegan 2.7-8's to rounding (given
+  vegan's permutation matrix for the random orders), except the first
+  jackknife's standard error, where vegan subtracts `Q1 / N` and the
+  jackknife's variance has `Q1^2 / N`; the conditional standard deviation
+  is found without forming pairs of features. Random orders run in C, one
+  random stream per order, so results are the same for any `cpus`; on 400
+  samples of 5,000 features, everything runs in under 0.05 s, 100 to
+  10,000 times faster than vegan.
 
 * New `alpha_test(x, test, groups, data, formula, ...)` tests alpha
   diversity values by name, as `dist_test()` tests distances: does a

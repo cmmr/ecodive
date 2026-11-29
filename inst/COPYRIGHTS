@@ -1834,6 +1834,39 @@ License:
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    SOFTWARE.
 
+Files: src/maaslin2.c R/maaslin2.r
+Copyright: 2018 Harvard School of Public Health
+Comment: maaslin2() is a port of MaAsLin 2 from Maaslin2 1.28.0
+ (Bioconductor), restructured for ecodive: Maaslin2()'s option checks,
+ order of steps and abundance, prevalence and variance filters
+ (R/Maaslin2.R); TSSnorm(), CLRnorm(), LOG(), LOGIT() and AST()
+ (R/utility_scripts.R); and fit.data()'s intercept dropping and joint
+ adjustment (R/fit.R). Its per-feature models call glm() and lmerTest
+ (GPL), and its normalizations vegan and chemometrics (GPL), whose code was
+ not read: ecodive fits and normalizes from their documented definitions,
+ matched to their outputs. The rest of these files is Copyright 2026
+ ecodive authors, under the MIT license above.
+License:
+   Copyright (c) 2018 Harvard School of Public Health
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
 Files: src/batch_mmuphin.c R/batch_mmuphin.r tests/full/expected/batch_mmuphin.rds
 Copyright: 2019 Harvard School of Public Health
 Comment: batch_mmuphin() in src/batch_mmuphin.c and R/batch_mmuphin.r is a C
