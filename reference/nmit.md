@@ -203,11 +203,11 @@ Other longitudinal:
 #> # A dist: 6 subjects (lower triangle)
 #> # NMIT Distance
 #>      m1   m2   m3   m4   m5
-#> m2 3.62
-#> m3 3.39 2.04
-#> m4 2.94 3.05 3.67
-#> m5 3.97 3.01 3.26 2.73
-#> m6 3.76 3.21 3.16 3.41 3.05
+#> m2 3.81
+#> m3 3.76 3.58
+#> m4 3.81 3.71 2.88
+#> m5 2.99 3.5  3.06 3.45
+#> m6 3.5  3.44 3.44 2.82 3.03
 #> # Attributes: method
 
     # NMIT's test: a PERMANOVA of the subjects.
@@ -216,13 +216,13 @@ Other longitudinal:
     permanova(d, 'diet', subj, permutations = 99)
 #> Permutational multivariate analysis of variance (PERMANOVA) of NMIT Distance
 #> 
-#> F = 1.546, p = 0.22, z = 1.207
+#> F = 0.9235, p = 0.72, z = -0.3649
 #> Permutations: 99 (free)
 #> 
-#> Model R2 = 0.2788. Model tested as a whole:
+#> Model R2 = 0.1876. Model tested as a whole:
 #> 
 #>          Df SumOfSqs     R2     F Pr(>F)
-#> Model     1     7.36 0.2788 1.546   0.22
-#> Residual  4    19.04 0.7212             
-#> Total     5    26.40 1.0000             
+#> Model     1    5.425 0.1876 0.924   0.72
+#> Residual  4   23.498 0.8124             
+#> Total     5   28.923 1.0000             
 ```

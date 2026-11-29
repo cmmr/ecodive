@@ -166,6 +166,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/mrpp.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/n_cpus.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/neutral_model.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/niche_breadth.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/nmds.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/nmit.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/normalize.html</loc></url>
@@ -217,6 +218,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_network.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_network_robustness.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_neutral_model.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_niche_breadth.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_prc.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_random_forest.html</loc></url>

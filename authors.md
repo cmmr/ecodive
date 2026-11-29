@@ -33,7 +33,8 @@
 - **NumPy Developers**. Copyright holder.  
   numpy's pairwise summation, followed by replace_zeros_mult() and
   random_forest(), its legacy random draws (random_forest()'s tests),
-  and its binomial sampler (hill_extrapolation()'s bootstrap)
+  its binomial sampler (hill_extrapolation()'s bootstrap), and its
+  hypergeometric sampler (niche_breadth_test()'s null tables)
 
 - **Cameron Martino**. Contributor, copyright holder.  
   'gemelli' robust Aitchison PCA and phylogenetic robust Aitchison PCA
@@ -207,6 +208,10 @@
 - **Hector Corrada Bravo**. Contributor, copyright holder.  
   cumulative-sum scaling (size_factors(), norm = 'css'), ported from
   'metagenomeSeq'
+
+- **Shuotao Zhou**. Contributor, copyright holder.  
+  Levins' niche breadth and the community mean (niche_breadth()),
+  following 'EcoNiche'
 
 - **Alkek Center for Metagenomics and Microbiome Research**. Copyright
   holder, funder.

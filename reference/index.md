@@ -518,6 +518,20 @@ bray).
   [`raup_crick_null()`](https://cmmr.github.io/ecodive/reference/raup_crick_bray.md)
   : Raup-Crick Dissimilarity from Null Communities
 
+### Niche breadth
+
+How evenly each taxon spreads over samples or habitats (Levins’ niche
+breadth and relatives), habitat generalists and specialists against null
+tables, and each sample’s community-level breadth.
+
+- [`niche_breadth()`](https://cmmr.github.io/ecodive/reference/niche_breadth.md)
+  [`niche_breadth_test()`](https://cmmr.github.io/ecodive/reference/niche_breadth.md)
+  [`niche_breadth_community()`](https://cmmr.github.io/ecodive/reference/niche_breadth.md)
+  : Niche Breadth, and Generalists and Specialists
+- [`plot(`*`<ecodive_niche_breadth>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_niche_breadth.md)
+  [`plot(`*`<ecodive_niche_breadth_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_niche_breadth.md)
+  : Plot Niche Breadth
+
 ## Longitudinal
 
 Repeated measures of the same subjects over time (q2-longitudinal). Each
