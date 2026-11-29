@@ -75,8 +75,14 @@ maaslin2(
   `'percent'` (the default; each sample's values divided by its total
   over the kept features, MaAsLin 2's `'TSS'`), `'clr'` (MaAsLin 2's
   `'CLR'`: \\\ln(x + 1)\\ minus its mean over the sample's kept
-  features), or `'none'`. MaAsLin 2's `'CSS'` and `'TMM'` (`'css'`,
-  `'tmm'`) are not available yet.
+  features), `'css'` (MaAsLin 2's `'CSS'`: metagenomeSeq's
+  cumulative-sum scaling, with `cumNormStat()`'s percentile, as
+  `MRcounts(norm = TRUE)`), `'tmm'` (MaAsLin 2's `'TMM'`: each sample
+  divided by its edgeR TMM effective library size and multiplied by
+  their mean), or `'none'`. CSS and TMM are computed over the kept
+  features, as
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)
+  computes them, so a sample without counts in those is an error.
 
 - transform:
 
@@ -278,9 +284,9 @@ that:
   and its level in `metadata` and `value`; for a factor, `covariate` is
   the variable's name followed by the level).
 
-- Not ported: the count models, `CSS` and `TMM` (yet), the plots, files
-  and logs, `save_models`, residuals, fitted values and random effects,
-  and reading tables from files.
+- Not ported: the count models, the plots, files and logs,
+  `save_models`, residuals, fitted values and random effects, and
+  reading tables from files.
 
 **Computation.** The table is read by feature from its sparse form, the
 design decomposed once, and the features fitted in parallel C, each from
