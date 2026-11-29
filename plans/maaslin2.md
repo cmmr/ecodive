@@ -613,3 +613,35 @@ Reference results (`data-raw/expected/maaslin2.r`, fixture
   (lme4's optimizer).
 - Threads 1, 2, 4, dense, double, `Matrix`, `slam` and `margin = 2`:
   identical, with and without a random intercept, and for CLR.
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 71, done 2026-11-29.** Commit `47e4c17` (work); this tick.
+
+- Tests: CRAN suite 610, full suite 43,750, all OK (baseline 607 and
+  43,448). `R CMD check --no-manual --ignore-vignettes` (LANG=C.UTF-8): one
+  NOTE (installed size). Coverage of `R/maaslin2.r` and `src/maaslin2.c`:
+  100% (two unreachable C branches marked nocov).
+- Maaslin2 1.28.0, 12 cases: fixed effects (every normalization and
+  transform it offers but CSS and TMM, the filters, an empty sample)
+  coefficients 2.1e-13, SE 6.1e-16, p and q 2.6e-14 relative; kept
+  features, N, N.not.zero and `reject` identical. Random intercept
+  (lmerTest): coefficients 2.0e-7, SE 3.8e-7, p and q 3.2e-6.
+- Threads 1/2/4, dense / `Matrix` / `slam` / `margin = 2`: identical.
+- Speed: 200 x 2,000, `~ g + age`: 0.03 s on 1 core; with `(1 | id)`,
+  0.23 s on 1 core, 0.11 s on 4.
+- **Open:** `norm = 'css'` and `'tmm'` error "not available yet": item 76
+  (`size_factors()`, `src/norm_css.c`) had not landed on `main` when this
+  item finished. The fixture already holds Maaslin2's `css` and `tmm` runs,
+  the CSS factors and normalized table, `cumNormStat()` /
+  `cumNormStatFast()` percentiles and edgeR's TMM factors; wiring them is
+  `normalize`-side work plus `cumNormStat()` as a variant of item 76's
+  percentile step (MaAsLin 2's TMM rescales `x * mean(E) / E_i`, E = N f).
+  No table was found where the two CSS percentile functions differ (both
+  give the 0.5 floor on ~700 random tables), so that variant can't yet be
+  tested against a case where it matters.
+- Found: a warning during a fit doesn't stop Maaslin2 (it logs it and
+  keeps the fit); `decostand("total")` divides an empty sample by
+  `.Machine$double.eps`; `car::logit()` reads values above 1 as
+  percentages (ecodive errors instead).
