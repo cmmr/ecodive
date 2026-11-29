@@ -69,11 +69,14 @@
 #' @param ellipses  Samples mode: `"none"` (the default), `"confidence"`
 #'        for a confidence region of each group's mean, or `"prediction"`
 #'        for a region that holds a new sample of the group, at
-#'        `conf_level` (see **Ellipses**). Without `groups`, one for all
-#'        the samples.
+#'        `conf_level` (see **Ellipses**); or any other kind that
+#'        [plot.ecodive_ord()] draws: `"data"`, `"data_t"`, `"sd"`, `"se"`
+#'        or `"ehull"`. Names may be abbreviated. Without `groups`, one for
+#'        all the samples.
 #'
 #' @param conf_level  The confidence level of `ellipses`, strictly between
-#'        0 and 1. Default `0.95`.
+#'        0 and 1, or `NULL` with `"sd"` and `"se"` for one standard
+#'        deviation or error (see [plot.ecodive_ord()]). Default `0.95`.
 #'
 #' @param grid  Whether to draw gridlines at proportions 0.2, 0.4, 0.6 and
 #'        0.8 of each part, labelled on the edge they meet. Default `TRUE`.
@@ -97,6 +100,18 @@
 #' @param pch  The points' symbols, as for `plot()`. Default `1` (open
 #'        circles), or `16` (filled circles) with `groups` and in features
 #'        mode.
+#'
+#' @param hulls  Samples mode: whether to draw each group's convex hull,
+#'        in ilr coordinates (see **Ellipses**). Default `FALSE`.
+#'
+#' @param spiders  Samples mode: whether to join each sample to its group's
+#'        centre, in ilr coordinates: `FALSE` (the default), `TRUE` or
+#'        `"centroid"` for the centre of the log ratios (the closed
+#'        geometric mean), or `"median"` for their spatial median.
+#'
+#' @param fill  Samples mode: whether to fill the ellipses and hulls with
+#'        their group's colour, under the points: `FALSE` (the default),
+#'        `TRUE` (opacity 0.25), or an opacity from 0 to 1.
 #'
 #' @param ...  Passed on to [graphics::plot.default()], which sets up the
 #'        plot, such as `main` or `sub`; `cex`, `lwd` and `bg` are passed to
@@ -156,6 +171,13 @@
 #' than 3 samples, or whose log ratios are collinear, gets none, with one
 #' warning naming them.
 #'
+#' The other kinds of `ellipses` are those of [plot.ecodive_ord()], drawn
+#' in the same ilr coordinates. So are `hulls` (the convex hull of each
+#' group's ilr points) and `spiders` (lines from each point to the group's
+#' centre); their edges are straight lines in ilr coordinates, which are
+#' curves in the triangle, as are the ellipses. They need logs, so they
+#' use `pseudocount` as `ellipses` do.
+#'
 #' ggtern's `geom_confidence_tern()` draws a different curve: the
 #' \eqn{\chi^2_2} contour of the samples, \eqn{r^2 =} `qchisq(level, 2)`
 #' whatever \eqn{m} (checked from its output). That is the large-sample
@@ -198,6 +220,10 @@
 #'   * `ellipses`: a list with one matrix per drawn region, named by group
 #'     (`"all"` without `groups`): 200 points with the three proportions,
 #'     `x` and `y` as columns. Empty without ellipses.
+#'   * `hulls`: the same for the drawn hulls: 50 points per edge (a hull of
+#'     two points is 51 points along its one edge).
+#'   * `spiders`: a list with a one-row matrix per group, the centre its spiders
+#'     join, with the same five columns.
 #'
 #' @references
 #' Aitchison, J. (1986). *The Statistical Analysis of Compositional Data*.
@@ -244,7 +270,7 @@ ternary_plot <- function (
     counts, parts = NULL, groups = NULL, data = NULL, margin = 1L,
     pseudocount = NULL, center = FALSE, ellipses = 'none',
     conf_level = 0.95, grid = TRUE, labels = 10, legend = 'topright',
-    col = NULL, pch = NULL, ... ) {
+    col = NULL, pch = NULL, hulls = FALSE, spiders = FALSE, fill = FALSE, ... ) {
 
   args <- list(...)
 
@@ -254,12 +280,10 @@ ternary_plot <- function (
   for (arg in c('center', 'grid'))
     if (!isTRUE(get(arg)) && !isFALSE(get(arg)))
       stop('`', arg, '` must be TRUE or FALSE.', call. = FALSE)
-  if (!is.character(ellipses) || length(ellipses) != 1L ||
-      !ellipses %in% c('none', 'confidence', 'prediction'))
-    stop('`ellipses` must be "none", "confidence" or "prediction".', call. = FALSE)
-  if (!is.numeric(conf_level) || length(conf_level) != 1L || is.na(conf_level) ||
-      !(conf_level > 0 && conf_level < 1))
-    stop('`conf_level` must be a single number strictly between 0 and 1.', call. = FALSE)
+  ellipses <- plot_ellipses_arg(ellipses, conf_level)
+  hulls    <- plot_hulls_arg(hulls)
+  spiders  <- plot_spiders_arg(spiders)
+  fill     <- plot_fill_arg(fill)
   labels <- plot_count(labels, 'labels')
   pos    <- plot_legend_pos(legend)
 
@@ -287,18 +311,18 @@ ternary_plot <- function (
     if (center)
       stop('`center` applies to samples mode only (with `parts`): ',
            'in features mode, group means are often 0.', call. = FALSE)
-    if (ellipses != 'none')
-      stop('`ellipses` apply to samples mode only (with `parts`): ',
+    if (ellipses != 'none' || hulls || !is.null(spiders))
+      stop('`ellipses`, `hulls` and `spiders` apply to samples mode only (with `parts`): ',
            'in features mode, group means are often 0.', call. = FALSE)
     res <- tp_features(counts, margin, n, D, snames, fnames, groups, data, col, pch)
   }
   else {
     res <- tp_samples(
       counts, margin, n, D, snames, fnames, parts, groups, data,
-      pseudocount, center, ellipses, conf_level, col, pch )
+      pseudocount, center, ellipses, conf_level, col, pch, hulls, spiders )
   }
 
-  tp_draw(res, grid, labels, pos, args)
+  tp_draw(res, grid, labels, pos, args, fill)
 
   invisible(res$out)
 }
@@ -413,7 +437,8 @@ tp_feature_name <- function (i, fnames) {
 #--------------------------------------------------
 tp_samples <- function (
     counts, margin, n, D, snames, fnames, parts, groups, data,
-    pseudocount, center, ellipses, conf_level, col, pch ) {
+    pseudocount, center, ellipses, conf_level, col, pch,
+    hulls = FALSE, spiders = NULL ) {
 
   pp   <- tp_parts(parts, fnames, D)
   part <- rep(-1L, D)
@@ -441,7 +466,8 @@ tp_samples <- function (
   if (!is.null(pch) && is.null(g$f) && length(pch) == n)
     pch <- pch[keep]
 
-  need_log <- center || ellipses != 'none'
+  overlays <- ellipses != 'none' || hulls || !is.null(spiders)
+  need_log <- center || overlays
   pc <- 0
   if (need_log || !is.null(pseudocount)) {
     pc1 <- log_pseudocount(
@@ -464,50 +490,36 @@ tp_samples <- function (
   }
   Pd <- if (center) tp_close(sweep(P, 2L, g_cen, '/')) else P
 
-  # The ellipses, one per group (or one for all).
+  # The ellipses, hulls and spiders, one per group (or one for all), in
+  # ilr coordinates, drawn back in the triangle.
   ell  <- list()
   ell_col <- character(0)
+  hul  <- list()
+  spd  <- list()
   look <- ord_plot_look(g, col, pch)
+  ilr_back <- function (E) {
+    Pe <- tp_close(exp(E %*% tp_basis()))
+    if (center) Pe <- tp_close(sweep(Pe, 2L, g_cen, '/'))
+    colnames(Pe) <- pp$labels
+    cbind(Pe, tp_xy(Pe))
+  }
 
-  if (ellipses != 'none') {
-    Z <- L %*% t(tp_basis())
-    if (!is.null(g$values)) {
-      warning(
-        'Numeric `groups` are drawn as a gradient, so no ellipses are drawn. ',
-        'Give factor(groups) for one per value.', call. = FALSE )
-    }
-    else {
-      if (is.null(g$f)) {
-        sets <- list(all = seq_len(m))
-        ecol <- if (is.null(col) || length(col) != 1L) graphics::par('fg') else col
-        ecol <- list(all = ecol)
+  if (overlays) {
+    Z  <- L %*% t(tp_basis())
+    ov <- plot_overlays(
+      Z, g, look, col, ellipses, conf_level, hulls, spiders,
+      na_group = TRUE, what = 'log ratios' )
+    for (nm in names(ov)) {
+      o <- ov[[nm]]
+      ell_col[[nm]] <- o$col
+      if (!is.null(o$ellipse)) ell[[nm]] <- ilr_back(o$ellipse$xy)
+      if (!is.null(o$hull))    hul[[nm]] <- ilr_back(tp_path(o$hull, closed = nrow(o$hull) >= 3L))
+      if (!is.null(o$center)) {
+        spd[[nm]] <- ilr_back(matrix(o$center, nrow = 1L))
+        attr(spd[[nm]], 'idx') <- o$idx
+        attr(spd[[nm]], 'paths') <- lapply(o$idx, function (i)
+          ilr_back(tp_path(rbind(Z[i, ], o$center), closed = FALSE))[, c('x', 'y'), drop = FALSE] )
       }
-      else {
-        lev  <- levels(g$f)
-        sets <- lapply(seq_along(lev), function (k) which(as.integer(g$f) == k))
-        names(sets) <- ifelse(is.na(lev), 'NA', lev)
-        used <- lengths(sets) > 0
-        sets <- sets[used]
-        ecol <- as.list(look$pal[used])
-        names(ecol) <- names(sets)
-      }
-
-      none <- character(0)
-      for (nm in names(sets)) {
-        e <- tp_ellipse(Z[sets[[nm]], , drop = FALSE], ellipses, conf_level)
-        if (is.null(e)) { none <- c(none, nm); next }
-        Pe <- tp_close(exp(e %*% tp_basis()))
-        if (center) Pe <- tp_close(sweep(Pe, 2L, g_cen, '/'))
-        colnames(Pe) <- pp$labels
-        ell[[nm]]     <- cbind(Pe, tp_xy(Pe))
-        ell_col[[nm]] <- ecol[[nm]]
-      }
-      if (length(none))
-        warning(
-          sprintf('No ellipse for %s with fewer than 3 samples or collinear log ratios: %s.',
-            if (length(none) == 1L) '1 group' else paste(length(none), 'groups'),
-            name_list(none) ),
-          call. = FALSE )
     }
   }
 
@@ -520,6 +532,8 @@ tp_samples <- function (
   attr(out, 'center')      <- g_cen
   attr(out, 'pseudocount') <- pc
   attr(out, 'ellipses')    <- ell
+  attr(out, 'hulls')       <- hul
+  attr(out, 'spiders')     <- lapply(spd, function (v) { attributes(v) <- attributes(v)[c('dim', 'dimnames')]; v })
 
   # Subtitle.
   sub <- character(0)
@@ -534,44 +548,28 @@ tp_samples <- function (
   if (length(keep) < n)
     sub <- c(sub, sprintf('%d sample%s with no counts in the parts left out',
                           n - length(keep), if (n - length(keep) == 1L) '' else 's'))
-  if (ellipses != 'none')
-    sub <- c(sub, sprintf('%s %s regions', plot_pct(conf_level), ellipses))
+  sub <- c(sub, plot_overlay_sub(ellipses, conf_level, hulls, spiders, word = 'regions'))
 
   list(
     out = out, xy = xy, vertex = pp$labels, center = g_cen,
     main = paste('Ternary plot of', paste(pp$labels, collapse = ', ')),
     sub = sub,
     col = look$col, pch = look$pch, cex = 1,
-    ell = ell, ell_col = ell_col, label_idx = integer(0),
+    ell = ell, ell_col = ell_col, hul = hul, spd = spd, label_idx = integer(0),
     legend = if (!is.null(g$f) || !is.null(g$values))
       list(labels = look$legend, col = look$legend_col, pch = look$legend_pch, title = g$title) )
 }
 
 
-# The ellipse of ilr points `Z` (m x 2), as 200 points (200 x 2), or NULL
-# for fewer than 3 points or a singular covariance.
-tp_ellipse <- function (Z, kind, conf_level) {
-
-  m <- nrow(Z)
-  if (m < 3L) return (NULL)
-  zbar <- colMeans(Z)
-  S    <- stats::cov(Z)
-  ev   <- eigen(S, symmetric = TRUE, only.values = TRUE)$values
-  if (!all(is.finite(ev)) || !(ev[[1]] > 0) || ev[[2]] <= ev[[1]] * 1e-10) return (NULL)
-
-  r2 <- tp_radius2(m, kind, conf_level)
-  R  <- chol(S)
-  th <- seq(0, 2 * pi, length.out = 201L)[-201L]
-  U  <- cbind(cos(th), sin(th))
-  sweep(sqrt(r2) * U %*% R, 2L, zbar, '+')
-}
-
-
-# The squared Mahalanobis radius of a region for m samples.
-tp_radius2 <- function (m, kind, conf_level) {
-  f <- stats::qf(conf_level, 2, m - 2)
-  if (kind == 'confidence') 2 * (m - 1) / (m * (m - 2)) * f
-  else                      2 * (m + 1) * (m - 1) / (m * (m - 2)) * f
+# The path through the rows of `E` (k x 2, ilr coordinates), straight in
+# ilr coordinates (so curved in the triangle), as 50 points per segment;
+# `closed` joins the last row back to the first.
+tp_path <- function (E, closed) {
+  if (closed) E <- rbind(E, E[1L, ])
+  t <- seq(0, 1, length.out = 51L)[-51L]
+  out <- do.call(rbind, lapply(seq_len(nrow(E) - 1L), function (i)
+    outer(1 - t, E[i, ]) + outer(t, E[i + 1L, ]) ))
+  if (closed) out else rbind(out, E[nrow(E), ])
 }
 
 
@@ -688,7 +686,7 @@ tp_features <- function (counts, margin, n, D, snames, fnames, groups, data, col
 #--------------------------------------------------
 # Drawing.
 #--------------------------------------------------
-tp_draw <- function (res, grid, labels, pos, args) {
+tp_draw <- function (res, grid, labels, pos, args, fill = 0) {
 
   h   <- sqrt(3) / 2
   pt_args <- args[intersect(names(args), c('cex', 'lwd', 'bg'))]
@@ -711,6 +709,17 @@ tp_draw <- function (res, grid, labels, pos, args) {
   plot_label(vx[1:2], vy[1:2], res$vertex[1:2], col = graphics::par('fg'), pos = 1, font = 2, cex = 0.9)
   plot_label(vx[[3]], vy[[3]], res$vertex[[3]], col = graphics::par('fg'), pos = 3, font = 2, cex = 0.9)
 
+  # Fills, under the points.
+  if (fill > 0) {
+    for (nm in names(res$hul))
+      if (nrow(res$hul[[nm]]) > 51L)
+        graphics::polygon(res$hul[[nm]][, 'x'], res$hul[[nm]][, 'y'], border = NA,
+                          col = grDevices::adjustcolor(res$ell_col[[nm]], alpha.f = fill))
+    for (nm in names(res$ell))
+      graphics::polygon(res$ell[[nm]][, 'x'], res$ell[[nm]][, 'y'], border = NA,
+                        col = grDevices::adjustcolor(res$ell_col[[nm]], alpha.f = fill))
+  }
+
   # Points: features largest first, so that small ones stay visible.
   ord <- if (length(res$label_idx)) res$label_idx else seq_len(nrow(res$xy))
   rep_n <- function (v) if (length(v) == nrow(res$xy)) v[ord] else v
@@ -718,6 +727,17 @@ tp_draw <- function (res, grid, labels, pos, args) {
     graphics::points, c(list(res$xy[ord, 1], res$xy[ord, 2]), pt_args),
     list(col = rep_n(res$col), pch = rep_n(res$pch), cex = rep_n(res$cex)) )
 
+  # Spiders, hulls and ellipses, as on ordination plots.
+  for (nm in names(res$spd)) {
+    paths <- attr(res$spd[[nm]], 'paths')
+    xy    <- do.call(rbind, lapply(paths, function (p) rbind(p, NA)))
+    graphics::lines(xy[, 1], xy[, 2], col = res$ell_col[[nm]])
+  }
+  for (nm in names(res$hul)) {
+    h <- res$hul[[nm]]
+    if (nrow(h) > 51L) graphics::polygon(h[, 'x'], h[, 'y'], border = res$ell_col[[nm]], col = NA)
+    else graphics::lines(h[, 'x'], h[, 'y'], col = res$ell_col[[nm]])
+  }
   for (nm in names(res$ell))
     graphics::polygon(res$ell[[nm]][, 'x'], res$ell[[nm]][, 'y'],
                       border = res$ell_col[[nm]], col = NA, lwd = 1.5)

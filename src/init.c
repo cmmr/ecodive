@@ -40,6 +40,7 @@ extern SEXP C_dbrda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dpcoa(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_decontam(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_neutral_stats(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_feature_prevalence(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_da_lm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_combat(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_mmuphin(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -105,6 +106,7 @@ extern SEXP C_permanova(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_permdisp(SEXP, SEXP, SEXP);
 extern SEXP C_protest(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_permdisp_perm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_spatial_median(SEXP, SEXP);
 extern SEXP C_pair_seed(SEXP, SEXP);
 extern SEXP C_pthreads(void);
 extern SEXP C_stop_thread_pool(void);
@@ -194,6 +196,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_dpcoa",     (DL_FUNC) &C_dpcoa,     8},
   {"C_decontam",  (DL_FUNC) &C_decontam,  8},
   {"C_neutral_stats", (DL_FUNC) &C_neutral_stats, 5},
+  {"C_feature_prevalence", (DL_FUNC) &C_feature_prevalence, 8},
   {"C_da_lm",         (DL_FUNC) &C_da_lm,         8},
   {"C_batch_combat",  (DL_FUNC) &C_batch_combat,  13},
   {"C_batch_mmuphin", (DL_FUNC) &C_batch_mmuphin, 11},
@@ -258,6 +261,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_permanova", (DL_FUNC) &C_permanova, 9},
   {"C_permdisp",  (DL_FUNC) &C_permdisp,  3},
   {"C_permdisp_perm", (DL_FUNC) &C_permdisp_perm, 6},
+  {"C_spatial_median", (DL_FUNC) &C_spatial_median, 2},
   {"C_protest",   (DL_FUNC) &C_protest,   5},
   {"C_pair_seed",     (DL_FUNC) &C_pair_seed,     2},
   {"C_pthreads",  (DL_FUNC) &C_pthreads,  0},

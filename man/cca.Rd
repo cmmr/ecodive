@@ -118,6 +118,10 @@ variable is a factor.
 per axis, \code{vegan::scores(x, display = "species")} (scaling 2).
 Features with no observations get \code{0}. \code{plot(x, scaling = 1)} (or
 \code{3}) draws \code{vegan}'s other scalings.
+\item \code{weights}: Each sample's weight, its share of the table's grand
+total (summing to 1), named by sample: \code{vegan::weights(x, display = "sites")}. \link[=plot.ecodive_ord]{plot()} uses them for the centres and
+covariances of its group \code{ellipses} and \code{spiders}, as \code{vegan}'s
+\code{ordiellipse()} and \code{ordispider()} do.
 }
 }
 \description{

@@ -266,6 +266,9 @@ print_attrs <- function (x, skip) {
 # or else the name its plot() gives it.
 print_df_label <- function (x) {
 
+  # Its header line counts the core, under its title.
+  if (inherits(x, 'ecodive_core_features')) return (core_features_label(x))
+
   title <- display_title(x)
   if (!is.null(title)) return (title)
 
@@ -398,6 +401,8 @@ print.ecodive_bioenv           <- print_table_result
 print.ecodive_envfit           <- print_table_result
 #' @export
 print.ecodive_decontam         <- print_table_result
+#' @export
+print.ecodive_core_features    <- print_table_result
 #' @export
 print.ecodive_decontam_not     <- print_table_result
 #' @export

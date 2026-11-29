@@ -341,3 +341,141 @@ Handelsman (2012) for the concept. NEWS.
   2. *Nature Biotechnology*, 37, 852–857. doi:10.1038/s41587-019-0209-9
 - Lahti, L., & Shetty, S. (2017–). *microbiome R package*.
   https://github.com/microbiome/microbiome (no paper; cite the package)
+
+
+## Decisions made while implementing
+
+The user's answers to the open questions (2026-11-28):
+
+1. **Boundary:** inclusive prevalence, strict detection (the
+   recommendation): a feature is core when its value is above `detection` in
+   at least `prevalence × n` samples. No `include_lowest` argument; the
+   difference from microbiome is documented.
+2. **Defaults:** `detection = 0`, `prevalence = 0.5` (q2's and mia's).
+3. **Seven-number summary:** kept, as **one matrix attribute**,
+   `quantiles`: one row per row of the result, columns `"2%"`, `"9%"`,
+   `"25%"`, `"50%"`, `"75%"`, `"91%"`, `"98%"` (pandas' and
+   `quantile()`'s labels), in the units of `norm`, zeros included. Like
+   `n_present_grid`, it is not subset with the rows.
+4. **Placement:** a new pkgdown subsection "Shared and core features" under
+   "Plotting and Printing" (`core_features`, `plot.ecodive_core_features`;
+   `shared_features()` joins it), and **`core_abundance()` is exported** too:
+   `core_abundance(counts, groups, data, detection = 0, prevalence = 0.5,
+   norm = 'percent', margin, cpus)`, documented on `core_features()`'s page,
+   returning one value per sample in their order (named when they are),
+   `NA` for samples left out, 0 when the core is empty (microbiome: `NA`).
+
+Made while implementing:
+
+5. **The shared kernel** is `C_feature_prevalence()` in
+   `src/feature_prevalence.c`, with the plan's arguments plus `probs`
+   (before `cpus`) and an extra `quantiles` output:
+
+   ```
+   .Call(C_feature_prevalence, counts, margin, norm, group, n_groups,
+         detections, probs, cpus)
+     -> list(n_present = integer G x D x T,  # samples with value > detections[t]
+             sum       = double  G x D,      # in sample order
+             median    = double  G x D,      # R's median(), zeros included
+             max       = double  G x D,
+             quantiles = double  G x D x Q,  # R's quantile(type = 7) at probs
+             n_samples = integer G)
+   ```
+
+   `norm` is `NORM_NONE` or `NORM_PERCENT` (an error otherwise); `group` is
+   0 .. G − 1 per sample, or −1 to leave it out; `detections` may be in any
+   order (each is a binary search), and a negative detection also counts the
+   zeros; `probs` may be empty (`numeric(0)`). Stored zeros count as zeros,
+   negative values are handled (their order statistics are right), and a
+   group with no samples gets `NaN` order statistics. The kernel is general
+   enough for `abundance_heatmap()`'s ranks (`median`, `max`, prevalence at
+   detection 0, with G = 1) and `shared_features()`'s presence per group
+   (`n_present` at one detection, `sum` / `n_samples` for mean abundance).
+   `C_neutral_stats()` is left as it is.
+6. **Rounding of `prevalence × n`:** `core_needed(p, n) = max(1, ⌈p n −
+   10⁻⁹ max(1, n)⌉)`. The plan's own example (0.5 × 20) doesn't round, nor
+   does 0.55 × 20; where q2's floating point does push a product above a
+   whole number (0.85 × 60 = 51.000000000000007, and at n = 100, 120, 140,
+   180, 200 up to n = 200) q2 asks for one more sample. The fixture has 60
+   samples to show it, and the test asserts that exact difference; it is
+   listed under "Differences".
+7. **Core abundance** comes from `C_comp_bar_segments()` (one call per
+   group, the core features as one segment), not from the kernel: the core
+   is known only after the kernel's pass.
+8. **Attributes with groups:** `core_abundance` is a list by group (each
+   group's samples, zero-total ones `NA`); a new attribute `n_left_out` (the
+   samples left out: all zeros, or `NA` group) gives the plots' "k samples
+   left out" note, which the result could not otherwise tell. `core_sizes`
+   is a list by group, as planned.
+9. **The default detection grid** needs the largest value, before the
+   kernel's pass: it is read from `C_normalize()`'s triplets of the samples
+   used (an O(nnz) copy, only when `detections = NULL`). When nothing is
+   above 0.001 (or 1, with `'none'`) the grid is `0` (and `detection`). The
+   kernel is always also run at detection 0, so that rows (features with a
+   non-zero value) and `n_absent` don't depend on the grid.
+10. **`norm`** accepts prefixes and any case (`'NONE'`, `'perc'`), as
+    `validate_norm()` does.
+11. **Printing:** `print_df_label()` asks `core_features_label()` first,
+    whose header starts with the title (`display$title`, so a relabelled
+    result keeps its name): "Core features: 6 of 6 features in at least 50%
+    of samples above 0", and with groups one line per group ("  A: 5 of 6
+    (2 samples)").
+12. **Plots:** `type = 'detection'` outlines the column of `detection` with
+    a box rather than drawing a line through it (which would hide its
+    colours); its rows are ordered as microbiome's (by the sum of
+    prevalences), with ties in the result's order rather than the table's
+    (documented). `type = 'size'` draws up to 5 detections at
+    `round(seq(1, T, length.out = 5))` of the grid, `detection` replacing
+    the nearest. `type = 'abundance'` is a strip chart without jitter
+    (jitter would use R's RNG). `col` in `...` replaces the heatmaps'
+    palette.
+13. **Licensing:** the supervising session asked for the full porting
+    treatment even though only rules are restated: q2-feature-table's
+    BSD-3 and microbiome's BSD-2 notices are in the headers of
+    `R/core_features.r` and `src/feature_prevalence.c`, `inst/COPYRIGHTS`
+    has a stanza for both files, the QIIME 2 team's `Authors@R` comment
+    names `core_features()`, and Leo Lahti, Sudarshan Shetty and Jarkko
+    Salojarvi are added as `cph`. mia was not read.
+14. **References:** microbiome **1.24.0** (Bioconductor 3.18, the release
+    for this container's R 4.3.3) made the fixtures; its `core_members()`,
+    `plot_core()`, `core_heatmap()` and `core_matrix()` are identical to
+    1.35.2's, and `prevalence()` and `core_abundance()` differ only in how
+    they unwrap a phyloseq object. q2-feature-table 2026.10.1's
+    `_visualizer.py` (identical to `dev`'s) was loaded on its own with
+    biom-format 2.1.18, pandas 3.1.1 and numpy 2.5.5.
+15. **One kernel, merged with item 43's.** Item 43 (`abundance_heatmap()`)
+    landed its own 7-argument `C_feature_prevalence()` first. This item's
+    is a superset of it (the same outputs, plus `probs` / `quantiles`,
+    negative values and negative detections), so it is the one kept:
+    `ah_rank_stat()` and `test-abundance_heatmap.r`'s `kp()` pass
+    `numeric(0)` for `probs`, and an empty group's order statistics are
+    `NaN`, as item 43's tests expect.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** 612b8cc (`core_features()`, `core_abundance()`, the kernel,
+  plots, tests, fixtures, docs) and dc64104 (merge with item 43's
+  `abundance_heatmap()`: one kernel kept, see decision 15).
+- **Tests:** CRAN suite 602 results, full suite 42,038, all OK on the
+  merged tree (baseline before this item: 596 and 41,090). Coverage of
+  `R/core_features.r` and `src/feature_prevalence.c` is 100%.
+  `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  as before).
+- **References:** q2-feature-table 2026.10.1: all core sets at its 11
+  fractions for 60 and 30 samples equal (apart from the documented 0.85 ×
+  60 case, asserted), seven-number summaries to 2.1e-16 relative.
+  microbiome 1.24.0: the prevalence grid exactly (3 subsets × 20
+  detections × 40 features), core members in all 84 (detection,
+  prevalence, include.lowest) cases, core abundance to 3.6e-16 relative,
+  `plot_core()`'s row order to its sums.
+- **Kernel interface** (for `shared_features()`, item 67):
+  `.Call(C_feature_prevalence, counts, margin, norm, group, n_groups,
+  detections, probs, cpus)` → `list(n_present` G × D × T, `sum`, `median`,
+  `max` G × D, `quantiles` G × D × Q, `n_samples` G`)`; see decision 5.
+  `shared_features()` needs one call with T = 1 and `probs = numeric(0)`;
+  `core_needed()` in `R/core_features.r` gives the inclusive prevalence
+  rule.
+- **Open:** none known. `shared_features()` should reuse `core_input()`'s
+  checks (or factor them out) so the two functions take `detection`,
+  `prevalence` and `norm` the same way.

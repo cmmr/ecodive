@@ -118,11 +118,14 @@ static void *centroid_worker(void *arg) {
 //------------------------------------------------------
 // The spatial median of the `m` rows of Y (m x r,
 // row-major), by Weiszfeld's algorithm with Vardi &
-// Zhang's modification. Writes each row's squared
-// distance to the median into dsq. Returns iterations,
-// or -1 if not converged. ws needs 2 * r + m doubles.
+// Zhang's modification: the point minimizing the sum of
+// the rows' Euclidean distances to it, each times its
+// weight in `wt` (NULL for weights of 1). Writes each
+// row's squared distance to the median into dsq. Returns
+// iterations, or -1 if not converged. ws needs 2 * r + m
+// doubles.
 //------------------------------------------------------
-static int spatial_median(const double *Y, int m, int r, double *dsq, double *ws) {
+static int spatial_median(const double *Y, const double *wt, int m, int r, double *dsq, double *ws) {
 
   double *med = ws;
   double *nxt = ws + r;
@@ -146,25 +149,31 @@ static int spatial_median(const double *Y, int m, int r, double *dsq, double *ws
   }
   else {
 
-    // Start at the centroid.
+    // Start at the (weighted) centroid.
+    double tot = 0;
     for (int k = 0; k < r; k++) med[k] = 0;
-    for (int j = 0; j < m; j++)
-      for (int k = 0; k < r; k++) med[k] += Y[(size_t) j * r + k];
-    for (int k = 0; k < r; k++) med[k] /= m;
+    for (int j = 0; j < m; j++) {
+      double a = wt ? wt[j] : 1;
+      tot += a;
+      for (int k = 0; k < r; k++) med[k] += wt ? a * Y[(size_t) j * r + k] : Y[(size_t) j * r + k];
+    }
+    for (int k = 0; k < r; k++) med[k] /= (wt ? tot : m);
 
-    while (m > 2) {
+    // Unweighted, two points: their midpoint, as any point
+    // between them is a median. Weighted, the heavier one.
+    while (m > 2 || (wt && m == 2)) {
 
       // Distances to the current median.
       double sum_dd = 0, sum_w = 0;
-      int    n_zero = 0;
+      double n_zero = 0;
       for (int j = 0; j < m; j++) {
         const double *y = Y + (size_t) j * r;
         double s = 0;
         for (int k = 0; k < r; k++) { double t = y[k] - med[k]; s += t * t; }
         dd[j]   = sqrt(s);
         sum_dd += dd[j];
-        if (dd[j] > 0) sum_w += 1 / dd[j];
-        else           n_zero++;  // # nocov: see below
+        if (dd[j] > 0) sum_w += (wt ? wt[j] : 1) / dd[j];
+        else           n_zero += wt ? wt[j] : 1;  // # nocov: see below
       }
       if (sum_dd == 0) break; // All points at the median.
 
@@ -173,7 +182,7 @@ static int spatial_median(const double *Y, int m, int r, double *dsq, double *ws
       for (int j = 0; j < m; j++) {
         if (dd[j] == 0) continue;
         const double *y = Y + (size_t) j * r;
-        double        w = 1 / dd[j];
+        double        w = (wt ? wt[j] : 1) / dd[j];
         for (int k = 0; k < r; k++) nxt[k] += w * y[k];
       }
       for (int k = 0; k < r; k++) nxt[k] /= sum_w;
@@ -259,7 +268,7 @@ static void *median_worker(void *arg) {
       for (int k = 0; k < r; k++)
         Y[(size_t) j * r + k] = pd_vec[(size_t) axes[k] * n + mem[j]] * pd_scl[axes[k]];
 
-    pd_iters[t] = spatial_median(Y, m, r, dsq, ws);
+    pd_iters[t] = spatial_median(Y, NULL, m, r, dsq, ws);
 
     for (int j = 0; j < m; j++)
       pd_dsq[(size_t) s * n + mem[j]] = dsq[j];
@@ -620,4 +629,36 @@ SEXP C_permdisp_perm(
 
   UNPROTECT(3);
   return sexp_result;
+}
+
+
+//======================================================
+// The spatial median of one group's points, for the
+// spiders of plot.ecodive_ord() and ternary_plot().
+//
+// Y:  an m x r matrix (double, column-major), r >= 2.
+// wt: NULL, or the m points' weights (double, > 0).
+//
+// Returns the median (length r).
+//======================================================
+SEXP C_spatial_median(SEXP sexp_Y, SEXP sexp_wt) {
+
+  int m = nrows(sexp_Y), r = ncols(sexp_Y);
+  const double *Yc = REAL(sexp_Y);
+  const double *wt = isNull(sexp_wt) ? NULL : REAL(sexp_wt);
+
+  SEXP    sexp_med = PROTECT(allocVector(REALSXP, r));
+  double *Y  = (double *) R_alloc((size_t) m * r + 2 * (size_t) r + 2 * (size_t) m, sizeof(double));
+  double *dsq = Y + (size_t) m * r;
+  double *ws  = dsq + m;
+
+  for (int j = 0; j < m; j++)
+    for (int k = 0; k < r; k++)
+      Y[(size_t) j * r + k] = Yc[(size_t) k * m + j];
+
+  spatial_median(Y, wt, m, r, dsq, ws);
+  for (int k = 0; k < r; k++) REAL(sexp_med)[k] = ws[k];
+
+  UNPROTECT(1);
+  return sexp_med;
 }

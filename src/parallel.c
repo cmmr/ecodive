@@ -6,6 +6,7 @@
 #ifdef _WIN32
 #  define WIN32_LEAN_AND_MEAN
 #  define NOMINMAX
+#  define NOGDI        // wingdi.h's ERROR macro clashes with R_ext/RS.h's
 #  include <windows.h> // GetModuleHandleA, GetProcAddress
 #else
 #  include <dlfcn.h>   // dlopen, dlsym, dlclose, dlerror

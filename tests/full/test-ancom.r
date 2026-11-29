@@ -58,8 +58,16 @@
       expect_identical(is.nan(d$statistic), is.nan(s$statistic), info = info)
       expect_identical(d$statistic[is.infinite(d$statistic)], s$statistic[is.infinite(s$statistic)], info = info)
       if (st == 'kruskal') {
-        # The same operations as SciPy, so the same bits.
-        expect_identical(d$statistic, s$statistic, info = info)
+        # The same operations as SciPy, and the same bits on Windows and on
+        # Linux in Docker. But a compiler may fuse a multiply and a
+        # subtraction into one FMA (clang on Apple silicon does), and on
+        # GitHub's macOS and Ubuntu runners skbio1-3 differed slightly
+        # (within all.equal(), with p-values within 1e-13). H = 12 / (N (N +
+        # 1)) * ssbn - 3 (N + 1) loses bits to ulp(3 (N + 1)), not to
+        # ulp(H), so the error is scaled by max(1, |H|).
+        ok  <- is.finite(d$statistic) & is.finite(s$statistic)
+        err <- max(c(0, abs(d$statistic - s$statistic)[ok] / pmax(1, abs(s$statistic[ok]))))
+        expect_true(err < 1e-12, info = paste(info, 'err', signif(err, 3)))
       } else {
         # SciPy's sums of squares cancel (to 3e-12); ecodive's two-pass ones
         # are within 2e-13 of the exact F of the same log ratios.

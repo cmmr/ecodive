@@ -35,8 +35,17 @@
 #endif
 
 #ifdef _WIN32
+// The processor-group functions (GetActiveProcessorCount(),
+// GetLogicalProcessorInformationEx(), ...) are Windows 7 ones, which older
+// MinGW-w64 headers (Rtools35, R 3.6) declare only for _WIN32_WINNT >=
+// 0x0601. NOGDI: wingdi.h's ERROR macro clashes with R_ext/RS.h's.
+#  if !defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0601
+#    undef  _WIN32_WINNT
+#    define _WIN32_WINNT 0x0601
+#  endif
 #  define WIN32_LEAN_AND_MEAN
 #  define NOMINMAX
+#  define NOGDI
 #  include <windows.h>
 #else
 #  include <unistd.h> // getpid, sysconf

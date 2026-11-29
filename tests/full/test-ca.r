@@ -81,7 +81,7 @@
   expect_true(is.matrix(ord) && is.double(ord))
   expect_identical(
     names(attributes(no_display(ord))),
-    c('dim', 'dimnames', 'method', 'eig', 'prop', 'trace', 'loadings', 'class') )
+    c('dim', 'dimnames', 'method', 'eig', 'prop', 'trace', 'loadings', 'weights', 'class') )
   expect_identical(attr(ord, 'method'), 'ca')
   expect_identical(colnames(ord), c('CA1', 'CA2', 'CA3'))
   expect_identical(rownames(ord), rownames(x))

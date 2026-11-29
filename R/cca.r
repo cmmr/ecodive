@@ -100,6 +100,11 @@
 #'     per axis, `vegan::scores(x, display = "species")` (scaling 2).
 #'     Features with no observations get `0`. `plot(x, scaling = 1)` (or
 #'     `3`) draws `vegan`'s other scalings.
+#'   * `weights`: Each sample's weight, its share of the table's grand
+#'     total (summing to 1), named by sample: `vegan::weights(x, display =
+#'     "sites")`. [plot()][plot.ecodive_ord] uses them for the centres and
+#'     covariances of its group `ellipses` and `spiders`, as `vegan`'s
+#'     `ordiellipse()` and `ordispider()` do.
 #'
 #' @details
 #'
@@ -302,12 +307,23 @@ cca <- function (
   ord <- cord_result(
     res, d, model$mf, k, n, dn[[1]],
     method = 'cca', prefix = 'CCA', prefix_u = 'CA',
-    scale = 1, r2 = r2, weights = res$w,
-    loadings = res$loadings )
+    scale = 1, r2 = r2, sqrt_w = res$w,
+    loadings = res$loadings,
+    weights  = cca_row_weights(res$w, dn[[1]]) )
 
   dimnames(attr(ord, 'loadings')) <- list(dn[[2]], colnames(ord))
 
   ord
+}
+
+
+# The samples' weights r (their shares of the table's total, summing to 1),
+# from C_cca()'s w = sqrt(r), named by sample: vegan's weights(x, 'sites'),
+# which plot() uses for group centres and covariances.
+cca_row_weights <- function (w, labels) {
+  w <- as.vector(w) ^ 2
+  if (!is.null(labels)) names(w) <- labels
+  w
 }
 
 
@@ -345,6 +361,11 @@ cca <- function (
 #'     per axis, `vegan::scores(x, display = "species")` (scaling 2).
 #'     Features with no observations get `0`. `plot(x, scaling = 1)` (or
 #'     `3`) draws `vegan`'s other scalings.
+#'   * `weights`: Each sample's weight, its share of the table's grand
+#'     total (summing to 1), named by sample: `vegan::weights(x, display =
+#'     "sites")`. [plot()][plot.ecodive_ord] uses them for the centres and
+#'     covariances of its group `ellipses` and `spiders`, as `vegan`'s
+#'     `ordiellipse()` and `ordispider()` do.
 #'
 #' @details
 #'
@@ -452,6 +473,7 @@ ca <- function (counts, margin = 1L, n_axes = 3L, cpus = n_cpus()) {
     loadings <- matrix(numeric(0), p, 0)
     eig      <- numeric(0)
     total    <- 0
+    w        <- rep(1, n)
   }
   else {
     res <- .Call(
@@ -469,6 +491,7 @@ ca <- function (counts, margin = 1L, n_axes = 3L, cpus = n_cpus()) {
     loadings <- res$loadings
     eig      <- res$eig
     total    <- res$total
+    w        <- res$w
   }
 
   m <- ncol(scores)
@@ -483,7 +506,8 @@ ca <- function (counts, margin = 1L, n_axes = 3L, cpus = n_cpus()) {
     eig      = eig,
     prop     = if (total > 0) eig / total else eig,
     trace    = total,
-    loadings = loadings )
+    loadings = loadings,
+    weights  = cca_row_weights(w, dn[[1]]) )
 }
 
 

@@ -101,7 +101,7 @@ static void m3_prepare (SEXP sexp_counts, SEXP sexp_margin, int norm, int n_thre
 
   if (norm == M3_NORM_PERCENT) {
     // TSSnorm(): x / max(eps, rowSums(x)), summed in feature order.
-    long double *tot = (long double *) R_alloc((size_t) n + 1, sizeof(long double));
+    long double *tot = alloc_ldouble((size_t) n + 1);
     for (int s = 0; s < n; s++) tot[s] = 0;
     for (int f = 0; f < D; f++)
       for (int e = m3_tab.fpos[f]; e < m3_tab.fpos[f + 1]; e++)
@@ -114,13 +114,13 @@ static void m3_prepare (SEXP sexp_counts, SEXP sexp_margin, int norm, int n_thre
 
   else if (norm == M3_NORM_RCLR) {
     // CLRnorm(): x / exp(1)^mean(log(x[x > 0])), the mean as R's mean().
-    long double *sum = (long double *) R_alloc((size_t) n + 1, sizeof(long double));
+    long double *sum = alloc_ldouble((size_t) n + 1);
     int         *cnt = (int *)         R_alloc((size_t) n + 1, sizeof(int));
     for (int s = 0; s < n; s++) { sum[s] = 0; cnt[s] = 0; }
     for (int f = 0; f < D; f++)
       for (int e = m3_tab.fpos[f]; e < m3_tab.fpos[f + 1]; e++)
         if (m3_tab.fval[e] > 0) { sum[m3_tab.fsam[e]] += log(m3_tab.fval[e]); cnt[m3_tab.fsam[e]]++; }
-    long double *m = (long double *) R_alloc((size_t) n + 1, sizeof(long double));
+    long double *m = alloc_ldouble((size_t) n + 1);
     for (int s = 0; s < n; s++) { m[s] = cnt[s] ? sum[s] / cnt[s] : 0; sum[s] = 0; }
     for (int f = 0; f < D; f++)
       for (int e = m3_tab.fpos[f]; e < m3_tab.fpos[f + 1]; e++)
@@ -860,7 +860,7 @@ SEXP C_maaslin3_fit(
 
   m3_mem  = (double *) R_alloc((size_t) nt * m3_mem_sz, sizeof(double));
   m3_imem = (int *)    R_alloc((size_t) nt * m3_imem_sz, sizeof(int));
-  m3_lmem = grp ? (long double *) R_alloc((size_t) nt * ((size_t) J + 1), sizeof(long double)) : NULL;
+  m3_lmem = grp ? alloc_ldouble((size_t) nt * ((size_t) J + 1)) : NULL;
 
   const char *nms[] = { "coef", "se", "df", "xsd", "status", "warn", "n_obs", "mean", "resid_sd", "theta", "" };
   SEXP result = PROTECT(mkNamed(VECSXP, nms));

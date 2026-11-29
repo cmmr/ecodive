@@ -16,7 +16,8 @@
   meta <- data.frame(
     row.names = rownames(counts),
     grp       = rep(c('a', 'b'), each = 10),
-    x         = seq(0, 1, length.out = 20) )
+    x         = seq(0, 1, length.out = 20),
+    stringsAsFactors = FALSE )   # R < 4.0 makes factors
   dm <- bray(counts, cpus = cpus)
 
 
@@ -177,6 +178,14 @@
   nmod <- neutral_model(nc, 'grp', meta, cpus = cpus)
   expect_true(inherits(nmod, 'ecodive_neutral_model') && nrow(nmod) == 60L && is.factor(nmod$partition))
   expect_true(all(is.finite(attr(nmod, 'm'))) && all(attr(nmod, 'm') > 0) && identical(names(attr(nmod, 'm')), c('a', 'b')))
+
+  # The core microbiome.
+  cf <- core_features(counts, 'grp', meta, cpus = cpus)
+  expect_true(inherits(cf, 'ecodive_core_features') && nrow(cf) == 24L && is.logical(cf$core))
+  cf1 <- core_features(ecodive::ex_counts, cpus = cpus)
+  expect_true(inherits(cf1, 'ecodive_core_features') && nrow(cf1) == 6L && is.matrix(attr(cf1, 'core_sizes')))
+  ca <- core_abundance(counts, detection = 0.05, cpus = cpus)
+  expect_true(is.numeric(ca) && length(ca) == 20L && all(ca >= 0 & ca <= 1 + 1e-12))
 
   # Phylogenetic structure: MPD, MNTD, NRI, NTI.
   for (f in list(mpd, mntd, weighted_mpd, weighted_mntd)) {
@@ -563,8 +572,12 @@
   expect_true(drawn(rda(counts, 'grp', meta, norm = 'hellinger', cpus = cpus), 'grp', meta))
   expect_true(suppressWarnings(drawn(pca(counts, norm = 'clr', cpus = cpus), scaling = 'covariance', links = 1:3)))  # biplot scalings
   expect_true(drawn(rda(counts, norm = 'hellinger', cpus = cpus), scaling = 1))
+  expect_true(drawn(o, 'grp', meta, ellipses = 'confidence', hulls = TRUE, spiders = TRUE))  # group overlays
+  expect_true(drawn(o, 'grp', meta, ellipses = 'data_t', spiders = 'median', fill = TRUE))
+  expect_true(drawn(cca(counts, cpus = cpus), 'grp', meta, ellipses = 'sd', conf_level = NULL, scaling = 1))
   expect_true(drawn(prc))
   expect_true(drawn(lda(counts, 'grp', meta, norm = 'hellinger', cpus = cpus)))  # one axis
+  expect_true(drawn(lda(counts, 'grp', meta, norm = 'hellinger', cpus = cpus), ellipses = 'prediction', hulls = TRUE))
   expect_true(drawn(capda(dm, 'grp', meta, permutations = 0, cpus = cpus), 'grp', meta))  # one axis
   expect_true(drawn(pr))
   expect_true(drawn(ef))
@@ -586,6 +599,8 @@
   expect_true(drawn(dc))   # decontam()
   expect_true(drawn(dc, 'prevalence'))
   expect_true(drawn(nmod))   # neutral_model()
+  expect_true(drawn(cf))     # core_features()
+  expect_true(drawn(cf1))
   expect_true(drawn(nri))    # mpd_ses()
   expect_true(drawn(nti))    # mntd_ses()
   expect_true(drawn(bnt))    # beta_nti()
@@ -626,6 +641,11 @@
                                 center = TRUE, ellipses = 'confidence'))
   expect_true(!z$visible && nrow(z$value) == 20L && all(abs(rowSums(z$value[, 1:3]) - 1) < 1e-12) &&
               length(attr(z$value, 'ellipses')) == 2L)
+  z <- ternary_plot(counts, parts = list(1, 2, NA), groups = 'grp', data = meta,
+                    ellipses = 'data', hulls = TRUE, spiders = TRUE, fill = 0.2)
+  expect_true(length(attr(z, 'hulls')) == 2L && length(attr(z, 'spiders')) == 2L)
+  z <- withVisible(abundance_heatmap(counts, 'grp', meta, n_features = 8, cpus = cpus))
+  expect_true(!z$visible && identical(dim(z$value$values), c(8L, 20L)) && all(is.finite(z$value$values)))
   expect_true(drawn(variation_array(counts, cpus = cpus)))
   expect_true(drawn(zero_pattern(counts - 1L), n_patterns = 5, n_features = 8))
   grDevices::dev.off()
