@@ -319,6 +319,9 @@ print_df_label <- function (x) {
     ecodive_simper        = 'SIMPER',
     ecodive_indicator_species = indsp_label(x),
     ecodive_rarefaction_curve = 'Rarefaction curves',
+    ecodive_species_accumulation      = 'Species accumulation',
+    ecodive_species_pool              = 'Species pool estimates',
+    ecodive_species_pool_accumulation = 'Accumulated species pool estimates',
     ecodive_neutral_model = neutral_model_label(x),
     ecodive_mpd_ses       = 'Net Relatedness Index (NRI)',
     ecodive_mntd_ses      = 'Nearest Taxon Index (NTI)',
@@ -407,6 +410,12 @@ print.ecodive_core_features    <- print_table_result
 print.ecodive_decontam_not     <- print_table_result
 #' @export
 print.ecodive_rarefaction_curve <- print_table_result
+#' @export
+print.ecodive_species_accumulation      <- print_table_result
+#' @export
+print.ecodive_species_pool              <- print_table_result
+#' @export
+print.ecodive_species_pool_accumulation <- print_table_result
 #' @export
 print.ecodive_neutral_model   <- print_table_result
 #' @export

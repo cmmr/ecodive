@@ -46,11 +46,14 @@ reference:
   contents:
   - faith
 - subtitle: Depth and coverage
-  desc: Diversity against sequencing depth and sample coverage. Rarefaction and extrapolation of Hill numbers (iNEXT), and every sample's Hill numbers at one common depth or coverage, to compare or test.
+  desc: Diversity against sequencing depth and sample coverage. Rarefaction and extrapolation of Hill numbers (iNEXT), and every sample's Hill numbers at one common depth or coverage, to compare or test. Species accumulation curves over samples, and estimates of the richness of the habitat the samples came from.
   contents:
   - hill_extrapolation
   - plot.ecodive_hill_extrapolation
   - rarefaction_curve
+  - species_accumulation
+  - species_pool
+  - plot.ecodive_species_accumulation
 
 - title: Beta Diversity
   desc: Calculate between-sample similarity or distance.

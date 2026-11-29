@@ -1420,6 +1420,29 @@
   replicate, so results are the same for any `cpus`, and is a few hundred
   times faster than iNEXT per thread at microbiome depths.
 
+* New `species_accumulation()`: species accumulation curves, the number of
+  features found as samples (not reads) are added, by each of
+  `vegan::specaccum()`'s methods: `"exact"` (the expected curve over all
+  orders of the samples, with vegan's conditional or the unconditional
+  standard deviation), `"random"`, `"collector"`, `"coleman"` and
+  `"rarefaction"` (of the pooled reads), with `groups` for one curve per
+  group and a `plot()` (curves with bands, or boxplots of the random
+  orders). New `species_pool()`: the incidence-based estimates of total
+  richness, Chao2 (with its log-linear interval), the first- and
+  second-order jackknife, the bootstrap and ICE, with standard errors, for
+  all samples or per group, as `vegan::specpool()`; and
+  `species_pool_accumulation()`: those estimates (or with `abundance =
+  TRUE`, Chao1 and ACE of the pooled reads) as samples are added in random
+  orders, with their envelopes and a `plot()`, as `vegan::poolaccum()` and
+  `estaccumR()`. Every result equals vegan 2.7-8's to rounding (given
+  vegan's permutation matrix for the random orders), except the first
+  jackknife's standard error, where vegan subtracts `Q1 / N` and the
+  jackknife's variance has `Q1^2 / N`; the conditional standard deviation
+  is found without forming pairs of features. Random orders run in C, one
+  random stream per order, so results are the same for any `cpus`; on 400
+  samples of 5,000 features, everything runs in under 0.05 s, 100 to
+  10,000 times faster than vegan.
+
 * New `alpha_test(x, test, groups, data, formula, ...)` tests alpha
   diversity values by name, as `dist_test()` tests distances: does a
   grouping, or a numeric variable, explain differences in alpha diversity?

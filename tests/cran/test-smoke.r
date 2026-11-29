@@ -92,6 +92,14 @@
   z <- hill_standardize(counts, n_boot = 2, cpus = cpus)
   expect_true(is.matrix(z) && identical(dim(z), c(20L, 3L)) && all(is.finite(z)) && is.matrix(attr(z, 'lower')))
 
+  # Species accumulation and pool estimates.
+  z <- species_accumulation(counts, 'random', permutations = 9, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_species_accumulation') && nrow(z) == 20L && all(is.finite(z$richness)))
+  z <- species_pool(counts, groups = 'grp', data = meta, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_species_pool') && nrow(z) == 2L && all(is.finite(z$chao2)))
+  z <- species_pool_accumulation(counts, permutations = 9, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_species_pool_accumulation') && nrow(z) == 6L * 18L && all(is.finite(z$mean)))
+
   # Absolute abundance.
   load <- seq(1, 2, length.out = 20) * 1e9
   z <- qmp_scale(counts, load, cpus = cpus)
