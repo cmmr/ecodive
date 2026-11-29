@@ -116,7 +116,11 @@
 #' @param tree   A `phylo`-class object representing the phylogenetic tree for 
 #'        the OTUs in `counts`. The OTU identifiers given by `colnames(counts)` 
 #'        must be present in `tree`. Can be omitted if a tree is embedded with
-#'        the `counts` object or as `attr(counts, 'tree')`.
+#'        the `counts` object or as `attr(counts, 'tree')`. For [faith()] and
+#'        the UniFrac variants other than [weighted_unifrac()], the result
+#'        depends on where the tree is rooted; an unrooted tree (for example
+#'        from FastTree) should be rooted first, e.g. with [root_midpoint()],
+#'        and gets a warning when its root isn't at the midpoint.
 #' 
 #' @section Input Types:
 #' 

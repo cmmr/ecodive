@@ -84,7 +84,9 @@ V_UNIFRAC <- 5L
 #'        representing the phylogenetic tree for the OTUs in `counts`. The OTU 
 #'        identifiers given by `colnames(counts)` must be present in `tree`. Can 
 #'        be omitted if a tree is embedded with the `counts` object or as 
-#'        `attr(counts, 'tree')`.
+#'        `attr(counts, 'tree')`. For [faith()] and the UniFrac variants other
+#'        than [weighted_unifrac()], the result depends on where the tree is
+#'        rooted; root an unrooted tree first, e.g. with [root_midpoint()].
 #' 
 #' @param taxa_dm   For [beta_mpd()], [beta_mntd()], [weighted_beta_mpd()]
 #'   and [weighted_beta_mntd()] only: dissimilarities among the taxa,
@@ -1621,6 +1623,7 @@ sorensen <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_
 unweighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
   
   validate_args()
+  warn_unrooted(tree)
   
   dist_result(.Call(C_unifrac, U_UNIFRAC, counts, tree, margin, pairs, cpus, NULL), 'unweighted_unifrac')
 }
@@ -1687,6 +1690,7 @@ weighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, cl
 normalized_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
   
   validate_args()
+  warn_unrooted(tree)
   
   dist_result(.Call(C_unifrac, N_UNIFRAC, counts, tree, margin, pairs, cpus, NULL), 'normalized_unifrac')
 }
@@ -1725,6 +1729,7 @@ normalized_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, 
 generalized_unifrac <- function (counts, tree = NULL, alpha = 0.5, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
   
   validate_args()
+  warn_unrooted(tree)
   
   dist_result(.Call(C_unifrac, G_UNIFRAC, counts, tree, margin, pairs, cpus, alpha), 'generalized_unifrac')
 }
@@ -1758,6 +1763,7 @@ generalized_unifrac <- function (counts, tree = NULL, alpha = 0.5, margin = 1L, 
 variance_adjusted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
   
   validate_args()
+  warn_unrooted(tree)
   
   dist_result(.Call(C_unifrac, V_UNIFRAC, counts, tree, margin, pairs, cpus, NULL), 'variance_adjusted_unifrac')
 }

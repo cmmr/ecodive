@@ -414,6 +414,7 @@ faith <- function (counts, tree = NULL, margin = 1L, cpus = n_cpus()) {
   
   norm <- 'none'
   validate_args()
+  warn_unrooted(tree)
   
   .Call(C_alpha_div, ADIV_FAITH, counts, margin, norm, cpus, tree)
 }

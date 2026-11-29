@@ -1238,6 +1238,18 @@
   Draws run in threaded C, each with its own random stream, the same for
   any `cpus`. `plot()` draws a dot chart of NRI (NTI) per sample.
 
+* New `root_midpoint()` roots a tree at its midpoint, halfway along the
+  longest path between two tips, as QIIME 2 roots the unrooted trees that
+  FastTree, IQ-TREE and RAxML write. It ports scikit-bio's
+  `TreeNode.root_at_midpoint()` (BSD-3) and matches it exactly, ties
+  included; `edge_labels = TRUE` moves node labels with their branches, for
+  support values. One O(n) pass in C (0.1 s for 100,000 tips). `faith()`,
+  `unweighted_unifrac()`, `normalized_unifrac()`, `generalized_unifrac()`,
+  `variance_adjusted_unifrac()`, `philr()`, `philr_distance()` and
+  `rpca_phylo()`, whose results depend on the root, now warn when the
+  tree looks unrooted: its root (node `Ntip + 1`) has three or more
+  children and isn't at the midpoint.
+
 * Stegen et al.'s community-assembly framework (2012, 2013, 2015):
   * New `beta_mpd()`, `beta_mntd()`, `weighted_beta_mpd()` and
     `weighted_beta_mntd()`: phylogenetic beta diversity, the mean distance
