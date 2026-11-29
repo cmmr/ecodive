@@ -90,6 +90,11 @@ transformation).</p></li>
 to every value first.</p></li>
 <li><p><code>'chisq'</code>: The chi-square transformation, which uses the whole
 table's feature totals (see <code><a href="normalize.html">normalize()</a></code>).</p></li>
+<li><p><code>'css'</code>, <code>'tmm'</code>, <code>'rle'</code>, <code>'rle_poscounts'</code>, <code>'gmpr'</code>: Library-size
+normalizations (cumulative-sum scaling, trimmed mean of M-values,
+relative log expression, and geometric mean of pairwise ratios):
+each sample divided by its size factor, which depends on every
+sample in the table (see <code><a href="size_factors.html">size_factors()</a></code> and <code><a href="normalize.html">normalize()</a></code>).</p></li>
 </ul><p>Default: <code>'none'</code>.</p></dd>
 
 

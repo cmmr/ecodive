@@ -412,12 +412,16 @@ don’t matter.
 ### Absolute abundance
 
 With each sample’s total microbial load measured (cell counts, qPCR, a
-spike-in), estimate absolute abundances instead of ratios.
+spike-in), estimate absolute abundances instead of ratios. Without one,
+size_factors() gives the library-size normalizations (CSS, TMM, RLE,
+GMPR) that are also norm choices.
 
 - [`qmp_scale()`](https://cmmr.github.io/ecodive/reference/qmp.md)
   [`qmp_rarefy()`](https://cmmr.github.io/ecodive/reference/qmp.md) :
   Quantitative Microbiome Profiling: Absolute Abundances from a Measured
   Load
+- [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)
+  : Library Size Factors
 
 ### Community types
 

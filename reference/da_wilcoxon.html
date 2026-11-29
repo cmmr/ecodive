@@ -156,8 +156,10 @@ class (e.g. <code>phyloseq</code>). Default: <code>1</code></p></dd>
 <dt id="arg-norm">norm<a class="anchor" aria-label="anchor" href="#arg-norm"></a></dt>
 <dd><p>How to transform each sample before testing: <code>'clr'</code> (the
 default), <code>'log'</code> (log relative abundance, "log-TSS"), <code>'rclr'</code>,
-<code>'percent'</code> (relative abundance, "TSS"), or any other choice of
-<code><a href="normalize.html">normalize()</a></code>. With <code>'rclr'</code>, zeros are missing values, left out
+<code>'percent'</code> (relative abundance, "TSS"), a library-size
+normalization (<code>'css'</code>, <code>'tmm'</code>, <code>'rle'</code>, <code>'rle_poscounts'</code> or <code>'gmpr'</code>; see
+<code><a href="size_factors.html">size_factors()</a></code>), or any other choice of <code><a href="normalize.html">normalize()</a></code> but
+<code>'chisq'</code>. With <code>'rclr'</code>, zeros are missing values, left out
 of their feature's test. See <strong>Normalization</strong>.</p></dd>
 
 

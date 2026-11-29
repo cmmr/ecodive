@@ -99,8 +99,23 @@ chi-square distances (<code><a href="chisq_distance.html">chisq_distance()</a></
 table: the same sample gets other values in another table. Features
 that are absent from every sample, and samples that are empty, stay
 zero (vegan gives <code>NaN</code> for them).</p></li>
+<li><p><code>'css'</code>: Cumulative-sum scaling (Paulson et al. 2013;
+<span class="pkg">metagenomeSeq</span>'s <code>MRcounts(norm = TRUE)</code>): each sample's counts
+divided by its sum up to a data-chosen percentile, over 1000.</p></li>
+<li><p><code>'tmm'</code>: The trimmed mean of M-values (Robinson &amp; Oshlack 2010):
+counts per million of each sample's TMM-normalized library size, as
+<span class="pkg">edgeR</span>'s <code>cpm()</code>.</p></li>
+<li><p><code>'rle'</code>: Relative log expression (Anders &amp; Huber 2010; <span class="pkg">DESeq2</span>'s
+median-of-ratios size factors, <code>counts(dds, normalized = TRUE)</code>).
+Not run-length encoding (that is <code><a href="https://rdrr.io/r/base/rle.html" class="external-link">base::rle()</a></code>).</p></li>
+<li><p><code>'rle_poscounts'</code>: RLE with <span class="pkg">DESeq2</span>'s <code>type = "poscounts"</code>
+geometric means, for tables where every feature has a zero.</p></li>
+<li><p><code>'gmpr'</code>: The geometric mean of pairwise ratios (Chen et al. 2018;
+<span class="pkg">GUniFrac</span>'s <code>GMPR()</code>).</p></li>
 <li><p><code>'none'</code>: No transformation.</p></li>
-</ul></dd>
+</ul><p>The last five divide each sample by a size factor that depends on every
+sample in the table; <code><a href="size_factors.html">size_factors()</a></code> returns them, and describes the
+methods and when a factor is undefined.</p></dd>
 
 
 <dt id="arg-margin">margin<a class="anchor" aria-label="anchor" href="#arg-margin"></a></dt>
@@ -140,7 +155,12 @@ you can. <code>normalize()</code> warns when the result would have more than
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Samples whose counts are already proportions (summing to 1, within
+    <p><strong>Size factors.</strong> With <code>'css'</code>, <code>'tmm'</code>, <code>'rle'</code>, <code>'rle_poscounts'</code>
+and <code>'gmpr'</code>, a sample's values depend on the other samples in <code>counts</code>,
+so adding or removing samples changes them, as with <code>'chisq'</code>. Zeros
+stay zero, so sparse tables stay sparse. <code>normalize(counts, norm)</code> is
+<code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code> to dividing each sample by <code>size_factors(counts, norm)</code>.</p>
+<p>Samples whose counts are already proportions (summing to 1, within
 \(10^{-6}\)) are left as they are by <code>norm = 'percent'</code>, as in the
 functions with a <code>norm</code> argument. Stored zeros in sparse input are
 dropped, and repeated entries of a <code>dgTMatrix</code> are summed.</p>
@@ -185,14 +205,27 @@ log-ratio predictor table.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Yerke, A., Fry Brumit, D., &amp; Fodor, A. A. (2024). Proportion-based
+    <p>Paulson, J. N., Stine, O. C., Bravo, H. C., &amp; Pop, M. (2013).
+Differential abundance analysis for microbial marker-gene surveys.
+<em>Nature Methods</em>, 10, 1200–1202. <a href="https://doi.org/10.1038/nmeth.2658" class="external-link">doi:10.1038/nmeth.2658</a></p>
+<p>Robinson, M. D., &amp; Oshlack, A. (2010). A scaling normalization method for
+differential expression analysis of RNA-seq data. <em>Genome Biology</em>, 11,
+R25. <a href="https://doi.org/10.1186/gb-2010-11-3-r25" class="external-link">doi:10.1186/gb-2010-11-3-r25</a></p>
+<p>Anders, S., &amp; Huber, W. (2010). Differential expression analysis for
+sequence count data. <em>Genome Biology</em>, 11, R106.
+<a href="https://doi.org/10.1186/gb-2010-11-10-r106" class="external-link">doi:10.1186/gb-2010-11-10-r106</a></p>
+<p>Chen, L., Reeve, J., Zhang, L., Huang, S., Wang, X., &amp; Chen, J. (2018).
+GMPR: a robust normalization method for zero-inflated count data with
+application to microbiome sequencing data. <em>PeerJ</em>, 6, e4600.
+<a href="https://doi.org/10.7717/peerj.4600" class="external-link">doi:10.7717/peerj.4600</a></p>
+<p>Yerke, A., Fry Brumit, D., &amp; Fodor, A. A. (2024). Proportion-based
 normalizations outperform compositional data transformations in machine
 learning applications. <em>Microbiome</em>, 12, 45.
 <a href="https://doi.org/10.1186/s40168-023-01747-z" class="external-link">doi:10.1186/s40168-023-01747-z</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="beta_div.html">beta_div()</a></code>, <code><a href="pca.html">pca()</a></code>, <code><a href="envfit.html">envfit()</a></code>, <code><a href="rarefy.html">rarefy()</a></code>, <code><a href="qmp.html">qmp_scale()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="size_factors.html">size_factors()</a></code>, <code><a href="beta_div.html">beta_div()</a></code>, <code><a href="pca.html">pca()</a></code>, <code><a href="envfit.html">envfit()</a></code>, <code><a href="rarefy.html">rarefy()</a></code>, <code><a href="qmp.html">qmp_scale()</a></code></p></div>
     </div>
 
     <div class="section level2">

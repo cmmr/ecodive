@@ -75,8 +75,11 @@ envfit(
   Normalize `counts` before fitting them, as in
   [`beta_div()`](https://cmmr.github.io/ecodive/reference/beta_div.md):
   `'none'`, `'percent'`, `'chord'`, `'hellinger'`, `'binary'`, `'clr'`,
-  `'rclr'`, or `'log'`. Default: `'none'`. `margin`, `norm`, and
-  `pseudocount` apply only to `counts`.
+  `'rclr'`, `'log'`, `'chisq'`, or a library-size normalization
+  (`'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)),
+  whose factors come from the samples that match `ord` only. Default:
+  `'none'`. `margin`, `norm`, and `pseudocount` apply only to `counts`.
 
 - pseudocount:
 

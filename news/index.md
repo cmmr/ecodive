@@ -184,6 +184,41 @@
   [`beta_div()`](https://cmmr.github.io/ecodive/reference/beta_div.md)
   give how every `vegdist()` method maps to ecodive’s metrics.
 
+- New library-size normalizations as `norm` choices, for
+  [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)
+  and every function with a `norm` argument: `'css'` (cumulative-sum
+  scaling, metagenomeSeq), `'tmm'` (trimmed mean of M-values, edgeR),
+  `'rle'` (relative log expression, DESeq2’s median of ratios; not
+  [`base::rle()`](https://rdrr.io/r/base/rle.html)), `'rle_poscounts'`
+  (DESeq2’s `type = "poscounts"`) and `'gmpr'` (geometric mean of
+  pairwise ratios, GUniFrac). Each divides a sample by a size factor
+  that depends on every sample in the table; zeros stay zero, so sparse
+  tables stay sparse. New
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)
+  returns the factors (with edgeR’s normalization factors and library
+  sizes, and metagenomeSeq’s `normFactors` and percentile, as
+  attributes), matching metagenomeSeq, edgeR, DESeq2 and GUniFrac. The
+  CSS code is ported from metagenomeSeq (Artistic-2.0); TMM, RLE and
+  GMPR are written from the papers.
+  [`envfit()`](https://cmmr.github.io/ecodive/reference/envfit.md) and
+  [`pcoa_biplot()`](https://cmmr.github.io/ecodive/reference/pcoa_biplot.md)
+  compute the factors from the samples that match the ordination only
+  (and `norm = 'chisq'`’s feature totals now leave out unmatched samples
+  too).
+  [`da_wilcoxon()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md),
+  [`da_ttest()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md)
+  and
+  [`da_lm()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md)
+  accept them;
+  [`random_forest()`](https://cmmr.github.io/ecodive/reference/random_forest.md)
+  and
+  [`feature_volatility()`](https://cmmr.github.io/ecodive/reference/feature_volatility.md)
+  refuse them, as `'chisq'`, since new samples couldn’t be scaled as the
+  training ones.
+
+- `norm = 'r'` used to mean `'rclr'`; with `'rle'` and `'rle_poscounts'`
+  it is now ambiguous, an error. Write `'rclr'`.
+
 - New `norm = 'chisq'`, the chi-square transformation (vegan’s
   `decostand(x, "chi.square")`), for every metric with a `norm` argument
   and for

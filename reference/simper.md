@@ -65,11 +65,14 @@ simper(
 - norm:
 
   Normalize `counts` first: `'none'` (as `vegan::simper()`, which uses
-  the values as given), `'percent'`, `'chord'`, `'hellinger'`, or
-  `'binary'`, as in
+  the values as given), `'percent'`, `'chord'`, `'hellinger'`,
+  `'binary'`, `'chisq'`, or a library-size normalization (`'css'`,
+  `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)),
+  as in
   [`beta_div()`](https://cmmr.github.io/ecodive/reference/beta_div.md).
-  `'clr'` and `'rclr'` are not allowed: they give negative values, which
-  Bray-Curtis can't use. Default: `'none'`.
+  `'clr'`, `'rclr'` and `'log'` are not allowed: they give negative
+  values, which Bray-Curtis can't use. Default: `'none'`.
 
 - p_adjust:
 

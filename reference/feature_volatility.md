@@ -120,7 +120,9 @@ feature_volatility(
   How the forest's table is normalized: `'percent'` (relative
   abundances, the default), `'none'` (the values as given, as q2 does),
   or any other `norm` of
-  [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md).
+  [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)
+  except `'chisq'` and the size-factor ones (see
+  [`random_forest()`](https://cmmr.github.io/ecodive/reference/random_forest.md)).
   The statistics and the chart always use relative abundances, as q2's
   do.
 

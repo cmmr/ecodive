@@ -125,8 +125,10 @@ class (e.g. <code>phyloseq</code>). Default: <code>1</code></p></dd>
 <dt id="arg-norm">norm<a class="anchor" aria-label="anchor" href="#arg-norm"></a></dt>
 <dd><p>Normalize <code>counts</code> first: <code>'none'</code> (as <code>vegan::simper()</code>,
 which uses the values as given), <code>'percent'</code>, <code>'chord'</code>,
-<code>'hellinger'</code>, or <code>'binary'</code>, as in <code><a href="beta_div.html">beta_div()</a></code>. <code>'clr'</code> and
-<code>'rclr'</code> are not allowed: they give negative values, which
+<code>'hellinger'</code>, <code>'binary'</code>, <code>'chisq'</code>, or a library-size
+normalization (<code>'css'</code>, <code>'tmm'</code>, <code>'rle'</code>, <code>'rle_poscounts'</code> or <code>'gmpr'</code>; see
+<code><a href="size_factors.html">size_factors()</a></code>), as in <code><a href="beta_div.html">beta_div()</a></code>. <code>'clr'</code>, <code>'rclr'</code> and
+<code>'log'</code> are not allowed: they give negative values, which
 Bray-Curtis can't use. Default: <code>'none'</code>.</p></dd>
 
 

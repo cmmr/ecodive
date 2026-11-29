@@ -69,8 +69,8 @@ cross_assoc(
 
   How `x` is transformed first: any of
   [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)'s
-  norms (`'percent'`, `'clr'`, `'log'`, `'rclr'`, `'hellinger'`, ...,
-  `'none'`). Default: `'percent'` (relative abundances).
+  norms (`'percent'`, `'clr'`, `'log'`, `'rclr'`, `'hellinger'`,
+  `'tmm'`, ..., `'none'`). Default: `'percent'` (relative abundances).
 
 - y_norm:
 

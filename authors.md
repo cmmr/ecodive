@@ -180,6 +180,34 @@
   the adaptive kernel and transition matrix of diffusion_map(), from
   'scanpy'
 
+- **Joseph Nathaniel Paulson**. Contributor, copyright holder.  
+  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  'metagenomeSeq'
+
+- **Nathan D. Olson**. Contributor, copyright holder.  
+  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  'metagenomeSeq'
+
+- **Domenick J. Braccia**. Contributor, copyright holder.  
+  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  'metagenomeSeq'
+
+- **Justin Wagner**. Contributor, copyright holder.  
+  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  'metagenomeSeq'
+
+- **Hisham Talukder**. Contributor, copyright holder.  
+  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  'metagenomeSeq'
+
+- **Mihai Pop**. Contributor, copyright holder.  
+  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  'metagenomeSeq'
+
+- **Hector Corrada Bravo**. Contributor, copyright holder.  
+  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  'metagenomeSeq'
+
 - **Alkek Center for Metagenomics and Microbiome Research**. Copyright
   holder, funder.
 

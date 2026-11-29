@@ -62,8 +62,10 @@ soergel_gradient(
 
   Normalize the incoming counts first: `'none'` (the default, as
   betapart and abdiv), `'percent'` (relative abundances), `'chord'`,
-  `'hellinger'` or `'binary'`. `'clr'`, `'rclr'` and `'log'` give
-  negative values and are refused.
+  `'hellinger'`, `'binary'`, `'chisq'`, or a library-size normalization
+  (`'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)).
+  `'clr'`, `'rclr'` and `'log'` give negative values and are refused.
 
 - pairs:
 

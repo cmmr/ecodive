@@ -100,10 +100,13 @@ da_lm(
 
   How to transform each sample before testing: `'clr'` (the default),
   `'log'` (log relative abundance, "log-TSS"), `'rclr'`, `'percent'`
-  (relative abundance, "TSS"), or any other choice of
-  [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md).
-  With `'rclr'`, zeros are missing values, left out of their feature's
-  test. See **Normalization**.
+  (relative abundance, "TSS"), a library-size normalization (`'css'`,
+  `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)),
+  or any other choice of
+  [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)
+  but `'chisq'`. With `'rclr'`, zeros are missing values, left out of
+  their feature's test. See **Normalization**.
 
 - pseudocount:
 

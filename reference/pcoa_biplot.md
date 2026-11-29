@@ -59,6 +59,22 @@ pcoa_biplot(
 
   - `'rclr'`: Robust centered log ratio. Zeros stay 0.
 
+  - `'log'`: Log relative abundance (log-TSS), with `pseudocount` added
+    to every value first.
+
+  - `'chisq'`: The chi-square transformation, which uses the whole
+    table's feature totals (see
+    [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)).
+
+  - `'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`: Library-size
+    normalizations (cumulative-sum scaling, trimmed mean of M-values,
+    relative log expression, and geometric mean of pairwise ratios):
+    each sample divided by its size factor, which depends on every
+    sample in the table that matches `ord` (see
+    [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)
+    and
+    [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)).
+
   Default: `'none'`.
 
 - pseudocount:

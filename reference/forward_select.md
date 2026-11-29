@@ -87,6 +87,15 @@ forward_select(
     table's feature totals (see
     [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)).
 
+  - `'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`: Library-size
+    normalizations (cumulative-sum scaling, trimmed mean of M-values,
+    relative log expression, and geometric mean of pairwise ratios):
+    each sample divided by its size factor, which depends on every
+    sample in the table (see
+    [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)
+    and
+    [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)).
+
   Default: `'none'`.
 
 - pseudocount:
@@ -367,7 +376,7 @@ of explanatory variables. *Ecology*, 89, 2623-2632.
     fs <- forward_select(bray(counts), ~ ph + temp + depth + site, meta)
     attr(fs, 'selected')
 #> ~ph + temp
-#> <environment: 0x5e6793b9f358>
+#> <environment: 0x59a42c7dc228>
     varpart(bray(counts), env = attr(fs, 'selected'), site = ~ site, data = meta)
 #> Variation partitioning by db-RDA: 40 samples, 2 sets
 #> Total inertia: 1.5469

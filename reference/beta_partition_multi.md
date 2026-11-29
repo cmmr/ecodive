@@ -46,7 +46,10 @@ beta_partition_multi(
 
   Only for `index = "bray"` or `"ruzicka"`. Normalize the incoming
   counts first: `'none'` (the default, as betapart), `'percent'`
-  (relative abundances), `'chord'`, `'hellinger'` or `'binary'`.
+  (relative abundances), `'chord'`, `'hellinger'`, `'binary'`,
+  `'chisq'`, or a library-size normalization (`'css'`, `'tmm'`, `'rle'`,
+  `'rle_poscounts'` or `'gmpr'`; see
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)).
   `'clr'`, `'rclr'` and `'log'` give negative values and are refused.
 
 - n_sites:

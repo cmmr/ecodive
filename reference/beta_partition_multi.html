@@ -103,9 +103,10 @@ class (e.g. <code>phyloseq</code>). Default: <code>1</code></p></dd>
 <dt id="arg-norm">norm<a class="anchor" aria-label="anchor" href="#arg-norm"></a></dt>
 <dd><p>Only for <code>index = "bray"</code> or <code>"ruzicka"</code>. Normalize the
 incoming counts first: <code>'none'</code> (the default, as betapart),
-<code>'percent'</code> (relative abundances), <code>'chord'</code>, <code>'hellinger'</code> or
-<code>'binary'</code>. <code>'clr'</code>, <code>'rclr'</code> and <code>'log'</code> give negative values and
-are refused.</p></dd>
+<code>'percent'</code> (relative abundances), <code>'chord'</code>, <code>'hellinger'</code>,
+<code>'binary'</code>, <code>'chisq'</code>, or a library-size normalization
+(<code>'css'</code>, <code>'tmm'</code>, <code>'rle'</code>, <code>'rle_poscounts'</code> or <code>'gmpr'</code>; see <code><a href="size_factors.html">size_factors()</a></code>).
+<code>'clr'</code>, <code>'rclr'</code> and <code>'log'</code> give negative values and are refused.</p></dd>
 
 
 <dt id="arg-n-sites">n_sites<a class="anchor" aria-label="anchor" href="#arg-n-sites"></a></dt>

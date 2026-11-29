@@ -78,6 +78,15 @@ plsda(
     table's feature totals (see
     [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)).
 
+  - `'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`: Library-size
+    normalizations (cumulative-sum scaling, trimmed mean of M-values,
+    relative log expression, and geometric mean of pairwise ratios):
+    each sample divided by its size factor, which depends on every
+    sample in the table (see
+    [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)
+    and
+    [`normalize()`](https://cmmr.github.io/ecodive/reference/normalize.md)).
+
   Default: `'none'`.
 
 - pseudocount:

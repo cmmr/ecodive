@@ -76,9 +76,12 @@ varpart(
   Normalize the count table first, as in
   [`rda()`](https://cmmr.github.io/ecodive/reference/rda.md): `'none'`,
   `'percent'`, `'chord'`, `'hellinger'`, `'binary'`, `'clr'`, `'rclr'`,
-  or `'log'`. `vegan::varpart(transfo = 'hel')` is `norm = 'hellinger'`.
-  Not used for distances, and only `'none'` with `chisquare = TRUE`.
-  Default: `'none'`.
+  `'log'`, `'chisq'`, or a library-size normalization (`'css'`, `'tmm'`,
+  `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+  [`size_factors()`](https://cmmr.github.io/ecodive/reference/size_factors.md)).
+  `vegan::varpart(transfo = 'hel')` is `norm = 'hellinger'`. Not used
+  for distances, and only `'none'` with `chisquare = TRUE`. Default:
+  `'none'`.
 
 - pseudocount:
 
