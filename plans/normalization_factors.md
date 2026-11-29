@@ -380,3 +380,32 @@ true: these are scalings, not log ratios.)
 - **Docs:** shared `@param norm` (documentation.r, pca, pcoa_biplot) gets
   one bullet for the five; the other functions' lists name them; NEWS
   notes `norm = 'r'`'s new ambiguity.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Landed** in `f6a13e30` (2026-11-29): `norm = 'css'`, `'tmm'`, `'rle'`,
+  `'rle_poscounts'`, `'gmpr'` for `normalize()` and every function with
+  `norm`; exported `size_factors()`; `src/norm_css.c` (Artistic-2.0 port),
+  `src/size_factors.c` (clean room), `normalize(..., use)`.
+- **Reference matches** (fixtures and random tables): metagenomeSeq CSS
+  percentile identical, factors and `MRcounts()` tables exact (difference
+  0); edgeR TMM factors ≤ 3e-16, cpm ≤ 3.2e-16; DESeq2 ratio exact,
+  poscounts ≤ 6.7e-16 (tables too); GUniFrac GMPR ≤ 3.4e-16 where it isn't
+  NA; PyDESeq2 within 1e-10 (tested). Identical for `cpus` 1, 2, 4;
+  sparse (dgC, dgT, dge, slam) and dense agree, both margins.
+- **Tests:** CRAN suite 622 (was 607), full suite 44,238 (was 43,448; the
+  new file has 790). `R CMD check --no-manual --ignore-vignettes`: only the
+  existing installed-size NOTE. Coverage of the new code: `norm_css.c`
+  100%, `size_factors.c` 100% but one defensive line marked `nocov`.
+- **For item 71 (`maaslin2()`):** in C, `css_factors(n, n_features, beg,
+  end, val, CSS_STAT, n_threads, &p, norm_factors, &bad)`
+  (`src/norm_css.h`; values > 0, any order; returns 0 or
+  `CSS_ERR_EMPTY`/`CSS_ERR_ONE`/`CSS_ERR_FACTOR` with `bad` the sample);
+  MaAsLin 2's CSS divides by `norm_factors / 1000`. In R,
+  `css_size_factors_stat(counts, margin, cpus)` (internal) and
+  `size_factors(counts, 'tmm')` (`attr(, 'norm_factors')`,
+  `attr(, 'lib_size')`; effective library size = their product = sf ×
+  1e6). `cumNormStat()` and `cumNormStatFast()` chose the same
+  percentile on every table tried; they differ only in what they refuse.
+- **Open:** none known. Wrench, TMMwsp and upper-quartile stay unplanned.
