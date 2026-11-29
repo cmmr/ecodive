@@ -583,8 +583,8 @@ matched to ≤ 1e-12 on dune, BCI, a 60-sample table and the edge tables:
   jackknife variance, (N − 1)/N Σₛ(rₛ − r̄)², has **Q₁²/N**. Judged a
   transcription slip; ecodive uses Q₁²/N, documents it under "Differences
   from vegan", and the tests check vegan's value through the exact relation
-  se²_vegan − se² = (Q₁² − Q₁)(N − 1)/N². (The supervisor or the user can
-  flip this: one line in `C_species_pool()`.) The bootstrap's pair sum is
+  se²_vegan − se² = (Q₁² − Q₁)(N − 1)/N². **The user confirmed this on
+  2026-11-29: keep the corrected SE.** The bootstrap's pair sum is
   over unordered pairs (the vignette's i ≠ j double counts). The first
   jackknife always has the (N − 1)/N factor: `smallsample` changes Chao2
   only (estimate and SE). Chao2's SE is the delta method under a
@@ -690,6 +690,5 @@ Committed in 96ec2e6 (2026-11-29), merged with items 67 and 71 in a18d841.
   move to `ecodive.h` if item 89 wants Chao2 or ICE asymptotes. The plan's
   identity tests (exact curve = q = 0 interpolation; Chao2 = q = 0
   asymptote) belong to item 89.
-- **Open:** whether to keep the corrected first-jackknife SE (✱5) or match
-  vegan's; the exact conditional variance (Q2's `conditioned = 'exact'`);
+- **Open:** the exact conditional variance (Q2's `conditioned = 'exact'`);
   weights and `fitspecaccum()` models (Later).
