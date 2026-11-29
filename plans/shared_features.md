@@ -292,3 +292,141 @@ to reproduce MicEco's and ampvis2's numbers (from the ✱ answers). Point to
 - Andersen, K. S., Kirkegaard, R. H., Karst, S. M., & Albertsen, M.
   (2018). ampvis2: an R package to analyse and visualise 16S rRNA amplicon
   data. *bioRxiv*, 299537. doi:10.1101/299537
+
+
+## Decisions made while implementing
+
+The user's answers to the open questions (2026-11-29):
+
+1. **Default rule:** `prevalence = 0` (the recommendation): any read in any
+   of the group's samples, as MicEco and most papers. The docs explain the
+   group-size and depth bias, and suggest rarefying or `prevalence = 0.5`.
+2. **`type = 'auto'`:** a Venn diagram for 2 or 3 groups, an UpSet plot from
+   4 (UpSetR's advice).
+3. **UpSet rows:** the groups' order (factor levels, else sorted), not set
+   size.
+4. **(asked because the brief asked for Venn renders of 2–5 sets)** A
+   **five-set Venn** was added: `type = 'venn'` takes 2 to 5 groups and
+   errors from 6, pointing to `type = 'upset'`.
+
+Made while implementing:
+
+5. **Shared argument checks.** `core_input()` (R/core_features.r) gained
+   `grids = FALSE`, which skips `detections` / `prevalences` (the grids are
+   then `detection` and `prevalence`). `shared_features()` and
+   `core_abundance()` use it, so all three functions read `counts`,
+   `groups`, `data`, `detection`, `prevalence` and `norm` identically (the
+   same messages, `NA` and all-zero samples left out the same way).
+   `core_abundance()` used to set local `detections <- 0` to steer it; that
+   hack is gone. `groups` is required in `shared_features()` (checked before
+   `core_input()`, which takes `NULL` as "no groups").
+6. **One kernel call:** `C_feature_prevalence()` with T = 1 (the
+   `detection`), `probs = numeric(0)`; `presence` from `core_needed()`. No
+   new C. Each feature's abundance is MicEco's (decision 21).
+7. **Groups with no samples** (all their samples have zero totals) are kept,
+   with set size 0, so the result still has every level; the error needs
+   fewer than 2 groups **with samples** ("needs at least 2 groups with
+   samples; `groups` has 1 ('C')").
+8. **Pattern keys:** a double sum of `2^(g-1)` up to 52 groups (a loop, not
+   `%*%`, so no BLAS), strings of 0/1 beyond (tested with 60 groups).
+9. **Row order:** `n_features` descending, then `degree` ascending, then
+   combinations of earlier groups first (lexicographic on the groups,
+   `order(method = 'radix')`), as the plan said.
+10. **New column `n_inclusive`** (not in the plan): the features in all of
+    a row's groups, whatever else they are in (ComplexUpset's "inclusive
+    intersection", ComplexHeatmap's `mode = 'intersect'`). The brief asked
+    for inclusive counts to be matched, and "how many do A and B share" is
+    often meant inclusively. Computed by a superset-sum (zeta) transform over
+    the 2^G combinations when G ≤ 20 and R² > 2^G, else by comparing rows
+    (`shared_inclusive()`; both paths tested equal). Only the rows of the
+    table (non-empty exclusive intersections) get one; drawing inclusive
+    intersections stays under "Later".
+11. **Attributes:** as planned, plus `n_left_out` (as `core_features()`), and
+    `members` named by the `groups` strings. `[` keeps a data frame's
+    attributes, so the print header counts from `presence` (still whole),
+    and `plot()` refuses a result whose rows no longer match `patterns`.
+12. **Nothing present:** a 0-row table (all attributes, `patterns` 0 × G)
+    and a `message()`; `plot()` errors ("no features in any group to plot:
+    lower `detection` or `prevalence`").
+13. **Print header:** "Shared features of 3 groups: 412 features in any
+    group, 57 in all", then "Present: above 1% in at least 50% of the
+    group's samples" (`shared_rule()`), the title from `display$title`.
+14. **Venn plot:** the shape loop of `plot.ecodive_varpart()` became
+    `plot_venn_shapes()`, and `varpart_layout()` became `venn_layout()` (used
+    by both; `test-plot.r`'s layout checks now cover k = 2..5). Counts are
+    drawn with their share below in smaller grey type, except for 5 groups,
+    whose smallest regions only fit the count. The subtitle is the rule, then
+    "% of N features" (or "% of mean abundance"), then left-out samples.
+15. **The five-set layout:** five congruent ellipses (semi-axes 1 and
+    0.545), centres 0.277 from the origin, each turned 72° from the last,
+    clockwise from the top, tilted −73.3° for the first. The size, offset and
+    tilt were found numerically (a grid, then Nelder–Mead from many starts)
+    to maximise the smallest region's inscribed circle, using that the
+    distance from a point to its region's edge is its distance to the nearest
+    ellipse. All 31 regions exist; the smallest inscribed radius is 0.056
+    (the five-way centre 0.43). Each label sits at its region's widest point
+    (the pixel farthest from every ellipse on a 260 × 260 grid), coordinates
+    rounded to 3 decimals; the test checks each label lies in exactly its
+    sets' ellipses and each name in none. This is ecodive's own layout, not
+    a copy of VennDiagram's (never read).
+16. **UpSet plot:** base `layout()` with the empty top-left cell; the
+    matrix's share of the height grows with the groups
+    (`min(0.55, max(0.3, 0.05 G))`, so 0.3 = UpSetR's `mb.ratio` up to 6
+    groups); the group names sit in the matrix's left margin, between the
+    set-size bars and the dots; title and subtitle in the outer margins;
+    `main`/`sub` from `...` replace them; the rest of `...` goes to the
+    bars' `plot.default()`. Integer ticks only on the count axis. `col`
+    colours the set-size bars (default dark grey). `par(mai, mfrow, oma,
+    cex)` restored, which the tests check.
+17. **`order_by = 'degree'`:** degree, then size, then the groups' order, as
+    the plan said. **UpSetPlot's** `sort_by = 'degree'` breaks ties by the
+    groups (first group as the lowest bit), not by size; the test checks the
+    sequence of degrees only. With `'size'`, the sizes in turn equal
+    UpSetPlot's `sort_by = 'cardinality'` (its ties differ too; UpSetR's and
+    ComplexHeatmap's ties differ from both). `shared_upset_rows()` holds the
+    order, so the test can check it without drawing.
+18. **Licensing:** no code was copied from UpSetR, ComplexUpset or
+    UpSetPlot (only the layout ideas the plan lists), so no notices,
+    `inst/COPYRIGHTS` stanza or `Authors@R` entry; the file header credits
+    them. The fixture script calls UpSetR's internal `Counter()` (MIT; read
+    to see how `upset()` calls it) to get its counts. VennDiagram and
+    ggVennDiagram were only run.
+19. **MicEco and ampvis2.** The permission classifier first refused to
+    install MicEco (`R CMD INSTALL` and `install.packages()` of the tarball
+    built from jsDelivr's files). The user then allowed a retry, which worked:
+    MicEco 0.10.0 (GitHub `master` as jsDelivr served it on 2026-11-29) with phyloseq 1.46.0. Only
+    its `man/ps_venn.Rd` was read. ampvis2 2.8.11 (from jsDelivr, `main`)
+    was refused again (`R CMD INSTALL --library=<scratch>
+    ampvis2.tar.gz`), and was not retried; its ✱ (`cut_a`, `cut_f`) stays
+    open and the docs say nothing about ampvis2's numbers.
+20. **Reference versions:** UpSetR 1.4.1, VennDiagram 1.8.2 and
+    ggVennDiagram 1.5.7 from CRAN; ComplexHeatmap 2.18.0 (Bioconductor 3.18,
+    Ubuntu's package, for this container's R 4.3.3, not 2.25.3); UpSetPlot
+    0.9.0 with pandas 3.1.1. VennDiagram's `calculate.overlap()` gives
+    inclusive counts for 2 sets (each set and their intersection) and
+    exclusive regions for 3 to 5; the fixture keeps the 2-set case as
+    `venndiagram_inclusive`.
+21. **MicEco's ✱ answers, from its outputs** (all 4 groupings × fractions
+    0, 1/3, 0.5, 0.8 and 1, on the counts themselves, so the rule is tested
+    too):
+    - `fraction = 0` is "in at least one sample", and `fraction` is
+      **inclusive** (exact boundaries such as 0.5 × 6, 1/3 × 9 and 0.8 × 5
+      agree): `ps_venn(fraction = p, plot = FALSE)`'s regions are exactly
+      `shared_features(prevalence = p)`'s `members` in all 19 cases MicEco
+      runs. (It errors at `fraction = 1` with 2 groups: "second argument
+      must be a list".)
+    - **`weight = TRUE`** gives each feature its mean value in each group
+      **it is in**, summed over those groups and divided by the number of
+      groups (each group counts equally; abundance in groups where the
+      feature doesn't count as present is dropped), on relative abundances
+      (`relative = TRUE`) or counts (`FALSE`). Matched to 2e-16 by probing
+      candidates. The plan's sample-weighted mean over all grouped samples
+      (which I first wrote) agreed only at `fraction = 0`, so
+      `mean_abundance` now follows MicEco: the fixture's weighted values at
+      fractions 0 and 0.5 equal `mean_abundance` (`norm = "percent"` for
+      `relative = TRUE`, `"none"` for `FALSE`) to 1e-13. `share_abundance`
+      is it over its sum over the rows (MicEco's diagram shows the raw
+      values). Groups with no samples (all zero totals) are not counted in
+      the divisor.
+    - The docs gain a "MicEco" paragraph: `prevalence` is `fraction`, keep
+      `detection = 0`, and the weighted values are `mean_abundance`.

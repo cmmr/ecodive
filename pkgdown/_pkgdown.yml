@@ -331,6 +331,8 @@ reference:
   contents:
   - core_features
   - plot.ecodive_core_features
+  - shared_features
+  - plot.ecodive_shared_features
 
 - title: Utilities & Helpers
   desc: Tools for programmatic access, data manipulation, and configuration.

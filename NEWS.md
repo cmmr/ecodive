@@ -1164,6 +1164,20 @@
   table, the same for any `cpus`, by a kernel that `shared_features()` and
   `abundance_heatmap()` will share.
 
+* New `shared_features()` counts the features that groups of samples share:
+  which groups each feature is in (by `core_features()`'s rule per group:
+  above `detection` in at least a fraction `prevalence` of the group's
+  samples; by default any read in any sample, as MicEco's `ps_venn()`), and
+  the number in each exclusive combination of groups, with each combination's
+  inclusive size, its features, and its share of the features and of their
+  abundance (MicEco's `weight`). `plot()` draws a Venn diagram (2 to 5 groups; the
+  circles and ellipses of `plot.ecodive_varpart()`, plus a new layout of five
+  ellipses) or an UpSet plot (any number of groups; UpSetR's layout and
+  defaults), optionally weighted by abundance. Its regions and weights match
+  MicEco's `ps_venn()`, and its counts match UpSetR, ComplexHeatmap,
+  UpSetPlot, VennDiagram and ggVennDiagram on the same membership lists. One threaded pass over a sparse table, shared with
+  `core_features()`.
+
 * New `mpd()`, `mntd()`, `weighted_mpd()` and `weighted_mntd()`: the mean
   pairwise and mean nearest taxon distances among each sample's taxa (Webb
   2000; Webb et al. 2002), unweighted or weighted by abundance, along a
