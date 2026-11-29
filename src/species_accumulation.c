@@ -58,10 +58,15 @@ static void sa_setup (SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_grp, int G) 
   ecomatrix_t *em = new_ecomatrix(sexp_counts, sexp_margin);
   int n = em->n_samples, D = em->n_otus;
   const int *grp = INTEGER(sexp_grp);
-  if (LENGTH(sexp_grp) != n) {
+  if (G < 1 || LENGTH(sexp_grp) != n) {
     free_all();                                   // # nocov
     error("Groups don't match the samples.");     // # nocov
   }
+  for (int s = 0; s < n; s++)
+    if (grp[s] >= G) {
+      free_all();                                 // # nocov
+      error("Groups don't match the samples.");   // # nocov
+    }
 
   sa_G    = G;
   sa_gpos = (int *) safe_malloc((size_t) (G + 1) * sizeof(int));
@@ -72,7 +77,7 @@ static void sa_setup (SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_grp, int G) 
 
   sa_gsam = (int *) safe_malloc((size_t) (T + 1) * sizeof(int));
   int *fill = (int *) safe_malloc((size_t) (G + 1) * sizeof(int));
-  memcpy(fill, sa_gpos, (size_t) G * sizeof(int));
+  for (int g = 0; g < G; g++) fill[g] = sa_gpos[g];
   for (int s = 0; s < n; s++) if (grp[s] >= 0) sa_gsam[fill[grp[s]]++] = s;
 
   sa_spos = (int *) safe_malloc((size_t) (T + 1) * sizeof(int));
