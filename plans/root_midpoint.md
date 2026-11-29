@@ -501,3 +501,29 @@ Made while implementing:
   which both reject ("trees have different labels"; with
   `node.labels = "label"` phangorn keeps the old root as a tip, as
   scikit-bio does).
+
+
+## Outcome (from the implementing session's final report)
+
+Committed as 8caa8be (2026-11-29).
+
+- `root_midpoint(tree, edge_labels = FALSE)` in `R/root_midpoint.r`,
+  `C_root_midpoint()` and `C_root_balance()` in `src/root_midpoint.c`;
+  `warn_unrooted()` called from `faith()`, the four root-dependent UniFrac
+  variants, `philr()` / `philr_distance()` and `rpca_phylo()`.
+- **scikit-bio 0.7.4:** all 21 fixture trees (both label modes; 50, 500
+  and 10,000 random tips, ties, case 1 and 2, zero-length and negative
+  branches, polytomies, one-child nodes, rooted inputs on both sides)
+  give identical structure and labels and bit-identical lengths (largest
+  difference 0). On the rooted 50-tip tree, `faith()` matches `faith_pd`
+  to 2.8e-16 relative, `unweighted_unifrac()` to 2.2e-16 and
+  `weighted_unifrac()` to 1.8e-15 absolute.
+- **phangorn 2.12.1 / phytools 2.5.2** (output only): the same root
+  position on every tree (tip depths within 1.4e-14); groupings differ
+  only on case-1 trees (their binary root with a zero-length branch) and
+  the one-child root.
+- **Tests:** CRAN suite 637 results (baseline 635), full suite 46,825
+  (baseline 46,517), all ok on an -O2 install with R 4.3.3; 100% coverage
+  of the new R and C code; `R CMD check --no-manual --ignore-vignettes`:
+  1 NOTE (installed size, as before).
+- **Speed:** 100,000 tips in about 0.1 s.
