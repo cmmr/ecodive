@@ -388,6 +388,20 @@
   # Unnamed tables.
   he <- hill_extrapolation(unname(fx$tables$spider), n_boot = 0, q = 0, cpus = cpus)
   expect_identical(he$info$sample, c('1', '2'))
+  hs <- hill_standardize(unname(fx$tables$spider), depth = 50, n_boot = 0, cpus = cpus)
+  expect_identical(names(attr(hs, 'depth')), c('1', '2'))
+
+  # A sample of one observation: no rarefied depths below its size.
+  he <- hill_extrapolation(matrix(c(1, 0), 1), q = 0, n_boot = 0, cpus = cpus)
+  expect_identical(he$size$depth, c(1, 2))
+
+  # hill_standardize() with an empty sample at a fixed depth, and with
+  # every sample empty (the default coverage is then 1).
+  expect_warning(hs <- hill_standardize(x0, depth = 10, n_boot = 0, cpus = cpus), 'empty')
+  expect_true(all(is.na(hs['Empty', ])) && all(is.finite(hs[1, ])))
+  expect_warning(hs <- hill_standardize(matrix(0, 2, 3), n_boot = 0, cpus = cpus), '2 empty samples')
+  expect_identical(attr(hs, 'level'), 1)
+  expect_true(all(is.na(unclass(hs))))
 
 
 
@@ -442,6 +456,10 @@
   expect_true(any(grepl('Hill numbers at depth 100', out)))
   out <- utils::capture.output(print(hill_standardize(fx$tables$ex, coverage = 0.99, n_boot = 0)))
   expect_true(any(grepl('Hill numbers at coverage 0.99', out)))
+  # Singular words: one sample, one depth, one order, no intervals.
+  he1 <- hill_extrapolation(matrix(c(3, 2), 1), depths = 5, q = 0, n_boot = 0, cpus = cpus)
+  expect_stdout(print(he1), '1 sample; q = 0; 1 depth by size; no intervals')
+  expect_stdout(print(hill_standardize(matrix(c(3, 2), 1), q = 0, n_boot = 0, cpus = cpus)), '1 sample .+ 1 order')
 
   invisibly <- function (x, ...) {
     v <- withVisible(plot(x, ...))

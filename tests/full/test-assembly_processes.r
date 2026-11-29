@@ -389,6 +389,10 @@ expect_identical(pg$n_pairs, c(56L, 28L, 28L))
 expect_true(all(abs(rowSums(pg[, 3:7]) - 1) < 1e-12))
 meta <- data.frame(row.names = rownames(counts), trt = fx$groups)
 expect_identical(assembly_processes(counts, tree, groups = 'trt', data = meta, n_draws = 49)$process, gr$process)
+# Factor groups: proportions in the order of their levels.
+gf <- assembly_processes(counts, tree, groups = factor(fx$groups, levels = c('B', 'A')), n_draws = 49)
+expect_identical(attr(gf, 'proportions')$group, c('all', 'B', 'A'))
+expect_identical(gf$process, gr$process)
 # Within-group pairs: the same values as computed over all pairs.
 k <- match(paste(gr$sample_1, gr$sample_2), paste(res$sample_1, res$sample_2))
 expect_identical(gr$beta_nti, res$beta_nti[k])

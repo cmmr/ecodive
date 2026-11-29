@@ -226,6 +226,9 @@
   expect_equal(unname(none$global[c('modularity', 'clustering_coefficient', 'average_path_length',
                                     'average_dissimilarity', 'n_components', 'lcc_size')]), c(0, 0, 1, 1, 5, 1))
   expect_true(is.na(none$global[['positive_fraction']]))
+  out <- utils::capture.output(print(none))
+  expect_true(any(grepl('0 edges (none positive)', out, fixed = TRUE)))
+  expect_true(any(grepl('): none$', out)))
   # Every pair an edge.
   full <- assoc_network(matrix(0.5, 4, 4) + diag(0.5, 4), threshold = 0.1)
   expect_identical(nrow(full$edges), 6L)
@@ -438,9 +441,11 @@
   m1 <- as.matrix(rx); diag(m1) <- 1
   m2 <- as.matrix(ry); diag(m2) <- 1
   m1[1, 2] <- m1[2, 1] <- 1
-  expect_warning(d2 <- assoc_network_diff(m1, m2, n_samples = c(30, 40)), 'correlation of 1')
+  expect_warning(d2 <- assoc_network_diff(m1, m2, n_samples = c(30, 40)), '1 pair has a correlation of 1')
   expect_true(is.na(d2$z[1]) && is.na(d2$p_value[1]))
   expect_equal(d2$z[2], (atanh(m1[1, 3]) - atanh(m2[1, 3])) / sqrt(1 / 27 + 1 / 37), tolerance = 1e-14)
+  m2[1, 3] <- m2[3, 1] <- -1
+  expect_warning(assoc_network_diff(m1, m2, n_samples = c(30, 40)), '2 pairs have a correlation of 1')
 
 
   #----------------------------------------------------------------

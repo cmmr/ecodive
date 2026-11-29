@@ -268,6 +268,9 @@
     capture.output(pv <- print(vp))
     expect_identical(pv, vp)
   }
+  # Long set names are cut short in the diagram.
+  out <- capture.output(print(varpart(vare, nitrogen_set = ~ N, P = ~ P, data = chem, norm = 'hellinger')))
+  expect_true(any(grepl('nitrogen_~', out, fixed = TRUE)))
   out <- capture.output(print(varpart(bray(vare), ~ N, ~ P, data = chem)))
   expect_true(any(grepl('by db-RDA', out)))
   out <- capture.output(print(varpart(vare, ~ N, ~ P, data = chem, chisquare = TRUE, permutations = 9)))

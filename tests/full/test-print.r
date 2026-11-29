@@ -65,6 +65,7 @@
   expect_identical(out[[17]], '# Attributes: n_perm')
   expect_identical(length(capture.output(print(x, n = Inf))), 2L + 2L + 30L + 1L)
   expect_identical(length(capture.output(print(x, n = 0))), 2L + 2L + 3L)
+  expect_true(any(grepl(paste0('^# ', ell, ' 1 more row$'), capture.output(print(x, n = 29)))))
   # The full data frame is still there.
   expect_identical(dim(as.data.frame(x)), c(30L, 3L))
   expect_identical(class(as.data.frame(x)), 'data.frame')
@@ -100,6 +101,9 @@
   expect_identical(print_df_label(structure(list(), partial = TRUE, class = c('ecodive_bioenv', 'data.frame'))), 'BIO-ENV (partial)')
   lbl <- function (cls, ...) print_df_label(structure(list(), ..., class = c(cls, 'data.frame')))
   expect_identical(lbl('ecodive_ancom'), 'ANCOM')
+  expect_identical(lbl('ecodive_ancombc_global', method = 'ancombc2'), 'ANCOM-BC2 global test')
+  expect_identical(lbl('ecodive_ancombc_dunnett', method = 'ancombc2'), "ANCOM-BC2 Dunnett's tests")
+  expect_identical(lbl('ecodive_ancombc_trend', method = 'ancombc'), 'ANCOM-BC trend test')
   expect_identical(lbl('ecodive_da_wilcoxon', method = 'da_wilcoxon'), 'Wilcoxon Rank-Sum Test')
   expect_identical(lbl('ecodive_linda', method = 'other'), 'other')
   expect_null(lbl('ecodive_maaslin3'))

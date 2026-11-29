@@ -187,7 +187,7 @@ static int cgroup_dir(const char *ctrl, char *dir, char *mnt, size_t len) {
       char tmp[256];
       snprintf(tmp, sizeof(tmp), "%s", ctrls);
       for (char *t = strtok(tmp, ","); t; t = strtok(NULL, ","))
-        if (strcmp(t, ctrl) == 0) hit = 1;
+        if (strcmp(t, ctrl) == 0) hit = 1; // # nocov: a cgroup v1 hierarchy
     }
     if (hit) { snprintf(path, sizeof(path), "%s", c2 + 1); break; }
   }
@@ -207,11 +207,13 @@ static int cgroup_dir(const char *ctrl, char *dir, char *mnt, size_t len) {
     char type[64], src[1024], super[1024] = "";
     if (sscanf(sep + 3, "%63s %1023s %1023s", type, src, super) < 2) continue;
     if (ctrl) {
+      // # nocov start: a cgroup v1 hierarchy
       if (strcmp(type, "cgroup") != 0) continue;
       int hit = 0;
       for (char *t = strtok(super, ","); t; t = strtok(NULL, ","))
         if (strcmp(t, ctrl) == 0) hit = 1;
       if (!hit) continue;
+      // # nocov end
     }
     else if (strcmp(type, "cgroup2") != 0) continue;
     char r[4096], m[4096];
@@ -276,6 +278,7 @@ static double linux_quota(void) {
 
   // cgroup v1: cpu.cfs_quota_us is -1 when unlimited.
   if (cgroup_dir("cpu", dir, mnt, sizeof(dir))) {
+    // # nocov start: a cgroup v1 hierarchy
     do {
       snprintf(file, sizeof(file), "%s/cpu.cfs_quota_us", dir);
       if (!read_line(file, buf, sizeof(buf))) continue;
@@ -284,8 +287,9 @@ static double linux_quota(void) {
       if (!read_line(file, buf, sizeof(buf))) continue;
       double period = strtod(buf, NULL);
       if (quota > 0 && period > 0 && (best < 0 || quota / period < best))
-        best = quota / period; // # nocov: a CPU quota is set (cgroup v1)
+        best = quota / period;
     } while (cgroup_up(dir, mnt));
+    // # nocov end
   }
 
   return best;

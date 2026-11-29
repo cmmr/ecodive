@@ -204,6 +204,17 @@
   expect_false(anyNA(b$correlation[1:2]))
   expect_true(all(is.na(bioenv(dm, dep[c('a', 'b', 'e')], metric = 'mahalanobis', max_vars = 3, cpus = 1)$correlation[3])))
 
+  # No subset has a partial correlation (`given` is the only variable's
+  # own distances): no best subset.
+  b <- bioenv(dm, env['a'], given = dist(env$a), cpus = 1)
+  expect_true(is.na(b$correlation))
+  expect_identical(attr(b, 'best'), character(0))
+
+  # A formula without an environment.
+  f <- ~ a + b
+  environment(f) <- NULL
+  expect_identical(bioenv(dm, env, f, cpus = 1)$correlation, bioenv(dm, env[c('a', 'b')], cpus = 1)$correlation)
+
   # Printed as a data frame.
   expect_true(any(grepl('correlation', capture.output(print(bioenv(dm, env, cpus = 1))))))
 

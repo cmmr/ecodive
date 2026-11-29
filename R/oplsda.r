@@ -301,7 +301,7 @@ oplsda <- function (
   if (!is.null(dn[[1]])) names(grp) <- dn[[1]]
 
   trace <- res$total / (n - 1)
-  prop  <- if (trace > 0) res$eig / trace else res$eig
+  prop  <- if (trace > 0) res$eig / trace else res$eig # nocov (C_oplsda() returns NULL, an error above, when the total is 0)
 
   ord_result(
     res$scores, 'oplsda', dn[[1]], cols = axes,

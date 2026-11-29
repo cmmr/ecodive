@@ -343,11 +343,11 @@ static int dbm_eigen(double *vals, double *e, double *betas, double *rc, double 
     double tail = 0;
     for (int i = 1; i < L; i++) tail += x[i] * x[i];
 
-    if (tail == 0) {
+    if (tail == 0) { // # nocov start: a column already tridiagonal (exact zeros)
       betas[k] = 0;
       e[k]     = x[0];
       continue;
-    }
+    } // # nocov end
 
     double norm  = sqrt(x[0] * x[0] + tail);
     double alpha = (x[0] > 0) ? -norm : norm;

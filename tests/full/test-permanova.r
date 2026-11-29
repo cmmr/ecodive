@@ -121,6 +121,10 @@
   expect_true(any(grepl('^F = .*, p = .*, z = ', out)))
   expect_true(any(grepl('Terms added sequentially', out)))
   expect_true(any(grepl('^Residual', out)))
+  out <- capture.output(print(permanova(d, data = meta, formula = ~ trt + ph, by = 'margin', permutations = 9, cpus = 1)))
+  expect_true(any(grepl('Marginal effects of terms:', out, fixed = TRUE)))
+  out <- capture.output(print(permanova(d, data = meta, formula = ~ trt, by = 'onedf', permutations = 9, cpus = 1)))
+  expect_true(any(grepl('Sequential test for contrasts:', out, fixed = TRUE)))
 
   expect_inherits(res, 'anova')
   expect_inherits(res, 'data.frame')
@@ -140,6 +144,17 @@
   expect_identical(rownames(res), c('Conditional', 'Model', 'Residual', 'Total'))
   expect_equal(sum(res$SumOfSqs[1:3]), res$SumOfSqs[[4]], tolerance = 1e-12)
   expect_identical(res$Df, c(1, 2, 32, 35))
+
+  # A permutation can put a term in the span of the conditions (here x
+  # permuted to z or 1 - z): it is aliased, and that permutation's F is 0.
+  ali <- data.frame(z = rep(0:1, each = 4), x = rep(0:1, 4))
+  dz  <- stats::dist(matrix(c(1, 3, 2, 5, 4, 7, 6, 9, 2, 1, 4, 3, 6, 5, 8, 7), 8))
+  obj <- permanova(dz, data = ali, formula = ~ x + Condition(z), permutations = 99, cpus = 1)
+  fp  <- attr(obj$table, 'f_perm')
+  expect_identical(sum(fp == 0), 2L)
+  expect_identical(
+    attr(permanova(dz, data = ali, formula = ~ x + Condition(z), permutations = 99, cpus = 2)$table, 'f_perm'),
+    fp )
 
   # No permutations: no p-values.
   obj <- permanova(d, data = meta, formula = ~ trt, permutations = 0, cpus = 1)

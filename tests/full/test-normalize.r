@@ -215,6 +215,8 @@
     big <- slam::simple_triplet_matrix(1:2, 1:2, c(1, 2), nrow = 20000L, ncol = 10000L)
     msg <- tryCatch(normalize(big, 'clr', pseudocount = 1), warning = conditionMessage)
     expect_true(startsWith(msg, 'normalize(norm = "clr") gives a dense 20000 x 10000 matrix (1.6 GB).'))
+    msg <- tryCatch(normalize(big, 'log', pseudocount = 1), warning = conditionMessage)
+    expect_true(startsWith(msg, 'normalize(norm = "log") gives a dense'))
   }
 
 #})

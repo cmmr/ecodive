@@ -214,6 +214,9 @@
   expect_identical(case(opts = list(parallelly.availableCores.min = 3, mc.cores = 1)), c(8L, 3L))
   expect_identical(case(opts = list(parallelly.availableCores.custom = function () 3L)), c(8L, 3L))
   expect_identical(case(opts = list(parallelly.availableCores.custom = function () stop('x'))), c(8L, 8L))
+  expect_identical(case(list(R_PARALLELLY_AVAILABLECORES_CUSTOM = 'f')),          c(8L, 8L))  # not a function
+  # No method gives a number: the default is 1.
+  expect_identical(case(opts = list(parallelly.availableCores.methods = 'mc.cores')), c(8L, 1L))
   expect_identical(case(list(R_PARALLELLY_AVAILABLECORES_OMIT = 'abc')),           c(8L, 8L))
 
 

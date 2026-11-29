@@ -226,6 +226,7 @@
     mult = replace_zeros_mult, czm = replace_zeros_czm, gbm = replace_zeros_gbm,
     sq = replace_zeros_sq, bl = replace_zeros_bl ))
   expect_identical(list_zero_replacements('list')$mult, match_zero_replacement('mult'))
+  expect_null(names(list_zero_replacements('func', nm = NA_character_)))
   expect_identical(names(formals(list_zero_replacements)), names(formals(list_count_ords)))
 
   expect_error(replace_zeros(m, 'xyz'),  'does not match any option: bl, czm, gbm, mult, sq')
@@ -310,6 +311,9 @@
                  "1 sample \\('a'\\) and 1 feature \\('f3'\\) are at least 80% zeros, so most of their values will be imputed")
   expect_warning(chk(sp[c('b', 'c', 'd'), ], mostly_zero = TRUE), "^1 feature \\('f3'\\) is at least 80% zeros")
   expect_silent(chk(sp))
+  sp2 <- cbind(rbind(sp, a2 = sp['a', ]), f6 = c(0, 0, 0, 0, 1, 0))
+  expect_warning(chk(sp2, mostly_zero = TRUE),
+                 "^2 samples \\('a', 'a2'\\) and 2 features \\('f3', 'f6'\\) are at least 80% zeros")
 
 
   # A dense result from a huge sparse table is warned about. (Stopped at

@@ -198,6 +198,8 @@
   expect_error(replace_zeros_czm(Xs, threshold = 1, frac = 0.9, adjust = FALSE),
                "negative proportions \\(or zeros\\) in 1 sample \\('a'\\).*smaller `frac` or `threshold`")
   expect_silent(replace_zeros_czm(Xs, threshold = 1, frac = 0.2, adjust = FALSE))
+  expect_error(replace_zeros_czm(unname(Xs[c(1, 1, 2), ]), threshold = 1, frac = 0.9, adjust = FALSE),
+               "in 2 samples \\('1', '2'\\): the values imputed for their zeros")
 
   # Counts are expected.
   for (id in names(fns))

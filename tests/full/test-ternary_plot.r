@@ -188,6 +188,7 @@
   expect_warning(r <- tp(x0, parts = 1:3), "Left out 2 samples whose three parts are all zero: 'S2', 'S7'")
   expect_identical(rownames(r), rownames(x)[-c(2, 7)])
   expect_warning(r <- tp(x0, parts = 1:3, groups = grp), 'Left out 2 samples')
+  expect_warning(tp(unname(x0), parts = 1:3), "Left out 2 samples whose three parts are all zero: '2', '7'")
   expect_identical(as.character(r$group), grp[-c(2, 7)])
 
 
@@ -262,6 +263,12 @@
   # Samples with no counts are left out, with a warning.
   xf[2, ] <- 0L
   expect_warning(tp(xf, groups = grp), "Left out 1 sample whose counts are all zero: 'S2'")
+  xf[3, ] <- 0L
+  expect_warning(tp(unname(xf), groups = grp), "Left out 2 samples whose counts are all zero: '2', '3'")
+  # Only one feature with counts.
+  x1 <- x
+  x1[, -1] <- 0L
+  expect_identical(nrow(tp(x1, groups = grp)), 1L)
 
   # Colours: one per feature, or by name; bad names are an error.
   r <- tp(x, groups = grp, col = c(F2 = 'red'), labels = Inf)
@@ -304,6 +311,7 @@
   expect_error(tp(x[, 1:3], parts = list(1, 2:3, NA)), 'there are none')
   expect_error(tp(x, parts = c('F1', 'F2', 'Nope')), "`parts` names a feature not in `counts`: 'Nope'")
   expect_error(tp(x, parts = c(1, 1, 2)), 'more than once')
+  expect_error(tp(unname(x), parts = list(1:3, 2:4, 5)), '`parts` selects features more than once: 2, 3[.]')
   expect_error(tp(x, groups = rep(c('A', 'B'), each = n / 2)),
                'Without `parts`, `groups` must have exactly 3 levels \\(it has 2\\)')
   expect_error(tp(x, groups = rep(c('A', 'B', 'C', 'D'), each = n / 4)), 'it has 4')
@@ -324,6 +332,7 @@
   expect_error(tp(x0, parts = 1:3), 'nothing to draw')
   ge <- factor(grp, levels = c('A', 'B', 'C'))
   expect_error(tp(x[grp != 'C', ], groups = ge[grp != 'C']), "Group has no samples with counts above 0: 'C'")
+  expect_error(tp(x[grp == 'A', ], groups = ge[grp == 'A']), "Groups have no samples with counts above 0: 'B', 'C'")
   expect_error(tp(matrix(letters[1:9], 3), parts = 1:3), '`counts` must be numeric')
   xna <- x
   xna[1, 1] <- NA

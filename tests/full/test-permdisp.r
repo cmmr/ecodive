@@ -199,6 +199,14 @@
   expect_identical(unname(res$distances[36]), 0)
   r1 <- permdisp(d, meta$solo, type = 'centroid', bias_adjust = TRUE, permutations = 0, cpus = 1)
   expect_identical(unname(r1$distances[36]), 0)
+  expect_warning(
+    permdisp(stats::dist(c(0, 1, 2, 5)), c('a', 'a', 'a', 'b'), pairwise = TRUE, permutations = 0, cpus = 1),
+    'Pair a-b could not be tested: a group has only one sample' )
+
+  # Two samples are always equally far from their centre: no variation.
+  expect_warning(
+    permdisp(stats::dist(c(0, 1, 5, 7)), c('a', 'a', 'b', 'b'), pairwise = TRUE, permutations = 0, cpus = 1),
+    'Pair a-b could not be tested: the distances to the group centres do not vary' )
 
 
 

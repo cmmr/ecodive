@@ -253,6 +253,10 @@
   expect_error(indicator_species(mx, mg, permutations = 0, cpus = 1L), 'more than 2\\^20')
   expect_identical(length(attr(indicator_species(mx, mg, max_order = 2, permutations = 0, cpus = 1L), 'combinations')), 231L)
   expect_error(indicator_species(matrix(1, 31, 2), as.character(1:31)), 'at most 30')
+  # A bad combination's message lists the first 10 groups.
+  expect_error(
+    indicator_species(matrix(1:66, 22, 3), rep(letters[1:11], 2), combinations = 'z'),
+    '"i", "j", \\.\\.\\.\\.$' )
 
 
   # Errors. ====

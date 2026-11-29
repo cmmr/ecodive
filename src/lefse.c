@@ -602,7 +602,7 @@ static void *ld_worker (void *arg) {
           }
           nw = sqrt(nw);
           if (nw > 0) for (int f = 0; f < p; f++) u[f] /= nw;
-          else        memset(u, 0, (size_t) p * sizeof(double));
+          else        memset(u, 0, (size_t) p * sizeof(double)); // # nocov: db[0] > 0 makes w non-zero
         }
       }
     }

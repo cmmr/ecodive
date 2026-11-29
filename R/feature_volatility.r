@@ -564,7 +564,7 @@ fv_stats <- function (rel, st) {
   }
 
   m <- if (ncol(rel)) t(vapply(seq_len(ncol(rel)), function (k) one(rel[, k]), numeric(8)))
-       else matrix(numeric(0), 0, 8)
+       else matrix(numeric(0), 0, 8)  # nocov: there is always a top feature
   colnames(m) <- c(
     'cumulative_avg_decrease', 'cumulative_avg_increase', 'net_avg_change',
     'global_variance', 'global_mean', 'global_median', 'global_sd', 'global_cv' )

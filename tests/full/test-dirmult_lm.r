@@ -312,6 +312,9 @@
   b <- dirmult_lm(x, ~ grp, m5, load = m5$load, load_sd = m5$lsd, n_draws = 4L)
   expect_identical(a, b)
   expect_identical(attr(a, 'load_sd'), m5$lsd)
+  # `data` without row names: matched by position.
+  m7 <- m5; rownames(m7) <- NULL
+  expect_identical(lapply(dirmult_lm(x, ~ grp, m7, load = 'load', load_sd = 'lsd', n_draws = 4L), identity), lapply(a, identity))
 
 
   # -----------------------------------------------------------------------

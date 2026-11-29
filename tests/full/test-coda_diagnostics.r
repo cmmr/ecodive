@@ -356,4 +356,28 @@
   expect_error(zero_pattern(matrix('a', 2, 2)), '`counts` must be numeric')
   expect_error(zero_pattern(replace(hand, 1, NA)), 'NA, NaN, or infinite')
 
+  # print() without the sample count; plot() of an all-NA array (no colour range).
+  v <- variation_array(x)
+  attr(v, 'n') <- NULL
+  expect_stdout(print(v), '9 features (? samples)', fixed = TRUE)
+  na <- structure(matrix(NA_real_, 2, 2), class = c('ecodive_variation_array', 'matrix', 'array'))
+  expect_false(attr(drawn(na), 'visible'))
+
+  # zero_pattern(): a most frequent pattern with no zeros, or more than 5;
+  # always-zero features; over 40 patterns; no feature hidden.
+  expect_stdout(print(z1), 'zeros in none')
+  h <- t(vapply(1:50, function (i) as.integer(intToBits(i))[1:8], integer(8)))
+  h[1:2, 1:7] <- 0L
+  h[, 8] <- 0L
+  zb <- zero_pattern(h)
+  expect_stdout(print(zb), "zeros in '1', '2', '3', '4', '5', and 3 more")
+  calls <- recorded(zb, n_patterns = 50)
+  nm    <- vapply(calls, function (cl) if (is.null(cl$name)) '' else cl$name, '')
+  mt    <- unlist(lapply(calls[nm == 'C_mtext'], function (cl) cl$args[[1]]))
+  expect_true(any(grepl('always zero', mt)))
+  calls <- recorded(zero_pattern(matrix(c(0, 1, 1, 0, 1, 0, 0, 1), 4, 2)))
+  nm    <- vapply(calls, function (cl) if (is.null(cl$name)) '' else cl$name, '')
+  mt    <- unlist(lapply(calls[nm == 'C_mtext'], function (cl) cl$args[[1]]))
+  expect_true('2 of 2 patterns shown (100% of samples); 0 features hidden' %in% mt)
+
 #})

@@ -67,6 +67,9 @@
   # The shared printout and data frame row.
   expect_stdout(print(res), 'Mantel test \\(Kendall\\)')
   expect_stdout(print(res), "Kendall's rank correlation tau-b")
+  rs <- mantel(x, ex$y, method = 'spearman', alternative = 'two.sided', permutations = 9)
+  expect_stdout(print(rs), "Spearman's rank correlation rho")
+  expect_stdout(print(rs), 'two-sided (|r| is larger than by chance)', fixed = TRUE)
   row <- as.data.frame(res)
   expect_identical(row$test, 'mantel')
   expect_identical(row$stat_name, 'r')
@@ -245,6 +248,8 @@
 
   expect_error(mantel(x, 1:5), '`y` has 5 samples, but `dm` has 30')
   expect_error(mantel(x, c(age[-1], Z = 1)), '`y` has no samples named "S01"')
+  expect_error(mantel(x, c(age[-(1:6)], Z1 = 1, Z2 = 1, Z3 = 1, Z4 = 1, Z5 = 1, Z6 = 1)),
+               '"S01", "S02", "S03", "S04", "S05", ....', fixed = TRUE)
   expect_error(mantel(x, matrix(1:6, 2, 3)), '`y` must be a dist object')
   expect_error(mantel(x, c(NA, age[-1])), '`y` must not contain NA')
   # The partial test is mantel_partial(): mantel() has no `given`.

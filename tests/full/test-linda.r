@@ -244,7 +244,9 @@
   expect_true(all(is.finite(linda(xz, ~ g, tb$meta, pseudocount = 0.5, cpus = 1L)$log2_fc)))
   # ... but not with proportions.
   pz <- p; pz[, 4] <- 0; pz[1, 1] <- 0
-  expect_error(linda(pz, ~ g, pm), 'no non-zero value')
+  expect_error(linda(pz, ~ g, pm), 'Feature with no non-zero value')
+  pz[, 3] <- 0
+  expect_error(linda(pz, ~ g, pm), 'Features with no non-zero value')
   # Every sample needs counts.
   x0 <- x; x0[2, ] <- 0L
   expect_error(linda(x0, ~ g, tb$meta), 'positive total')

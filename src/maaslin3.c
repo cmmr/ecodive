@@ -523,9 +523,11 @@ static int m3_glmm (glmm_t *m, double *par, double *work, double *coef, double *
     for (int c = 0; c < k; c++) { double v = fabs(t * d[c]) / (1 + fabs(par[c])); if (v > smax) smax = v; }
     if (!ok) {
       // No decrease along the direction: at the optimum to rounding.
+      // # nocov start: the gradient and step tests stop the loop first
       glmm_eval(m, par, g);
       conv = smax < 1e-6 || fabs(slope) < 1e-12 * (1 + fabs(D));
       break;
+      // # nocov end
     }
     memcpy(par, pn, (size_t) k * sizeof(double));
     D = glmm_eval(m, par, g);

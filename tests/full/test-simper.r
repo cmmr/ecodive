@@ -329,5 +329,8 @@
   expect_error(simper(nas, grp, cpus = 1), 'NAs')
   emp <- cnt; emp[c(2, 5), ] <- 0
   expect_error(simper(emp, grp, cpus = 1), 'Samples with no counts: S2, S5')
+  expect_error(simper(unname(emp), grp, cpus = 1), 'Samples with no counts: 2, 5.', fixed = TRUE)
+  emp[1:11, ] <- 0
+  expect_error(simper(emp, grp, cpus = 1), 'S9, S10, .... Bray-Curtis', fixed = TRUE)
 
 #})

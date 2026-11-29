@@ -300,6 +300,14 @@
   expect_error(sourcetracker(zero_env, c(sl, 'z'), depth = NULL, alpha1 = 0), "'z' has no reads")
   expect_error(sourcetracker(zero_env, c(sl, 'z'), depth = NULL, loo = TRUE), "'z' has no reads")
   expect_true(inherits(sourcetracker(zero_env, c(sl, 'z'), depth = NULL, n_burnin = 2L), 'ecodive_source'))
+  expect_error(
+    sourcetracker(rbind(zero_env, y1 = 0), c(sl, 'z', 'y'), depth = NULL, alpha1 = 0),
+    "Source environments '.', '.' have no reads after pooling, so `alpha1` must be positive" )
+  # (Pooling averages an environment's samples: 'a' has 100, 'b' 200.)
+  s2 <- small; s2['b2', ] <- 3 * s2['b2', ]
+  expect_error(
+    sourcetracker(s2, sl, depth = 150L, sink_depth = NULL),
+    "1 source environment has fewer than `depth` \\(150\\) reads after pooling \\(the shallowest has 100\\): 'a'" )
   for (bad in list(0, -1, 1.5, NA, 'a', c(1, 2)))
     expect_error(fit(n_restarts = bad), '`n_restarts`')
   expect_error(fit(n_restarts = 2^24), '`n_restarts`')
@@ -345,6 +353,25 @@
   expect_true(any(grepl('[,1]', utils::capture.output(print(a)), fixed = TRUE)))
   grDevices::pdf(NULL)
   expect_true(inherits(plot(a), 'ecodive_source'))
+  # Without a known method, the plain title.
+  attr(a, 'method') <- NULL
+  expect_true(inherits(plot(a), 'ecodive_source'))
   grDevices::dev.off()
+
+  # `sources` from `data`, with and without row names.
+  df <- data.frame(env = sl)
+  f1 <- sourcetracker(small, 'env', data = df, depth = NULL, n_burnin = 2L, n_restarts = 2L)
+  expect_identical(f1, sourcetracker(small, sl, depth = NULL, n_burnin = 2L, n_restarts = 2L))
+  rownames(df) <- rownames(small)
+  expect_identical(sourcetracker(small, 'env', data = df[6:1, , drop = FALSE], depth = NULL, n_burnin = 2L, n_restarts = 2L), f1)
+
+  # print(): one sink, one draw; and one source column (no tracker gives
+  # that, but print() words it).
+  a1 <- sourcetracker(small[-6, ], sl[-6], depth = NULL, n_burnin = 2L, n_restarts = 1L, n_draws = 1L)
+  out <- utils::capture.output(print(a1))
+  expect_true(any(grepl('1 sink .+ 3 sources', out)))
+  expect_true(any(grepl('Mean of 1 draw$', out)))
+  a1 <- structure(matrix(1, 1, 1), class = class(a1))
+  expect_true(any(grepl('1 sink .+ 1 source$', utils::capture.output(print(a1)))))
 
 #})

@@ -395,4 +395,27 @@
   expect_identical(as.matrix(rs), as.matrix(res)[unique(res$x), unique(res$y)])
   expect_error(as.matrix(res, 'nope'), '`what` must be the name of a column')
 
+  # One sample with NA in `given`; several constant features and columns;
+  # several missing columns of `data`.
+  z1 <- f$z
+  z1$age[1] <- NA
+  expect_warning(cross_assoc(cnt[, 1:3], env['ph'], given = z1['age']), '1 sample has NA in `given`, and is left out')
+  cc <- cnt[, 1:4]; cc[, 3:4] <- 1
+  yc <- data.frame(ph = env$ph, a = 1, b = 2, row.names = rownames(env))
+  expect_warning(cross_assoc(cc, yc, norm = 'none'), '2 features of `x` and 2 columns of `y`')
+  expect_error(cross_assoc(cnt, c('nope', 'zip'), data = env), "'nope', 'zip', not columns of `data`")
+  expect_error(cross_assoc(cnt, env, data = z, given = c('bmi', 'ht')), "`given` names 'bmi', 'ht', not columns of `data`")
+
+  # The name of an unknown method; a plot without the p-value attributes,
+  # with its own colours.
+  rs <- res; attr(rs, 'method') <- NULL
+  expect_identical(cross_assoc_name(rs), 'Correlation')
+  attr(rs, 'method') <- 'nope'
+  expect_identical(cross_assoc_name(rs), 'Correlation')
+  attr(rs, 'p_adjust') <- NULL; attr(rs, 'alpha') <- NULL
+  grDevices::pdf(NULL)
+  expect_identical(plot(rs, col = grDevices::gray.colors(10)), rs)
+  expect_identical(plot(rs, stars = NULL), rs)
+  grDevices::dev.off()
+
 #})

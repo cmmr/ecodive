@@ -359,7 +359,7 @@ diffusion_map <- function (
       call. = FALSE )
 
     eig  <- res$values
-    keep <- if (length(eig)) ord_keep(eig, k) else logical(0)
+    keep <- if (length(eig)) ord_keep(eig, k) else logical(0) # nocov (C_diffmap_eigen() returns at least 1 value for n >= 2)
     eig  <- eig[keep]
 
     points <- res$vectors[, keep, drop = FALSE]

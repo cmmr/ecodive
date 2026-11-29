@@ -212,6 +212,7 @@
     expect_error(fn(x, -1, 2), 'an index outside 1 to 8')
     expect_error(fn(x, c(1, 2, 1), 3), '`numerator` selects a feature more than once: 1.', fixed = TRUE)
     expect_error(fn(x, c('f1', 'f1'), 3), "selects a feature more than once: 'f1'.", fixed = TRUE)
+    expect_error(fn(x, c(1, 2, 1, 2), 3), '`numerator` selects features more than once: 1, 2.', fixed = TRUE)
     expect_error(fn(unname(x), 'f1', 2), '`counts` has no feature names; give `numerator` as indices.', fixed = TRUE)
     expect_error(fn(x, 1:3, c(3, 2, 6)),
       "`numerator` and `denominator` must not share features, but they share 2 features: 'f2', 'f3'.", fixed = TRUE)
@@ -224,5 +225,9 @@
     expect_error(fn(x * NA, 1, 2), 'NA')
     expect_error(fn(x * 0, 1, 2), 'only zeros')
   }
+
+  # log_ratio_features(): too few ranked features for `n`.
+  expect_error(log_ratio_features(5, 1), '`n` must be at most 0: 1 feature is ranked')
+  expect_error(log_ratio_features(c(5, 6, 7), 2), '`n` must be at most 1: 3 features are ranked')
 
 #})

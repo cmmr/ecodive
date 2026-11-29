@@ -259,6 +259,8 @@
   expect_error(ilr(cm, basis = 'helmert', pseudocount = 1), 'numeric matrix')
   bad <- sbp; bad[3, ] <- c(1, 1, 0, 0, 0, 0, 0, 0, 0)
   expect_error(ilr(cm, basis = bad, pseudocount = 1), 'row 3 has no -1')
+  bad <- sbp; bad[3, ] <- c(-1, -1, 0, 0, 0, 0, 0, 0, 0)
+  expect_error(ilr(cm, basis = bad, pseudocount = 1), 'row 3 has no 1[.]')
   bad <- sbp; bad[3, ] <- c(1, 0, -1, 0, 0, 0, 0, 0, 0)
   expect_error(ilr(cm, basis = bad, pseudocount = 1), 'not a valid sequential binary partition')
   expect_error(ilr(cm, basis = ob * 1.1, pseudocount = 1), 'not orthonormal')
@@ -267,6 +269,9 @@
   expect_error(ilr(cm, basis = qq, pseudocount = 1), 'must sum to 0')
   wrong <- sbp; colnames(wrong)[1] <- 'X'
   expect_error(ilr(cm, basis = wrong, pseudocount = 1), "Not in `basis`: F1. Not in `counts`: X")
+  colnames(wrong) <- paste0('X', 1:D)
+  expect_error(ilr(cm, basis = wrong, pseudocount = 1),
+               'Not in `basis`: F1, F2, F3, F4, F5, .... Not in `counts`: X1, X2, X3, X4, X5, ....', fixed = TRUE)
   dup <- sbp; colnames(dup)[2] <- 'F1'
   expect_error(ilr(cm, basis = dup, pseudocount = 1), 'duplicated column names')
   nab <- ob; nab[1, 1] <- NA

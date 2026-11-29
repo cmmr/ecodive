@@ -558,7 +558,7 @@ spiec_easi_run <- function (
     warning(sprintf(
       '%d of the %d edge weights are beyond -1 or 1 (%s).', n_big, sum(r != 0),
       if (mb) 'regression coefficients of strongly collinear features'
-      else 'the graphical lasso did not reach a positive definite estimate' ),
+      else 'the graphical lasso did not reach a positive definite estimate' ), # nocov (glasso_fit() in src/spiec_easi.c stops on a non-PD estimate)
       call. = FALSE )
 
   r <- dist_clust(r, env$clust, cpus)

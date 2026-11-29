@@ -286,6 +286,9 @@
   expect_true(drawn(res))
   expect_true(drawn(res, alpha = 0.01, main = 'x', col = 'blue'))
   expect_true(drawn(r0))
+  rn <- res
+  attr(rn, 'method') <- NULL  # The y axis label then names no method.
+  expect_true(drawn(rn))
   expect_error(plot(res, alpha = 2), '`alpha`')
   expect_error(plot(rc), 'no tested classes')
   grDevices::dev.off()

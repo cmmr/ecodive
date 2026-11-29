@@ -233,7 +233,7 @@ dbmem <- function (
 
   if (k == 0)
     warning(
-      'No MEM has ', switch(code, 'positive', 'negative', 'non-zero', ''),
+      'No MEM has ', switch(code, 'positive', 'negative', 'non-zero', ''), # nocov (only "positive" can keep none: C W C's trace is negative, so a negative MEM always exists)
       ' spatial autocorrelation.', call. = FALSE )
 
   out <- res$vectors

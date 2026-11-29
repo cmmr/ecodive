@@ -332,6 +332,8 @@ expect_identical(ca[!is.na(ca)], unlist(unname(cab))[names(ca)[!is.na(ca)]])
 expect_error(core_features(x, rep(NA, 25)), 'every value is NA')
 expect_error(core_features(x, 'site', data.frame(row.names = rownames(x), site = rep(NA, 25))), "`data` column 'site' has no groups")
 expect_error(core_features(x, 'site', 'meta'), 'data.frame')
+# `data` without row names: matched by position.
+expect_identical(core_features(x, 'site', data.frame(site = meta$site)), r)
 
 
 #--------------------------------------------------
@@ -476,6 +478,7 @@ expect_true('Core features' %in% titles(rg, 'detection', group = 2))
 expect_true('Core features' %in% titles(rg, 'size'))
 expect_true('Core features' %in% titles(rg, 'abundance'))
 expect_true(any(grepl('4 samples left out', titles(rg, 'abundance'))))
+expect_true(any(grepl('1 sample left out', titles(suppressWarnings(core_features(xz1)), 'abundance'))))
 expect_true(any(grepl('group oral', titles(rg, 'detection', group = 'oral'))))
 expect_true(any(grepl('core \\(bold\\): at least 50% above 1%', titles(r))))
 expect_identical(sum(colnames(ecodive::ex_counts) %in% titles(core_features(ecodive::ex_counts), n_features = 2)), 2L)

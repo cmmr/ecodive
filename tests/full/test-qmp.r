@@ -301,6 +301,14 @@
   # A load so small that the sample would keep no reads.
   Lz <- L; Lz[[9]] <- Lz[[9]] * 1e-6
   expect_error(qmp_rarefy(x, Lz), "1 sample would be rarefied to 0 reads \\('S09'\\)")
+  Lz[[4]] <- Lz[[4]] * 1e-6
+  expect_error(qmp_rarefy(unname(x), unname(Lz)), "2 samples would be rarefied to 0 reads \\('4', '9'\\): their load .* or remove them")
+
+  # Unnamed tables: errors name samples by number.
+  bad <- unname(L); bad[3] <- 0
+  expect_error(qmp_scale(unname(x), bad), "not for 1 sample: '3'")
+  expect_error(qmp_scale(unname(xe), unname(L)), "2 samples in `counts` are empty \\(no counts\\): '2', '5'")
+  expect_error(qmp_scale(xe[-5, ], L[-5]), "1 sample in `counts` is empty \\(no counts\\): 'S02'")
 
   # n = 1 and 2 samples.
   expect_equal(unclass(qmp_rarefy(x[1, , drop = FALSE], L[1]))[, ], expected[1, ], tolerance = 1e-15)

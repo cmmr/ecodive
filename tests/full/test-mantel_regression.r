@@ -175,6 +175,8 @@
   # Unnamed terms are named by what was written.
   res <- mantel_regression(dm, dph, dist(meta$temp), permutations = 0)
   expect_identical(res$coefficients$term, c('(Intercept)', 'dph', 'dist(meta$temp)'))
+  res <- mantel_regression(dm, 'ph', 'temp', data = meta, permutations = 0)
+  expect_identical(res$coefficients$term, c('(Intercept)', 'ph', 'temp'))
 
   # A matrix of distances.
   same(mantel_regression(as.matrix(dm), ph = dph, temp = dtmp, soil = dsoil, geo = dgeo, permutations = 49), 'matrix dm')
@@ -318,7 +320,9 @@
   expect_error(mantel_regression(dm, ph = 'ph'), 'names a column, but `data` is not given')
   expect_error(mantel_regression(dm, ph = dph, ph = dtmp), 'Two terms are named')
   expect_error(mantel_regression(dm, a = dph, b = dph), 'Collinear terms')
-  expect_error(mantel_regression(dm, a = dph, b = dist(rep(1, m))), "Collinear terms: 'b'")
+  expect_error(mantel_regression(dm, a = dph, b = dist(rep(1, m))), "Collinear terms: 'b' is")
+  expect_error(mantel_regression(dm, a = dph, b = dist(rep(1, m)), c = dist(rep(2, m))),
+               "Collinear terms: 'b', 'c' are")
   expect_error(mantel_regression(dm, a = dph, b = 2 * dph + dtmp, c = dtmp), 'Collinear terms')
   expect_error(mantel_regression(dist(rep(1, m)), a = dph), 'nothing to explain')
   expect_error(mantel_regression(d3, a = 1:3, b = c(1, 5, 2)), 'too few pairs')
@@ -405,6 +409,9 @@
   expect_identical(nrow(b0$elimination), 0L)
   expect_identical(names(b0$elimination), names(el))
   expect_true(any(grepl('no term removed', capture.output(b0), fixed = TRUE)))
+  b1 <- mantel_regression(dm, ph = dph, n1 = noise$noise1, permutations = 99, backward = TRUE)
+  expect_identical(b1$elimination$term, 'n1')
+  expect_true(any(grepl('): 1 term removed', capture.output(b1), fixed = TRUE)))
 
   # Everything removed: the intercept alone, the mean distance.
   ba <- mantel_regression(dm, n1 = noise$noise1, n2 = noise$noise2, permutations = 99,

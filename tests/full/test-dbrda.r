@@ -125,6 +125,12 @@
   expect_identical(no_display(dbrda(dmx ~ Management + A1, meta, cpus = 1)), no_display(ord))
   expect_error(dbrda(dmx ~ A1, meta, ~ A1), 'Name the formula argument')
   expect_error(dbrda(dmx ~ A1, data = meta, formula = ~ A1), 'not both')
+  # A formula without an environment (its left-hand side here the distances
+  # themselves).
+  fn <- dmx ~ Management
+  fn[[2]] <- d
+  environment(fn) <- NULL
+  expect_identical(no_display(dbrda(fn, meta, cpus = 1)), no_display(one))
 
   # dist_ord() passes the same arguments on.
   expect_identical(no_display(dist_ord(d, 'dbrda', 'Management', meta, cpus = 1)), no_display(one))

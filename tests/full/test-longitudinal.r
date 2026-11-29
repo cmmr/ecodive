@@ -180,6 +180,7 @@ expect_error(first_differences('shannon', 'subject', 'group', meta), '`states` m
 expect_error(first_differences('shannon', 'subject', 'nope', meta), "'nope' is not one")
 expect_error(first_differences('nope', 'subject', 'state', meta), "'nope' is not one")
 expect_error(first_differences('group', 'subject', 'state', meta), 'must be numeric')
+expect_error(first_differences(letters[1:3], 'subject', 'state', meta), 'or the name of a numeric column of `data`')
 expect_error(first_differences('shannon', state = 'state', data = meta), '`subjects` is required')
 expect_error(first_differences('shannon', 'subject', data = meta), '`states` is required')
 bad <- meta; bad$subject[3] <- NA
@@ -239,6 +240,11 @@ expect_identical(attr(d, 'Size'), 14L)
 expect_true(any(grepl('14 subjects', capture.output(print(d)))))
 
 expect_warning(nmit(cnt, 'subject', meta), "2 subjects have fewer than 3 samples, so their correlations are only +/-1 or 0: 'S13' (2), 'S14' (1).", fixed = TRUE)
+k <- meta$subject != 'S14'
+expect_warning(nmit(cnt[k, ], 'subject', meta[k, ]), "1 subject has fewer than 3 samples, so its correlations are only +/-1 or 0: 'S13' (2).", fixed = TRUE)
+# `data` without row names: matched by position.
+m0 <- meta; rownames(m0) <- NULL
+expect_identical(suppressWarnings(nmit(cnt, 'subject', m0)), d)
 
 # Against R's cor(), norm() and svd(), on the subjects with 3 or more samples.
 keep <- meta$sample[!meta$subject %in% c('S13', 'S14')]
@@ -447,6 +453,7 @@ expect_true(drawn(volatility('shannon', NULL, 'state', data = meta)))
 expect_true(drawn(fd))
 expect_true(drawn(ft, feature = 'F03'))
 expect_true(drawn(fdd))
+expect_true(drawn(fd[fd$state == fd$state[[1]], ]))  # one pair of states
 expect_true(drawn(first_differences('shannon', 'subject', 'state', meta, replicates = 'drop', baseline = 0)))
 # Only the plot's coordinates (usr, xaxp, yaxp) change, as with any plot.
 par1 <- graphics::par(no.readonly = TRUE)

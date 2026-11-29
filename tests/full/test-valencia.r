@@ -245,9 +245,15 @@
   expect_warning(vz2 <- valencia(z[4, , drop = FALSE], totals = 10), 'no taxa')
   expect_identical(vz2$score, 0)
 
+  # Two of each.
+  z2 <- rbind(z, Z2 = 0L, U2 = z['U', ])
+  expect_warning(valencia(z2), "2 samples have no reads, so their scores are NaN and type NA: 'Z', 'Z2'")
+  expect_warning(valencia(z2), "2 samples share no taxa with the centroids, so they score 0 against every one and, as in VALENCIA, are assigned")
+
   # Missing key taxa.
   few <- counts[, setdiff(colnames(counts), c('Lactobacillus_iners', 'BVAB1'))]
   expect_warning(valencia(few), "no feature named 'Lactobacillus_iners', 'BVAB1', which dominate")
+  expect_warning(valencia(counts[, colnames(counts) != 'BVAB1']), "no feature named 'BVAB1', which dominates")
   expect_identical(valencia_key_taxa(cents), c(
     'Lactobacillus_crispatus', 'Lactobacillus_gasseri', 'Lactobacillus_iners', 'BVAB1',
     'Gardnerella_vaginalis', 'g_Streptococcus', 'g_Enterococcus', 'g_Bifidobacterium',
@@ -270,6 +276,10 @@
   expect_error(valencia(counts, totals = rep(NA_real_, nrow(counts))), 'finite')
   expect_error(valencia(counts, totals = replace(tt, 1, 0)), "positive.*'S001'")
   expect_warning(valencia(counts, totals = replace(tt, 2, 10)), "smaller than the sum of counts for 1 sample: 'S002'")
+  # Unnamed samples are named by position.
+  cu <- counts
+  rownames(cu) <- NULL
+  expect_warning(valencia(cu, totals = replace(unname(tt), 2:3, 10)), "smaller than the sum of counts for 2 samples: '2', '3'")
   bad <- tt
   names(bad)[1] <- 'nope'
   expect_error(valencia(counts, totals = bad), 'S001')

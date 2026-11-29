@@ -328,7 +328,7 @@ static double lmm_theta (lmm_work_t *w) {
       if (!lmm_eval(w, x)) return R_NaN;
       double hx = lmm_h(w, x);
       if (hx > 0) { up = x; hup = hx; found = 1; break; }
-      lo = x; hlo = hx;
+      lo = x; hlo = hx; // # nocov: Brent's minimum is within 1e-8 of the root
     }
     if (!found) return lo;
   }

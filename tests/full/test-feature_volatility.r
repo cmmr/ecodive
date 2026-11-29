@@ -243,6 +243,9 @@ fm <- feature_volatility(Matrix::Matrix(cnt, sparse = TRUE), 'subject', 'state',
 expect_identical(fm$samples, fd$samples)
 o <- match(fd$features$feature, fm$features$feature)
 expect_equal(fm$abundances[, o], fd$abundances, tolerance = 1e-15)
+fm2 <- feature_volatility(Matrix::Matrix(t(cnt), sparse = TRUE), 'subject', 'state', 'group', data = meta,
+                          margin = 2L, n_features = 25, rfe = FALSE, cpus = 2L)
+expect_identical(fm2, fm)
 
 # Another seed: another split.
 f7 <- feature_volatility(cnt, 'subject', 'state', 'group', data = meta, n_features = 8, seed = 7L, rfe = FALSE, cpus = 1L)
@@ -374,6 +377,7 @@ expect_error(fvq(conf_level = 1), '`conf_level`')
 expect_error(fvq(n_resamples = 0), '`n_resamples`')
 expect_error(fvq(class_weight = 'balanced'), "Unknown argument 'class_weight'")
 expect_error(fvq(folds = 1), 'Unknown argument')
+expect_error(fvq(class_weight = 'balanced', folds = 1), "Unknown arguments 'class_weight', 'folds'", fixed = TRUE)
 expect_error(fvq(max_features = 0), '`max_features`')
 expect_error(feature_volatility(cnt, 'subject', data = meta), '`states` is required')
 m2 <- meta; m2$state[[3]] <- NA

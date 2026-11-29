@@ -392,6 +392,40 @@ expect_stdout(print(part), 'feature')
 expect_error(plot(part), 'not a whole coda_lasso[(][)] result')
 expect_stdout(print(coda_lasso(x, y, lambda = 100, n_folds = 0, cpus = 1)), 'Numerator .*: none')
 
+# `data` and `given` without row names (matched by position); one sample
+# with NA in `given`; two collinear covariates dropped.
+fp <- coda_lasso(x, 'out', data.frame(out = unname(y)), lambda = 0.1, n_folds = 0, cpus = 1)
+expect_identical(attr(fp, 'fitted')$sample, rownames(x))
+zn <- data.frame(age = z$age)
+zn$age[2] <- NA
+expect_warning(coda_lasso(x, y, given = zn, lambda = 0.1, n_folds = 0, cpus = 1),
+               'Left out 1 sample with NA in `given`')
+z3 <- data.frame(a = z$age, b = 2 * z$age, c = 3 * z$age)
+expect_warning(coda_lasso(x, y, given = z3, lambda = 0.1, n_folds = 0, cpus = 1),
+               "covariates 'b', 'c': linear combinations of the others")
+# The default lambda path: down to 0.01 when n < p; binomial with `given`;
+# a ridge (l1_ratio = 0).
+fw <- coda_lasso(x[1:20, ], y[1:20], n_folds = 4, cpus = 1)
+expect_equal(min(attr(fw, 'path')$lambda) / max(attr(fw, 'path')$lambda), 0.01, tolerance = 1e-12)
+fbg <- coda_lasso(x, yb, data = z, given = ~ age, n_folds = 4, n_lambdas = 5, cpus = 1)
+expect_identical(names(attr(fbg, 'covariates')), 'age')
+fr <- coda_lasso(x, y, l1_ratio = 0, n_folds = 4, n_lambdas = 5, cpus = 1)
+expect_identical(nrow(attr(fr, 'path')), 5L)
+# select = 'min' for the pairwise fit, by AUC and by MSE.
+fpa <- coda_lasso_pairwise(x, yb, n_folds = 4, select = 'min', n_lambdas = 10, cpus = 1)
+expect_identical(attr(fpa, 'cv_measure'), 'auc')
+p <- attr(fpa, 'path')
+expect_identical(attr(fpa, 'lambda'), p$lambda[which.max(p$cv_error)])
+fpm <- coda_lasso_pairwise(x, y, n_folds = 4, select = 'min', n_lambdas = 10, cpus = 1)
+p <- attr(fpm, 'path')
+expect_identical(attr(fpm, 'lambda'), p$lambda[which.min(p$cv_error)])
+# predict() from sparse counts; and a formula `given` needs `data`.
+expect_equal(predict(fd, slam_x), predict(fd, xz), tolerance = 1e-12)
+if (requireNamespace('Matrix', quietly = TRUE))
+  expect_equal(predict(fd, Matrix::Matrix(xz, sparse = TRUE)), predict(fd, xz), tolerance = 1e-12)
+ff <- coda_lasso(x, y, data = z, given = ~ age + sex, lambda = 0.1, n_folds = 0, cpus = 1)
+expect_error(predict(ff, x), "supply the new samples' `data`[.]")
+
 
 # --- Plots ---------------------------------------------------------------------
 
@@ -404,6 +438,8 @@ expect_identical(plot(fa), fa)
 expect_identical(plot(fit, n_features = 2), fit)
 expect_identical(plot(fa, type = 'path'), fa)
 expect_identical(plot(fit, type = 'cv'), fit)
+expect_identical(plot(fa, type = 'cv'), fa)       # mse
+expect_identical(plot(fpa, type = 'cv'), fpa)     # auc
 expect_identical(plot(fg), fg)
 fn <- coda_lasso(x, y, lambda = 100, n_folds = 0, cpus = 1)
 expect_true(all(fn$coefficient == 0))

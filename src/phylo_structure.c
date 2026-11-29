@@ -667,7 +667,7 @@ static void *null_worker (void *arg) {
         break;
       }
 
-      default: break;
+      default: break; // # nocov
     }
   }
 

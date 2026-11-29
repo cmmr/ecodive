@@ -216,6 +216,9 @@
   meta <- data.frame(dna = t$conc, blank = t$neg, run = t$batch, row.names = rownames(X))
   expect_identical(decontam(X, 'dna', 'blank', meta, batch = 'run'), base)
   expect_identical(decontam(X, 'dna', 'blank', meta[40:1, ], batch = 'run'), base)
+  meta_pos <- meta
+  rownames(meta_pos) <- NULL   # matched by position
+  expect_identical(decontam(X, 'dna', 'blank', meta_pos, batch = 'run'), base)
   o <- 40:1
   expect_identical(decontam(X, t$conc[o], t$neg[o], batch = t$batch[o]), base)
   expect_identical(decontam_not(X, 'blank', meta), base_not)
@@ -253,7 +256,9 @@
 
   # Batches: at least 2 samples; a warning at 4 or fewer.
   b <- t$batch; b[1] <- 'solo'
-  expect_error(decontam(X, t$conc, batch = b), 'at least 2 samples')
+  expect_error(decontam(X, t$conc, batch = b), "at least 2 samples, but 'solo' has fewer")
+  b[2] <- 'solo2'
+  expect_error(decontam(X, t$conc, batch = b), "'solo', 'solo2' have fewer")
   b <- t$batch; b[1:4] <- 'small'
   expect_warning(decontam(X, t$conc, batch = b), 'very few')
   b <- t$batch; b[2] <- NA
@@ -273,6 +278,9 @@
   expect_error(decontam(X, cz), 'greater than 0')
   cz[5] <- NA
   expect_error(decontam(X, cz), 'greater than 0')
+  cz[6] <- -1
+  expect_error(decontam(unname(X), cz), "but is not for 2 samples: '5', '6'")
+  cz[6] <- t$conc[6]
   expect_error(decontam(X, as.character(t$conc)), 'numeric')
   expect_error(decontam(X, neg = as.integer(t$neg)), 'logical')
   expect_error(decontam(X, t$conc, method = 'prevalence'), '`neg` is required')
@@ -313,6 +321,8 @@
   expect_true(drawn(base_not))
   expect_true(drawn(base_not, 'prevalence'))
   expect_true(drawn(decontam(X, t$conc), breaks = 10))
+  expect_true(drawn(decontam(X, neg = t$neg)))
+  expect_true(drawn(decontam(X, t$conc, t$neg, method = 'minimum')))
   expect_error(plot(decontam(X, t$conc), 'prevalence'), 'needs negative controls')
   expect_error(plot(base, 'nope'), '`type`')
   expect_error(plot(q(decontam(e$X[-3, 10:11], e$conc[-3]))), 'no scores')
@@ -326,7 +336,13 @@
   d2 <- decontam_frequency_plot(t(X), 'F01', t$conc, margin = 2L, models = FALSE, norm = 'none')
   expect_identical(d1$abundance, v$value$abundance[1:40])
   expect_identical(d2$abundance, as.double(X[, 1]))
-  expect_warning(decontam_frequency_plot(e$X, 1:3, e$conc, e$neg), 'Removed 1 sample')
+  expect_warning(decontam_frequency_plot(e$X, 1:3, e$conc, e$neg), 'Removed 1 sample with')
+  X2 <- X; X2[1:2, ] <- 0L
+  expect_warning(decontam_frequency_plot(X2, 1, t$conc), 'Removed 2 samples with')
+  # Unnamed features and samples: numbered.
+  du <- decontam_frequency_plot(unname(X), 2, t$conc)
+  expect_identical(unique(du$feature), '2')
+  expect_identical(du$sample, 1:40)
   expect_error(decontam_frequency_plot(X, 'nope', t$conc), 'not in `counts`')
   expect_error(decontam_frequency_plot(X, 1), '`conc` is required')
   expect_error(decontam_frequency_plot(X, 1, t$conc, models = NA), '`models`')

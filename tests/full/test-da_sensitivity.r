@@ -364,6 +364,16 @@
   expect_false(any(r6$reject))
   expect_silent(plot(r6))
   expect_silent(plot(r6, 'traces'))
+  # Rejected in other runs but not the base: their traces.
+  r7 <- da_sensitivity(x, 'da_ttest', 'grp', meta, pseudocount = 100, pseudocounts = 0.5, alpha = 1e-3, cpus = 1)
+  expect_true(!any(r7$reject[r7$run == 0L]) && any(r7$reject))
+  expect_silent(plot(r7, 'traces'))
+  # Fewer features shown than rejected; only zero replacements varied; no
+  # log base (LEfSe's LDA scores).
+  expect_silent(plot(res, n_features = 1))
+  expect_silent(plot(res, 'traces', n_features = 1))
+  expect_silent(plot(da_sensitivity(x, 'da_ttest', 'grp', meta, pseudocount = 1, zeros = c('mult', 'czm'), cpus = 1), 'traces'))
+  expect_silent(plot(da_sensitivity(x, 'lefse', 'grp', meta, n_boots = 5L, seed = 4L, zeros = 'mult', cpus = 1), 'traces'))
   grDevices::dev.off()
 
   # Warnings of the other runs are collected and given once, after the

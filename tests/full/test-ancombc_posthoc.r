@@ -326,6 +326,8 @@
   expect_identical(colnames(structural_zeros(x, fg)), c('treatment', 'placebo'))
   expect_identical(structural_zeros(x, fg)[, c('placebo', 'treatment')], r0)
   expect_identical(structural_zeros(x * 0.5, grp), r0)
+  # Features without names: numbered.
+  expect_identical(structural_zeros(unname(x), grp), `rownames<-`(r0, as.character(seq_len(ncol(x)))))
 
 
   # -----------------------------------------------------------------------

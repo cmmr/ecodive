@@ -240,6 +240,19 @@
   expect_true(is.na(attr(fsat, 'global')$p_value))
   expect_true(is.na(attr(fsat, 'global')$adj_r_squared))
 
+  # The printout's other forms.
+  out <- capture.output(print(fsat))
+  expect_true(any(grepl('Forward selection by RDA: 6 samples', out, fixed = TRUE)))
+  expect_true(any(grepl('Permutations: 9 (free)', out, fixed = TRUE)))
+  expect_true(any(grepl('adj. R-squared NA$', out)))
+  out <- capture.output(print(fs2))
+  expect_true(any(grepl('Permutations: 99 (free, within strata)', out, fixed = TRUE)))
+  expect_true(any(grepl(', F = .*, p = ', out)))
+  out <- capture.output(print(fz))
+  expect_true(any(grepl('Permutations: none (selected by adjusted R-squared alone)', out, fixed = TRUE)))
+  out <- capture.output(print(forward_select(bray(counts), ~ ph + temp, meta, permutations = 19L)))
+  expect_true(any(grepl('Forward selection by db-RDA: 30 samples', out, fixed = TRUE)))
+
   # Every candidate saturates the model: no adjusted R-squared to compare.
   set.seed(1)
   x4 <- matrix(stats::rpois(40, 5), 4)

@@ -223,7 +223,7 @@ ancombc_pairwise <- function (
 
   # Each level against the reference, then each pair (j, i), i < j, as
   # itertools.combinations(): b_j - b_i.
-  pairs <- if (k > 1L) utils::combn(k, 2L) else matrix(0L, 2L, 0L)
+  pairs <- if (k > 1L) utils::combn(k, 2L) else matrix(0L, 2L, 0L)  # nocov: posthoc_setup() needs 3 or more levels, so k >= 2
   m     <- k + ncol(pairs)
   beta  <- matrix(NA_real_, D, m)
   var   <- matrix(NA_real_, D, m)

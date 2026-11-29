@@ -327,6 +327,11 @@
     expect_true(all(as.matrix(r)[12, ] == 0))
     expect_true(all(is.finite(r)))
   }
+  # Two such features; unnamed features are numbered.
+  cz2 <- counts * 1.0
+  cz2[, 11] <- cz2[, 12] <- exp(rowMeans(log(cz2[, 1:10] + 1))) - 1
+  expect_warning(spiec_easi_mb(cz2, cpus = 1L), '2 features with zero variance after the clr [(]f11, f12[)] have no edges')
+  expect_warning(spiec_easi_mb(unname(cz), cpus = 1L), 'zero variance after the clr [(]12[)] has no edges')
 
   # The selection at the end of the path, or above the cap everywhere.
   expect_warning(
@@ -419,6 +424,10 @@
   r1 <- suppressWarnings(spiec_easi_mb(d20, n_subsamples = 3L, n_lambdas = 3L, cpus = 1L))
   attr(r1, 'display') <- NULL
   expect_true(inherits(plot(r1, type = 'stability'), 'ecodive_dist'))
+  # A single lambda; and its pairs, strictly non-zero.
+  r2 <- suppressWarnings(spiec_easi_mb(counts, lambda = 0.1, n_subsamples = 3L, cpus = 1L))
+  expect_true(inherits(plot(r2, type = 'stability'), 'ecodive_dist'))
   grDevices::dev.off()
+  expect_stdout(print(assoc_pairs(r2)), 'pairs with |r| > 0', fixed = TRUE)
 
 #})

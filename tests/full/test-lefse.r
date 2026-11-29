@@ -110,6 +110,10 @@
   expect_identical(lefse(t(x), grp, subgroups = sg, margin = 2L, cpus = 2L), r1)
   meta <- data.frame(g = grp, s = sg)
   expect_identical(lefse(x, 'g', meta, subgroups = 's', cpus = 2L), r1)
+  # `data` matched by row name; `subgroups` a factor, in the rows' order.
+  xr <- x; rownames(xr) <- paste0('S', seq_len(nrow(x)))
+  mr <- meta[nrow(meta):1, ]; rownames(mr) <- rev(rownames(xr))
+  expect_identical(lefse(xr, 'g', mr, subgroups = factor(mr$s), cpus = 2L), r1)
   expect_identical(da_test(x, 'lefse', 'g', meta, subgroups = 's', cpus = 2L), r1)
   expect_identical(da_test(x, 'LEfSe', formula = ~ g, data = meta, subgroups = 's', cpus = 2L), r1)
   expect_identical(match_da_test('lefser')$id, 'lefse')

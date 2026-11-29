@@ -344,5 +344,40 @@
   expect_error(
     moran_i(x5, data.frame(a = c(1e308, -1e308, 0, 1, 2)), permutations = 9),
     'The distances between coordinates \\(`space`\\) are too large' )
+  expect_error(
+    moran_i(matrix(x5), c('a', 'b'), data = xy5, permutations = 9),
+    'one value per sample, or the name of a column of `data`' )
+  expect_error(
+    moran_i(1:3, dist(c(a = 0, b = 0, c = 1))),
+    "samples 'a' and 'b' at the same place" )
+  # `data` without row names: matched by position.
+  d5 <- cbind(xy5, v = x5)
+  expect_equal(
+    moran_i('v', c('a', 'b'), data = d5, permutations = 0)$statistic,
+    moran_i(x5, xy5, permutations = 0)$statistic )
+  d5$v[[2]] <- NA
+  expect_error(
+    moran_i('v', c('a', 'b'), data = d5, permutations = 0),
+    "`data` column 'v' must not contain NA" )
+  # Two islands.
+  w0 <- matrix(0, 5, 5)
+  w0[cbind(c(1, 2, 2, 3), c(2, 1, 3, 2))] <- 1   # samples 4 and 5 have none
+  expect_warning(moran_i(1:5, w0, permutations = 0), '2 samples have no neighbours.*they add')
+
+
+
+  # print(): each style, type of `space` and alternative; NA values. ====
+
+  pr <- function (...) capture.output(print(moran_i(..., permutations = 0)))
+  out <- pr(x5, as.matrix(dist(xy5)), style = 'binary', alternative = 'less')
+  expect_true(any(grepl('Weights: binary$', out)))
+  expect_true(any(grepl('Alternative: less (neighbours are less alike', out, fixed = TRUE)))
+  out <- pr(x5, xy5, style = 'variance', alternative = 'two.sided')
+  expect_true(any(grepl('Weights: variance-stabilising inverse distances between coordinates', out, fixed = TRUE)))
+  expect_true(any(grepl('Alternative: two-sided', out, fixed = TRUE)))
+  out <- pr(x5, xy5, style = 'none')
+  expect_true(any(grepl('Weights: as given inverse distances between coordinates', out, fixed = TRUE)))
+  out <- pr(c(1, 3, 2), dist(c(0, 1, 3)))   # no variance under randomisation
+  expect_true(any(grepl('Under randomisation: sd = NA, p = NA', out, fixed = TRUE)))
 
 #})

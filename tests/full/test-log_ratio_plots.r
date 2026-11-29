@@ -194,6 +194,13 @@
   colnames(x0) <- c('f1', 'f2', 'f3')
   z  <- suppressWarnings(log_ratio(x0, 1:2, 3))
   expect_identical(utils::capture.output(print(z))[4], '1 sample is NA (a zero sum)')
+  expect_identical(utils::capture.output(print(suppressWarnings(log_ratio(x0, 2, 3))))[4], '2 samples are NA (a zero sum)')
+  expect_identical(
+    utils::capture.output(print(suppressWarnings(balance(x0, 2, 3, pseudocount = 0))))[4],
+    '2 samples are NA (a zero in a selected feature)' )
+  lr_np <- lr
+  attr(lr_np, 'pseudocount') <- NULL
+  expect_identical(utils::capture.output(print(lr_np))[1], 'Log ratio of 1 over 2 features')
   expect_identical(utils::capture.output(print(log_ratio(x0 + 1, 1, 2:3)))[1],
     'Log ratio of 1 over 2 features; pseudocount 0')
 
@@ -221,6 +228,7 @@
   expect_identical(lay$labelled, c(TRUE, FALSE, FALSE, FALSE, TRUE, FALSE))
   expect_identical(attr(lay, 'omitted'), 2L)
   expect_identical(rank_omitted(lay), '2 features with no estimate not shown')
+  expect_identical(rank_omitted(rank_layout(c(1, NA, 2), 1:3, labels = 0)), '1 feature with no estimate not shown')
 
   # A selection replaces the decisions; labels go to its largest |effect|.
   lay <- rank_layout(e, names(e), reject = rep(TRUE, 8), num = c(1, 3), den = 4, labels = 2)
@@ -268,6 +276,8 @@
   expect_error(plot(pcoa(bray(x)), type = 'rank'), 'no feature loadings')
   expect_error(plot(fit_dm, 'rank', numerator = 'f1', denominator = c('f2', 'f1')),
     "must not share features, but they share 1 feature: 'f1'")
+  expect_error(plot(fit_dm, 'rank', numerator = c('f1', 'f2'), denominator = c('f2', 'f1')),
+    "they share 2 features: 'f1', 'f2'")
   expect_error(plot(fit_dm, 'rank', numerator = 'zz'), "`numerator` names a feature not in the result: 'zz'")
   expect_error(plot(ord, type = 'rank', denominator = 99), '`denominator` has an index outside 1 to 40 \\(the result has 40 features\\)')
   expect_error(plot(fit_dm, type = 'x'), '`type` must be')
@@ -289,6 +299,12 @@
   expect_true(invisibly(bl, iris$Species))
   sp <- factor(iris$Species, levels = c('virginica', 'setosa', 'versicolor', 'other'))
   expect_true(invisibly(lr, sp))
+  # Colours and symbols: per sample or for all against a numeric variable;
+  # for all with no groups; one per group in the legend.
+  expect_true(invisibly(lr, 'Sepal.Length', iris, col = as.integer(iris$Species), pch = rep(1:3, 50)))
+  expect_true(invisibly(lr, 'Sepal.Length', iris, col = 'red', pch = 2))
+  expect_true(invisibly(lr, col = 'red', pch = 2))
+  expect_true(invisibly(lr, iris$Species, pch = 1:3))
 
   # Undefined values are left out and counted.
   xz <- rbind(s1 = c(1, 2, 3, 4), s2 = c(0, 0, 3, 4), s3 = c(5, 1, 0, 0), s4 = c(2, 2, 2, 2))
@@ -299,6 +315,9 @@
   expect_identical(
     log_ratio_plot_sub(z),
     "Numerator: 'a', 'b'; denominator: 'c', 'd'; 2 samples with an undefined log ratio not shown" )
+  expect_identical(
+    log_ratio_plot_sub(suppressWarnings(log_ratio(xz, 'a', 'b'))),
+    "Numerator: 'a'; denominator: 'b'; 1 sample with an undefined log ratio not shown" )
   expect_identical(log_ratio_ylab(z), 'log((a + b) / (c + d))')
   expect_identical(log_ratio_ylab(lr), 'log(Petal.Width / (Sepal.Length + Sepal.Width))')
   expect_identical(log_ratio_ylab(bl), 'Balance of Petal.Length + Petal.Width vs Sepal.Length + Sepal.Width')

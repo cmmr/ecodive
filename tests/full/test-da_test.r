@@ -478,6 +478,8 @@
                    da_ttest(x, 'g3', meta, pseudocount = 1, cpus = 1L))
   expect_identical(da_test(xi, 'ancom', data = meta, formula = 'grp', cpus = 1L),
                    ancom(xi, 'grp', meta, cpus = 1L))
+  expect_identical(da_test(xi, 'ancom', data = meta, formula = '~ grp', cpus = 1L),
+                   ancom(xi, 'grp', meta, cpus = 1L))
   expect_error(da_test(xi, 'ancom', data = meta, formula = ~ grp + age), 'compares one grouping')
   expect_error(da_test(xi, 'ancom', 'grp', meta, ~ grp), 'not both')
   expect_error(da_test(xi, 'ancom', data = meta, formula = ~ log(age)), 'single variable')

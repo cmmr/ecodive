@@ -254,7 +254,7 @@ umap <- function (
     stop('`n_neighbors` is too large for ', n, ' samples.', call. = FALSE)  # nocov end
 
   if (is.null(n_epochs))
-    n_epochs <- if (n <= 10000) 500L else 200L
+    n_epochs <- if (n <= 10000) 500L else 200L # nocov (200 needs over 10,000 samples)
 
   ab <- umap_ab(spread, min_dist)
 

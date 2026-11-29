@@ -138,8 +138,10 @@
   expect_identical(css_size_factors_stat(lg), css_size_factors_stat(lg * 1))
   if (requireNamespace('Matrix', quietly = TRUE))
     expect_identical(css_size_factors_stat(Matrix::Matrix(x, sparse = TRUE)), css_size_factors_stat(x))
-  if (requireNamespace('slam', quietly = TRUE))
+  if (requireNamespace('slam', quietly = TRUE)) {
     expect_identical(size_factors(slam::as.simple_triplet_matrix(x), 'gmpr'), size_factors(x, 'gmpr'))
+    expect_identical(css_size_factors_stat(slam::as.simple_triplet_matrix(x)), css_size_factors_stat(x))
+  }
 
   # 'percent' and 'none'.
   expect_identical(as.vector(size_factors(x, 'percent')), as.vector(rowSums(x)) + 0)

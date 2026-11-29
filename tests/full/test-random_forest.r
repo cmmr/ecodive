@@ -395,6 +395,13 @@ expect_true(rel_ok(predict(fp, cbind(newx, extra = 100), 'prob', cpus = 1), walk
 pr <- predict(rr, xr[1:4, ], cpus = 1)
 expect_true(is.numeric(pr) && identical(names(pr), rownames(xr)[1:4]))
 expect_true(rel_ok(pr, as.vector(walk(rr$forest, xr[1:4, ]))))
+# One missing feature; and new samples normalized by each other `norm`.
+expect_warning(predict(f3, newx[, -1], cpus = 1), '1 of the forest.s 30 features is not')
+for (nm in c('chord', 'hellinger', 'binary', 'clr', 'rclr', 'log')) {
+  fn <- random_forest(xb, yb, norm = nm, pseudocount = 1, n_trees = 20, n_folds = 0, cpus = 1)
+  expect_true(rel_ok(predict(fn, xb[1:6, ], 'prob', cpus = 1),
+                     walk(fn$forest, normalize(xb[1:6, ], nm, pseudocount = 1))), info = nm)
+}
 
 
 
@@ -404,16 +411,21 @@ y1 <- yb; y1[c(2, 5)] <- NA
 expect_warning(r1 <- random_forest(xb, y1, n_trees = 10, cpus = 1), 'Left out 2 samples')
 expect_identical(nrow(r1$predictions), 58L)
 expect_identical(r1$predictions$sample, rownames(xb)[-c(2, 5)])
+expect_warning(random_forest(xb, replace(yb, 2, NA), n_trees = 20, cpus = 1), 'Left out 1 sample whose')
 
 yf <- factor(as.character(yb), levels = c('A', 'B', 'Z'))
 expect_warning(r2 <- random_forest(xb, yf, n_trees = 10, cpus = 1), "unused `y` level: 'Z'")
 expect_identical(levels(r2$predictions$observed), c('A', 'B'))
+yf <- factor(as.character(yb), levels = c('A', 'B', 'Y', 'Z'))
+expect_warning(random_forest(xb, yf, n_trees = 20, cpus = 1), "unused `y` levels: 'Y', 'Z'")
 
 expect_error(random_forest(xb, rep('A', 60), cpus = 1), 'at least two classes')
 expect_error(random_forest(xb, cpus = 1), '`y` is required')
 expect_error(random_forest(xb, yb[-1], cpus = 1), 'y')
 ys <- yb; ys[1:57] <- 'A'; ys[58:60] <- 'B'
 expect_warning(random_forest(xb, ys, n_trees = 5, cpus = 1), 'smallest class .* 3 samples')
+ys1 <- as.character(yb); ys1[[1]] <- 'C'
+expect_warning(random_forest(xb, ys1, n_trees = 20, cpus = 1), 'smallest class .* 1 sample,')
 ys2 <- rep(c('A', 'B', 'C'), c(2, 2, 2))
 expect_error(random_forest(xb[1:6, ], ys2, n_trees = 5, n_folds = 3, cpus = 1), 'larger than every class')
 expect_error(random_forest(xb, yb, n_folds = 61, cpus = 1), 'at most the number of samples')
@@ -467,6 +479,11 @@ expect_identical(withVisible(print(res))$visible, FALSE)
 out <- capture.output(print(rg))
 expect_true(any(grepl('Random forest regression', out)) && any(grepl('permutation importance', out)))
 expect_true(any(grepl('Out-of-bag accuracy', capture.output(print(nc)))))
+expect_true(any(grepl('Out-of-bag accuracy: NA', capture.output(print(n2)))))
+out <- capture.output(print(random_forest(xb, yb, n_trees = 20, class_weight = 'balanced', cpus = 1), n = 1))
+expect_true(any(grepl('class_weight = balanced', out)) && any(grepl('Top 1 feature by', out)))
+out <- capture.output(print(random_forest(xb, yb, n_trees = 20, class_weight = c(B = 2), cpus = 1)))
+expect_true(any(grepl('class weights given', out)))
 
 drawn <- function (x, ...) {
   v <- withVisible(plot(x, ...))
@@ -481,6 +498,7 @@ expect_true(drawn(res, 'roc'))
 expect_true(drawn(res, 'confusion'))
 expect_true(drawn(rb2, 'roc'))
 expect_true(drawn(nc, 'roc'))
+expect_true(drawn(nc, 'confusion'))
 expect_true(drawn(rg))
 expect_true(drawn(rg, importance = 'impurity', n_features = 3, main = 'x'))
 expect_true(drawn(rg, 'predictions'))
@@ -513,6 +531,10 @@ expect_error(random_forest(xb[1, , drop = FALSE], 'A', cpus = 1), 'at least two 
 expect_error(random_forest(xb, 'y', data = list(y = yb), cpus = 1), '`data` must be a data.frame')
 expect_identical(
   random_forest(xb, 'y', data = data.frame(y = yb, row.names = rownames(xb)), n_trees = 5, cpus = 1)$predictions,
+  random_forest(xb, yb, n_trees = 5, cpus = 1)$predictions )
+# `data` without row names: matched by position.
+expect_identical(
+  random_forest(xb, 'y', data = data.frame(y = yb), n_trees = 5, cpus = 1)$predictions,
   random_forest(xb, yb, n_trees = 5, cpus = 1)$predictions )
 y1 <- rep(NA, 60); y1[[1]] <- 'A'
 expect_error(suppressWarnings(random_forest(xb, y1, cpus = 1)), 'Fewer than two samples')
@@ -640,6 +662,10 @@ expect_identical(rf_r2(c(2, 2), c(2, 2)), 1)
 expect_identical(rf_r2(c(2, 2), c(1, 3)), 0)
 expect_identical(rf_auc(0, 1), NA_real_)
 expect_identical(rf_auc(c(0, NA), c(0, 1)), NA_real_)
+expect_identical(rf_linregress(c(1, 1), c(1, 2)), c(NA, NA, 0))
+expect_identical(rf_linregress(c(1, 2), c(3, 3)), c(0, 3, 0))
+expect_identical(rf_roc_curve(c(1, 1), c(0.2, 0.5))$fpr, rep(NA_real_, 3))
+expect_identical(rf_roc_curve(c(0, 0), c(0.2, 0.5))$tpr, rep(NA_real_, 3))
 expect_identical(rf_interp(c(-1, 0.5, 2), c(0, 1), c(10, 20)), c(10, 15, 20))
 
 #})

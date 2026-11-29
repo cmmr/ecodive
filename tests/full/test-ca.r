@@ -181,10 +181,14 @@
     expect_true(inherits(sp, 'dgCMatrix'))
     expect_equal(no_display(ca(sp, margin = 2, n_axes = 5, cpus = 1)), no_display(d1), tolerance = 1e-12)
     expect_equal(ca(Matrix::t(sp), n_axes = 5, cpus = 1), d1, tolerance = 1e-12)
+    expect_error(ca(sp[, 3, drop = FALSE] * 0, margin = 2), '1 sample with no observations')
+    expect_identical(dim(ca(sp[, 3, drop = FALSE], margin = 2)), c(1L, 0L))
   }
   if (requireNamespace('slam', quietly = TRUE)) {
     st <- slam::as.simple_triplet_matrix(counts)
     expect_equal(ca(st, n_axes = 5, cpus = 1), d1, tolerance = 1e-12)
+    expect_error(ca(slam::as.simple_triplet_matrix(counts[3, , drop = FALSE] * 0)), '1 sample with no observations')
+    expect_identical(dim(ca(st[3, ])), c(1L, 0L))
   }
 
   # Non-integer abundances work too, and scaling the table changes nothing.

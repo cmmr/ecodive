@@ -472,7 +472,7 @@ philr_part_weights <- function (pw, counts, margin, pc, info) {
       '`part_weights = "', pw, '"` gives ',
       if (startsWith(pw, 'anorm')) 'a weight of 0 to features that have the same value in every sample'
       else 'weights that are not positive numbers',
-      ' (', if (is.null(info$features)) paste(utils::head(bad, 5), collapse = ', ')
+      ' (', if (is.null(info$features)) paste(utils::head(bad, 5), collapse = ', ') # nocov (philr_tree() requires feature names)
             else paste(dQuote(utils::head(info$features[bad], 5), FALSE), collapse = ', '),
       if (length(bad) > 5) ', ...', '). Remove them, or choose other weights.', call. = FALSE )
   }

@@ -467,7 +467,7 @@ linda_fit <- function (env) {
     resid_sd <- res$rss
   }
   else {
-    s2   <- if (dof > 0) res$rss / dof else rep(NaN, D)
+    s2   <- if (dof > 0) res$rss / dof else rep(NaN, D)  # nocov: linda() needs more samples than design columns
     qx   <- qr(dX, tol = 1e-7, LAPACK = FALSE)
     r    <- qx$rank
     xtxi <- matrix(NaN, P, P)

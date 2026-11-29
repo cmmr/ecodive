@@ -235,10 +235,14 @@
   r_f <- batch_mmuphin(x, 'batch', ~ cond + age, md)
   expect_identical(batch_mmuphin(x, 'batch', 'cond + age', md), r_f)
   expect_identical(batch_mmuphin(x, 'batch', y ~ cond + age, md), r_f)
+  expect_identical(batch_mmuphin(x, 'batch', '~ cond + age', md), r_f)
+  # A two-sided formula without an environment.
+  expect_identical(batch_mmuphin(x, 'batch', structure(quote(y ~ cond + age), class = 'formula'), md), r_f)
 
   expect_error(batch_mmuphin(x), '`batch` is required')
   expect_error(batch_mmuphin(x, rep('a', 48)), 'at least two batches')
-  expect_error(batch_mmuphin(x, c(rep('a', 47), 'b')), 'at least 2 samples')
+  expect_error(batch_mmuphin(x, c(rep('a', 47), 'b')), 'at least 2 samples; this one has')
+  expect_error(batch_mmuphin(x, c(rep('a', 46), 'b', 'c')), "these have fewer: 'b', 'c'")
   expect_error(batch_mmuphin(x, c(NA, as.character(b)[-1])), 'missing values')
   expect_error(batch_mmuphin(x, b[-1]), 'has 47 values')
   expect_error(batch_mmuphin(x, b, ~ cond), '`formula` needs `data`')
@@ -259,6 +263,8 @@
   expect_error(batch_combat(x_neg, b, norm = 'clr'), 'negative')
   expect_silent(batch_combat(log2(x + 1) - 3, b))
   expect_error(batch_mmuphin(x * 0, b), 'only zeros')
+  expect_error(batch_combat(x * 0, b, norm = 'clr'), 'only zeros; cannot perform CLR normalization')
+  expect_error(batch_combat(x * 0, b, norm = 'log'), 'only zeros; cannot perform log normalization')
 
   expect_error(batch_mmuphin(x, b, zero_inflation = NA), '`zero_inflation`')
   expect_error(batch_mmuphin(x, b, tol = 0), '`tol`')
@@ -326,6 +332,9 @@
   expect_true(any(grepl('600 features', out)))
   out <- utils::capture.output(print(r0))
   expect_true(any(grepl('(ComBat)', out, fixed = TRUE)))
+  # Features as named rows.
+  out <- utils::capture.output(print(batch_mmuphin(t(x), b, margin = 2L)))
+  expect_true(any(grepl('30 features . 48 samples', out)))
 
   titles <- function (x, ...) {
     grDevices::pdf(NULL)
@@ -384,6 +393,8 @@
   expect_error(batch_mmuphin(x, b, 5, md), '`formula` must be a one-sided formula')
   md3 <- md; md3$age[4] <- Inf
   expect_error(batch_mmuphin(x, 'batch', ~ age, md3), "Infinite values in `data` column: 'age'")
+  md3$age2 <- md3$age
+  expect_error(batch_mmuphin(x, 'batch', ~ age + age2, md3), "Infinite values in `data` columns: 'age', 'age2'")
   md3$cond[4] <- NA; md3$age[4] <- NA
   expect_error(batch_mmuphin(x, 'batch', ~ age + cond, md3), "Missing values \\(NA\\) in `data` columns")
 

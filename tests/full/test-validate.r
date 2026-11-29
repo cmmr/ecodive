@@ -255,7 +255,10 @@
   # Case: All zeros -> Error
   env$counts      <- matrix(0, 2, 2)
   env$pseudocount <- NULL
-  expect_error(validate_pseudocount(env), "`counts` contains only zeros")
+  expect_error(validate_pseudocount(env), "`counts` contains only zeros; cannot perform CLR")
+  env$norm <- NORM_LOG
+  expect_error(validate_pseudocount(env), "`counts` contains only zeros; cannot perform log normalization")
+  env$norm <- NORM_CLR
   
   # Case: All same value -> Error
   env$counts      <- matrix(1, 2, 2)

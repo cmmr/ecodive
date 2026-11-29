@@ -328,6 +328,7 @@
   expect_error(enterotype(counts[1:2, ]), 'at least 3 samples')
   zero <- counts; zero[5, ] <- 0L
   expect_error(enterotype(zero), 'positive total.*S005')
+  expect_error(enterotype(unname(zero)), 'these have none: 5$')
   na <- counts; na[5, 1] <- NA
   expect_error(enterotype(na), 'NA')
   neg <- counts; neg[5, 1] <- -1L
@@ -365,6 +366,11 @@
   expect_identical(print_range(c(2, 4, 7)), '2, 4 and 7')
   expect_identical(print_range(c(3, 3)), '3')
   expect_null(community_types_row(structure(list(), method = 'nope')))
+  # Without the `types` table or a known method: counted from `type`.
+  bare <- et
+  attr(bare, 'types') <- NULL
+  attr(bare, 'method') <- 'nope'
+  expect_identical(capture.output(print(bare))[[2]], '# 105 samples in 3 types')
   expect_identical(types_top_feature(matrix(c(0.1, 0.8, 0.9, 0.2), 2), 2), c('2', '1'))
 
   grDevices::pdf(NULL)
@@ -379,6 +385,8 @@
   # Unnamed features are numbered.
   pu <- et; pr <- attr(pu, 'profiles'); colnames(pr) <- NULL; attr(pu, 'profiles') <- pr
   expect_identical(plot(pu), pu)
+  attr(bare, 'display') <- NULL   # and no title: a generic one
+  expect_identical(plot(bare), bare)
   # Scores with no sample assigned a type.
   sc <- structure(
     data.frame(type = NA_character_, score = NA_real_),

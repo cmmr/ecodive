@@ -481,7 +481,7 @@ lefse_input <- function (env) {
   num <- function (arg, lo, hi, lo_ok = FALSE, hi_ok = FALSE, what) {
     v <- env[[arg]]
     ok <- is.numeric(v) && length(v) == 1L && !is.na(v) && is.finite(v) &&
-      (if (lo_ok) v >= lo else v > lo) && (if (hi_ok) v <= hi else v < hi)
+      (if (lo_ok) v >= lo else v > lo) && (if (hi_ok) v <= hi else v < hi)  # nocov: no check passes lo_ok = TRUE
     if (!ok) stop('`', arg, '` must be ', what, '.', call. = FALSE)
     env[[arg]] <- as.double(v)
   }

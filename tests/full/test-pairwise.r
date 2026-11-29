@@ -154,6 +154,9 @@
   sb <- ecodive:::dist_subset(dv, c(2L, 5L, 9L, 34L))
   expect_identical(c(sb), c(pair_dm(d, c(2, 5, 9, 34))))
   expect_identical(attr(sb, 'Labels'), rownames(meta)[c(2, 5, 9, 34)])
+  du <- ecodive:::dist_subset(ecodive:::dist_vector(stats::as.dist(unname(as.matrix(d)))), c(2L, 5L, 9L, 34L))
+  expect_identical(c(du), c(sb))
+  expect_null(attr(du, 'Labels'))
 
 
 

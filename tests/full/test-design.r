@@ -33,6 +33,14 @@
   r <- model_design(d, formula = ~ g + Condition(1), n = 8)
   expect_null(r$z)
   expect_identical(r$term_labels, 'g')
+  # A formula without an environment: the global one.
+  expect_identical(model_design(d, formula = structure(quote(~ a), class = 'formula'), n = 8)$term_labels, 'a')
+
+  # NA and infinite values in the formula's columns.
+  dn <- d; dn$a[1] <- NA; dn$g[2] <- NA
+  expect_error(model_design(dn, ~ a + g, n = 8), "Missing values (NA) in `data` columns: 'a', 'g'", fixed = TRUE)
+  di <- d; di$a[1] <- Inf; di$b <- c(-Inf, 1:7)
+  expect_error(model_design(di, ~ a + b, n = 8), "Infinite values in `data` columns: 'a', 'b'")
 
   # Condition() bases.
   expect_null(condition_basis(NULL))
@@ -41,6 +49,9 @@
   # Per-sample values without `data`.
   expect_error(per_sample(1:3, 'y', NULL, NULL, NULL, 4), '`y` has 3 values, but `dm` has 4 samples')
   expect_error(per_sample('a', 'y', NULL, NULL, NULL, 4), '`y` names a column, but `data` is not given')
+  expect_error(per_sample(list(1), 'y', d, 1:8, NULL, 8), 'or the name of a column of `data`')
+  expect_error(match_rows(NULL, 4, NULL, 1L), '`data` has 1 row, but `dm` has 4 samples')
+  expect_error(match_rows(NULL, 1, NULL, 2L), '`data` has 2 rows, but `dm` has 1 sample.', fixed = TRUE)
   # Duplicated names can't match: by position.
   expect_identical(
     per_sample(c(a = 1, a = 2, b = 3, c = 4), 'y', NULL, NULL, paste0('s', 1:4), 4),
@@ -66,6 +77,9 @@
   expect_identical(as.character(r$data$group), rep(c('u', 'v'), 4))
   # A response is dropped.
   expect_identical(colnames(dd(y ~ g)$X), c('(Intercept)', 'gy'))
+  expect_identical(colnames(dd(structure(quote(y ~ a), class = 'formula'))$X), c('(Intercept)', 'a'))
+  expect_error(dd(~ a + g, dn), "Missing values (NA) in `data` columns: 'a', 'g'", fixed = TRUE)
+  expect_error(dd(~ a + b, di), "Infinite values in `data` columns: 'a', 'b'")
   expect_error(dd(~ 0), '`formula` has no terms')
   # Factors only in an interaction have no main effect to rebase.
   expect_warning(dd(~ a + g:h), 'rank deficient')

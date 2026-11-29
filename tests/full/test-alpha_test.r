@@ -107,6 +107,8 @@
   expect_identical(alpha_test(sh, 'kruskal', 'g', meta, cpus = 1)$metric, 'sh')
   expect_identical(alpha_kruskal(x[, 1], 'g', meta, cpus = 1)$metric, 'x')
   expect_identical(alpha_test(sh, 'lm', data = meta, formula = '~ g', cpus = 1), alpha_lm(sh, '~ g', meta, cpus = 1))
+  expect_identical(alpha_lm(x, 'g + age', meta, cpus = 1)$p_value, alpha_lm(x, ~ g + age, meta, cpus = 1)$p_value)
+  expect_identical(alpha_test(x, 'kruskal', 'g', as.matrix(meta), cpus = 1), alpha_kruskal(x, 'g', meta, cpus = 1))
   expect_error(alpha_test(x, 'kruskal', 'g', meta, ~ g), 'not both')
   expect_error(alpha_test(x, 'kruskal', data = meta, formula = ~ g + age), 'alpha_lm')
   expect_error(alpha_test(x, 'kruskal', 'age', meta), 'numeric values.*alpha_lm, alpha_cor')
@@ -180,6 +182,8 @@
   ma$age[4] <- NA
   expect_warning(r <- alpha_lm(x, ~ g + age, ma, cpus = 1), "`data` column 'age' was left out")
   expect_identical(r, alpha_lm(x[-4, ], ~ g + age, meta[-4, ], cpus = 1))
+  ma$sex[5] <- NA
+  expect_warning(alpha_lm(x, ~ g + age + sex, ma, cpus = 1), "`data` columns 'age', 'sex' were left out", fixed = TRUE)
 
   # Coverage-standardized and rarefied values.
   set.seed(3)
@@ -483,6 +487,8 @@
     expect_identical(p$p_adjusted, p.adjust(p$p_value, 'holm'))
   }
   expect_error(alpha_lm(x, ~ g * age, meta, groups = 'g', pairwise = TRUE), 'interaction')
+  # Without an intercept (a column per group): the same contrasts.
+  expect_equal(attr(alpha_lm(x, ~ 0 + g + age, meta, groups = 'g', pairwise = TRUE, conf_level = 0.9, cpus = 1), 'pairwise'), pw)
   expect_error(alpha_lm(x, ~ g + age, meta, groups = 'age', pairwise = TRUE), 'numeric')
   expect_error(alpha_lm(x, ~ g + age, meta, pairwise = TRUE), 'needs `groups`')
   expect_error(alpha_lm(x, ~ g, meta, by = 'zzz'), "`by` must be")
@@ -720,6 +726,7 @@
   k0 <- alpha_kruskal(xu, meta$g, cpus = 1)
   xn <- x; rownames(xn)[1] <- NA
   expect_identical(alpha_kruskal(xn, meta$g, cpus = 1), k0)
+  expect_identical(alpha_kruskal(as.data.frame(xu), meta$g, cpus = 1), k0)
   expect_identical(alpha_kruskal(x, 'group', stats::setNames(meta$g, rownames(x)), cpus = 1)$p_value,
                    k0$p_value)
   expect_identical(alpha_kruskal(x, 'g', as.matrix(meta), cpus = 1)$p_value, k0$p_value)
@@ -749,13 +756,14 @@
   rm1 <- cbind(rm, one = 'x', t2 = 2 * rm$time)
   expect_error(alpha_lm(rx, ~ trt + (1 | one), rm1), 'must have at least two values')
   expect_error(suppressWarnings(alpha_lm(rx, ~ trt + time + t2 + (1 | subject), rm1)), 'design of full rank')
-  bad <- cbind(rx, few = NA)
+  bad <- cbind(rx, few = NA, few2 = NA)
   bad[1:3, 'few'] <- 1:3
+  bad[1:3, 'few2'] <- 3:1
   w <- character(0)
   r <- withCallingHandlers(alpha_lm(bad, ~ trt + time + (1 | subject), rm, cpus = 1),
     warning = function (e) { w <<- c(w, conditionMessage(e)); invokeRestart('muffleWarning') })
-  expect_true(any(grepl('could not be fitted to metric .few.', w)))
-  expect_true(all(is.nan(r$p_value[r$metric == 'few'])))
+  expect_true(any(grepl("could not be fitted to metrics 'few', 'few2'", w, fixed = TRUE)))
+  expect_true(all(is.nan(r$p_value[r$metric %in% c('few', 'few2')])))
   # Fai & Cornelius' df when a contrast's Satterthwaite df can't be found.
   expect_identical(ecodive:::lmm_ftest(diag(2), c(1, 1), diag(2), matrix(0, 2, 2), c(0, 0, 0), 1),
                    c(1, NaN))
@@ -765,5 +773,15 @@
   expect_null(ecodive:::alpha_print_label(r0))
   expect_true(any(grepl("Pearson's correlation",
                         capture.output(print(alpha_cor(x, 'age', meta, method = 'pearson', cpus = 1))))))
+
+  # The other pairwise headers; the other `by` labels.
+  out <- capture.output(print(alpha_kruskal(x, 'g', meta, pairwise = TRUE, posthoc = 'kruskal', p_adjust = 'none', cpus = 1)))
+  expect_true(any(grepl('Kruskal-Wallis tests of each pair (p-values not adjusted)', out, fixed = TRUE)))
+  out <- capture.output(print(alpha_lm(x, ~ g + age, meta, groups = 'g', pairwise = TRUE, cpus = 1)))
+  expect_true(any(grepl("Pairwise contrasts (p-values adjusted by Holm's method)", out, fixed = TRUE)))
+  expect_identical(ecodive:::alpha_print_label(alpha_lm(x, ~ g, meta, by = 'margin', cpus = 1)),
+                   'Linear Model: F-tests of each term (marginal)')
+  r0 <- l0; attr(r0, 'by') <- 'zzz'
+  expect_identical(ecodive:::alpha_print_label(r0), 'Linear Model: zzz')
 
 #})

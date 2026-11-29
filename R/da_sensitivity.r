@@ -295,7 +295,7 @@ da_sensitivity <- function (
       })
   }
 
-  for (m in setdiff(unique(msgs), seen)) warning(m, call. = FALSE)
+  for (m in setdiff(unique(msgs), seen)) warning(m, call. = FALSE)  # nocov: no method warns only in a run other than the base
 
 
   #--------------------------------------------------------
@@ -321,7 +321,7 @@ da_sensitivity <- function (
 
   log_base <- attr(base, 'log_base', exact = TRUE)
   if (is.null(log_base))
-    log_base <- switch(paste0('', method$base), e = exp(1), '2' = 2, NA_real_)
+    log_base <- switch(paste0('', method$base), e = exp(1), '2' = 2, NA_real_)  # nocov: only ancom and indicator_species give no log_base
 
   attr(out, 'method')      <- id
   attr(out, 'effect_name') <- eff

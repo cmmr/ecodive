@@ -243,6 +243,9 @@
   expect_error(
     suppressWarnings(beta_div_rarefied(x, 'bray', depth = dd, times = 2, pairs = 67)),
     'between 1 and 66' )
+  # No pairs at all: every distance NA.
+  zp <- suppressWarnings(beta_div_rarefied(x, 'bray', depth = dd, times = 2, pairs = rep(FALSE, 66), average = 'median'))
+  expect_true(all(is.na(zp)))
 
   # clust: reorders the result and its sd alike.
   zc <- suppressWarnings(beta_div_rarefied(x, 'bray', depth = dd, times = k, seed = 5L, sd = TRUE, clust = 'average'))
@@ -360,6 +363,11 @@
   expect_error(
     suppressWarnings(beta_div_rarefied(x, 'bray', depth = max(rowSums(x)))),
     'at least two are needed' )
+  expect_error(alpha_div_rarefied(x, 'shannon', depth = 1000), 'at least one is needed')
+  x2 <- x; x2[12, ] <- 0L; x2[12, 1] <- 10L
+  expect_warning(
+    beta_div_rarefied(x2, 'bray', depth = dd, times = 2),
+    '2 of the 13 samples have fewer than 60 observations and were dropped' )
   expect_silent(alpha_div_rarefied(x[1, , drop = FALSE], 'observed', depth = dd, times = 2))
   expect_error(beta_div_rarefied(x, 'nonesuch'), 'does not match any option')
   expect_error(alpha_div_rarefied(x, 'bray'), 'does not match any option')

@@ -473,6 +473,11 @@
   expect_identical(ord_links_norm_msg('clr', FALSE), NULL)
   expect_true(grepl('the untransformed values', ord_links_norm_msg('none', FALSE)))
   expect_true(grepl('may not show', ord_links_norm_msg(NULL, NULL)))
+  expect_true(grepl('of relative abundances, not', ord_links_norm_msg('percent', FALSE)))
+  expect_true(grepl('of rclr values, whose zeros stay 0', ord_links_norm_msg('rclr', FALSE)))
+  o_nm <- ord
+  attr(o_nm, 'method') <- NULL
+  expect_error(ord_plot_scaling(o_nm, 1:2, scaling = 1), 'not this one\\.')
   expect_silent(plot(bo, scaling = 'covariance', links = lx[1:3]))   # 95% on the plane
   expect_true(sum(attr(bo, 'prop')[1:2]) >= 0.5)
 
@@ -505,6 +510,7 @@
   }
   expect_true(invisibly(res$mrpp, 'groups', col = 'white'))
   expect_true(invisibly(res$permdisp, 'groups'))
+  expect_true(invisibly(suppressWarnings(permdisp(dm, 'Species', iris, type = 'median', permutations = 19, cpus = cpus))))
   expect_true(invisibly(res$protest, 'fit', groups = 'Species', data = iris))
 
   expect_identical(test_subtitle(res$permanova), sprintf(
@@ -542,6 +548,8 @@
   expect_true(invisibly(fit, add = TRUE))
   expect_true(invisibly(fit, add = TRUE, p_max = 0.01))  # nothing left
   expect_true(invisibly(fit, axes = c(1, 3)))
+  plot(1:2, 1:2)   # axes that don't cross 0
+  expect_true(invisibly(fit, add = TRUE))
   expect_true(invisibly(envfit(ord, iris[, 1:4], permutations = 0, cpus = cpus)))  # no factors
   expect_true(invisibly(envfit(ord, iris[, 5, drop = FALSE], permutations = 0, cpus = cpus)))  # no vectors
   expect_error(plot(fit, add = NA), '`add` must be TRUE or FALSE')
@@ -679,6 +687,7 @@
   expect_identical(lfc_label(fit), 'Log fold change')
   expect_error(plot(fit, 'nope'), '`covariate` must be one of')
   expect_error(plot(fit, c('age', 'statussevere')), '`covariate` must be one of')
+  expect_true(invisibly(ancombc(ax + 1, ~ 1, am, cpus = cpus)))   # the intercept alone
 
   # Heatmaps of the comparisons; dot charts of the global and trend tests.
   ap <- ancombc_pairwise(fit, cpus = cpus)
@@ -696,6 +705,7 @@
   }
   expect_true(invisibly(ap, digits = 0, col = grDevices::gray.colors(5)))
   expect_error(plot(ap, digits = -1), '`digits` must be a number')
+  expect_true(invisibly(ancombc_pairwise(fit1, groups = 'status', cpus = cpus)))   # no sensitivity analysis
 
   # The heatmap restores the margins it widened.
   mai <- graphics::par('mai')
@@ -727,6 +737,10 @@
   fs0 <- fs[0, ]
   attributes(fs0)[c('global', 'next_best', 'stop', 'method', 'norm')] <- attributes(fs)[c('global', 'next_best', 'stop', 'method', 'norm')]
   expect_true(invisibly(fs0))   # nothing selected
+  fs1 <- forward_select(iris[, 3:4], ~ Species, iris, permutations = 19, cpus = cpus)
+  expect_null(attr(fs1, 'next_best'))
+  expect_true(invisibly(fs1))   # no candidate left over
+  expect_identical(forward_select_how(fs1), 'RDA')
 
   sets <- list(
     a = ~ Species, b = ~ Sepal.Length, c = ~ Sepal.Width, d = ~ Petal.Width )
@@ -736,6 +750,10 @@
   }
   expect_true(invisibly(vp, digits = 3, col = 'grey', main = 'x'))
   expect_error(plot(vp, digits = -1), '`digits` must be a number')
+  # Untransformed RDA, db-RDA and CCA.
+  expect_true(invisibly(varpart(iris[, 3:4], ~ Species, ~ Sepal.Length, data = iris, cpus = cpus)))
+  expect_true(invisibly(varpart(dm, ~ Species, ~ Sepal.Length, data = iris, cpus = cpus)))
+  expect_true(invisibly(varpart(cnt, ~ Species, ~ Sepal.Length, data = iris, chisquare = TRUE, cpus = cpus)))
 
   # Each fraction's label sits in its sets' shapes, and no others.
   inside <- function (e, p) {
@@ -831,6 +849,16 @@
   expect_identical(alpha_plot_sub(al, 'alpha_lm', 'shannon'), 'F = 411, p < 0.001')
   expect_null(alpha_plot_sub(al, 'alpha_lm', 'nope'))
   expect_identical(alpha_fmt_p(NA), 'p = NA')
+  # Pairs without Dunn's z; no pairs, with a group of one sample; Pearson's
+  # r; a numeric variable given as an unnamed vector.
+  expect_true(invisibly(alpha_kruskal(ax, 'g', am, pairwise = TRUE, posthoc = 'kruskal', cpus = cpus)))
+  am1 <- am
+  am1$g[[1]] <- 'z'
+  expect_true(invisibly(alpha_kruskal(ax, 'g', am1, cpus = cpus)))
+  ac <- alpha_cor(ax, 'age', am, method = 'pearson', cpus = cpus)
+  expect_true(startsWith(alpha_plot_sub(ac, 'alpha_cor', 'shannon'), 'r = '))
+  expect_true(invisibly(ac))
+  expect_true(invisibly(alpha_cor(ax, am$age, cpus = cpus)))
 
   # Ordinations: argument checks; no axes; unnamed axes and loadings; a
   # gradient too narrow for round legend values; Isomap's radius.
@@ -877,6 +905,7 @@
 
   # Distance matrices: all zero; reordered with numeric groups.
   expect_true(invisibly(bray(matrix(1, 3, 2), cpus = cpus)))
+  expect_true(invisibly(bray(matrix(0, 3, 2), cpus = cpus)))   # all NaN
   g <- dist_plot_groups(structure(1, order = c(3L, 1L, 2L)), 3L, NULL, c(10, 20, 30), NULL)
   expect_identical(g$values, c(30, 10, 20))
 
@@ -903,6 +932,27 @@
   expect_true(invisibly(net))
   expect_error(plot(net, isolated = NA), '`isolated` must be TRUE or FALSE')
   expect_error(plot(net, layout = matrix(1:4, 2)), '`layout` must be a numeric matrix')
+
+  # Networks of one edge, and one differential association.
+  m1 <- diag(4)
+  dimnames(m1) <- list(paste0('F', 1:4), paste0('F', 1:4))
+  m1[1, 2] <- m1[2, 1] <- 0.9
+  m2 <- m1
+  m2[1, 2] <- m2[2, 1] <- 0.1
+  n1 <- assoc_network(m1, threshold = 0.5, cpus = cpus)
+  expect_identical(nrow(n1$edges), 1L)
+  expect_true(invisibly(n1))
+  m3 <- m1
+  m3[3, 4] <- m3[4, 3] <- 0.8
+  n3 <- assoc_network(m3, threshold = 0.5, cpus = cpus)
+  expect_identical(nrow(n3$edges), 2L)
+  expect_true(invisibly(assoc_network_compare(n1, n3, permutations = 0, cpus = cpus)))
+  dd <- assoc_network_diff(m1, m2, n_samples = c(30, 30))
+  expect_identical(sum(dd$reject), 1L)
+  expect_true(invisibly(dd))
+  dd <- assoc_network_diff(m2, m3, n_samples = c(30, 30))
+  expect_identical(sum(dd$reject), 2L)
+  expect_true(invisibly(dd))
 
   # A rank plot with nothing finite.
   attr(pcn, 'loadings')[] <- NaN

@@ -384,6 +384,11 @@
   # n_axes reduced with a warning.
   expect_warning(rpca_phylo(m[1:3, ], tree, n_axes = 5, cpus = 1), 'reduced to 2')
 
+  # Unnamed samples are numbered.
+  mu <- m
+  rownames(mu) <- NULL
+  expect_identical(rownames(rpca_phylo(mu, tree, cpus = 1)), as.character(seq_len(nrow(m))))
+
 
 
   # Malformed trees. ====

@@ -62,6 +62,10 @@
   expect_warning(r0 <- cb(x0, n_features = 6, clust = 'none'), "all zero: 'S2', 'S7'")
   expect_identical(r0$order, setdiff(1:n, c(2L, 7L)))
   expect_identical(colnames(r0$proportions), rownames(x)[-c(2, 7)])
+  # One sample, unnamed: by its position.
+  x1 <- unname(x0)
+  x1[7, ] <- x[7, ]
+  expect_warning(cb(x1, n_features = 6, clust = 'none'), "Left out 1 sample whose counts are all zero: '2'")
 
 
 
@@ -100,6 +104,7 @@
   perm  <- sample(p)
   expect_identical(cb(x, feature_groups = named[perm], n_feature_groups = 3, n_features = 2)$proportions, P)
   expect_identical(cb(x, feature_groups = unname(fg), n_feature_groups = 3, n_features = 2)$proportions, P)
+  expect_identical(cb(x, feature_groups = factor(fg), n_feature_groups = 3, n_features = 2)$proportions, P)
 
   # A group with no more members than n_features has no "Other <group>".
   rs <- cb(x, feature_groups = fg, n_feature_groups = Inf, n_features = 5)
@@ -163,6 +168,7 @@
   expect_identical(rg$order, base[order(grp[base])])
   meta <- data.frame(row.names = rev(rownames(x)), site = rev(grp))
   expect_identical(cb(x, groups = 'site', data = meta)$order, rg$order)
+  expect_identical(cb(x, groups = 'site', data = data.frame(site = grp))$order, rg$order)  # by position
   expect_identical(cb(x, groups = factor(grp, c('c', 'b', 'a')))$order,
                    base[order(factor(grp, c('c', 'b', 'a'))[base])])
   # Numbers are categories too; NA is a group of its own, last.
@@ -228,6 +234,11 @@
   # The pseudocount's default warns of nothing.
   expect_silent(cb(x, heatmap = TRUE))
 
+  # log(x + pseudocount) overflows: no finite cell, a default colour range.
+  huge <- matrix(c(8, 7, 6, 7, 8, 9) * 1e307, 3, 2, dimnames = list(c('a', 'b', 'c'), c('u', 'v')))
+  rh   <- cb(huge, heatmap = TRUE, clust = 'none', pseudocount = 1.5e308)
+  expect_true(all(is.nan(rh$clr)))
+
 
 
   # The same for any cpus, sparse and dense input, either margin. ====
@@ -284,6 +295,11 @@
   expect_error(cb(x, n_features = 0), '`n_features` must be at least 1')
   expect_error(cb(x, n_feature_groups = 0, feature_groups = fg), '`n_feature_groups` must be at least 1')
   expect_error(cb(x, feature_groups = fg[-1]), '`feature_groups` has 29 values, but `counts` has 30 features')
+  expect_error(cb(x, feature_groups = 'a'), '`feature_groups` has 1 value, but')
+  expect_error(cb(x[, 1, drop = FALSE], feature_groups = c('a', 'b')), '`counts` has 1 feature\\.')
+  expect_error(
+    cb(x, feature_groups = stats::setNames(fg[-1], paste0('G', 1:29))),
+    'Name its values by feature' )
   expect_error(cb(x, feature_groups = list(1)), '`feature_groups` must be a vector')
   expect_error(cb(x, clust = 'nope'), '`clust` must be')
   expect_error(cb(x * 0L), 'no sample with counts above 0')

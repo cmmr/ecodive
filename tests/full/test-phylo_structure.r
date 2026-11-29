@@ -459,3 +459,23 @@ r3$nri <- NA_real_
 grDevices::pdf(NULL)
 expect_error(plot(r3), '`x` has no finite `nri` values to plot')
 grDevices::dev.off()
+
+
+# More edges. ====
+
+# Unnamed samples and taxa, with an unlabelled taxa_dm: numbered.
+du <- unname(dis[colnames(samp), colnames(samp)])
+r  <- mpd_ses(unname(samp), taxa_dm = du, n_draws = 9L)
+expect_identical(r$sample, as.character(seq_len(nrow(samp))))
+expect_equal(r$obs, unname(mpd(samp, taxa_dm = dis)))
+# Six or more taxa missing from taxa_dm: the first five are listed.
+x7 <- matrix(1, 2, 7, dimnames = list(NULL, paste0('T', 1:7)))
+expect_error(
+  mpd(x7, taxa_dm = dmt),
+  '7 taxa of `counts` are not in `taxa_dm`: "T1", "T2", "T3", "T4", "T5", ...', fixed = TRUE )
+# plot() of a result without sample names, p-values or null model.
+y <- mpd_ses(samp, tree, n_draws = 99L)
+y$sample <- NULL; y$p_value <- NULL; attr(y, 'null_model') <- NULL
+grDevices::pdf(NULL)
+expect_true(drawn(y))
+grDevices::dev.off()

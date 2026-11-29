@@ -406,10 +406,10 @@ static int newton (double *lam) {
       if (f2 <= f + 1e-4 * step * gp || (last && step == 1)) { ok = 1; break; }
       step /= 2;
     }
-    if (!ok) {
+    if (!ok) { // # nocov start: 40 halvings that never decrease f
       mstep_eval_full(lam, g, 0, NULL, NULL); // alpha back to lambda's
       return 1;
-    }
+    } // # nocov end
 
     memcpy(lam, l2, (size_t) S * sizeof(double));
     memcpy(g,   g2, (size_t) S * sizeof(double));
@@ -550,6 +550,7 @@ static double kmeans_once (rng_t *rng, int n_threads, int *size, int *prev) {
     for (int i = 0; i < n; i++) size[dm_asg[i]]++;
     for (int k = 0; k < K; k++) {
       if (size[k] > 0) continue;
+      // # nocov start: a Lloyd step that empties a cluster
       int far = -1;
       for (int i = 0; i < n; i++)
         if (size[dm_asg[i]] > 1 && dm_dist[i] > 0 && (far < 0 || dm_dist[i] > dm_dist[far]))
@@ -559,6 +560,7 @@ static double kmeans_once (rng_t *rng, int n_threads, int *size, int *prev) {
       dm_asg[far]  = k;
       dm_dist[far] = 0;
       size[k] = 1;
+      // # nocov end
     }
     if (!ok) break;
 

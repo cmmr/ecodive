@@ -745,7 +745,7 @@ tp_draw <- function (res, grid, labels, pos, args, fill = 0) {
   # Feature names.
   if (labels > 0 && length(res$label_idx)) {
     i   <- utils::head(res$label_idx, labels)
-    col <- if (length(res$col) == nrow(res$xy)) res$col[i] else res$col
+    col <- if (length(res$col) == nrow(res$xy)) res$col[i] else res$col # nocov (labels are drawn in features mode only, with one colour per feature)
     plot_label(res$xy[i, 1], res$xy[i, 2], rownames(res$out)[i], col = col, pos = 3, cex = 0.7)
   }
 

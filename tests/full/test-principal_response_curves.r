@@ -398,4 +398,16 @@
     y1, c(rep('a', 6), rep('b', 3)), factor(c(1, 1, 1, 2, 2, 2, 2, 2, 2)), permutations = 19 )
   expect_true(r1$test['PRC1', 'p_value'] > 0 && r1$test['PRC1', 'p_value'] <= 1)
 
+  # Unnamed features (weights labelled by number, all listed); a plot of one
+  # time point; `data` without row names (matched by position).
+  expect_true('Largest weights on PRC1: 2 1.214, 3 -0.728, 6 -0.728, 1 0.485, 4 0.243, 5 0.000' %in%
+              utils::capture.output(print(r1)))
+  grDevices::pdf(NULL)
+  expect_true(drawn(r1, species = TRUE))
+  expect_true(drawn(principal_response_curves(dat$pyrifos[wk, ], dat$dose[wk], dat$week[wk], permutations = 0)))
+  grDevices::dev.off()
+  expect_identical(
+    principal_response_curves(dat$pyrifos, 'dose', 'week', meta[c('dose', 'week')], n_axes = 2, permutations = 0),
+    principal_response_curves(dat$pyrifos, 'dose', 'week', `rownames<-`(meta, NULL), n_axes = 2, permutations = 0) )
+
 #})

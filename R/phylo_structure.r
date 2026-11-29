@@ -587,7 +587,7 @@ phylo_core <- function (
 
   if (T < 2L) {
     # At most one taxon: every MPD and MNTD is NA.
-    ntaxa <- if (n > 0) phylo_richness(counts, margin, n) else integer(0)
+    ntaxa <- if (n > 0) phylo_richness(counts, margin, n) else integer(0) # nocov (validate_counts() requires a sample)
     na    <- rep(NA_real_, n)
     return (list(
       samples = samples, n_taxa = ntaxa, obs = na, mean = na, sd = na,

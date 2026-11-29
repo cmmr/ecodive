@@ -503,3 +503,55 @@ expect_identical(ecodive:::neutral_model_label(r)[[1]], 'Neutral Community Model
   r <- suppressWarnings(neutral_model(xp, cpus = 1L))
   attr(r, 'm') <- NULL
   expect_true(any(grepl('Neutral Community Model', utils::capture.output(print(r)))))
+
+  # -----------------------------------------------------------------------
+  # More edges: groups and empty samples, pools of each type, and the fit
+  # of m (two equal minima; at the lower edge).
+  # -----------------------------------------------------------------------
+
+  x   <- E$tables$sim
+  grp <- rep(c('b', 'a'), 25)
+
+  expect_error(
+    neutral_model(x, 'hab', data.frame(hab = rep(NA, 50), row.names = rownames(x))),
+    "`data` column 'hab' has no groups" )
+  # `data` without row names: matched by position.
+  expect_identical(neutral_model(x, 'hab', data.frame(hab = grp)), neutral_model(x, groups = grp))
+
+  # Two empty samples, unnamed; a group left with none.
+  y <- unname(x); y[1:2, ] <- 0L
+  expect_warning(neutral_model(y), "Left out 2 samples with no counts: '1', '2'")
+  expect_error(
+    suppressWarnings(neutral_model(y, groups = rep(c('a', 'b'), c(2, 48)))),
+    "at least 2 samples in group 'a', but there are none" )
+
+  # A pool where none of the features of `counts` has counts.
+  pz <- matrix(0L, 1, ncol(x) + 1, dimnames = list(NULL, c(colnames(x), 'zz')))
+  pz[1, 'zz'] <- 10L
+  expect_error(neutral_model(x, pool = pz), 'at least 2 features with counts, but there are none')
+
+  # Pools as sparse matrices; one feature missing from the pool.
+  x  <- E$tables$dm
+  pl <- E$tables$pool
+  rp <- neutral_model(x, pool = pl)
+  if (requireNamespace('Matrix', quietly = TRUE))
+    expect_identical(neutral_model(x, pool = Matrix::Matrix(pl, sparse = TRUE)), rp)
+  if (requireNamespace('slam', quietly = TRUE))
+    expect_identical(neutral_model(x, pool = slam::as.simple_triplet_matrix(pl)), rp)
+  expect_error(neutral_model(x, pool = pl[, colnames(pl) != 'F1']), "1 feature in `counts` is not in `pool`: 'F1'")
+
+  # Two features with the same p below the detection limit, whose curve
+  # rises and falls in m: their mean occurrence is met at two m's that fit
+  # equally well.
+  y <- matrix(0L, 100, 3, dimnames = list(NULL, c('f1', 'f2', 'f3')))
+  y[1, 1] <- 1L; y[1:3, 2] <- 1L
+  y[, 3] <- 1000L - rowSums(y)
+  pz <- matrix(c(1L, 1L, 0L, 9998L), 1, 4, dimnames = list(NULL, c('f1', 'f2', 'f3', 'f4')))
+  expect_warning(neutral_model(y, pool = pz, cpus = 1L), 'more than one minimum in m')
+
+  # Occurrences below the pool's abundances: the fit improves as m falls.
+  y <- matrix(0L, 10, 3, dimnames = list(NULL, c('f1', 'f2', 'f3')))
+  y[1, 1] <- 100L; y[2, 2] <- 100L; y[3:10, 3] <- 100L
+  pz <- matrix(c(45L, 45L, 1L, 9L), 1, 4, dimnames = list(NULL, c('f1', 'f2', 'f3', 'f4')))
+  expect_warning(r <- neutral_model(y, pool = pz, cpus = 1L), 'keeps improving as m falls')
+  expect_identical(A(r, 'm_lower'), 0)

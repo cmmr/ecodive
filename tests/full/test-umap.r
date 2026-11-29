@@ -285,6 +285,8 @@
   uf  <- umap(far, n_neighbors = 5, n_epochs = 10)
   expect_identical(attr(uf, 'init'), 'pcoa')
   expect_true(all(is.finite(uf)))
+  # ... in a line: too few PCoA axes, so a random start.
+  expect_identical(attr(umap(dist(c(0:9, 100:109, 1000:1009)), n_neighbors = 5, n_epochs = 10), 'init'), 'random')
 
   # The PCoA start scaled to standard deviation 1: uwot's "spca" fallback.
   uf <- umap(dist(ref$more$far), n_neighbors = 5, n_epochs = 0)
@@ -306,6 +308,7 @@
   expect_identical(dim(umap(dist(1:2), n_epochs = 10)), c(2L, 2L))
   expect_identical(dim(umap(dist(1))), c(1L, 2L))
   expect_identical(attr(umap(dist(1)), 'init'), 'none')
+  expect_true(grepl('^# A matrix: 1 sample . 1 axis$', capture.output(print(umap(dist(1), n_axes = 1)))[[1]]))
   expect_identical(attr(umap(dist(1), init = matrix(5, 1, 2)), 'init'), 'matrix')
   expect_identical(dim(umap(structure(numeric(0), Size = 0L, class = 'dist'))), c(0L, 2L))
 

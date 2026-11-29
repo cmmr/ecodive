@@ -303,10 +303,13 @@ dmm_core <- function (
       'EM did not converge within ', max_iters, ' iterations for ',
       paste(n_types[!selection$converged], collapse = ', '), ' types.', call. = FALSE )
   if (anyNA(selection$laplace))
+    # nocov start (a numerical failure: at EM's optimum the Hessian is
+    # positive definite; no input found makes it otherwise)
     warning(
       'The Laplace approximation is undefined (the Hessian is not positive ',
       'definite) for ', paste(n_types[is.na(selection$laplace)], collapse = ', '),
       ' types.', call. = FALSE )
+    # nocov end
 
 
   #--------------------------------------------------

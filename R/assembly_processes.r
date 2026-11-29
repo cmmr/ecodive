@@ -788,7 +788,7 @@ raup_crick_core <- function (
   }
 
   # A pair with an empty sample: NA.
-  rich  <- if (n > 0) phylo_richness(counts, margin, n) else integer(0)
+  rich  <- if (n > 0) phylo_richness(counts, margin, n) else integer(0) # nocov (validate_counts() requires a sample)
   v     <- (res$eq + res$gt + 1) / (n_draws + 1)
   empty <- rich == 0
   if (any(empty) && n > 1) {

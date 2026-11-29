@@ -317,6 +317,9 @@
   out <- capture.output(bp)
   expect_true(grepl('Partition of Bray-Curtis Dissimilarity: 40 samples, 780 pairs', out[[1]]))
   expect_true(any(grepl('\\$gradient +Abundance gradient +mean', out)))
+  # Two empty samples: every component is NaN.
+  out <- capture.output(beta_partition(matrix(0, 2, 3)))
+  expect_true(any(grepl('mean NA \\(1 NA or NaN\\)', out)))
   out <- capture.output(beta_partition_multi(x, n_sites = 5, n_draws = 10))
   expect_true(grepl('Multiple-site partition of Sorensen Dissimilarity: 40 samples', out[[1]]))
   expect_true(any(grepl('10 draws of 5: mean \\(sd\\)', out)))
