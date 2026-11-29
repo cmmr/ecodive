@@ -145,6 +145,7 @@ reference:
   - dirmult_lm
   - da_wilcoxon
   - linda
+  - maaslin2
   - maaslin3
   - lefse
   - indicator_species
@@ -305,6 +306,7 @@ reference:
   - plot.ecodive_fastancom
   - plot.ecodive_da_ttest
   - plot.ecodive_linda
+  - plot.ecodive_maaslin2
   - plot.ecodive_maaslin3
   - plot.ecodive_lefse
   - plot.ecodive_indicator_species
@@ -334,6 +336,8 @@ reference:
   contents:
   - core_features
   - plot.ecodive_core_features
+  - shared_features
+  - plot.ecodive_shared_features
 
 - title: Utilities & Helpers
   desc: Tools for programmatic access, data manipulation, and configuration.

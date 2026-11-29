@@ -307,19 +307,21 @@ core_abundance <- function (
     counts, groups = NULL, data = NULL, detection = 0, prevalence = 0.5,
     norm = 'percent', margin = 1L, cpus = n_cpus() ) {
 
-  detections  <- 0      # no grid: only the core at `detection`
-  prevalences <- NULL
-  info <- core_input()
+  info <- core_input(grids = FALSE)
   core_compute(info, grids = FALSE)
 }
 
 
 
 #------------------------------------------------------------------------------
-# Checks the arguments of core_features() and core_abundance() (in the
-# caller's environment). Returns a list of what core_compute() needs.
+# Checks the arguments of core_features(), core_abundance() and
+# shared_features() (in the caller's environment), so that the three read
+# `counts`, `groups`, `data`, `detection`, `prevalence` and `norm` the same
+# way. Returns a list of what core_compute() needs. With `grids = FALSE`
+# (core_abundance(), shared_features()), `detections` and `prevalences` are
+# not read: the grids are `detection` and `prevalence` alone.
 #------------------------------------------------------------------------------
-core_input <- function (env = parent.frame()) {
+core_input <- function (env = parent.frame(), grids = TRUE) {
 
   validate_counts(env)
   validate_margin(env)
@@ -363,11 +365,11 @@ core_input <- function (env = parent.frame()) {
     stop('`prevalence` must be a single number from 0 to 1.', call. = FALSE)
   prevalence <- as.double(prevalence)
 
-  detections <- env$detections
+  detections  <- if (grids) env$detections else detection
   if (!is.null(detections) && (length(detections) == 0 || !det_ok(detections)))
     stop('`detections` must be NULL or numbers ', det_msg, '.', call. = FALSE)
 
-  prevalences <- env$prevalences
+  prevalences <- if (grids) env$prevalences else prevalence
   if (!is.null(prevalences) &&
       (!is.numeric(prevalences) || length(prevalences) == 0 ||
        !all(is.finite(prevalences)) || any(prevalences < 0 | prevalences > 1)))
