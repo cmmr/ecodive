@@ -588,3 +588,49 @@ My own calls:
   null model and draws. No `display` (the input is a count table).
 - **README:** the three functions in the Community assembly row; pkgdown:
   a "Niche breadth" subtitle under Community Assembly.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `2e67b587` (the implementation, on top of items 77 and 81;
+  the only conflict while bringing the work onto `main` was in
+  `plans/parameter_names.md`, both sides kept), then this bookkeeping
+  commit.
+- **Exports:** `niche_breadth()`, `niche_breadth_test()`,
+  `niche_breadth_community()`, with `print()` and `plot()` for the first
+  two. Files: `R/niche_breadth.r`, `src/niche_breadth.c`,
+  `src/null_models.c` (count null models), the hypergeometric port in
+  `src/rng_binomial.c`, `tests/full/test-niche_breadth.r` (267 results),
+  `data-raw/expected/niche_breadth.r` and its 33 KB `.rds`.
+- **Tests:** 655 in the CRAN suite and 48,278 in the full suite on the
+  merged tree, all OK (baseline 635 / 46,517 before items 77, 81 and 82).
+  `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  pre-existing). New C 100% covered apart from `nocov` lines.
+- **References** (largest relative differences): spaa 3.3e-16, microeco
+  4.2e-16, MicroNiche 1.9e-15, EcoNiche (samples, bins, community mean)
+  8.1e-16; EcolUtils `spec.gen()` given its own null tables: observed,
+  null means and intervals ≤ 4.5e-16, classes identical (Levins, Shannon,
+  occurrence, with ties at the interval ends). vegan's `quasiswap_count`:
+  each feature's null mean of B within 4.5 SE (observed ≤ 2.7) and null sds
+  within 10% (observed ≤ 1%) over 4,000 vs 5,000 tables; every final table
+  of two tiny tables as frequent as vegan's (exact absorption
+  probabilities: ecodive χ² 1.5 / 2 df and 24.9 / 24 df, vegan 0.4 and
+  22.0).
+- **Speed** (500 samples × 3,677 features, 10% fill, depth 10,000):
+  `niche_breadth()` 0.03 s (spaa 0.07 s); `niche_breadth_test()` with
+  1,000 `quasiswap_count` tables ≈ 10.5 min on 1 thread (extrapolated from
+  100 draws), 3.2 min on 4; EcolUtils `spec.gen()` 14 s per draw, ≈ 3.9 h.
+- **For item 90 (`nodf_test()`):** `src/null_models.c` has the shared file
+  and the pattern: `cnull_t` (margins, model), per-thread `cnull_ws_t`
+  (a dense feature-major table plus the non-zero-cell list with positions),
+  `cnull_draw(cn, ws, seed, stream)` with stream = draw, and the fill-
+  restoring 2 × 2 moves (`restore_fill()`), whose binary analogue is
+  Miklós & Podani's quasiswap. Its r2dtable gives `quasiswap`'s start for
+  binary tables too (counts > 1 then reduced). The test's driver in
+  `src/niche_breadth.c` (atomic draw claiming, n_draws × D buffer with
+  feature blocks under a memory limit, per-feature summaries in draw order,
+  `null_tables` hook) carries over. Item 72's binary swaps are still in
+  `src/phylo_structure.c`.
+- **Open:** the give-up path of the fill restoration (no table known to
+  reach it) is untested; Wu et al. (2018) and Jiao & Lu (2020a) were not
+  re-read for B_com's weighting.
