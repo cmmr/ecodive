@@ -73,6 +73,7 @@ NetCoMi's <code>netConstruct()</code> and <code>netAnalyze()</code> do.</p>
 <span>  hubs <span class="op">=</span> <span class="st">"eigenvector"</span>,</span>
 <span>  hub_quantile <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  weighted_degree <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  role_cutoffs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">0.62</span><span class="op">)</span>,</span>
 <span>  cpus <span class="op">=</span> <span class="fu"><a href="n_cpus.html">n_cpus</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -140,7 +141,15 @@ the <code>hub_quantile</code> quantile of every one named. Default
 
 <dt id="arg-weighted-degree">weighted_degree<a class="anchor" aria-label="anchor" href="#arg-weighted-degree"></a></dt>
 <dd><p>If <code>TRUE</code>, a node's degree is the sum of its
-edges' weights \(s\) rather than their number. Default <code>FALSE</code>.</p></dd>
+edges' weights \(s\) rather than their number, and so are the
+links counted for its Zi-Pi role. Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-role-cutoffs">role_cutoffs<a class="anchor" aria-label="anchor" href="#arg-role-cutoffs"></a></dt>
+<dd><p>The two cutoffs of the Zi-Pi roles: a node is a hub
+when its within-module degree z-score is above the first, and a
+connector (or network hub) when its participation coefficient is
+above the second. Default <code>c(2.5, 0.62)</code>, Olesen et al.'s (2007).</p></dd>
 
 
 <dt id="arg-cpus">cpus<a class="anchor" aria-label="anchor" href="#arg-cpus"></a></dt>
@@ -159,21 +168,26 @@ two features, <code>from</code> first in the input table), <code>association</co
 order), with <code>feature</code>, <code>degree</code>, <code>betweenness</code>, <code>closeness</code>,
 <code>eigenvector</code> (computed on the largest connected component: 0 for
 nodes outside it), <code>cluster</code> (an integer, <code>0</code> for a feature alone in
-its cluster, as every feature without edges is), <code>hub</code> (logical) and
-<code>in_lcc</code> (logical: whether it is in the largest connected
-component).</p></li>
+its cluster, as every feature without edges is), <code>within_module</code>
+(Zi), <code>participation</code> (Pi) and <code>role</code> (a factor: <code>peripheral</code>,
+<code>connector</code>, <code>module_hub</code> or <code>network_hub</code>; see <strong>Roles</strong>), <code>hub</code>
+(logical) and <code>in_lcc</code> (logical: whether it is in the largest
+connected component).</p></li>
 <li><p><code>global</code>: a named numeric vector of the whole network's properties:
 <code>n_nodes</code>, <code>n_edges</code>, <code>density</code>, <code>positive_fraction</code>,
 <code>n_components</code>, <code>lcc_size</code>, <code>average_dissimilarity</code>,
-<code>average_path_length</code>, <code>clustering_coefficient</code> and <code>modularity</code>
-(see <strong>Details</strong>).</p></li>
+<code>average_path_length</code>, <code>clustering_coefficient</code>, <code>modularity</code> and
+<code>natural_connectivity</code> (see <strong>Details</strong>).</p></li>
 </ul><p>Attributes: <code>method</code> (the method that made <code>x</code>, such as <code>"sparcc"</code>;
 absent for a matrix), <code>n_samples</code> (when <code>x</code> has it), <code>threshold</code> (the
 cutoff used), <code>alpha</code> and <code>p_adjust</code> (when used), <code>sign</code>, <code>hubs</code> and
-<code>hub_quantile</code> (which define the <code>hub</code> column), and
-<code>display</code> (the title; see <a href="ecodive_display.html">ecodive_display</a>).</p>
-<p><code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> gives the <code>nodes</code> table; <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the network
-(<code><a href="plot.ecodive_network.html">plot.ecodive_network()</a></code>).</p>
+<code>hub_quantile</code> (which define the <code>hub</code> column), <code>role_cutoffs</code> (which
+define the <code>role</code> column), and <code>display</code> (the title; see
+<a href="ecodive_display.html">ecodive_display</a>).</p>
+<p><code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> gives the <code>nodes</code> table; <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the network,
+or with <code>type = 'roles'</code> the Zi-Pi plot (<code><a href="plot.ecodive_network.html">plot.ecodive_network()</a></code>).
+<code><a href="assoc_network_robustness.html">assoc_network_robustness()</a></code> and <code><a href="assoc_network_vulnerability.html">assoc_network_vulnerability()</a></code>
+measure how well it withstands the loss of features.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -220,6 +234,29 @@ feature is never kept (as igraph's <code>cluster_fast_greedy()</code>; the
 partition one merge before it is). Clusters are numbered in the order of
 their first features; a feature alone in its cluster, as every feature
 without edges is, is in cluster <code>0</code>, as in NetCoMi.</p>
+<p><strong>Roles</strong> (Guimerà &amp; Amaral 2005; Olesen et al. 2007), as Deng et
+al.'s (2012) MENA pipeline made them standard in microbial ecology. The
+modules are the clusters, with each feature of cluster <code>0</code> a module of
+its own. Each edge is a link, whatever its sign (or counts its weight
+\(s\), with <code>weighted_degree</code>). For node \(i\) in module \(m\),
+with \(k_i\) links in all, \(\kappa_i\) of them to nodes of
+\(m\), and \(\kappa_{is}\) to nodes of module \(s\):</p><ul><li><p>Within-module degree z-score: \(Z_i = (\kappa_i -
+  \bar\kappa_m) / \sigma_m\), with \(\bar\kappa_m\) and
+\(\sigma_m\) the mean and standard deviation (with divisor
+\(n_m - 1\), as <code><a href="https://rdrr.io/r/stats/sd.html" class="external-link">stats::sd()</a></code>) of \(\kappa\) over the
+\(n_m\) nodes of \(m\); 0 when \(\sigma_m = 0\) (as in a
+module of one node).</p></li>
+<li><p>Participation coefficient: \(P_i = 1 - \sum_s (\kappa_{is} /
+  k_i)^2\); 0 for a node without edges.</p></li>
+</ul><p>The roles, with <code>role_cutoffs</code> \((z, p)\) = (2.5, 0.62): peripheral
+(\(Z_i \le z\), \(P_i \le p\)), connector (\(Z_i \le z\),
+\(P_i &gt; p\)), module hub (\(Z_i &gt; z\), \(P_i \le p\)) and
+network hub (\(Z_i &gt; z\), \(P_i &gt; p\)). Module hubs, connectors
+and network hubs are often called the network's keystone features. A
+feature without edges has no role (<code>NA</code>), and with <code>clusters = 'none'</code>
+the three columns are <code>NA</code>. The largest \(Z_i\) in a module of
+\(n_m\) nodes is \((n_m - 1) / \sqrt{n_m}\), so only a module of
+at least 9 nodes can have a hub at \(z = 2.5\).</p>
 <p><strong>Global properties</strong> (of the whole network):</p><ul><li><p><code>n_nodes</code>, <code>n_edges</code>: the numbers of features and of edges.</p></li>
 <li><p><code>density</code>: <code>n_edges</code> over the number of pairs.</p></li>
 <li><p><code>positive_fraction</code>: the share of the associations that passed the
@@ -239,6 +276,15 @@ neighbours; 0 when there are none.</p></li>
 <li><p><code>modularity</code>: Newman's (2006) modularity of the clusters, unweighted,
 with cluster 0 as one group (as NetCoMi reports it); 0 with
 <code>clusters = 'none'</code> or without edges.</p></li>
+<li><p><code>natural_connectivity</code>: Wu et al.'s (2010) natural connectivity,
+\(\bar\lambda = \ln(\frac{1}{N} \sum_i e^{\lambda_i})\), with
+\(\lambda_i\) the eigenvalues of the matrix of edge weights
+\(s\) with 1 on its diagonal (NetCoMi's, whose diagonal adds 1 to
+\(\bar\lambda\)), normalised by \(N - \ln N\) (about its value
+for a complete network; NetCoMi's <code>normNatConnect = TRUE</code>). It is
+computed from the eigenvalues of each connected component, in
+\(O(k^3)\) time for a component of \(k\) nodes: about a second
+for 1,000.</p></li>
 </ul><p><strong>Size.</strong> Shortest paths from every node take time
 \(O(N(E + N \log N))\) for \(E\) edges, split over <code>cpus</code> threads;
 memory is \(O(N + E)\) per thread. 3,000 features with 168,000 edges
@@ -249,7 +295,13 @@ take about 4 seconds on 4 threads.</p>
 <code>clustMethod = "cluster_fast_greedy"</code>, <code>hubs</code> and <code>hub_quantile</code> are
 <code>hubPar</code> and <code>hubQuant</code>, and <code>weighted_degree</code> is <code>weightDeg</code>. NetCoMi
 calls the global properties <code>nComp</code>, <code>avDiss</code>, <code>avPath</code>, <code>clustCoef</code>,
-<code>modularity</code>, <code>density</code> and <code>pep</code> (a percentage).</p>
+<code>modularity</code>, <code>density</code>, <code>pep</code> (a percentage) and <code>natConnect</code>.</p>
+<p><strong>Names in other tools.</strong> MENAP and iNAP call Zi the within-module
+connectivity and Pi the among-module connectivity; ggClusterNet draws
+them with <code>ZiPiPlot()</code>. Its <code>module.roles()</code> (2.00) differs: it uses
+Guimerà &amp; Amaral's seven roles, with \(\ge\) at the cutoffs, and
+z-scores each node's degree in the whole network within its module,
+rather than its within-module degree.</p>
 <p><strong>Differences from NetCoMi</strong> (1.2.0, whose outputs were compared on 160
 networks to a relative \(10^{-13}\)):</p><ul><li><p>p-values are adjusted with <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> only (NetCoMi's default
 is the local false discovery rate).</p></li>
@@ -262,9 +314,8 @@ is 0.</p></li>
 <li><p>Two values that tie but for rounding are never one above the other
 (e.g. two eigenvector centralities of 1); NetCoMi's hubs can depend on
 that rounding.</p></li>
-<li><p>Only the global properties above, of the whole network: not natural
-connectivity, vertex or edge connectivity, graphlet measures, or the
-LCC's own properties.</p></li>
+<li><p>Only the global properties above, of the whole network: not vertex or
+edge connectivity, graphlet measures, or the LCC's own properties.</p></li>
 <li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws a circular layout, with colour-blind-safer edge
 colours.</p></li>
 </ul></div>
@@ -282,11 +333,20 @@ structure in very large networks. <em>Physical Review E</em>, 70, 066111.</p>
 3747–3752.</p>
 <p>Newman, M. E. J. (2006). Modularity and community structure in networks.
 <em>PNAS</em>, 103, 8577–8582.</p>
+<p>Guimerà, R., &amp; Amaral, L. A. N. (2005). Functional cartography of complex
+metabolic networks. <em>Nature</em>, 433, 895–900.</p>
+<p>Olesen, J. M., Bascompte, J., Dupont, Y. L., &amp; Jordano, P. (2007). The
+modularity of pollination networks. <em>PNAS</em>, 104, 19891–19896.</p>
+<p>Deng, Y., Jiang, Y.-H., Yang, Y., He, Z., Luo, F., &amp; Zhou, J. (2012).
+Molecular ecological network analyses. <em>BMC Bioinformatics</em>, 13, 113.</p>
+<p>Wu, J., Barahona, M., Tan, Y.-J., &amp; Deng, H.-Z. (2010). Natural
+connectivity of complex networks. <em>Chinese Physics Letters</em>, 27, 078902.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="assoc_network_compare.html">assoc_network_compare()</a></code>, <code><a href="assoc_network_diff.html">assoc_network_diff()</a></code>,
-<code><a href="assoc_pairs.html">assoc_pairs()</a></code>, <code><a href="sparcc.html">sparcc()</a></code>, <code><a href="rho_p.html">rho_p()</a></code>.</p></div>
+<code><a href="assoc_network_robustness.html">assoc_network_robustness()</a></code>, <code><a href="assoc_network_vulnerability.html">assoc_network_vulnerability()</a></code>,
+<code><a href="assoc_cohesion.html">assoc_cohesion()</a></code>, <code><a href="assoc_pairs.html">assoc_pairs()</a></code>, <code><a href="sparcc.html">sparcc()</a></code>, <code><a href="rho_p.html">rho_p()</a></code>.</p></div>
     </div>
 
     <div class="section level2">
@@ -307,6 +367,7 @@ structure in very large networks. <em>Physical Review E</em>, 70, 066111.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12 components; the largest has 5 features</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 clusters, modularity 0.561</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hubs (eigenvector): OTU1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Zi-Pi roles: 11 peripheral, 0 connector, 0 module hub, 0 network hub</span>
 <span class="r-in"><span>    <span class="va">net</span><span class="op">$</span><span class="va">global</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                n_nodes                n_edges                density </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            20.00000000            14.00000000             0.07368421 </span>
@@ -314,10 +375,12 @@ structure in very large networks. <em>Physical Review E</em>, 70, 066111.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             1.00000000            12.00000000             5.00000000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  average_dissimilarity    average_path_length clustering_coefficient </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             0.96079166             0.56438207             0.87550686 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             modularity </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             0.56122449 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             modularity   natural_connectivity </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             0.56122449             0.07445973 </span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="assoc_network-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span>, type <span class="op">=</span> <span class="st">'roles'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="assoc_network-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

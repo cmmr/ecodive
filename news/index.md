@@ -1209,6 +1209,38 @@
   tests every pair’s correlation for a difference between two groups
   with Fisher’s z, as NetCoMi’s `diffnet(diffMethod = "fisherTest")`.
 
+- [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md)
+  now gives each feature its Zi-Pi role (Guimerà & Amaral 2005; Olesen
+  et al. 2007): new `nodes` columns `within_module` (Zi),
+  `participation` (Pi) and `role` (peripheral, connector, module hub or
+  network hub, with cutoffs `role_cutoffs = c(2.5, 0.62)`), and
+  `plot(net, type = "roles")` draws the Zi-Pi plot. Its `global` gains
+  `natural_connectivity`, as NetCoMi computes it. Zi and Pi agree with
+  bctpy, and natural connectivity with NetCoMi, to about 1e-15.
+
+- New
+  [`assoc_network_vulnerability()`](https://cmmr.github.io/ecodive/reference/assoc_network_vulnerability.md)
+  measures each feature’s vulnerability, the drop in the network’s
+  global efficiency when it is removed (Yuan et al. 2021), and new
+  [`assoc_network_robustness()`](https://cmmr.github.io/ecodive/reference/assoc_network_robustness.md)
+  removes features at random (or the most connected, or the keystone
+  features, first) and follows the share that survive
+  (abundance-weighted, as Yuan et al.’s scripts and ggClusterNet), the
+  largest component and the natural connectivity, with a robustness
+  index. They agree with igraph, NetworkX and ggClusterNet (and Yuan et
+  al.’s script) to about 1e-15 on the same removals; removal orders are
+  seeded, and results are identical for any `cpus`.
+
+- New
+  [`assoc_cohesion()`](https://cmmr.github.io/ecodive/reference/assoc_cohesion.md)
+  computes Herren & McMahon’s (2017) positive and negative cohesion of
+  each sample, and each feature’s connectedness, from null-corrected
+  correlations (taxa or row shuffle) or any association result. It
+  matches the authors’ script exactly given associations, and its null
+  models in distribution; 500 features over 100 samples take about 10
+  seconds on 4 threads, where the script’s README gives 30 to 60
+  minutes.
+
 - New
   [`cross_assoc()`](https://cmmr.github.io/ecodive/reference/cross_assoc.md)
   correlates every feature of one table (taxa) with every variable of

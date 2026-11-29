@@ -327,9 +327,10 @@ together, before choosing a pseudocount or replace_zeros() method.
 
 Correlations between features’ absolute abundances, estimated from
 relative abundances (a dist over the features), sparse networks of
-conditional dependence (SPIEC-EASI), the pairs above a cutoff, and the
-networks they make. feature_assoc() runs any association measure by
-name.
+conditional dependence (SPIEC-EASI), the pairs above a cutoff, the
+networks they make (with Zi-Pi roles), their robustness and
+vulnerability, and cohesion. feature_assoc() runs any association
+measure by name.
 
 - [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) :
   SparCC Correlation
@@ -349,6 +350,12 @@ name.
   : Compare Two Association Networks
 - [`assoc_network_diff()`](https://cmmr.github.io/ecodive/reference/assoc_network_diff.md)
   : Differential Associations
+- [`assoc_network_robustness()`](https://cmmr.github.io/ecodive/reference/assoc_network_robustness.md)
+  : Network robustness
+- [`assoc_network_vulnerability()`](https://cmmr.github.io/ecodive/reference/assoc_network_vulnerability.md)
+  : Network vulnerability
+- [`assoc_cohesion()`](https://cmmr.github.io/ecodive/reference/assoc_cohesion.md)
+  : Cohesion
 
 ### Associations between tables
 
@@ -730,6 +737,11 @@ than every value.
   [`plot(`*`<ecodive_network_compare>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_network.md)
   [`plot(`*`<ecodive_network_diff>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_network.md)
   : Plot an association network
+- [`plot(`*`<ecodive_network_robustness>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_network_robustness.md)
+  [`plot(`*`<ecodive_network_vulnerability>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_network_robustness.md)
+  : Plot network robustness or vulnerability
+- [`plot(`*`<ecodive_cohesion>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_cohesion.md)
+  : Plot cohesion
 - [`plot(`*`<ecodive_envfit>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_envfit.md)
   : Plot fitted variables
 - [`plot(`*`<ecodive_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)

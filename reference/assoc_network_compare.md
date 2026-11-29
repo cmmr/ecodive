@@ -271,4 +271,5 @@ index of similarity. *Systematic Biology*, 45, 380–385.
 #> 8     average_path_length  0.57362594  0.8008833 -0.22725738    0.75
 #> 9  clustering_coefficient  0.68903944  0.7142857 -0.02524627    1.00
 #> 10             modularity  0.19753086  0.4977778 -0.30024691    0.05
+#> 11   natural_connectivity  0.09897045  0.1120817 -0.01311126    0.10
 ```

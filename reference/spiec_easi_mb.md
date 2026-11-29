@@ -436,6 +436,7 @@ correlations rather than conditional dependence;
 #> 13 components; the largest has 2 features
 #> 2 clusters, modularity 0.5
 #> Hubs (eigenvector): none
+#> Zi-Pi roles: 4 peripheral, 0 connector, 0 module hub, 0 network hub
 
     # The StARS path
     plot(net, type = 'stability')

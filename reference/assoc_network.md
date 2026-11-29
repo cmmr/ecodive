@@ -20,6 +20,7 @@ assoc_network(
   hubs = "eigenvector",
   hub_quantile = 0.95,
   weighted_degree = FALSE,
+  role_cutoffs = c(2.5, 0.62),
   cpus = n_cpus()
 )
 ```
@@ -88,7 +89,15 @@ assoc_network(
 - weighted_degree:
 
   If `TRUE`, a node's degree is the sum of its edges' weights \\s\\
-  rather than their number. Default `FALSE`.
+  rather than their number, and so are the links counted for its Zi-Pi
+  role. Default `FALSE`.
+
+- role_cutoffs:
+
+  The two cutoffs of the Zi-Pi roles: a node is a hub when its
+  within-module degree z-score is above the first, and a connector (or
+  network hub) when its participation coefficient is above the second.
+  Default `c(2.5, 0.62)`, Olesen et al.'s (2007).
 
 - cpus:
 
@@ -109,25 +118,32 @@ A list of class `ecodive_network`:
   order), with `feature`, `degree`, `betweenness`, `closeness`,
   `eigenvector` (computed on the largest connected component: 0 for
   nodes outside it), `cluster` (an integer, `0` for a feature alone in
-  its cluster, as every feature without edges is), `hub` (logical) and
+  its cluster, as every feature without edges is), `within_module` (Zi),
+  `participation` (Pi) and `role` (a factor: `peripheral`, `connector`,
+  `module_hub` or `network_hub`; see **Roles**), `hub` (logical) and
   `in_lcc` (logical: whether it is in the largest connected component).
 
 - `global`: a named numeric vector of the whole network's properties:
   `n_nodes`, `n_edges`, `density`, `positive_fraction`, `n_components`,
   `lcc_size`, `average_dissimilarity`, `average_path_length`,
-  `clustering_coefficient` and `modularity` (see **Details**).
+  `clustering_coefficient`, `modularity` and `natural_connectivity` (see
+  **Details**).
 
 Attributes: `method` (the method that made `x`, such as `"sparcc"`;
 absent for a matrix), `n_samples` (when `x` has it), `threshold` (the
 cutoff used), `alpha` and `p_adjust` (when used), `sign`, `hubs` and
-`hub_quantile` (which define the `hub` column), and `display` (the
-title; see
+`hub_quantile` (which define the `hub` column), `role_cutoffs` (which
+define the `role` column), and `display` (the title; see
 [ecodive_display](https://cmmr.github.io/ecodive/reference/ecodive_display.md)).
 
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) gives the
 `nodes` table; [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
-draws the network
+draws the network, or with `type = 'roles'` the Zi-Pi plot
 ([`plot.ecodive_network()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_network.md)).
+[`assoc_network_robustness()`](https://cmmr.github.io/ecodive/reference/assoc_network_robustness.md)
+and
+[`assoc_network_vulnerability()`](https://cmmr.github.io/ecodive/reference/assoc_network_vulnerability.md)
+measure how well it withstands the loss of features.
 
 ## Details
 
@@ -187,6 +203,34 @@ partition one merge before it is). Clusters are numbered in the order of
 their first features; a feature alone in its cluster, as every feature
 without edges is, is in cluster `0`, as in NetCoMi.
 
+**Roles** (Guimerà & Amaral 2005; Olesen et al. 2007), as Deng et al.'s
+(2012) MENA pipeline made them standard in microbial ecology. The
+modules are the clusters, with each feature of cluster `0` a module of
+its own. Each edge is a link, whatever its sign (or counts its weight
+\\s\\, with `weighted_degree`). For node \\i\\ in module \\m\\, with
+\\k_i\\ links in all, \\\kappa_i\\ of them to nodes of \\m\\, and
+\\\kappa\_{is}\\ to nodes of module \\s\\:
+
+- Within-module degree z-score: \\Z_i = (\kappa_i - \bar\kappa_m) /
+  \sigma_m\\, with \\\bar\kappa_m\\ and \\\sigma_m\\ the mean and
+  standard deviation (with divisor \\n_m - 1\\, as
+  [`stats::sd()`](https://rdrr.io/r/stats/sd.html)) of \\\kappa\\ over
+  the \\n_m\\ nodes of \\m\\; 0 when \\\sigma_m = 0\\ (as in a module of
+  one node).
+
+- Participation coefficient: \\P_i = 1 - \sum_s (\kappa\_{is} /
+  k_i)^2\\; 0 for a node without edges.
+
+The roles, with `role_cutoffs` \\(z, p)\\ = (2.5, 0.62): peripheral
+(\\Z_i \le z\\, \\P_i \le p\\), connector (\\Z_i \le z\\, \\P_i \> p\\),
+module hub (\\Z_i \> z\\, \\P_i \le p\\) and network hub (\\Z_i \> z\\,
+\\P_i \> p\\). Module hubs, connectors and network hubs are often called
+the network's keystone features. A feature without edges has no role
+(`NA`), and with `clusters = 'none'` the three columns are `NA`. The
+largest \\Z_i\\ in a module of \\n_m\\ nodes is \\(n_m - 1) /
+\sqrt{n_m}\\, so only a module of at least 9 nodes can have a hub at \\z
+= 2.5\\.
+
 **Global properties** (of the whole network):
 
 - `n_nodes`, `n_edges`: the numbers of features and of edges.
@@ -217,6 +261,15 @@ without edges is, is in cluster `0`, as in NetCoMi.
   with cluster 0 as one group (as NetCoMi reports it); 0 with
   `clusters = 'none'` or without edges.
 
+- `natural_connectivity`: Wu et al.'s (2010) natural connectivity,
+  \\\bar\lambda = \ln(\frac{1}{N} \sum_i e^{\lambda_i})\\, with
+  \\\lambda_i\\ the eigenvalues of the matrix of edge weights \\s\\ with
+  1 on its diagonal (NetCoMi's, whose diagonal adds 1 to
+  \\\bar\lambda\\), normalised by \\N - \ln N\\ (about its value for a
+  complete network; NetCoMi's `normNatConnect = TRUE`). It is computed
+  from the eigenvalues of each connected component, in \\O(k^3)\\ time
+  for a component of \\k\\ nodes: about a second for 1,000.
+
 **Size.** Shortest paths from every node take time \\O(N(E + N \log
 N))\\ for \\E\\ edges, split over `cpus` threads; memory is \\O(N + E)\\
 per thread. 3,000 features with 168,000 edges take about 4 seconds on 4
@@ -229,7 +282,15 @@ is `dissFunc` (`"signed"`, `"unsigned"`, `"signedPos"`),
 `clusters = 'greedy'` is `clustMethod = "cluster_fast_greedy"`, `hubs`
 and `hub_quantile` are `hubPar` and `hubQuant`, and `weighted_degree` is
 `weightDeg`. NetCoMi calls the global properties `nComp`, `avDiss`,
-`avPath`, `clustCoef`, `modularity`, `density` and `pep` (a percentage).
+`avPath`, `clustCoef`, `modularity`, `density`, `pep` (a percentage) and
+`natConnect`.
+
+**Names in other tools.** MENAP and iNAP call Zi the within-module
+connectivity and Pi the among-module connectivity; ggClusterNet draws
+them with `ZiPiPlot()`. Its `module.roles()` (2.00) differs: it uses
+Guimerà & Amaral's seven roles, with \\\ge\\ at the cutoffs, and
+z-scores each node's degree in the whole network within its module,
+rather than its within-module degree.
 
 **Differences from NetCoMi** (1.2.0, whose outputs were compared on 160
 networks to a relative \\10^{-13}\\):
@@ -251,9 +312,8 @@ networks to a relative \\10^{-13}\\):
   (e.g. two eigenvector centralities of 1); NetCoMi's hubs can depend on
   that rounding.
 
-- Only the global properties above, of the whole network: not natural
-  connectivity, vertex or edge connectivity, graphlet measures, or the
-  LCC's own properties.
+- Only the global properties above, of the whole network: not vertex or
+  edge connectivity, graphlet measures, or the LCC's own properties.
 
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws a
   circular layout, with colour-blind-safer edge colours.
@@ -277,10 +337,25 @@ Barrat, A., Barthélemy, M., Pastor-Satorras, R., & Vespignani, A.
 Newman, M. E. J. (2006). Modularity and community structure in networks.
 *PNAS*, 103, 8577–8582.
 
+Guimerà, R., & Amaral, L. A. N. (2005). Functional cartography of
+complex metabolic networks. *Nature*, 433, 895–900.
+
+Olesen, J. M., Bascompte, J., Dupont, Y. L., & Jordano, P. (2007). The
+modularity of pollination networks. *PNAS*, 104, 19891–19896.
+
+Deng, Y., Jiang, Y.-H., Yang, Y., He, Z., Luo, F., & Zhou, J. (2012).
+Molecular ecological network analyses. *BMC Bioinformatics*, 13, 113.
+
+Wu, J., Barahona, M., Tan, Y.-J., & Deng, H.-Z. (2010). Natural
+connectivity of complex networks. *Chinese Physics Letters*, 27, 078902.
+
 ## See also
 
 [`assoc_network_compare()`](https://cmmr.github.io/ecodive/reference/assoc_network_compare.md),
 [`assoc_network_diff()`](https://cmmr.github.io/ecodive/reference/assoc_network_diff.md),
+[`assoc_network_robustness()`](https://cmmr.github.io/ecodive/reference/assoc_network_robustness.md),
+[`assoc_network_vulnerability()`](https://cmmr.github.io/ecodive/reference/assoc_network_vulnerability.md),
+[`assoc_cohesion()`](https://cmmr.github.io/ecodive/reference/assoc_cohesion.md),
 [`assoc_pairs()`](https://cmmr.github.io/ecodive/reference/assoc_pairs.md),
 [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md),
 [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md).
@@ -304,6 +379,7 @@ Newman, M. E. J. (2006). Modularity and community structure in networks.
 #> 12 components; the largest has 5 features
 #> 3 clusters, modularity 0.561
 #> Hubs (eigenvector): OTU1
+#> Zi-Pi roles: 11 peripheral, 0 connector, 0 module hub, 0 network hub
     net$global
 #>                n_nodes                n_edges                density 
 #>            20.00000000            14.00000000             0.07368421 
@@ -311,8 +387,10 @@ Newman, M. E. J. (2006). Modularity and community structure in networks.
 #>             1.00000000            12.00000000             5.00000000 
 #>  average_dissimilarity    average_path_length clustering_coefficient 
 #>             0.96079166             0.56438207             0.87550686 
-#>             modularity 
-#>             0.56122449 
+#>             modularity   natural_connectivity 
+#>             0.56122449             0.07445973 
     plot(net)
+
+    plot(net, type = 'roles')
 
 ```

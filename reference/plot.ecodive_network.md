@@ -14,6 +14,7 @@ on a circular layout.
 # S3 method for class 'ecodive_network'
 plot(
   x,
+  type = c("network", "roles"),
   layout = NULL,
   isolated = TRUE,
   curved = FALSE,
@@ -54,6 +55,13 @@ plot(
   [`assoc_network_compare()`](https://cmmr.github.io/ecodive/reference/assoc_network_compare.md)
   or
   [`assoc_network_diff()`](https://cmmr.github.io/ecodive/reference/assoc_network_diff.md).
+
+- type:
+
+  For a result of
+  [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md):
+  `'network'` (the default) draws the network; `'roles'` draws the Zi-Pi
+  plot of the nodes' roles (see **Roles**).
 
 - layout:
 
@@ -110,6 +118,15 @@ and blue for negative associations (from near the ends of
 an edge is red when the association is larger in `x` and blue when it is
 larger in `y`, and its width is proportional to \\\|z\|\\.
 
+**Roles** (`type = 'roles'`). Each feature with edges is a point at its
+participation coefficient (Pi, on x) and within-module degree z-score
+(Zi, on y), coloured by its role, with dashed lines at the network's
+`role_cutoffs` dividing the four roles (Olesen et al. 2007), as in
+MENAP's and ggClusterNet's Zi-Pi plots. Every feature that isn't a
+peripheral is labelled. The title is the network's with " (Zi-Pi roles)"
+added; the subtitle counts each role. A network made with
+`clusters = 'none'` has no roles, and is an error.
+
 The title is the result's (see
 [ecodive_display](https://cmmr.github.io/ecodive/reference/ecodive_display.md));
 the subtitle gives the cutoff and the number of edges. The two panels of
@@ -128,5 +145,7 @@ under the comparison's title.
     plot(net)
 
     plot(net, curved = TRUE, isolated = FALSE)
+
+    plot(net, type = 'roles')
 
 ```

@@ -60,6 +60,7 @@ associations from <code><a href="assoc_network_diff.html">assoc_network_diff()</
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'ecodive_network'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"network"</span>, <span class="st">"roles"</span><span class="op">)</span>,</span>
 <span>  layout <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  isolated <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  curved <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -98,6 +99,12 @@ associations from <code><a href="assoc_network_diff.html">assoc_network_diff()</
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A result of <code><a href="assoc_network.html">assoc_network()</a></code>, <code><a href="assoc_network_compare.html">assoc_network_compare()</a></code> or
 <code><a href="assoc_network_diff.html">assoc_network_diff()</a></code>.</p></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>For a result of <code><a href="assoc_network.html">assoc_network()</a></code>: <code>'network'</code> (the
+default) draws the network; <code>'roles'</code> draws the Zi-Pi plot of the
+nodes' roles (see <strong>Roles</strong>).</p></dd>
 
 
 <dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
@@ -150,6 +157,14 @@ palette), with
 widths proportional to \(|r|\). For <code><a href="assoc_network_diff.html">assoc_network_diff()</a></code>, an edge is
 red when the association is larger in <code>x</code> and blue when it is larger in
 <code>y</code>, and its width is proportional to \(|z|\).</p>
+<p><strong>Roles</strong> (<code>type = 'roles'</code>). Each feature with edges is a point at its
+participation coefficient (Pi, on x) and within-module degree z-score
+(Zi, on y), coloured by its role, with dashed lines at the network's
+<code>role_cutoffs</code> dividing the four roles (Olesen et al. 2007), as in
+MENAP's and ggClusterNet's Zi-Pi plots. Every feature that isn't a
+peripheral is labelled. The title is the network's with " (Zi-Pi
+roles)" added; the subtitle counts each role. A network made with
+<code>clusters = 'none'</code> has no roles, and is an error.</p>
 <p>The title is the result's (see <a href="ecodive_display.html">ecodive_display</a>); the subtitle gives
 the cutoff and the number of edges. The two panels of a comparison are
 titled with the <code>groups</code> it was given (or "x" and "y"), under the
@@ -168,6 +183,8 @@ comparison's title.</p>
 <span class="r-plt img"><img src="plot.ecodive_network-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span>, curved <span class="op">=</span> <span class="cn">TRUE</span>, isolated <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot.ecodive_network-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span>, type <span class="op">=</span> <span class="st">'roles'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot.ecodive_network-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

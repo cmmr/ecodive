@@ -34,9 +34,12 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/ancombc_global.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/anosim.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assembly_processes.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/assoc_cohesion.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assoc_network.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assoc_network_compare.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assoc_network_diff.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/assoc_network_robustness.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/assoc_network_vulnerability.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/assoc_pairs.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/balance.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/batch_combat.html</loc></url>
@@ -188,6 +191,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_beta_partition.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_bioenv.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_coda_lasso.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_cohesion.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_core_features.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_cross_assoc.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_da_sensitivity.html</loc></url>
@@ -211,6 +215,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_mantel_correlogram.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_mantel_regression.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_network.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_network_robustness.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_neutral_model.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_prc.html</loc></url>
