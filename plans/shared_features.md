@@ -430,3 +430,32 @@ Made while implementing:
       the divisor.
     - The docs gain a "MicEco" paragraph: `prevalence` is `fraction`, keep
       `detection = 0`, and the weighted values are `mean_abundance`.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** 0128a6d (`shared_features()`, its `plot()` and print, the
+  five-set Venn layout, `plot_venn_shapes()` / `venn_layout()` shared with
+  varpart, `core_input(grids =)`, fixtures, tests, docs), and this one
+  (TODO, README tick, outcome).
+- **Tests:** CRAN suite 612 results, full suite 44,273, all OK on an `-O2`
+  install of the tree merged with `main` (baseline before this item: 607 and
+  43,448, before `main`'s test-validate fix). Coverage of
+  `R/shared_features.r`, `R/plot_varpart.r` and `R/core_features.r` is
+  100%. `R CMD check --no-manual --ignore-vignettes` (LANG=C.UTF-8): 1
+  NOTE (installed size, as before).
+- **References:** in all 24 cases (2 to 5 groups × 6 rules), the presence
+  matrix equals the fixture's direct rule, and the exclusive counts equal
+  UpSetR's, ComplexHeatmap's (`distinct`), VennDiagram's (3 to 5 sets),
+  ggVennDiagram's and UpSetPlot's; inclusive counts equal ComplexHeatmap's
+  (`intersect`) and VennDiagram's 2-set output. MicEco 0.10.0 `ps_venn()`
+  on the counts: regions identical in the 19 of 20 (grouping, fraction)
+  cases it runs; weighted values to 1e-13 (decision 21). UpSetPlot's
+  orders agree in sizes (cardinality) and degrees; ties differ
+  (decision 17). `cpus` 1, 2, 3, 4, dense, `dgCMatrix`, `dgTMatrix`, slam and
+  both margins give identical results.
+- **Plots** were rendered to PNG and looked at: Venn for 2, 3, 4 and 5
+  groups, weighted Venn, UpSet for 4, 5, 6 and 12 groups (by size and by
+  degree, weighted), and varpart's Venn unchanged.
+- **Open:** ampvis2 was not run (install refused), so its `cut_a` /
+  `cut_f` are not related to `detection` / `prevalence` in the docs.
