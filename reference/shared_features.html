@@ -251,6 +251,15 @@ has no detection limit, so keep <code>detection = 0</code>): the regions of
 <code>shared_features(counts, group, prevalence = p)</code>, and the values of its
 <code>weight = TRUE</code> diagram are <code>mean_abundance</code> (with <code>relative = FALSE</code>, of
 <code>norm = "none"</code>).</p>
+<p><strong>ampvis2.</strong> <code>amp_venn(data, group_by, cut_a, cut_f)</code> (at most 3 groups)
+puts an OTU in a group by the same rule, with <code>detection = cut_a / 100</code>
+and <code>prevalence = cut_f / 100</code> (its abundance is strictly above <code>cut_a</code>%
+in at least <code>cut_f</code>% of the group's samples): its regions are those of
+<code>shared_features()</code>, except at <code>cut_f = 0</code>, where ampvis2 puts every OTU
+in every group. Its percentages differ from <code>share_abundance</code>: they are
+each region's share of the features' abundances averaged over all the
+groups (not only those a feature is in), with the features in no group
+("Non-core") in the total.</p>
 <p><strong>Feature lists.</strong> <code>attr(x, "members")</code> lists the features of each row,
 as MicEco's <code>ps_venn(plot = FALSE)</code> does, and <code>attr(x, "presence")</code> says
 which groups each feature is in.</p>
