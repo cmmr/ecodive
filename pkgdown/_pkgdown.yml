@@ -115,7 +115,7 @@ reference:
   - variation_array
   - zero_pattern
 - subtitle: Associations and networks
-  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, and the networks they make. feature_assoc() runs any association measure by name.
+  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, the networks they make (with Zi-Pi roles), their robustness and vulnerability, and cohesion. feature_assoc() runs any association measure by name.
   contents:
   - sparcc
   - spiec_easi_mb
@@ -125,6 +125,9 @@ reference:
   - assoc_network
   - assoc_network_compare
   - assoc_network_diff
+  - assoc_network_robustness
+  - assoc_network_vulnerability
+  - assoc_cohesion
 - subtitle: Associations between tables
   desc: Correlations between the features of one table (taxa) and the variables of another measured on the same samples (environmental factors, metabolites), with adjusted p-values and a starred heatmap.
   contents:
@@ -296,6 +299,8 @@ reference:
   - plot.ecodive_ord
   - plot.ecodive_dist
   - plot.ecodive_network
+  - plot.ecodive_network_robustness
+  - plot.ecodive_cohesion
   - plot.ecodive_envfit
   - plot.ecodive_test
   - plot.ecodive_alpha_test

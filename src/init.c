@@ -134,6 +134,12 @@ extern SEXP C_network_paths(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_network_greedy(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_network_barrat(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_network_eigen(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_network_natconn(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_feature_rel_stats(SEXP, SEXP, SEXP);
+extern SEXP C_feature_rel_dense(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_cohesion_null(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_network_efficiency(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_network_robustness(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_perm_indices(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_read_tree(SEXP, SEXP);
 extern SEXP C_root_midpoint(SEXP, SEXP, SEXP, SEXP);
@@ -317,6 +323,12 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_network_greedy", (DL_FUNC) &C_network_greedy, 4},
   {"C_network_barrat", (DL_FUNC) &C_network_barrat, 4},
   {"C_network_eigen",  (DL_FUNC) &C_network_eigen,  5},
+  {"C_network_natconn",    (DL_FUNC) &C_network_natconn,    5},
+  {"C_feature_rel_stats",  (DL_FUNC) &C_feature_rel_stats,  3},
+  {"C_feature_rel_dense",  (DL_FUNC) &C_feature_rel_dense,  4},
+  {"C_cohesion_null",      (DL_FUNC) &C_cohesion_null,      6},
+  {"C_network_efficiency", (DL_FUNC) &C_network_efficiency, 6},
+  {"C_network_robustness", (DL_FUNC) &C_network_robustness, 11},
   {"C_perm_indices",   (DL_FUNC) &C_perm_indices,   4},
   {"C_ternary_means", (DL_FUNC) &C_ternary_means, 3},
   {"C_ternary_sums",  (DL_FUNC) &C_ternary_sums,  3},

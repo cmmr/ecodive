@@ -269,6 +269,9 @@ print_df_label <- function (x) {
   # Its header line counts the core, under its title.
   if (inherits(x, 'ecodive_core_features')) return (core_features_label(x))
   if (inherits(x, 'ecodive_shared_features')) return (shared_features_label(x))
+  if (inherits(x, 'ecodive_network_vulnerability')) return (network_vulnerability_label(x))
+  if (inherits(x, 'ecodive_network_robustness')) return (network_robustness_label(x))
+  if (inherits(x, 'ecodive_cohesion')) return (cohesion_label(x))
 
   title <- display_title(x)
   if (!is.null(title)) return (title)
@@ -366,6 +369,12 @@ print.ecodive_assoc_pairs      <- print_table_result
 print.ecodive_cross_assoc      <- print_table_result
 #' @export
 print.ecodive_network_diff     <- print_table_result
+#' @export
+print.ecodive_network_robustness    <- print_table_result
+#' @export
+print.ecodive_network_vulnerability <- print_table_result
+#' @export
+print.ecodive_cohesion         <- print_table_result
 #' @export
 print.ecodive_ancombc          <- print_table_result
 #' @export

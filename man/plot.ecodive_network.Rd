@@ -8,6 +8,7 @@
 \usage{
 \method{plot}{ecodive_network}(
   x,
+  type = c("network", "roles"),
   layout = NULL,
   isolated = TRUE,
   curved = FALSE,
@@ -39,6 +40,10 @@
 \arguments{
 \item{x}{A result of \code{\link[=assoc_network]{assoc_network()}}, \code{\link[=assoc_network_compare]{assoc_network_compare()}} or
 \code{\link[=assoc_network_diff]{assoc_network_diff()}}.}
+
+\item{type}{For a result of \code{\link[=assoc_network]{assoc_network()}}: \code{'network'} (the
+default) draws the network; \code{'roles'} draws the Zi-Pi plot of the
+nodes' roles (see \strong{Roles}).}
 
 \item{layout}{Where to put the nodes: \code{NULL} (the default) for the
 circular layout described below, or a matrix with two columns (x
@@ -83,6 +88,15 @@ widths proportional to \eqn{|r|}. For \code{\link[=assoc_network_diff]{assoc_net
 red when the association is larger in \code{x} and blue when it is larger in
 \code{y}, and its width is proportional to \eqn{|z|}.
 
+\strong{Roles} (\code{type = 'roles'}). Each feature with edges is a point at its
+participation coefficient (Pi, on x) and within-module degree z-score
+(Zi, on y), coloured by its role, with dashed lines at the network's
+\code{role_cutoffs} dividing the four roles (Olesen et al. 2007), as in
+MENAP's and ggClusterNet's Zi-Pi plots. Every feature that isn't a
+peripheral is labelled. The title is the network's with " (Zi-Pi
+roles)" added; the subtitle counts each role. A network made with
+\code{clusters = 'none'} has no roles, and is an error.
+
 The title is the result's (see \link{ecodive_display}); the subtitle gives
 the cutoff and the number of edges. The two panels of a comparison are
 titled with the \code{groups} it was given (or "x" and "y"), under the
@@ -97,5 +111,6 @@ comparison's title.
     net <- assoc_network(sparcc(counts, n_draws = 10))
     plot(net)
     plot(net, curved = TRUE, isolated = FALSE)
+    plot(net, type = 'roles')
 
 }

@@ -43,20 +43,12 @@
 
 
 //------------------------------------------------------
-// Compressed adjacency: node v's neighbours are
-// adj[ptr[v]] .. adj[ptr[v + 1] - 1], each with its edge
-// value val[] (a length or a weight). Neighbours are in
-// increasing order. R_alloc()'d.
+// Compressed adjacency (nw_graph_t, in ecodive.h): node
+// v's neighbours are adj[ptr[v]] .. adj[ptr[v + 1] - 1],
+// each with its edge value val[] (a length or a weight).
+// Neighbours are in increasing order. R_alloc()'d.
 //------------------------------------------------------
-typedef struct {
-  int     n;
-  int     m;      // Edges (each stored twice).
-  int    *ptr;
-  int    *adj;
-  double *val;
-} nw_graph_t;
-
-static void nw_build(nw_graph_t *g, int n, SEXP sexp_from, SEXP sexp_to, SEXP sexp_val) {
+void nw_build(nw_graph_t *g, int n, SEXP sexp_from, SEXP sexp_to, SEXP sexp_val) {
 
   int m = LENGTH(sexp_from);
   if (LENGTH(sexp_to) != m || LENGTH(sexp_val) != m)
