@@ -392,3 +392,138 @@ ape is loaded).
 - Faith, D. P. (1992). Conservation evaluation and phylogenetic diversity.
   *Biological Conservation*, 61(1), 1–10.
   doi:10.1016/0006-3207(92)91201-3
+
+
+## Decisions made while implementing
+
+Asked of the user up front (2026-11-29):
+
+1. **Warning: yes, but not for a root at the midpoint.** `faith()`,
+   `unweighted_unifrac()`, `normalized_unifrac()`, `generalized_unifrac()`,
+   `variance_adjusted_unifrac()`, `philr()` / `philr_distance()` and
+   `rpca_phylo()` call `warn_unrooted()` (R/root_midpoint.r), which warns
+   once per call when node `Ntip + 1` (the root the C tree walks use) has
+   three or more children **and** the two largest root-to-tip distances
+   through different children differ by more than 1e-8 relative
+   (`C_root_balance()`, O(n)). The exception exists because a case-1 result
+   of `root_midpoint()` can have a three-child root (scikit-bio's too), and
+   must not be told to root itself. The warning reaches `alpha_div()`,
+   `beta_div()` and the rarefied wrappers through the functions they call;
+   `alpha_div_rarefied()`, `beta_div_rarefied()` and `rarefaction_curve()`
+   already collect duplicate warnings into one. `weighted_unifrac()`
+   (root-invariant), `dpcoa()`, the MPD/MNTD family and the Stegen
+   functions don't warn. A tree without `edge.length` is not checked (only
+   `philr()` accepts one; its polytomy warning still fires). `philr()` can
+   now give two warnings for an unrooted tree: this one, and its existing
+   one about resolving the basal trichotomy.
+2. **Negative branch lengths are allowed**, as in scikit-bio (the user's
+   choice; the plan recommended an error). They pass through the same
+   algorithm; the fixture `negative` matches scikit-bio.
+3. **`edge_labels = FALSE` was added** (the user's choice; the plan
+   recommended "not now"). `TRUE` is scikit-bio's
+   `branch_attrs = ["name"]`: labels move with their branches in
+   `insert()` and `unrooted_move()`, both pieces of a split branch keep its
+   label, the root's label is `""`. One difference: scikit-bio can copy a
+   **tip's** name to the internal node above an inserted root; ecodive
+   never moves tip labels (tips have no `node.label`), so that branch gets
+   `""`. As in scikit-bio's `unroot()`, the merged branch of a two-child
+   root keeps the label of the child not merged into the root; the merged
+   child's label goes to the root and is then overwritten or blanked.
+
+Made while implementing:
+
+- **Reference versions:** scikit-bio **0.7.4** (current on PyPI) in a
+  Python 3.13 venv; phangorn **2.12.1** and phytools 2.5.2 (CRAN's
+  builds for this container's R 4.3.3, not phangorn 3.0.0.1).
+- **Python's `sum()` is compensated** (Neumaier) from Python 3.12, and
+  `TreeNode.depth()` uses it to choose the climbing tip, so
+  `C_root_midpoint()` sums that one depth the same way
+  (`neumaier_add()`); every other sum is sequential, as in scikit-bio.
+- **Ties** follow scikit-bio exactly: the first two of a stable decreasing
+  sort of `up + length`, the first maximal `in`, a strict `>` for the
+  crossing path. All tie fixtures (balanced, caterpillar, two diameters in
+  different clades, zero-length branches at the midpoint) match.
+- **A root with one child** is dropped with its branch after rerooting,
+  together with any one-child ancestors that are left childless; a
+  one-child node left above them is kept. (scikit-bio leaves the old root
+  as an unnamed tip; the fixture script removes it before comparing.)
+- **Two tips**: step 1 is skipped (scikit-bio would drop a tip), and after
+  rerooting the old root, left with one child, is spliced out: lengths
+  `h - d` and `(L - (h - d)) + L_other`, the climbing tip first. Only
+  two-tip trees are spliced; elsewhere one-child nodes are kept, as
+  scikit-bio keeps them (e.g. `chosen_one_child`).
+- **A guard on the climb:** if rounding carried the climb up to the
+  diameter tips' common ancestor (scikit-bio would climb past it and
+  fail), that ancestor becomes the root. Never reached in the tests
+  (`# nocov`).
+- **Validation** is an internal `tree_check()` (R/root_midpoint.r), not
+  `validate_tree()` (which needs `counts`): a `phylo`; a two-column numeric
+  edge matrix without `NA`; at least 2 tips; `Nnode`; node numbers in
+  1..Ntip + Nnode; no node with two parents; exactly one root; every tip a
+  child; no tip with children; no childless internal node; finite
+  `edge.length`, one per edge (an all-zero tree from `read_tree()` has
+  none: "needs branch lengths"); `node.label` NULL or one per internal
+  node. A cycle (only possible off the root's component) is caught in C.
+  `tree_plot()`, when built, can reuse `tree_check()`.
+- **`read_tree()`'s class and `print()` are unchanged:** it returns a
+  plain `phylo` (ape's `print.phylo()` applies when ape is loaded), and
+  `root_midpoint()` returns one too. A "rooted" class would be lost by any
+  ape operation and would add nothing the root's child count doesn't
+  say. `read_tree()`'s docs gain a "Rooting" paragraph and a
+  `@seealso [root_midpoint()]`.
+- **Docs:** the `@param tree` sentence went into `R/documentation.r` (so
+  `faith()` and the UniFrac pages inherit it, naming
+  `weighted_unifrac()` as the exception), `beta_div()`'s `@param tree`,
+  `rpca_phylo()`'s, `philr()`'s **The tree** section and `read_tree()`.
+  `vignette("ecodive")` gains one paragraph.
+- **Fixtures:** `data-raw/expected/root_midpoint.{r,py}`. The canonical
+  form identifies each node by (smallest tip number below it, tips below
+  it, nodes below it), which is unique even for one-child chains and much
+  smaller than tip-set strings. The 10,000-tip tree's 40,000 canonical rows
+  (2.4 MB) go to `rooted_large.tsv`, git-ignored and read only by the R
+  script; its Newick uses 8 significant digits (17 for the others) to keep
+  `trees.tsv` at 370 kB. `tests/full/expected/root_midpoint.rds` is 56 kB.
+- **Idempotence** is tested on where the root is (every tip's depth), not
+  on the edge matrix: rooting a rooted tree again unroots it first, which
+  reorders the children.
+- **COPYRIGHTS:** the scikit-bio stanza for `src/rpca_phylo.c`'s tree
+  operations now also lists `src/root_midpoint.c` and `R/root_midpoint.r`;
+  scikit-bio's `Authors@R` comment names midpoint rooting.
+- **Speed:** 100,000 tips in about 0.1 s (0.01 s in C; the rest is
+  `tree_check()`), against 1.4 s for `phangorn::midpoint()`. The
+  10,000-tip fixture: 0.004 s (scikit-bio: 0.05 s).
+- **phangorn / phytools cross-check** (output only): every tree's tip
+  depths from the root agree with ecodive's to 1.4e-14, ties included.
+  The root's child groupings differ only where expected: case-1 trees
+  (`case1_node`, `case1_root`, `zero_tip`, `zero_mid`, `zero_mid2`,
+  `rooted_side1`, `negative`), for which both packages make a binary root
+  with a zero-length branch at the same point, and `one_child_root2`,
+  which both reject ("trees have different labels"; with
+  `node.labels = "label"` phangorn keeps the old root as a tip, as
+  scikit-bio does).
+
+
+## Outcome (from the implementing session's final report)
+
+Committed as 8caa8be (2026-11-29).
+
+- `root_midpoint(tree, edge_labels = FALSE)` in `R/root_midpoint.r`,
+  `C_root_midpoint()` and `C_root_balance()` in `src/root_midpoint.c`;
+  `warn_unrooted()` called from `faith()`, the four root-dependent UniFrac
+  variants, `philr()` / `philr_distance()` and `rpca_phylo()`.
+- **scikit-bio 0.7.4:** all 21 fixture trees (both label modes; 50, 500
+  and 10,000 random tips, ties, case 1 and 2, zero-length and negative
+  branches, polytomies, one-child nodes, rooted inputs on both sides)
+  give identical structure and labels and bit-identical lengths (largest
+  difference 0). On the rooted 50-tip tree, `faith()` matches `faith_pd`
+  to 2.8e-16 relative, `unweighted_unifrac()` to 2.2e-16 and
+  `weighted_unifrac()` to 1.8e-15 absolute.
+- **phangorn 2.12.1 / phytools 2.5.2** (output only): the same root
+  position on every tree (tip depths within 1.4e-14); groupings differ
+  only on case-1 trees (their binary root with a zero-length branch) and
+  the one-child root.
+- **Tests:** CRAN suite 637 results (baseline 635), full suite 46,825
+  (baseline 46,517), all ok on an -O2 install with R 4.3.3; 100% coverage
+  of the new R and C code; `R CMD check --no-manual --ignore-vignettes`:
+  1 NOTE (installed size, as before).
+- **Speed:** 100,000 tips in about 0.1 s.

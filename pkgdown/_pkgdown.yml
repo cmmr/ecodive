@@ -351,6 +351,7 @@ reference:
   - match_metric
   - list_metrics
   - read_tree
+  - root_midpoint
   - rarefy
   - beta_div_rarefied
   - alpha_div_rarefied

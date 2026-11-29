@@ -142,6 +142,8 @@ extern SEXP C_network_efficiency(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_network_robustness(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_perm_indices(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_read_tree(SEXP, SEXP);
+extern SEXP C_root_midpoint(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_root_balance(SEXP, SEXP, SEXP);
 extern SEXP C_medoid_accum(SEXP, SEXP, SEXP);
 extern SEXP C_row_medians(SEXP, SEXP);
 extern SEXP C_replace_zeros_mult(SEXP, SEXP, SEXP);
@@ -285,6 +287,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_rarefaction_curve", (DL_FUNC) &C_rarefaction_curve, 5},
   {"C_coverage_depth",    (DL_FUNC) &C_coverage_depth,    4},
   {"C_read_tree", (DL_FUNC) &C_read_tree, 2},
+  {"C_root_midpoint", (DL_FUNC) &C_root_midpoint, 4},
+  {"C_root_balance",  (DL_FUNC) &C_root_balance,  3},
   {"C_medoid_accum", (DL_FUNC) &C_medoid_accum, 3},
   {"C_row_medians",  (DL_FUNC) &C_row_medians,  2},
   {"C_replace_zeros_mult", (DL_FUNC) &C_replace_zeros_mult, 3},

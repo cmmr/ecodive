@@ -1037,12 +1037,17 @@ License:
    OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: src/rpca_phylo.c
+Files: src/rpca_phylo.c src/root_midpoint.c R/root_midpoint.r
 Copyright: 2013-- scikit-bio development team
 Comment: The tree operations that gemelli calls follow scikit-bio 0.7.4:
  TreeNode.prune(), TreeNode.assign_ids() and TreeNode.to_array()
  (skbio/tree/_tree.py), and vectorize_counts_and_tree() and
  _nodes_by_counts() (skbio/diversity/_util.py, _phylogenetic.pyx).
+ root_midpoint() is a C port of TreeNode.root_at_midpoint(), with
+ maxdist(), unroot(), insert() and unrooted_move() (skbio/tree/_tree.py,
+ scikit-bio 0.7.4), restructured for ecodive's edge matrices. The rest of
+ src/root_midpoint.c and R/root_midpoint.r is Copyright 2026 ecodive
+ authors, under the MIT license above.
 License:
    Copyright (c) 2013--, scikit-bio development team.
    All rights reserved.

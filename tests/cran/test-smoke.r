@@ -449,6 +449,9 @@
   tr <- read_tree('((A:1,B:2):1,C:3);')
   expect_inherits(tr, 'phylo')
   expect_identical(sort(tr$tip.label), c('A', 'B', 'C'))
+  tr <- root_midpoint(ecodive::ex_tree)
+  expect_inherits(tr, 'phylo')
+  expect_identical(length(tr$tip.label), 6L)
 
 
 

@@ -385,7 +385,7 @@ can't be mistaken for one another:
 | Summaries and figures | ✓ `core_features` (and `core_abundance`), ✓ `shared_features`, ✓ `abundance_heatmap` (and ✓ ellipses, hulls and spiders on `plot()` of ordinations, item 68) |
 | Nestedness and niche breadth | `nodf`, `weighted_nodf`, `nodf_test`, `niche_breadth`, `niche_breadth_test`, `niche_breadth_community` |
 | Power analysis | `permanova_power`, `alpha_power`, `dirmult_power` |
-| Trees | ✓ `read_tree`, `root_midpoint` |
+| Trees | ✓ `read_tree`, ✓ `root_midpoint` (item 81) |
 
 The names added on 2026-11-28 (the second gap review's items) are proposals: several are
 open questions in their plans (`hill_phylo` or `phylo_hill`,

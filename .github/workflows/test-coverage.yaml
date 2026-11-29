@@ -47,6 +47,14 @@ jobs:
 
       - name: Test coverage
         run: |
+          # The C code is multithreaded, and gcov's default counters lose
+          # increments in races, so some lines flip between hit and missed
+          # from run to run. Atomic counters count every increment.
+          invisible(loadNamespace("covr"))
+          flags <- getOption("covr.flags")
+          flags[["CFLAGS"]] <- paste(flags[["CFLAGS"]], "-fprofile-update=atomic")
+          options(covr.flags = flags)
+
           cov <- covr::package_coverage(
             quiet = FALSE,
             clean = FALSE,
