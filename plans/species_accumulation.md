@@ -646,3 +646,50 @@ Other decisions:
   bands: 95% of orders".
 - The plan's identity "exact = `hill_extrapolation(incidence = TRUE, q =
   0)`" waits for item 89.
+
+
+## Outcome (from the implementing session's final report)
+
+Committed in 96ec2e6 (2026-11-29), merged with items 67 and 71 in a18d841.
+
+- **Reference comparisons** (vegan 2.7-8 on dune, BCI, a 60-sample table
+  with an empty sample, and edge tables with Q₂ = 0, Q₁ = 0, Q₁ = Q₂ = 0,
+  Q₁ = 1, N = 2): `specaccum()` exact (conditional sd, and unconditional
+  with each `gamma`), coleman, collector and random (given vegan's
+  permutation matrix, per-order curves identical) all ≤ 1e-12 relative
+  (largest absolute: 3.7e-13 on BCI's exact curve); rarefaction's richness
+  ≤ 1e-12 and its sd ≤ 1e-9 relative (4.7e-10 absolute on BCI: vegan's
+  `lchoose()` path; ecodive's is rarefaction_curve()'s running products).
+  `specpool()` (both `smallsample`) ≤ 1e-12, except `jack1.se` by design
+  (✱5; the exact relation is tested). `poolaccum()` and `estaccumR()`
+  means, sd and type-7 envelopes ≤ 1e-12. iNEXT 3.0.2: Chao2 equals the
+  unrounded `AsyEst` to 1e-12; `ChaoRichness()`'s SE and interval to its 3
+  printed decimals (Q₁ ≥ 2). SpadeR 0.1.1: ICE estimate, SE and interval,
+  Chao2 and both jackknives to its 3 decimals (Q₁ ≥ 2); bias-corrected
+  Chao2's SE within 0.3% (SpadeR's approximation).
+- **Tests:** 790 in test-species_accumulation.r and 3 smoke tests; 100% line
+  coverage of the new R and C code. Both suites on an -O2 install: CRAN 610
+  and full 44,227 (baseline 607 and 43,448), and after merging items 67 and
+  71, 618 and 45,387, all ok. `R CMD check --no-manual --ignore-vignettes`:
+  1 NOTE (installed size, as before).
+- **Speed** (4-core container). 400 samples × 5,000 features (3% dense):
+  vegan's exact curve 226 s (its D × D correlation matrix), ecodive 0.015 s
+  on 1 thread; random 5.0 s vs 0.013 s; `specpool()` 5.2 s vs 0.036 s;
+  `poolaccum()` 12.9 s vs 0.042 s; `estaccumR()` 115 s vs 0.04 s. 1,000
+  samples × 20,000 features (400,000 non-zeros), 1 / 4 threads: exact
+  0.24 / 0.10 s, unconditional 0.63 / 0.25 s, random (100 orders) 0.06 /
+  0.04 s, `species_pool()` 0.53 / 0.25 s, pool accumulation 0.15 / 0.09 s,
+  abundance 0.17 / 0.09 s; vegan took 110 s (random), 267 s (`specpool()`)
+  and 198 s (`poolaccum()`) on the dense copy.
+- **For item 89 (`hill_extrapolation(incidence = TRUE)`):** in
+  `src/species_accumulation.c`, `sa_setup()` builds each group's incidence
+  table (samples' feature lists, each feature's Yᵢ, the distinct classes
+  `sa_kval`/`sa_kQ`), from which `rc_absence()` gives the q = 0
+  interpolation exactly as `closed_worker()` does; `chao2_est()` (with the
+  (T − 1)/T factor), `ice_est()` and `delta_var()` are static there and can
+  move to `ecodive.h` if item 89 wants Chao2 or ICE asymptotes. The plan's
+  identity tests (exact curve = q = 0 interpolation; Chao2 = q = 0
+  asymptote) belong to item 89.
+- **Open:** whether to keep the corrected first-jackknife SE (✱5) or match
+  vegan's; the exact conditional variance (Q2's `conditioned = 'exact'`);
+  weights and `fitspecaccum()` models (Later).
