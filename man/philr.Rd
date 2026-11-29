@@ -148,7 +148,10 @@ child node, joined by a zero-length branch, that holds \eqn{c_2, \dots,
    c_k} (and so on), as \code{ape::multi2di(random = FALSE)} does. An unrooted
 tree (three children at the root) is resolved the same way. Results
 then depend on the order of the children: to choose the resolution,
-resolve the tree first.
+resolve the tree first. Rooting matters most: an unrooted tree (for
+example from FastTree) should be rooted first, e.g. with
+\code{\link[=root_midpoint]{root_midpoint()}}, and gets a second warning when its root isn't at
+the midpoint.
 }
 
 Coordinates are in the order of the internal nodes' numbers in \code{tree}

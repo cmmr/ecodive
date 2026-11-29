@@ -69,7 +69,9 @@ inclusive. Setting \code{alpha=1} is equivalent to \code{normalized_unifrac()}.}
 representing the phylogenetic tree for the OTUs in \code{counts}. The OTU
 identifiers given by \code{colnames(counts)} must be present in \code{tree}. Can
 be omitted if a tree is embedded with the \code{counts} object or as
-\code{attr(counts, 'tree')}.}
+\code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}} and the UniFrac variants other
+than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
+rooted; root an unrooted tree first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}}.}
 
 \item{taxa_dm}{For \code{\link[=beta_mpd]{beta_mpd()}}, \code{\link[=beta_mntd]{beta_mntd()}}, \code{\link[=weighted_beta_mpd]{weighted_beta_mpd()}}
 and \code{\link[=weighted_beta_mntd]{weighted_beta_mntd()}} only: dissimilarities among the taxa,

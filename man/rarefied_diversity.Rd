@@ -112,7 +112,9 @@ inclusive. Setting \code{alpha=1} is equivalent to \code{normalized_unifrac()}.}
 representing the phylogenetic tree for the OTUs in \code{counts}. The OTU
 identifiers given by \code{colnames(counts)} must be present in \code{tree}. Can
 be omitted if a tree is embedded with the \code{counts} object or as
-\code{attr(counts, 'tree')}.}
+\code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}} and the UniFrac variants other
+than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
+rooted; root an unrooted tree first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}}.}
 
 \item{pairs}{Which pairs of samples to compute distances for, as in
 \code{\link[=beta_div]{beta_div()}}: indexes into the distance matrix of the samples that

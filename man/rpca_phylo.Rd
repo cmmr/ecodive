@@ -31,7 +31,10 @@ The features are the tips of \code{tree}.}
 non-negative; missing ones (\code{NA}) count as 0. Its root length,
 \code{tree$root.edge}, only counts if the root is left with a single
 child (see "Method"). Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}.}
+the \code{counts} object or as \code{attr(counts, 'tree')}. The result
+depends on where the tree is rooted; an unrooted tree (for example
+from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
+and gets a warning when its root isn't at the midpoint.}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object

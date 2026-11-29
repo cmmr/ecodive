@@ -42,7 +42,16 @@
 #' quote, comment, or parenthesis, raises an error giving the position of
 #' the problem.
 #'
+#' **Rooting.** The tree is kept as written: its outermost node becomes the
+#' root (node `Ntip + 1`). Trees from FastTree, IQ-TREE and RAxML are
+#' unrooted (their outermost node has three children), and the results of
+#' [faith()], most UniFrac variants, [philr()] and [rpca_phylo()] depend
+#' on where the tree is rooted: root such a tree first, e.g. with
+#' [root_midpoint()].
+#'
 #' @return A `phylo` class object representing the tree.
+#'
+#' @seealso [root_midpoint()]
 #'
 #' @export
 #' @examples

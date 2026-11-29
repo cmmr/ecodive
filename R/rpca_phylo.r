@@ -62,7 +62,10 @@
 #'        non-negative; missing ones (`NA`) count as 0. Its root length,
 #'        `tree$root.edge`, only counts if the root is left with a single
 #'        child (see "Method"). Can be omitted if a tree is embedded with
-#'        the `counts` object or as `attr(counts, 'tree')`.
+#'        the `counts` object or as `attr(counts, 'tree')`. The result
+#'        depends on where the tree is rooted; an unrooted tree (for example
+#'        from FastTree) should be rooted first, e.g. with [root_midpoint()],
+#'        and gets a warning when its root isn't at the midpoint.
 #'
 #' @param n_axes   The rank of the low-rank model, which is also the number of
 #'        axes returned: a whole number from 1 to 10. Default: `3`
@@ -251,6 +254,7 @@ rpca_phylo <- function (
   validate_margin()
   validate_tree()
   validate_cpus()
+  warn_unrooted(tree)
 
   k         <- ord_arg(n_axes, '`n_axes` must be a whole number from 1 to 10.', whole = TRUE, lo = 1, hi = 10)
   max_iters <- ord_arg(max_iters, '`max_iters` must be a whole number from 1 to 1000000.', whole = TRUE, lo = 1, hi = 1e6)

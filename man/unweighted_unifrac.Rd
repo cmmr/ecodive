@@ -21,7 +21,11 @@ proportions are also accepted.}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}.}
+the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}} and
+the UniFrac variants other than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result
+depends on where the tree is rooted; an unrooted tree (for example
+from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
+and gets a warning when its root isn't at the midpoint.}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object
