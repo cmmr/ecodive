@@ -346,6 +346,11 @@
   # An rbiom object holding a data frame.
   rb$counts <- as.data.frame(t(mc))
   expect_identical(shannon(rb), ref_s)
+  # Remove the stand-in classes, which R's class cache would otherwise
+  # return in place of the real phyloseq / SummarizedExperiment classes
+  # below and in later test files (they fail validObject() there).
+  for (k in c('TreeSummarizedExperiment', 'SummarizedExperiment', 'phyloseq', 'mock_list', 'mock_otu'))
+    removeClass(k, where = cls)
   remove('cls')
 
   # Repeated (i, j) entries of a triplet matrix are summed before the
