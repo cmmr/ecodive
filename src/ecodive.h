@@ -137,6 +137,7 @@ void   lanczos(lanczos_t *lz);
 double lz_dot(const double *x, const double *y, int n);
 void   lz_center(double *x, int n);
 int    lz_sym_eigen(const double *A, int s, double *vals, double *vecs, double *tmp);
+int    lz_sym_eigenvalues(const double *A, int s, double *vals, double *work, double *tmp);
 int    lz_gen_eigenvalues(double *A, int s, double *wr, double *wi, double *ort);
 int    lz_sign_index(const double *x, int n);
 void   lz_combine(const double *V, int n, int s, const double *Y, int m, double *X);
@@ -421,6 +422,17 @@ void          cca_perm_inertia(const double *x, int px, perm_source_t *ps,
 void          cca_perm_inertia_fixed(const double *Q, int rq, int rz,
                                      perm_source_t *ps, int n_perm,
                                      double *out_all, double *out_z);
+
+/* --- assoc_network.c: compressed adjacency of an undirected graph --- */
+typedef struct {
+  int     n;
+  int     m;      // Edges (each stored twice).
+  int    *ptr;    // Node v's neighbours are adj[ptr[v]] .. adj[ptr[v + 1] - 1],
+  int    *adj;    // in increasing order, each with its edge's value val[]
+  double *val;    // (a length or a weight).
+} nw_graph_t;
+
+void nw_build(nw_graph_t *g, int n, SEXP sexp_from, SEXP sexp_to, SEXP sexp_val);
 
 /* --- parallel.c --- */
 void run_parallel(pthread_func_t func, int n_threads, int n_tasks);

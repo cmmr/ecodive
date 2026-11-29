@@ -14,6 +14,7 @@ assoc_network(
   hubs = "eigenvector",
   hub_quantile = 0.95,
   weighted_degree = FALSE,
+  role_cutoffs = c(2.5, 0.62),
   cpus = n_cpus()
 )
 }
@@ -60,7 +61,13 @@ the \code{hub_quantile} quantile of every one named. Default
 \item{hub_quantile}{The quantile a hub must be above. Default \code{0.95}.}
 
 \item{weighted_degree}{If \code{TRUE}, a node's degree is the sum of its
-edges' weights \eqn{s} rather than their number. Default \code{FALSE}.}
+edges' weights \eqn{s} rather than their number, and so are the
+links counted for its Zi-Pi role. Default \code{FALSE}.}
+
+\item{role_cutoffs}{The two cutoffs of the Zi-Pi roles: a node is a hub
+when its within-module degree z-score is above the first, and a
+connector (or network hub) when its participation coefficient is
+above the second. Default \code{c(2.5, 0.62)}, Olesen et al.'s (2007).}
 
 \item{cpus}{How many threads to use for shortest paths (betweenness and
 closeness). Results are the same for any number.}
@@ -77,24 +84,29 @@ two features, \code{from} first in the input table), \code{association}
 order), with \code{feature}, \code{degree}, \code{betweenness}, \code{closeness},
 \code{eigenvector} (computed on the largest connected component: 0 for
 nodes outside it), \code{cluster} (an integer, \code{0} for a feature alone in
-its cluster, as every feature without edges is), \code{hub} (logical) and
-\code{in_lcc} (logical: whether it is in the largest connected
-component).
+its cluster, as every feature without edges is), \code{within_module}
+(Zi), \code{participation} (Pi) and \code{role} (a factor: \code{peripheral},
+\code{connector}, \code{module_hub} or \code{network_hub}; see \strong{Roles}), \code{hub}
+(logical) and \code{in_lcc} (logical: whether it is in the largest
+connected component).
 \item \code{global}: a named numeric vector of the whole network's properties:
 \code{n_nodes}, \code{n_edges}, \code{density}, \code{positive_fraction},
 \code{n_components}, \code{lcc_size}, \code{average_dissimilarity},
-\code{average_path_length}, \code{clustering_coefficient} and \code{modularity}
-(see \strong{Details}).
+\code{average_path_length}, \code{clustering_coefficient}, \code{modularity} and
+\code{natural_connectivity} (see \strong{Details}).
 }
 
 Attributes: \code{method} (the method that made \code{x}, such as \code{"sparcc"};
 absent for a matrix), \code{n_samples} (when \code{x} has it), \code{threshold} (the
 cutoff used), \code{alpha} and \code{p_adjust} (when used), \code{sign}, \code{hubs} and
-\code{hub_quantile} (which define the \code{hub} column), and
-\code{display} (the title; see \link{ecodive_display}).
+\code{hub_quantile} (which define the \code{hub} column), \code{role_cutoffs} (which
+define the \code{role} column), and \code{display} (the title; see
+\link{ecodive_display}).
 
-\code{as.data.frame()} gives the \code{nodes} table; \code{plot()} draws the network
-(\code{\link[=plot.ecodive_network]{plot.ecodive_network()}}).
+\code{as.data.frame()} gives the \code{nodes} table; \code{plot()} draws the network,
+or with \code{type = 'roles'} the Zi-Pi plot (\code{\link[=plot.ecodive_network]{plot.ecodive_network()}}).
+\code{\link[=assoc_network_robustness]{assoc_network_robustness()}} and \code{\link[=assoc_network_vulnerability]{assoc_network_vulnerability()}}
+measure how well it withstands the loss of features.
 }
 \description{
 Makes a network of the features from their associations, such as
@@ -155,6 +167,34 @@ partition one merge before it is). Clusters are numbered in the order of
 their first features; a feature alone in its cluster, as every feature
 without edges is, is in cluster \code{0}, as in NetCoMi.
 
+\strong{Roles} (Guimerà & Amaral 2005; Olesen et al. 2007), as Deng et
+al.'s (2012) MENA pipeline made them standard in microbial ecology. The
+modules are the clusters, with each feature of cluster \code{0} a module of
+its own. Each edge is a link, whatever its sign (or counts its weight
+\eqn{s}, with \code{weighted_degree}). For node \eqn{i} in module \eqn{m},
+with \eqn{k_i} links in all, \eqn{\kappa_i} of them to nodes of
+\eqn{m}, and \eqn{\kappa_{is}} to nodes of module \eqn{s}:
+\itemize{
+\item Within-module degree z-score: \eqn{Z_i = (\kappa_i -
+  \bar\kappa_m) / \sigma_m}, with \eqn{\bar\kappa_m} and
+\eqn{\sigma_m} the mean and standard deviation (with divisor
+\eqn{n_m - 1}, as \code{\link[stats:sd]{stats::sd()}}) of \eqn{\kappa} over the
+\eqn{n_m} nodes of \eqn{m}; 0 when \eqn{\sigma_m = 0} (as in a
+module of one node).
+\item Participation coefficient: \eqn{P_i = 1 - \sum_s (\kappa_{is} /
+  k_i)^2}; 0 for a node without edges.
+}
+
+The roles, with \code{role_cutoffs} \eqn{(z, p)} = (2.5, 0.62): peripheral
+(\eqn{Z_i \le z}, \eqn{P_i \le p}), connector (\eqn{Z_i \le z},
+\eqn{P_i > p}), module hub (\eqn{Z_i > z}, \eqn{P_i \le p}) and
+network hub (\eqn{Z_i > z}, \eqn{P_i > p}). Module hubs, connectors
+and network hubs are often called the network's keystone features. A
+feature without edges has no role (\code{NA}), and with \code{clusters = 'none'}
+the three columns are \code{NA}. The largest \eqn{Z_i} in a module of
+\eqn{n_m} nodes is \eqn{(n_m - 1) / \sqrt{n_m}}, so only a module of
+at least 9 nodes can have a hub at \eqn{z = 2.5}.
+
 \strong{Global properties} (of the whole network):
 \itemize{
 \item \code{n_nodes}, \code{n_edges}: the numbers of features and of edges.
@@ -176,6 +216,15 @@ neighbours; 0 when there are none.
 \item \code{modularity}: Newman's (2006) modularity of the clusters, unweighted,
 with cluster 0 as one group (as NetCoMi reports it); 0 with
 \code{clusters = 'none'} or without edges.
+\item \code{natural_connectivity}: Wu et al.'s (2010) natural connectivity,
+\eqn{\bar\lambda = \ln(\frac{1}{N} \sum_i e^{\lambda_i})}, with
+\eqn{\lambda_i} the eigenvalues of the matrix of edge weights
+\eqn{s} with 1 on its diagonal (NetCoMi's, whose diagonal adds 1 to
+\eqn{\bar\lambda}), normalised by \eqn{N - \ln N} (about its value
+for a complete network; NetCoMi's \code{normNatConnect = TRUE}). It is
+computed from the eigenvalues of each connected component, in
+\eqn{O(k^3)} time for a component of \eqn{k} nodes: about a second
+for 1,000.
 }
 
 \strong{Size.} Shortest paths from every node take time
@@ -189,7 +238,14 @@ take about 4 seconds on 4 threads.
 \code{clustMethod = "cluster_fast_greedy"}, \code{hubs} and \code{hub_quantile} are
 \code{hubPar} and \code{hubQuant}, and \code{weighted_degree} is \code{weightDeg}. NetCoMi
 calls the global properties \code{nComp}, \code{avDiss}, \code{avPath}, \code{clustCoef},
-\code{modularity}, \code{density} and \code{pep} (a percentage).
+\code{modularity}, \code{density}, \code{pep} (a percentage) and \code{natConnect}.
+
+\strong{Names in other tools.} MENAP and iNAP call Zi the within-module
+connectivity and Pi the among-module connectivity; ggClusterNet draws
+them with \code{ZiPiPlot()}. Its \code{module.roles()} (2.00) differs: it uses
+Guimerà & Amaral's seven roles, with \eqn{\ge} at the cutoffs, and
+z-scores each node's degree in the whole network within its module,
+rather than its within-module degree.
 
 \strong{Differences from NetCoMi} (1.2.0, whose outputs were compared on 160
 networks to a relative \eqn{10^{-13}}):
@@ -205,9 +261,8 @@ is 0.
 \item Two values that tie but for rounding are never one above the other
 (e.g. two eigenvector centralities of 1); NetCoMi's hubs can depend on
 that rounding.
-\item Only the global properties above, of the whole network: not natural
-connectivity, vertex or edge connectivity, graphlet measures, or the
-LCC's own properties.
+\item Only the global properties above, of the whole network: not vertex or
+edge connectivity, graphlet measures, or the LCC's own properties.
 \item \code{plot()} draws a circular layout, with colour-blind-safer edge
 colours.
 }
@@ -226,6 +281,7 @@ colours.
     net
     net$global
     plot(net)
+    plot(net, type = 'roles')
 
 }
 \references{
@@ -245,8 +301,21 @@ Barrat, A., Barthélemy, M., Pastor-Satorras, R., & Vespignani, A.
 
 Newman, M. E. J. (2006). Modularity and community structure in networks.
 \emph{PNAS}, 103, 8577–8582.
+
+Guimerà, R., & Amaral, L. A. N. (2005). Functional cartography of complex
+metabolic networks. \emph{Nature}, 433, 895–900.
+
+Olesen, J. M., Bascompte, J., Dupont, Y. L., & Jordano, P. (2007). The
+modularity of pollination networks. \emph{PNAS}, 104, 19891–19896.
+
+Deng, Y., Jiang, Y.-H., Yang, Y., He, Z., Luo, F., & Zhou, J. (2012).
+Molecular ecological network analyses. \emph{BMC Bioinformatics}, 13, 113.
+
+Wu, J., Barahona, M., Tan, Y.-J., & Deng, H.-Z. (2010). Natural
+connectivity of complex networks. \emph{Chinese Physics Letters}, 27, 078902.
 }
 \seealso{
 \code{\link[=assoc_network_compare]{assoc_network_compare()}}, \code{\link[=assoc_network_diff]{assoc_network_diff()}},
-\code{\link[=assoc_pairs]{assoc_pairs()}}, \code{\link[=sparcc]{sparcc()}}, \code{\link[=rho_p]{rho_p()}}.
+\code{\link[=assoc_network_robustness]{assoc_network_robustness()}}, \code{\link[=assoc_network_vulnerability]{assoc_network_vulnerability()}},
+\code{\link[=assoc_cohesion]{assoc_cohesion()}}, \code{\link[=assoc_pairs]{assoc_pairs()}}, \code{\link[=sparcc]{sparcc()}}, \code{\link[=rho_p]{rho_p()}}.
 }

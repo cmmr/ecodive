@@ -659,3 +659,136 @@ Follows [README.md](README.md) § "Result attributes and plots".
   M. (2021). NetCoMi: network construction and comparison for microbiome
   data in R. *Briefings in Bioinformatics*, 22, bbaa290.
   doi:10.1093/bib/bbaa290
+
+
+## Decisions made while implementing (item 77, 2026-11-29)
+
+Asked of the user at the start (all answered "as recommended"):
+
+1. **Zi–Pi as columns of `assoc_network()`'s `nodes`** (`within_module`,
+   `participation`, `role`, after `cluster`) with the new argument
+   `role_cutoffs`; **`assoc_cohesion()`** is the name; all three phases
+   stay in **one TODO item**.
+2. **Zi's σ has divisor n − 1** (R's `sd()`), and **Zi = 0 when σ = 0**
+   (or within a relative 1e-12 of 0, so weighted links that tie but for
+   rounding don't give noise).
+3. **ggClusterNet and Yuan et al.'s script were run as black boxes**
+   (output-only; see the exposure record in 9).
+4. **Defaults:** `persistence = 0.05`, `lengths = 'hops'`, static targeted
+   removal, nested random removals (one order per draw).
+
+Made while implementing:
+
+5. **Natural connectivity (NetCoMi 1.2.0's outputs):** the eigenvalues of
+   the *weighted* adjacency matrix (weights s) **with 1 on its diagonal**
+   (so NetCoMi's λ̄ is Wu et al.'s + 1), of the **whole network** (isolated
+   features included), normalised by N − ln N (its default
+   `normNatConnect = TRUE`). `global['natural_connectivity']` is that
+   normalised value; matched at 1.1e-15 on 6 networks (three signs, both
+   degree kinds). It is computed per connected component with a new
+   eigenvalues-only `lz_sym_eigenvalues()` in `src/lanczos.c` (the same
+   tred2/tql2 code with the vector work skipped behind a flag, so its
+   eigenvalues are bit-identical to `lz_sym_eigen()`'s), largest
+   eigenvalue factored out of the exponential sum.
+6. **Zi–Pi references:** bctpy 0.6.1's `participation_coef()` matches Pi
+   exactly; its `module_degree_zscore()` uses numpy's `std` (divisor n),
+   so the test rescales it by √((m−1)/m) (max difference 4.4e-16 on 6
+   networks, binary and weighted). Zi > 2.5 then needs a module of at
+   least 9 nodes (documented). **ggClusterNet 2.00's `module.roles()`
+   differs** (its outputs show): it z-scores each node's *total* degree
+   within its module, not its within-module degree, and uses Guimerà &
+   Amaral's seven roles with `≥` at the cutoffs. ecodive follows the paper
+   and MENA (strict `>`, Deng et al. 2012's table), and says so under
+   "Names in other tools". A cluster-0 feature with edges is a module of
+   its own (Zi 0, Pi from its neighbours' modules); without edges, Pi 0
+   and role `NA`; `clusters = 'none'` gives `NA` columns.
+7. **Vulnerability (igraph 2.3.4, ggClusterNet's
+   `info.centrality.vertex()`, NetworkX 3.7):** E over the **features with
+   edges only** (igraph's `global_efficiency()` counts every vertex in N;
+   ggClusterNet's networks hold only linked nodes), E₋ᵢ over **N − 1**
+   nodes (ggClusterNet's outputs), so a removal can give V < 0; V = 1 for
+   a star's centre; isolated features get `NA`. `lengths = 'distance'`
+   skips d = 0 edges, as `assoc_network()`'s paths. C: one task per
+   removed node; only the removed node's component is searched again (the
+   other sources' sums are reused, summed in fixed source order). Matched
+   at 1.6e-15. 1,000 nodes / 5,000 edges: 9.7 s on 4 threads.
+8. **Robustness (Yuan et al.'s and ggClusterNet's `rand.remov.once()`,
+   identical outputs):** removes `round(N f)` nodes (R's `round()`); a
+   remaining node goes extinct when Σⱼ bⱼ rᵢⱼ ≤ 0 over its remaining
+   neighbours (`≤`, shown with an exact-0 case; the denominator of their
+   mean doesn't affect the sign; the diagonal is 0); surviving = (remaining
+   − extinct) / N. **N counts only the features with edges** (given the
+   whole matrix, the scripts count isolated features as extinct from the
+   start; documented). Their random removal sets were reproduced by
+   `set.seed(s); sample(1:N, round(N f))` (checked on 1,600 calls), and the
+   internal hook `orders` of `network_robustness_core()` matched all 216
+   stored runs exactly (difference 0). **Natural connectivity of the
+   remaining graph is Wu's, binary, unnormalised** (ggClusterNet's `nc()`
+   outputs; matched at 2.7e-15), unlike the global property in 5, so that
+   attack curves match ggClusterNet's; documented. `'keystone'` removal:
+   the non-peripheral features by decreasing Zi, then the rest by
+   decreasing degree (ties in network order). Targeted removal has one
+   draw and `NA` SDs. The robustness index always adds the points for no
+   and all nodes removed. **The plan's "natural connectivity only for ≤ 50
+   fractions, else NA" became an argument, `natural_connectivity = TRUE`**:
+   with the defaults a 1,000-node network takes 54 s on 4 threads (2,000
+   dense eigendecompositions), and silently missing values were worse
+   than an explicit switch. Surviving fractions are **not monotone** along
+   a draw (removing a node's negative partner can save it); the LCC is.
+   Draw b's order: Fisher–Yates on `rng_seed(seed, b + 1)`.
+9. **Cohesion (CohesionScript v1.1 outputs):** run whole, with its four
+   parameter assignments (top-level expressions 4–7) replaced and
+   `read.csv()` intercepted to return our tables (the script reads a plain
+   samples × taxa table and a plain p × p matrix). Settled:
+   - relative abundances use **all features' totals** (before filtering);
+     **samples with total 0 are dropped** (ecodive: `NA` cohesion, left out
+     of the correlations);
+   - **persistence: kept when present in more than ⌈pers · n⌉ samples**
+     (strict; checked at integer and non-integer products);
+   - connectedness: **the mean of the positive (negative) values only**,
+     over the column of the focal feature, 0 when there are none; a
+     zero-variance feature's correlations are `NA` there, i.e. contribute
+     nothing (ecodive sets them to 0, which the means skip);
+   - **the medians' matrix has the focal feature in its column**, and its
+     diagonal is 1 (then 0 after correction);
+   - **taxa shuffle:** each other feature permuted independently across
+     samples, the focal kept (matched in distribution: script vs ecodive
+     mean |Δe| 0.018 / 0.015 against script vs script 0.019 / 0.014);
+   - **row shuffle: in each sample, the other features' non-zero values
+     are permuted among the non-zero places; zeros and the focal stay.**
+     The plan's "permute each sample's abundances across features" (and
+     four other variants) were 3–7 times further from the script than its
+     own runs are from each other; this one matched (0.013 / 0.010 against
+     0.013 / 0.010);
+   - with `x` (the script's custom matrix): the kept features' entries,
+     matched by name, diagonal 0; exact (difference 0) on two tables.
+   - `min_abundance` (mean relative abundance) is an addition (the script
+     has no abundance filter; its README suggests one).
+   C: one task per focal feature, draw d of focal i on stream
+   `i · n_draws + d + 1`; medians by sorting each feature's draws; an
+   internal `trace` returns one focal's permutations, and the test rebuilds
+   its medians in base R exactly (1e-12). 500 features × 100 samples × 200
+   draws: 9.2 s (taxa) and 15.5 s (row) on 4 threads.
+10. **Exposure record:** read the Rd pages of ggClusterNet's
+    `module.roles`, `rand.remov.once` and `ZiPiPlot`, the READMEs of Yuan
+    et al.'s repository and of the cohesion repository, and its
+    `BeginningsOfFAQ.md`. Listed (not printed) the names and formal
+    arguments of the functions the ggClusterNet and Yuan et al. files
+    define, and the cohesion script's top-level structure (each
+    expression's kind, assigned name, outermost function, and the four
+    parameter constants). Called for outputs: ggClusterNet's
+    `module.roles()`, `assign_module_roles()`, `zscore()` (an error),
+    `ZiPiPlot()` (an error), `natural.con.micro()` (errors),
+    `info.centrality.vertex()`, `network.efficiency()`, `nc()`,
+    `rand.remov.once()`; Yuan et al.'s `rand.remov.once()`; NetCoMi's
+    `netConstruct()`/`netAnalyze()`; bctpy's two functions. No source line
+    of any of them was printed or read; errors were reported by class only.
+11. **Shared code:** `nw_graph_t` and `nw_build()` moved from
+    `src/assoc_network.c` to `ecodive.h` (unchanged), for the new
+    `src/network_robustness.c`; `src/assoc_cohesion.c` also holds
+    `C_feature_rel_stats()` / `C_feature_rel_dense()` (relative abundances
+    of any table type via `da_table_init()`), which robustness uses for
+    `counts`. No null-model code is shared with item 82.
+12. **Fixtures:** `data-raw/expected/network_roles.r` (+ `.py`, whose
+    hex-float outputs are under `data-raw/expected/network_roles/`) →
+    `tests/full/expected/network_roles.rds` (46 KB).

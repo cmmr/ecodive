@@ -277,7 +277,24 @@ static int orthonormalize_block(
 // the QL iteration failed to converge for an eigenvalue
 // (after 100 iterations; LAPACK reports this as info > 0).
 //------------------------------------------------------
+static int sym_eigen_impl(const double *A, int s, double *vals, double *vecs,
+                          double *tmp, int vectors);
+
 int sym_eigen(const double *A, int s, double *vals, double *vecs, double *tmp) {
+  return sym_eigen_impl(A, s, vals, vecs, tmp, 1);
+}
+
+// The eigenvalues only, in decreasing order: the same values as
+// sym_eigen() gives, bit for bit, without accumulating the Householder
+// transformations or rotating eigenvectors (O(s^3) less work). `work`
+// needs room for s * s doubles (it holds the reduced matrix), and `tmp`
+// for 2 * s.
+int lz_sym_eigenvalues(const double *A, int s, double *vals, double *work, double *tmp) {
+  return sym_eigen_impl(A, s, vals, work, tmp, 0);
+}
+
+static int sym_eigen_impl(const double *A, int s, double *vals, double *vecs,
+                          double *tmp, int vectors) {
 
   #define V(i, j) vecs[(size_t) (j) * s + (i)]
 
@@ -351,27 +368,35 @@ int sym_eigen(const double *A, int s, double *vals, double *vecs, double *tmp) {
     d[i] = h;
   }
 
-  // Accumulate the transformations.
-  for (int i = 0; i < s - 1; i++) {
-    V(s - 1, i) = V(i, i);
-    V(i, i)     = 1;
-    double h    = d[i + 1];
-    if (h != 0) {
-      for (int k = 0; k <= i; k++) d[k] = V(k, i + 1) / h;
-      for (int j = 0; j <= i; j++) {
-        double g = 0;
-        for (int k = 0; k <= i; k++) g += V(k, i + 1) * V(k, j);
-        for (int k = 0; k <= i; k++) V(k, j) -= g * d[k];
+  // Accumulate the transformations. Without eigenvectors, only the
+  // tridiagonal matrix's diagonal is needed: V(i, i) after the reduction
+  // (the accumulation below reads each V(i, i) before changing it).
+  if (!vectors) {
+    for (int j = 0; j < s; j++) d[j] = V(j, j);
+    e[0] = 0;
+  }
+  else {
+    for (int i = 0; i < s - 1; i++) {
+      V(s - 1, i) = V(i, i);
+      V(i, i)     = 1;
+      double h    = d[i + 1];
+      if (h != 0) {
+        for (int k = 0; k <= i; k++) d[k] = V(k, i + 1) / h;
+        for (int j = 0; j <= i; j++) {
+          double g = 0;
+          for (int k = 0; k <= i; k++) g += V(k, i + 1) * V(k, j);
+          for (int k = 0; k <= i; k++) V(k, j) -= g * d[k];
+        }
       }
+      for (int k = 0; k <= i; k++) V(k, i + 1) = 0;
     }
-    for (int k = 0; k <= i; k++) V(k, i + 1) = 0;
+    for (int j = 0; j < s; j++) {
+      d[j]        = V(s - 1, j);
+      V(s - 1, j) = 0;
+    }
+    V(s - 1, s - 1) = 1;
+    e[0]            = 0;
   }
-  for (int j = 0; j < s; j++) {
-    d[j]        = V(s - 1, j);
-    V(s - 1, j) = 0;
-  }
-  V(s - 1, s - 1) = 1;
-  e[0]            = 0;
 
 
   //--------------------------------------------------
@@ -424,7 +449,7 @@ int sym_eigen(const double *A, int s, double *vals, double *vecs, double *tmp) {
           c  = p / r;
           p  = c * d[i] - sn * g;
           d[i + 1] = h + sn * (c * g + sn * d[i]);
-          for (int k = 0; k < s; k++) {
+          if (vectors) for (int k = 0; k < s; k++) {
             h           = V(k, i + 1);
             V(k, i + 1) = sn * V(k, i) + c * h;
             V(k, i)     = c * V(k, i) - sn * h;
@@ -452,7 +477,7 @@ int sym_eigen(const double *A, int s, double *vals, double *vecs, double *tmp) {
       if (d[j] > d[k]) k = j;
     if (k != i) {
       double t = d[k]; d[k] = d[i]; d[i] = t;
-      for (int r = 0; r < s; r++) {
+      if (vectors) for (int r = 0; r < s; r++) {
         t = V(r, i); V(r, i) = V(r, k); V(r, k) = t;
       }
     }

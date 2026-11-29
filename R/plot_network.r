@@ -12,6 +12,10 @@
 #' @param x  A result of [assoc_network()], [assoc_network_compare()] or
 #'        [assoc_network_diff()].
 #'
+#' @param type  For a result of [assoc_network()]: `'network'` (the
+#'        default) draws the network; `'roles'` draws the Zi-Pi plot of the
+#'        nodes' roles (see **Roles**).
+#'
 #' @param layout  Where to put the nodes: `NULL` (the default) for the
 #'        circular layout described below, or a matrix with two columns (x
 #'        and y) and one row per feature, with the features' names as row
@@ -47,6 +51,15 @@
 #' red when the association is larger in `x` and blue when it is larger in
 #' `y`, and its width is proportional to \eqn{|z|}.
 #'
+#' **Roles** (`type = 'roles'`). Each feature with edges is a point at its
+#' participation coefficient (Pi, on x) and within-module degree z-score
+#' (Zi, on y), coloured by its role, with dashed lines at the network's
+#' `role_cutoffs` dividing the four roles (Olesen et al. 2007), as in
+#' MENAP's and ggClusterNet's Zi-Pi plots. Every feature that isn't a
+#' peripheral is labelled. The title is the network's with " (Zi-Pi
+#' roles)" added; the subtitle counts each role. A network made with
+#' `clusters = 'none'` has no roles, and is an error.
+#'
 #' The title is the result's (see [ecodive_display]); the subtitle gives
 #' the cutoff and the number of edges. The two panels of a comparison are
 #' titled with the `groups` it was given (or "x" and "y"), under the
@@ -64,10 +77,15 @@
 #'     net <- assoc_network(sparcc(counts, n_draws = 10))
 #'     plot(net)
 #'     plot(net, curved = TRUE, isolated = FALSE)
+#'     plot(net, type = 'roles')
 #'
 plot.ecodive_network <- function (
-    x, layout = NULL, isolated = TRUE, curved = FALSE, labels = TRUE,
-    legend = 'bottomright', ... ) {
+    x, type = c('network', 'roles'), layout = NULL, isolated = TRUE,
+    curved = FALSE, labels = TRUE, legend = 'bottomright', ... ) {
+
+  type <- test_plot_type(type, c('network', 'roles'))
+  if (type == 'roles')
+    return (network_plot_roles(x, labels, if (missing(legend)) 'right' else legend, list(...)))
 
   args  <- list(...)
   nodes <- x$nodes
@@ -182,6 +200,57 @@ plot.ecodive_network_diff <- function (
 
   if (!is.null(legend) && nrow(e) > 0)
     plot_legend(legend, c('larger in x', 'larger in y'), network_sign_col(c(1L, -1L)), pch = NA, lty = 1)
+
+  invisible(x)
+}
+
+
+
+# The Zi-Pi plot of a network's roles.
+network_plot_roles <- function (x, labels, legend, args) {
+
+  nodes  <- x$nodes
+  cut    <- attr(x, 'role_cutoffs', exact = TRUE)
+  legend <- plot_legend_pos(legend)
+  if (is.null(nodes$role) || is.null(cut) || all(is.na(nodes$within_module)))
+    stop(
+      'The network has no Zi-Pi roles: make it with assoc_network() and ',
+      '`clusters = "greedy"`.', call. = FALSE )
+
+  nd   <- nodes[!is.na(nodes$role), , drop = FALSE]
+  lev  <- levels(nodes$role)
+  col  <- c(PLOT_MUTED, plot_palette(3L))[match(nd$role, lev)]
+  tab  <- table(nodes$role)
+  sub  <- paste(tab, gsub('_', ' ', names(tab)), collapse = ', ')
+  ylim <- range(c(nd$within_module, cut[[1]], 0), finite = TRUE) + c(-0.3, 0.3)
+
+  plot_do(graphics::plot, args, list(
+    x = nd$participation, y = nd$within_module, pch = 21, bg = col,
+    col = 'grey30', xlim = c(0, 1), ylim = ylim,
+    xlab = 'Among-module connectivity (Pi)',
+    ylab = 'Within-module connectivity (Zi)',
+    main = paste(plot_title(x, 'Association Network'), '(Zi-Pi roles)'),
+    sub  = sub ))
+  graphics::abline(v = cut[[2]], h = cut[[1]], lty = 2, col = 'grey40')
+
+  # Quadrant labels, in the corners.
+  usr <- graphics::par('usr')
+  dx  <- 0.01 * diff(usr[1:2])
+  dy  <- 0.04 * diff(usr[3:4])
+  qx  <- c(usr[1] + dx, usr[2] - dx)
+  qy  <- c(usr[3] + dy, usr[4] - dy)
+  for (q in 1:4)
+    graphics::text(
+      qx[[2 - q %% 2]], qy[[(q + 1) %/% 2]],
+      c('Peripherals', 'Connectors', 'Module hubs', 'Network hubs')[[q]],
+      adj = c(1 - q %% 2, 0.5), col = 'grey40', cex = 0.8 )
+
+  key <- nd$role != 'peripheral'
+  if (isTRUE(labels) && any(key))
+    plot_label(nd$participation[key], nd$within_module[key], nd$feature[key], col = 'black', pos = 3, cex = 0.75)
+
+  if (!is.null(legend) && nrow(nd) > 0)
+    plot_legend(legend, gsub('_', ' ', lev), c(PLOT_MUTED, plot_palette(3L)), pch = 19)
 
   invisible(x)
 }
