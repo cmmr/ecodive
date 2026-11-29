@@ -387,7 +387,7 @@ static void lf_qr (double *A, int n, int p, double *R, double *v) {
       }
     }
     else {
-      r = 0;
+      r = 0; // # nocov: a column exactly 0 from the diagonal down
     }
 
     R[a + (size_t) a * p] = r;
