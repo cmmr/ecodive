@@ -314,7 +314,7 @@ c(rda = attr(ord, 'r_squared'), dbrda = attr(dbrda(hd, 'Species', iris), 'r_squa
 permanova(hd, 'Species', iris, permutations = 99)
 #> Permutational multivariate analysis of variance (PERMANOVA) of Euclidean Distance
 #> 
-#> F =  1342, p = 0.01, z =  1215
+#> F = 1342, p = 0.01, z = 1215
 #> Permutations: 99 (free)
 #> 
 #> Model R2 = 0.9481. Model tested as a whole:
@@ -849,7 +849,7 @@ attr(fit, 'ss')
 procrustes_test(uf, bc)
 #> Procrustes randomization test (PROTEST)
 #> 
-#> r = 0.7351, p = 0.001, z =  6.67
+#> r = 0.7351, p = 0.001, z = 6.67
 #> Permutations: 999 (free)
 #> 
 #> Symmetric Procrustes sum of squares (m^2): 0.4596

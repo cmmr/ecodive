@@ -321,7 +321,7 @@ Sciences*, 97(4), 1423-1426.
     res
 #> Homogeneity of multivariate dispersions (PERMDISP) of Bray-Curtis Dissimilarity
 #> 
-#> F =  94.2, p = 0.001, z =  88.9
+#> F = 94.2, p = 0.001, z = 88.9
 #> Permutations: 999 (free)
 #> 
 #> Distances to group centroids:

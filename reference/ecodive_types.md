@@ -132,7 +132,7 @@ samples by type.
     permanova(jensen(iris[, 1:4]), et$type)
 #> Permutational multivariate analysis of variance (PERMANOVA) of Jensen-Shannon Distance
 #> 
-#> F =  1724, p = 0.001, z =  1274
+#> F = 1724, p = 0.001, z = 1274
 #> Permutations: 999 (free)
 #> 
 #> Model R2 = 0.921. Model tested as a whole:

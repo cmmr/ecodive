@@ -227,7 +227,7 @@ regression approach. *Cancer Research*, 27(2), 209-220.
     mantel(dm, ph, method = 'spearman')
 #> Mantel test (Spearman) of Bray-Curtis Dissimilarity
 #> 
-#> r = 0.5528, p = 0.001, z =    10
+#> r = 0.5528, p = 0.001, z = 10
 #> Permutations: 999 (free)
 #> 
 #> Correlation: Spearman's rank correlation rho
@@ -239,7 +239,7 @@ regression approach. *Cancer Research*, 27(2), 209-220.
     mantel(dm, 'ph', data = meta, method = 'spearman')
 #> Mantel test (Spearman) of Bray-Curtis Dissimilarity
 #> 
-#> r = 0.5528, p = 0.001, z =    10
+#> r = 0.5528, p = 0.001, z = 10
 #> Permutations: 999 (free)
 #> 
 #> Correlation: Spearman's rank correlation rho

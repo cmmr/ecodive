@@ -86,7 +86,7 @@ within blocks (such as subjects in a repeated-measures design).
 permanova(dm, data = iris, formula = ~ Species + Sepal.Width, by = 'terms')
 #> Permutational multivariate analysis of variance (PERMANOVA) of Bray-Curtis Dissimilarity
 #> 
-#> F =   825, p = 0.001, z =  1105
+#> F = 825, p = 0.001, z = 1105
 #> Permutations: 999 (free)
 #> 
 #> Model R2 = 0.9443. Terms added sequentially (first to last):
@@ -151,7 +151,7 @@ the average distance within groups with what random groups would give.
 anosim(dm, 'Species', iris)
 #> Analysis of similarities (ANOSIM) of Bray-Curtis Dissimilarity
 #> 
-#> R = 0.8576, p = 0.001, z =  79.4
+#> R = 0.8576, p = 0.001, z = 79.4
 #> Permutations: 999 (free)
 #> 
 #> Mean rank of the distances, between and within groups:
@@ -251,7 +251,7 @@ res <- mantel(sepals, petals, method = 'spearman')
 res
 #> Mantel test (Spearman) of Bray-Curtis Dissimilarity and Bray-Curtis Dissimilarity
 #> 
-#> r =  0.69, p = 0.001, z = 35.65
+#> r = 0.69, p = 0.001, z = 35.65
 #> Permutations: 999 (free)
 #> 
 #> Correlation: Spearman's rank correlation rho
@@ -271,7 +271,7 @@ sepals and petals still match after accounting for petal width alone.
 mantel_partial(sepals, petals, given = 'Petal.Width', data = iris, method = 'spearman')
 #> Partial Mantel test (Spearman) of Bray-Curtis Dissimilarity and Bray-Curtis Dissimilarity
 #> 
-#> r = 0.3918, p = 0.001, z =  12.4
+#> r = 0.3918, p = 0.001, z = 12.4
 #> Permutations: 999 (free)
 #> 
 #> Correlation: Spearman's rank correlation rho

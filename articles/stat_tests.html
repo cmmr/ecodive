@@ -200,7 +200,7 @@ does, and <code>strata</code> restricts permutations to within blocks
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/permanova.html">permanova</a></span><span class="op">(</span><span class="va">dm</span>, data <span class="op">=</span> <span class="va">iris</span>, formula <span class="op">=</span> <span class="op">~</span> <span class="va">Species</span> <span class="op">+</span> <span class="va">Sepal.Width</span>, by <span class="op">=</span> <span class="st">'terms'</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Permutational multivariate analysis of variance (PERMANOVA) of Bray-Curtis Dissimilarity</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F =   825, p = 0.001, z =  1105</span></span>
+<span><span class="co">#&gt; F = 825, p = 0.001, z = 1105</span></span>
 <span><span class="co">#&gt; Permutations: 999 (free)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Model R2 = 0.9443. Terms added sequentially (first to last):</span></span>
@@ -256,7 +256,7 @@ distance within groups with what random groups would give.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/anosim.html">anosim</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Analysis of similarities (ANOSIM) of Bray-Curtis Dissimilarity</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; R = 0.8576, p = 0.001, z =  79.4</span></span>
+<span><span class="co">#&gt; R = 0.8576, p = 0.001, z = 79.4</span></span>
 <span><span class="co">#&gt; Permutations: 999 (free)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Mean rank of the distances, between and within groups:</span></span>
@@ -342,7 +342,7 @@ similar petals also have similar sepals. <code>method</code> can be
 <span><span class="va">res</span></span>
 <span><span class="co">#&gt; Mantel test (Spearman) of Bray-Curtis Dissimilarity and Bray-Curtis Dissimilarity</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; r =  0.69, p = 0.001, z = 35.65</span></span>
+<span><span class="co">#&gt; r = 0.69, p = 0.001, z = 35.65</span></span>
 <span><span class="co">#&gt; Permutations: 999 (free)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Correlation: Spearman's rank correlation rho</span></span>
@@ -357,7 +357,7 @@ match after accounting for petal width alone.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mantel_partial.html">mantel_partial</a></span><span class="op">(</span><span class="va">sepals</span>, <span class="va">petals</span>, given <span class="op">=</span> <span class="st">'Petal.Width'</span>, data <span class="op">=</span> <span class="va">iris</span>, method <span class="op">=</span> <span class="st">'spearman'</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Partial Mantel test (Spearman) of Bray-Curtis Dissimilarity and Bray-Curtis Dissimilarity</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; r = 0.3918, p = 0.001, z =  12.4</span></span>
+<span><span class="co">#&gt; r = 0.3918, p = 0.001, z = 12.4</span></span>
 <span><span class="co">#&gt; Permutations: 999 (free)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Correlation: Spearman's rank correlation rho</span></span>

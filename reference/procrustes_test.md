@@ -189,7 +189,7 @@ approach over the Mantel test. *Oecologia*, 129(2), 169-178.
     res
 #> Procrustes randomization test (PROTEST)
 #> 
-#> r = 0.7103, p = 0.001, z =   6.3
+#> r = 0.7103, p = 0.001, z = 6.3
 #> Permutations: 999 (free)
 #> 
 #> Symmetric Procrustes sum of squares (m^2): 0.4955

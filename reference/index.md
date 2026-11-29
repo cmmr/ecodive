@@ -813,6 +813,10 @@ Which features most samples, or each group of samples, have in common.
   : Core Features (the Core Microbiome)
 - [`plot(`*`<ecodive_core_features>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_core_features.md)
   : Plot core features
+- [`shared_features()`](https://cmmr.github.io/ecodive/reference/shared_features.md)
+  : Shared Features of Groups (Venn and UpSet)
+- [`plot(`*`<ecodive_shared_features>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_shared_features.md)
+  : Plot shared features
 
 ## Utilities & Helpers
 

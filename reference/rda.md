@@ -484,7 +484,7 @@ Elsevier.
     permanova(euclidean(counts, norm = 'hellinger'), 'Species', iris, permutations = 99)
 #> Permutational multivariate analysis of variance (PERMANOVA) of Euclidean Distance
 #> 
-#> F =  1342, p = 0.01, z =  1215
+#> F = 1342, p = 0.01, z = 1215
 #> Permutations: 99 (free)
 #> 
 #> Model R2 = 0.9481. Model tested as a whole:

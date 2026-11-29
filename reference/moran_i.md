@@ -283,7 +283,7 @@ tests distances against distances.
     moran_i(sites$abund, w * 1)
 #> Moran's I
 #> 
-#> I = 0.3858, p = 0.001, z =  4.89
+#> I = 0.3858, p = 0.001, z = 4.89
 #> Permutations: 999 (free)
 #> 
 #> Expected I: -0.02564

@@ -389,7 +389,7 @@ permanova(dm_rait, groups, seed = 1)
 permdisp(dm_rait, groups, seed = 1)
 #> Homogeneity of multivariate dispersions (PERMDISP) of Robust Aitchison Distance
 #> 
-#> F =  24.4, p = 0.001, z = 15.19
+#> F = 24.4, p = 0.001, z = 15.19
 #> Permutations: 999 (free)
 #> 
 #> Distances to group centroids:
@@ -578,7 +578,7 @@ ord_rare <- pcoa(dm_rare, n_axes = 2)
 procrustes_test(ord_rare, ord, seed = 1)
 #> Procrustes randomization test (PROTEST)
 #> 
-#> r = 0.7434, p = 0.001, z =     8
+#> r = 0.7434, p = 0.001, z = 8
 #> Permutations: 999 (free)
 #> 
 #> Symmetric Procrustes sum of squares (m^2): 0.4474
