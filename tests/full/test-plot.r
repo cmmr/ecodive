@@ -746,9 +746,10 @@
     v  <- -dx * sin(r) + dy * cos(r)
     (u / e[['a']]) ^ 2 + (v / e[['b']]) ^ 2 < 1
   }
-  for (k in 2:4) {
-    lay <- varpart_layout(k)
-    reg <- varpart_regions(k)
+  for (k in 2:5) {
+    lay <- venn_layout(k)
+    reg <- if (k < 5) varpart_regions(k) else
+      unlist(lapply(1:5, function (m) utils::combn(5, m, simplify = FALSE)), recursive = FALSE)
     expect_identical(sort(names(lay$labels)), sort(vapply(reg, paste, '', collapse = ',')), info = k)
     for (r in reg) {
       p   <- lay$labels[[paste(r, collapse = ',')]]
@@ -761,7 +762,7 @@
       expect_false(any(hit), info = paste(k, i))
     }
   }
-  expect_null(varpart_layout(5))
+  expect_null(venn_layout(6))
 
 
 

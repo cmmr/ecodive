@@ -268,6 +268,7 @@ print_df_label <- function (x) {
 
   # Its header line counts the core, under its title.
   if (inherits(x, 'ecodive_core_features')) return (core_features_label(x))
+  if (inherits(x, 'ecodive_shared_features')) return (shared_features_label(x))
 
   title <- display_title(x)
   if (!is.null(title)) return (title)
@@ -406,6 +407,8 @@ print.ecodive_envfit           <- print_table_result
 print.ecodive_decontam         <- print_table_result
 #' @export
 print.ecodive_core_features    <- print_table_result
+#' @export
+print.ecodive_shared_features  <- print_table_result
 #' @export
 print.ecodive_decontam_not     <- print_table_result
 #' @export

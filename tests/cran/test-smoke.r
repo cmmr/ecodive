@@ -187,6 +187,12 @@
   ca <- core_abundance(counts, detection = 0.05, cpus = cpus)
   expect_true(is.numeric(ca) && length(ca) == 20L && all(ca >= 0 & ca <= 1 + 1e-12))
 
+  # Shared features of groups.
+  sf <- shared_features(ecodive::ex_counts, c('oral', 'oral', 'skin', 'gut'), cpus = cpus)
+  expect_true(inherits(sf, 'ecodive_shared_features') && nrow(sf) == 3L && sum(sf$n_features) == 6L)
+  sf5 <- shared_features(counts, rep(c('a', 'b', 'c', 'd', 'e'), 4), cpus = cpus)
+  expect_true(inherits(sf5, 'ecodive_shared_features') && is.matrix(attr(sf5, 'patterns')))
+
   # Phylogenetic structure: MPD, MNTD, NRI, NTI.
   for (f in list(mpd, mntd, weighted_mpd, weighted_mntd)) {
     v <- f(ecodive::ex_counts, ecodive::ex_tree, cpus = cpus)
@@ -604,6 +610,9 @@
   expect_true(drawn(nmod))   # neutral_model()
   expect_true(drawn(cf))     # core_features()
   expect_true(drawn(cf1))
+  expect_true(drawn(sf))     # shared_features()
+  expect_true(drawn(sf5))
+  expect_true(drawn(sf5, 'venn'))
   expect_true(drawn(nri))    # mpd_ses()
   expect_true(drawn(nti))    # mntd_ses()
   expect_true(drawn(bnt))    # beta_nti()
