@@ -196,6 +196,14 @@
   expect_true(inherits(nmod, 'ecodive_neutral_model') && nrow(nmod) == 60L && is.factor(nmod$partition))
   expect_true(all(is.finite(attr(nmod, 'm'))) && all(attr(nmod, 'm') > 0) && identical(names(attr(nmod, 'm')), c('a', 'b')))
 
+  # Niche breadth, generalists and specialists, community breadth.
+  nbr <- niche_breadth(counts, index = c('levins', 'levins_std', 'shannon'), cpus = cpus)
+  expect_true(inherits(nbr, 'ecodive_niche_breadth') && nrow(nbr) == 12L && all(is.finite(nbr$levins_std)))
+  nbt <- niche_breadth_test(counts, groups = 'grp', data = meta, n_draws = 9L, cpus = cpus)
+  expect_true(inherits(nbt, 'ecodive_niche_breadth_test') && nrow(nbt) == 12L && is.factor(nbt$class))
+  nbc <- niche_breadth_community(counts, cpus = cpus)
+  expect_true(is.numeric(nbc) && length(nbc) == 20L && all(is.finite(nbc)))
+
   # The core microbiome.
   cf <- core_features(counts, 'grp', meta, cpus = cpus)
   expect_true(inherits(cf, 'ecodive_core_features') && nrow(cf) == 24L && is.logical(cf$core))
@@ -648,6 +656,8 @@
   expect_true(drawn(dc))   # decontam()
   expect_true(drawn(dc, 'prevalence'))
   expect_true(drawn(nmod))   # neutral_model()
+  expect_true(drawn(nbr))    # niche_breadth()
+  expect_true(drawn(nbt))    # niche_breadth_test()
   expect_true(drawn(cf))     # core_features()
   expect_true(drawn(cf1))
   expect_true(drawn(sf))     # shared_features()

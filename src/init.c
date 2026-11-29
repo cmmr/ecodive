@@ -40,6 +40,11 @@ extern SEXP C_dbrda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dpcoa(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_decontam(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_neutral_stats(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_niche_breadth(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_niche_breadth_test(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_niche_breadth_community(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_count_null_tables(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_rng_hypergeom(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_prevalence(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_da_lm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_combat(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -211,6 +216,11 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_dpcoa",     (DL_FUNC) &C_dpcoa,     8},
   {"C_decontam",  (DL_FUNC) &C_decontam,  8},
   {"C_neutral_stats", (DL_FUNC) &C_neutral_stats, 5},
+  {"C_niche_breadth", (DL_FUNC) &C_niche_breadth, 7},
+  {"C_niche_breadth_test", (DL_FUNC) &C_niche_breadth_test, 15},
+  {"C_niche_breadth_community", (DL_FUNC) &C_niche_breadth_community, 4},
+  {"C_count_null_tables", (DL_FUNC) &C_count_null_tables, 5},
+  {"C_rng_hypergeom", (DL_FUNC) &C_rng_hypergeom, 5},
   {"C_feature_prevalence", (DL_FUNC) &C_feature_prevalence, 8},
   {"C_da_lm",         (DL_FUNC) &C_da_lm,         8},
   {"C_batch_combat",  (DL_FUNC) &C_batch_combat,  13},

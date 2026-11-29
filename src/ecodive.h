@@ -248,6 +248,54 @@ double ptree_pair_sum(ptree_ws_t *ws, int m);
 /* --- rng_binomial.c: binomial and multinomial draws (NumPy's sampler) --- */
 int64_t rng_binom(rng_t *rng, int64_t n, double p);
 void    rng_multinom(rng_t *rng, int64_t n, const double *p, int d, int64_t *out);
+int64_t rng_hypergeom(rng_t *rng, int64_t good, int64_t bad, int64_t sample);
+uint64_t rng_below64(rng_t *rng, uint64_t bound);
+
+// A uniform integer in 0 .. bound - 1 (bound >= 1), exactly: Lemire's
+// (2019) nearly divisionless method below 2^32 (a division only when a
+// rejection is possible); rng_below64() above.
+static inline uint64_t rng_below (rng_t *rng, uint64_t bound) {
+  if (bound > UINT32_MAX) return rng_below64(rng, bound);  // # nocov
+  uint32_t b = (uint32_t) bound;
+  uint64_t m = (uint64_t) pcg32_random_r(&rng->pcg) * b;
+  uint32_t l = (uint32_t) m;
+  if (l < b) {
+    uint32_t t = (uint32_t) (0u - b) % b;
+    while (l < t) {
+      m = (uint64_t) pcg32_random_r(&rng->pcg) * b;
+      l = (uint32_t) m;
+    }
+  }
+  return m >> 32;
+}
+
+/* --- null_models.c: null models for count tables --- */
+#define CNULL_R2DTABLE  0
+#define CNULL_QUASISWAP 1
+
+typedef struct {
+  int        model, n, D;     // CNULL_*; samples; features
+  const int *depth, *total;   // n, D: the margins
+  const int *forder;          // features by decreasing total
+  int        n_big;           // forder[0 .. n_big-1] are dealt by hypergeometric draws
+  int64_t    N;               // the grand total
+  int        fill;            // the observed fill (quasiswap_count)
+  double     max_fails;       // proposals without a move before giving up
+} cnull_t;
+
+typedef struct {
+  int     *map;   // n x D table, by feature: map[f * n + s]
+  int     *pos;   // quasiswap: each cell's place in nz, or -1
+  uint64_t *nz;   // quasiswap: the non-zero cells, (feature << 32) | sample
+  int64_t *cap;   // n: samples' remaining capacity
+  int64_t *fen;   // n + 1: their Fenwick tree
+} cnull_ws_t;
+
+void   cnull_init(cnull_t *cn, int model, int n, int D, const int *depth,
+                  const int *total, int fill);
+void   cnull_ws_init(const cnull_t *cn, cnull_ws_t *ws);
+double cnull_ws_bytes(int model, int n, int D);
+int    cnull_draw(const cnull_t *cn, cnull_ws_t *ws, uint64_t seed, uint64_t stream);
 
 /* --- rank_tests.c: rank tests shared by ancom.c and lefse.c --- */
 typedef struct { double v; int g; } vg_t;   // a value and its group
