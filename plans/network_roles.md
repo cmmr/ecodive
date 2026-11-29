@@ -792,3 +792,29 @@ Made while implementing:
 12. **Fixtures:** `data-raw/expected/network_roles.r` (+ `.py`, whose
     hex-float outputs are under `data-raw/expected/network_roles/`) →
     `tests/full/expected/network_roles.rds` (46 KB).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 77, done 2026-11-29.** Commit `ccdd72e` (all three phases, one
+commit, with the fixtures), then this tick.
+
+- Tests: CRAN suite 648 (635 before), full suite 47,703 (46,517 before),
+  all passing on an `-O2` install; `R CMD check --no-manual
+  --ignore-vignettes` gives one NOTE (installed size). The new test file has
+  1,186 tests; new R code is 99–100 % covered, new C code 97–100 %.
+- References (largest differences): Zi and Pi vs bctpy 4.4e-16; natural
+  connectivity vs NetCoMi 1.1e-15; efficiency and vulnerability vs igraph,
+  NetworkX and ggClusterNet 2.3e-15 / 1.6e-15; surviving fraction vs Yuan
+  et al.'s and ggClusterNet's `rand.remov.once()` on the same removals 0
+  (216 runs); natural connectivity after removals vs ggClusterNet's `nc()`
+  2.7e-15; cohesion's custom route vs the script 0; its two null models
+  within the script's own run-to-run differences.
+- Identical results for `cpus` 1, 2 and 4 (vulnerability, robustness,
+  cohesion).
+- Timings (4 threads): cohesion, 500 features × 100 samples × 200 draws,
+  9 s (row shuffle 15 s); vulnerability, 1,000 nodes / 5,000 edges, 10 s;
+  robustness with natural connectivity on that network, 54 s.
+- Open: robustness's natural connectivity (dense eigenvalues per fraction
+  and draw) is the slow part for networks of 1,000 nodes; a faster exact
+  method would need a blocked eigensolver.
