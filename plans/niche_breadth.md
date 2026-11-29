@@ -414,3 +414,223 @@ parameter_names.md: `resources`, and the count `null_model` values.
   importance of species sorting and dispersal limitation in shaping marine
   bacterial versus protist communities. *ISME Journal*, 12, 485–494.
   doi:10.1038/ismej.2017.183
+
+
+## Decisions made while implementing
+
+Answers from the user (one round of questions, 2026-11-29):
+
+- **Defaults:** `norm = 'percent'` and `index = 'levins_std'` (B_A) for
+  `niche_breadth()` and `niche_breadth_test()`; `niche_breadth_community()`
+  keeps `'levins_std'`.
+- **Faster null:** add `r0_samp` only if `quasiswap_count` proves slow
+  (✱5). Not added; see below.
+- **`niche_breadth_community()`:** exported, `weighted = TRUE` by default
+  (EcoNiche's `levins_calc_group()`).
+- **EcolUtils:** run as a black box (outputs only, code never read). Its
+  files were fetched from jsDelivr (master branch; `R/EcolUtils_functions.R`
+  MD5 5f4cbe0de0bd4326e33b74dc7146a3af) and installed by path.
+
+Black-box findings (outputs and documentation only):
+
+- ✱1 **spaa** `niche.width()`: states are the matrix's rows, species its
+  columns; the values as given (no normalization); Shannon is H with the
+  natural log (not exp(H)). **microeco** `cal_niche_breadth('levins')`:
+  the values as given, columns `Levins` (B) and `Levins_Standardized`
+  (B_A).
+- ✱2 **MicroNiche**: each environment's raw counts are **summed** (not
+  averaged); `levins.Bn()` = B / R; Hurlbert's r_i and Feinsinger's r_i are
+  each environment's share of the sum of `envInfo`. ecodive's `groups`
+  average instead (EcoNiche's recommended `agg_fun = 'mean'`, as the plan
+  said); they agree for groups of equal size with `norm = 'none'` (the
+  fixture's case), and the docs say so.
+- ✱3 **EcolUtils** `spec.gen()`: R's `quantile()` type 7 (difference 0;
+  types 1–6, 8, 9 differ); strict inequalities (observed values equal to
+  an interval end are "NON SIGNIFICANT"; seen on occurrences). Its null
+  tables are those of `n` separate calls of `vegan::permatswap(x,
+  'quasiswap', times = 1)` after the same `set.seed()` (null means equal to
+  1e-14; one call with `times = n` gives different tables), so the fixture
+  stores them and the tests feed them to `niche_test_core(null_tables =)`:
+  observed values, null means, intervals and classes then equal
+  `spec.gen()`'s (≤ 1e-12, classes identical) for Levins, Shannon and
+  occurrence.
+- ✱4 **vegan's `quasiswap_count` moves** (documented only as "steps to
+  increase or decrease matrix fill ... based on swapping 2 × 2
+  submatrices", "the same trick as Carsten Dormann's swap.web"). Settled by
+  computing, for tiny tables (2 × 3, 3 × 3) whose every table with the
+  margins can be enumerated, the **exact absorption probabilities** of
+  candidate rules started from r2dtable's exact (multiple hypergeometric)
+  distribution, and comparing them with the frequencies of vegan's final
+  tables over 10^5 draws. Rejected: only strictly fill-lowering moves (χ²
+  134 on 58 df in a first simulation, 284 on 2 df exactly); swap.web's
+  documented "subtract the minimum, all four cells > 0" (χ² 6,362 on 2 df);
+  choosing the diagonal first and then checking it; preferring the larger
+  or the smaller d; raising the fill by one read or by min − 1 (a family
+  of ~400 variants, best χ² 184 on 26 df). Accepted (χ² 22.4 on 26 df over
+  both tables): pick a uniformly random 2 × 2 submatrix; for each diagonal
+  whose two cells are non-zero, the move takes d = min of that diagonal
+  from it and adds d to the other diagonal (in both directions of the
+  fill); a move is acceptable when it doesn't take the fill further from
+  the observed one (so fill-keeping moves are made, and an overshoot of the
+  same distance too); a coin picks between two acceptable diagonals (a 2 ×
+  2 probe: vegan 0.5362, coin 0.5357, "larger d" 0.476, "smaller d"
+  0.595). ecodive's implementation then matches the exact probabilities as
+  vegan does (χ² 1.5 on 2 df and 24.9 on 24 df; vegan 0.4 and 22.0), and
+  each feature's null mean of B on two small tables is within 2.7 SE of
+  vegan's (5,000 tables each; null sds within 1%).
+- **vegan never finishes on some tables.** Raising the fill by min(P, Q)
+  can't fill a last empty cell (it needs two empty cells on one diagonal),
+  nor leave 2 × a permutation matrix of a binary table: vegan's
+  `simulate(nullmodel(x, 'quasiswap_count'))` (and so EcolUtils) hangs on a
+  20 × 12 table with no zeros and on the binary 3 × 3 table `matrix(c(1, 0,
+  1, 1, 1, 0, 0, 1, 1), 3)`. ecodive follows vegan's rule, and only when
+  the fill must rise and no move has changed it in 20 F² proposals (capped
+  at half the give-up limit) moves one read at a time until the fill
+  changes. Where vegan finishes, that threshold is far beyond the expected
+  wait for any existing move, so the law is vegan's. The give-up path
+  (10^6 + 50 n D proposals without a change of fill, then a warning) is
+  left untested (`nocov`): no table reaching it is known.
+- ✱6 **B_com:** the abundance-weighted mean of B_A (EcoNiche's
+  `levins_calc_group()`, the user's default). EcoNiche's weights are the
+  table's values among the features that have a width (relative
+  abundances within each sample); `niche_breadth_community()` does the
+  same and matches it to 1e-12. Wu et al. (2018) and Jiao & Lu (2020a)
+  were not re-read; the docs describe both weightings.
+
+My own calls:
+
+- **One normalization path.** The indices are computed from raw values
+  normalized in `src/niche_breadth.c` itself (none, percent, chord,
+  hellinger, binary: per-sample transforms only; clr, rclr, log, chisq and
+  the size-factor norms are refused, as they are negative or depend on the
+  whole table), with each sample's divisor from exact integer sums, so the
+  observed values and the null values go through the same arithmetic: a
+  null table equal to the observed table gives exactly the observed
+  values. `niche_breadth()` and the test's `obs` are identical.
+- **Empty samples** are left out of the states with a warning (as
+  `neutral_model()`); samples whose group is `NA` are left out silently
+  (documented), and also out of the null tables (which are drawn over the
+  used samples only). Groups with no used sample are dropped.
+- **Features absent from every state** stay as rows with `NA` indices,
+  `total` 0 and `occurrence` 0; in the test, `NA` statistics and class.
+- **Columns.** `niche_breadth()`: `feature`, `total`, `occurrence`, then
+  the indices (`occurrence` is always a column, so asking for it adds
+  nothing). The test adds `total` and `occurrence` to the plan's columns,
+  because its plot needs mean abundance and occurrence (rule: plots read
+  stored per-feature quantities). Class counts are not stored (the plan's
+  `counts` attribute): `print()` and `plot()` count the `class` column.
+  Attributes: `method`, `n_states`, `norm` (the units of `total`, which
+  the plot's x label reads), `resources` (the q used, named by state, when
+  `hurlbert` or `feinsinger` is computed); the test adds `index`,
+  `null_model`, `n_draws`, `conf_level`.
+- **p-value:** two-sided, min(1, 2 (min(#null ≥ obs, #null ≤ obs) + 1) /
+  (n + 1)); `perm_p(two.sided)` compares absolute values, which is wrong
+  for a non-negative index. A null value within a relative 1e-12 of `obs`
+  counts as equal (item 72's rule). **Classes** use EcolUtils' strict
+  inequalities with a relative 1e-12 margin, so rounding doesn't decide at
+  the interval's ends. **z** is `NA` when the null sd is within 1e-12 of
+  the null mean (all null values equal).
+- **Quantiles** in C (type 7, from Hyndman & Fan's definition: h = 1 + (n
+  − 1) p, interpolating only when the two order statistics differ),
+  matching R's `quantile()` to ≤ 1e-12.
+- **r2dtable** deals features in decreasing order of total: features with
+  c log2 n ≥ n by conditional hypergeometric draws over the samples, the
+  rest one read at a time from a Fenwick tree of the samples' remaining
+  capacities. Cell means and variances match the exact hypergeometric ones
+  (tests: 20,000 tables).
+- **Hypergeometric sampler:** NumPy 2.3.5's `random_hypergeometric()`
+  (with HRUA and `logfactorial()`'s table) ported into
+  `src/rng_binomial.c` beside the binomial port, under the same notice;
+  `rng_below()` (Lemire's nearly divisionless bounded draw, now an inline
+  in `src/ecodive.h`; `rng_below64()` above 2^32) replaces
+  `random_interval()`. `C_rng_hypergeom` is a test hook, as item 64's
+  `C_rng_binom`. Mean and variance over 10^6 draws, and the distribution
+  against `dhyper()`, are tested for both algorithms and the complement.
+- **The restoration's proposals** pick two cells from a list of the
+  non-zero cells (stored as (feature << 32) | sample, so no division) and
+  move along their diagonal, accepting it only half the time when the
+  other diagonal is acceptable too: the same law as uniformly random
+  submatrices, without proposing the many all-zero ones. 80% of the moves
+  made keep the fill (they are part of vegan's law).
+- **Streams and threads:** draw r uses PCG stream r of `seed`; threads
+  claim draws one at a time (an atomic counter) in rounds of 8 × threads
+  between interrupt checks; each draw writes its values into an
+  n_draws × D buffer by feature; summaries per feature in draw order.
+  When that buffer would pass 256 MB (`NICHE_MEM_LIMIT`), features go in
+  blocks and each block draws the same tables again. Threads are limited
+  so their null tables (16 bytes per cell for `quasiswap_count`) stay
+  under 2 GB. Results are identical for any `cpus`, block size and input
+  type (tests: cpus 1, 2, 4; blocks of 3 features and of 1; dense, sparse,
+  slam).
+- **`r0_samp` not added.** `quasiswap_count` costs about 0.6 s per table
+  for 500 samples × 3,677 features at 10% fill (≈ 0.2 s of it r2dtable),
+  so 1,000 draws take about 10.5 min on 1 thread and 3.2 min on 4
+  (EcolUtils: 14 s per draw, ≈ 3.9 h); I judged that not too slow. Also,
+  `r0_samp` (each sample's values dealt to random features) ignores the
+  features' totals, so a rare feature's null breadth would be that of a
+  typical feature and rare features would be called specialists wholesale;
+  and shuffling each feature's values among samples leaves B unchanged. So
+  no fast alternative suits this statistic; the docs suggest filtering rare
+  features.
+- **`null_model` matching** lower-cases and drops `.`, `_` and spaces;
+  `'quasiswap'` (EcolUtils' `perm.method`) is an alias of
+  `'quasiswap_count'` (for count data vegan's `permatswap('quasiswap')` is
+  the count model).
+- **Shared code for item 90:** `src/null_models.c` holds the count models
+  (`cnull_t`, `cnull_ws_t`, `cnull_init()`, `cnull_ws_init()`,
+  `cnull_draw()`, declared in `src/ecodive.h`). Item 72's binary swaps
+  stay in `src/phylo_structure.c` (moving them is item 90's job, as its
+  plan says).
+- **Plots:** `plot()` of `niche_breadth()` draws the first index (or
+  `index =`) against mean abundance (total / K, log x); of the test,
+  occurrence share or `obs` against mean abundance, coloured by class with
+  a legend of counts, title "Generalists and Specialists", subtitle index,
+  null model and draws. No `display` (the input is a count table).
+- **README:** the three functions in the Community assembly row; pkgdown:
+  a "Niche breadth" subtitle under Community Assembly.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `2e67b587` (the implementation, on top of items 77 and 81;
+  the only conflict while bringing the work onto `main` was in
+  `plans/parameter_names.md`, both sides kept), then this bookkeeping
+  commit.
+- **Exports:** `niche_breadth()`, `niche_breadth_test()`,
+  `niche_breadth_community()`, with `print()` and `plot()` for the first
+  two. Files: `R/niche_breadth.r`, `src/niche_breadth.c`,
+  `src/null_models.c` (count null models), the hypergeometric port in
+  `src/rng_binomial.c`, `tests/full/test-niche_breadth.r` (267 results),
+  `data-raw/expected/niche_breadth.r` and its 33 KB `.rds`.
+- **Tests:** 655 in the CRAN suite and 48,278 in the full suite on the
+  merged tree, all OK (baseline 635 / 46,517 before items 77, 81 and 82).
+  `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  pre-existing). New C 100% covered apart from `nocov` lines.
+- **References** (largest relative differences): spaa 3.3e-16, microeco
+  4.2e-16, MicroNiche 1.9e-15, EcoNiche (samples, bins, community mean)
+  8.1e-16; EcolUtils `spec.gen()` given its own null tables: observed,
+  null means and intervals ≤ 4.5e-16, classes identical (Levins, Shannon,
+  occurrence, with ties at the interval ends). vegan's `quasiswap_count`:
+  each feature's null mean of B within 4.5 SE (observed ≤ 2.7) and null sds
+  within 10% (observed ≤ 1%) over 4,000 vs 5,000 tables; every final table
+  of two tiny tables as frequent as vegan's (exact absorption
+  probabilities: ecodive χ² 1.5 / 2 df and 24.9 / 24 df, vegan 0.4 and
+  22.0).
+- **Speed** (500 samples × 3,677 features, 10% fill, depth 10,000):
+  `niche_breadth()` 0.03 s (spaa 0.07 s); `niche_breadth_test()` with
+  1,000 `quasiswap_count` tables ≈ 10.5 min on 1 thread (extrapolated from
+  100 draws), 3.2 min on 4; EcolUtils `spec.gen()` 14 s per draw, ≈ 3.9 h.
+- **For item 90 (`nodf_test()`):** `src/null_models.c` has the shared file
+  and the pattern: `cnull_t` (margins, model), per-thread `cnull_ws_t`
+  (a dense feature-major table plus the non-zero-cell list with positions),
+  `cnull_draw(cn, ws, seed, stream)` with stream = draw, and the fill-
+  restoring 2 × 2 moves (`restore_fill()`), whose binary analogue is
+  Miklós & Podani's quasiswap. Its r2dtable gives `quasiswap`'s start for
+  binary tables too (counts > 1 then reduced). The test's driver in
+  `src/niche_breadth.c` (atomic draw claiming, n_draws × D buffer with
+  feature blocks under a memory limit, per-feature summaries in draw order,
+  `null_tables` hook) carries over. Item 72's binary swaps are still in
+  `src/phylo_structure.c`.
+- **Open:** the give-up path of the fill restoration (no table known to
+  reach it) is untested; Wu et al. (2018) and Jiao & Lu (2020a) were not
+  re-read for B_com's weighting.

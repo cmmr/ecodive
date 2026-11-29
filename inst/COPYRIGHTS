@@ -2337,7 +2337,12 @@ Comment: rng_binom() and rng_multinom() are ported from NumPy 2.3.5's
  random_binomial(), random_binomial_btpe() (Kachitvichyanukul & Schmeiser's
  BTPE), random_binomial_inversion() and random_multinomial()
  (numpy/random/src/distributions/distributions.c), drawing from ecodive's
- PCG streams (src/rng_dist.c), for hill_extrapolation()'s bootstrap.
+ PCG streams (src/rng_dist.c), for hill_extrapolation()'s bootstrap; and
+ rng_hypergeom() from NumPy 2.3.5's random_hypergeometric(),
+ hypergeometric_sample() and hypergeometric_hrua() (Stadlober's ratio of
+ uniforms; numpy/random/src/distributions/random_hypergeometric.c) with
+ logfactorial() and its table (logfactorial.c), for the random tables of
+ niche_breadth_test()'s null models (src/null_models.c).
 License:
    Copyright (c) 2005-2025, NumPy Developers.
    All rights reserved.
@@ -2632,3 +2637,43 @@ License:
    HOLDER OR CONTRIBUTOR WILL BE LIABLE FOR ANY DIRECT, INDIRECT,
    INCIDENTAL, OR CONSEQUENTIAL DAMAGES ARISING IN ANY WAY OUT OF THE USE
    OF THE PACKAGE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Files: R/niche_breadth.r src/niche_breadth.c
+Copyright: Shuotao Zhou (EcoNiche's LICENSE gives the year as "202")
+Comment: niche_breadth(), niche_breadth_test() and niche_breadth_community()
+ follow EcoNiche 1.0.3's niche_width_calc(), levins_calc_binned() and
+ levins_calc_group() (CRAN, MIT; the licence text is also in
+ R/niche_breadth.r's header) for Levins' B, its standardized form, Shannon
+ breadth, states as groups of samples with their values averaged, and the
+ abundance-weighted community mean; restructured for ecodive (per-sample
+ normalization, no filtering of features, groups instead of bins; see
+ plans/niche_breadth.md). The null models in src/null_models.c are ecodive's
+ own, written from vegan's documentation (vegan is GPL; its code was not
+ read) and Patefield (1981). tests/full/expected/niche_breadth.rds holds a
+ subset of EcoNiche's plant_otu example and the outputs of EcoNiche, spaa,
+ MicroNiche, microeco, vegan and EcolUtils (run as black boxes by
+ data-raw/expected/niche_breadth.r, which is not in the built package). The
+ rest of these files is Copyright 2026 ecodive authors, under the MIT
+ licence above.
+License:
+   YEAR: 202
+   COPYRIGHT HOLDER: Shuotao Zhou
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the
+   "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish,
+   distribute, sublicense, and/or sell copies of the Software, and to
+   permit persons to whom the Software is furnished to do so, subject to
+   the following conditions:
+
+   The above copyright notice and this permission notice shall be included
+   in all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -1306,6 +1306,30 @@
     `raupcrick()`: 54 s) and `weighted_beta_mntd()` 0.01 s (picante's
     `comdistnt()`: 2 min).
 
+* Niche breadth, and habitat generalists and specialists:
+  * New `niche_breadth()`: how evenly each feature spreads over samples, or
+    over groups of samples (`groups`, averaging each group's values):
+    Levins' B and its standardized form B_A (the default), Shannon breadth,
+    Hurlbert's B' and Feinsinger's PS (with each state's `resources`), and
+    occurrence, after a per-sample normalization (`norm = "percent"` by
+    default). Follows EcoNiche (MIT), and matches EcoNiche, spaa, microeco
+    and MicroNiche to rounding.
+  * New `niche_breadth_test()` classes each feature as a generalist,
+    specialist or neither against null tables, as EcolUtils' `spec.gen()`
+    does: `null_model = "quasiswap_count"` (vegan's model, keeping both
+    margins and the fill; written from vegan's documentation and settled
+    on its outputs) or `"r2dtable"`, with each feature's null mean, sd,
+    interval, z and p-value. Given `spec.gen()`'s null tables, it gives
+    its results exactly. The null tables are drawn in threaded C, each from
+    its own random stream, so results are identical for any `cpus`; unlike
+    vegan's, they also finish on tables with no zeros. For 500 samples of
+    3,677 features and 1,000 tables: about 10 min on one thread, 3 min
+    on four (EcolUtils: about 4 hours).
+  * New `niche_breadth_community()`: each sample's community-level breadth,
+    the mean breadth of its features, weighted by their relative
+    abundances (EcoNiche's `levins_calc_group()`) or not.
+  * `print()` and `plot()` methods for both results.
+
 * Longitudinal analyses, ported from q2-longitudinal 2026.10.0 (Bokulich
   et al. 2018, BSD-3), for repeated measures of the same subjects over time
   (`subjects` and numeric `states` given per sample or as columns of

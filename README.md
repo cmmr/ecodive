@@ -55,7 +55,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Source tracking          |                   | `sourcetracker()`                                                                                                                                         |
 | Quality control          |                   | `decontam()`                                                                                                                                              |
 | Core and shared features |                   | `core_features()`, `core_abundance()`, `shared_features()` (Venn and UpSet plots)                                                                         |
-| Community assembly       |                   | `neutral_model()`, `mpd_ses()` (NRI), `mntd_ses()` (NTI), `beta_nti()`, `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` (QPEN)          |
+| Community assembly       |                   | `neutral_model()`, `mpd_ses()` (NRI), `mntd_ses()` (NTI), `beta_nti()`, `raup_crick_bray()`, `raup_crick_null()`, `assembly_processes()` (QPEN), `niche_breadth()`, `niche_breadth_test()`, `niche_breadth_community()`          |
 | Longitudinal             |                   | `first_differences()`, `first_distances()`, `volatility()`, `nmit()`, `feature_volatility()`                                                              |
 | Batch correction         |                   | `batch_mmuphin()`, `batch_combat()`                                                                                                                       |
 | Prediction               |                   | `random_forest()`, `coda_lasso()`, `coda_lasso_pairwise()`                                                                                                |

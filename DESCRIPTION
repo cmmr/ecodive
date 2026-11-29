@@ -35,7 +35,7 @@ Authors@R: c(
     person(
       "NumPy Developers",
       role    = "cph",
-      comment = "numpy's pairwise summation, followed by replace_zeros_mult() and random_forest(), its legacy random draws (random_forest()'s tests), and its binomial sampler (hill_extrapolation()'s bootstrap)"),
+      comment = "numpy's pairwise summation, followed by replace_zeros_mult() and random_forest(), its legacy random draws (random_forest()'s tests), its binomial sampler (hill_extrapolation()'s bootstrap), and its hypergeometric sampler (niche_breadth_test()'s null tables)"),
     person(
       "Cameron", "Martino",
       role    = c("ctb", "cph"),
@@ -220,6 +220,10 @@ Authors@R: c(
       "Hector", "Corrada Bravo",
       role    = c("ctb", "cph"),
       comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
+      "Shuotao", "Zhou",
+      role    = c("ctb", "cph"),
+      comment = "Levins' niche breadth and the community mean (niche_breadth()), following 'EcoNiche'"),
     person(
       "Alkek Center for Metagenomics and Microbiome Research", 
       role = c("cph", "fnd") ))

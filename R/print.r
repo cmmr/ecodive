@@ -328,6 +328,8 @@ print_df_label <- function (x) {
     ecodive_species_pool              = 'Species pool estimates',
     ecodive_species_pool_accumulation = 'Accumulated species pool estimates',
     ecodive_neutral_model = neutral_model_label(x),
+    ecodive_niche_breadth      = niche_breadth_label(x),
+    ecodive_niche_breadth_test = niche_breadth_test_label(x),
     ecodive_mpd_ses       = 'Net Relatedness Index (NRI)',
     ecodive_mntd_ses      = 'Nearest Taxon Index (NTI)',
     ecodive_first_differences = 'First Differences',
@@ -433,6 +435,10 @@ print.ecodive_species_pool              <- print_table_result
 print.ecodive_species_pool_accumulation <- print_table_result
 #' @export
 print.ecodive_neutral_model   <- print_table_result
+#' @export
+print.ecodive_niche_breadth   <- print_table_result
+#' @export
+print.ecodive_niche_breadth_test <- print_table_result
 #' @export
 print.ecodive_mpd_ses         <- print_table_result
 #' @export
