@@ -91,7 +91,9 @@ Diversity based on phylogenetic branch lengths.
 
 Diversity against sequencing depth and sample coverage. Rarefaction and
 extrapolation of Hill numbers (iNEXT), and every sample’s Hill numbers
-at one common depth or coverage, to compare or test.
+at one common depth or coverage, to compare or test. Species
+accumulation curves over samples, and estimates of the richness of the
+habitat the samples came from.
 
 - [`hill_extrapolation()`](https://cmmr.github.io/ecodive/reference/hill_extrapolation.md)
   [`hill_standardize()`](https://cmmr.github.io/ecodive/reference/hill_extrapolation.md)
@@ -100,6 +102,14 @@ at one common depth or coverage, to compare or test.
   : Plot interpolated and extrapolated Hill numbers
 - [`rarefaction_curve()`](https://cmmr.github.io/ecodive/reference/rarefaction_curve.md)
   : Rarefaction Curves
+- [`species_accumulation()`](https://cmmr.github.io/ecodive/reference/species_accumulation.md)
+  : Species Accumulation Curves
+- [`species_pool()`](https://cmmr.github.io/ecodive/reference/species_pool.md)
+  [`species_pool_accumulation()`](https://cmmr.github.io/ecodive/reference/species_pool.md)
+  : Species Pool Estimates
+- [`plot(`*`<ecodive_species_accumulation>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_species_accumulation.md)
+  [`plot(`*`<ecodive_species_pool_accumulation>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_species_accumulation.md)
+  : Plot species accumulation curves and pool estimates
 
 ## Beta Diversity
 
