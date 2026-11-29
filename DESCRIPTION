@@ -193,6 +193,34 @@ Authors@R: c(
       role    = c("ctb", "cph"),
       comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
     person(
+      "Joseph Nathaniel", "Paulson",
+      role    = c("ctb", "cph"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
+      "Nathan D.", "Olson",
+      role    = c("ctb", "cph"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
+      "Domenick J.", "Braccia",
+      role    = c("ctb", "cph"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
+      "Justin", "Wagner",
+      role    = c("ctb", "cph"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
+      "Hisham", "Talukder",
+      role    = c("ctb", "cph"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
+      "Mihai", "Pop",
+      role    = c("ctb", "cph"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
+      "Hector", "Corrada Bravo",
+      role    = c("ctb", "cph"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+    person(
       "Alkek Center for Metagenomics and Microbiome Research", 
       role = c("cph", "fnd") ))
 Description: Computes alpha and beta diversity metrics in a parallel,

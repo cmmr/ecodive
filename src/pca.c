@@ -381,7 +381,7 @@ double pca_table_init(
       error("`counts` must not contain NA, NaN, or infinite values.");
     }
 
-  if (norm) normalize(em, norm, n_threads, pseudocount);
+  if (norm) normalize(em, norm, n_threads, pseudocount, NULL);
 
   int n   = em->n_samples;
   int p   = em->n_otus;

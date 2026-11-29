@@ -60,7 +60,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Batch correction         |                   | `batch_mmuphin()`, `batch_combat()`                                                                                                                       |
 | Prediction               |                   | `random_forest()`, `coda_lasso()`, `coda_lasso_pairwise()`                                                                                                |
 | Plotting                 |                   | `plot()` of distance matrices, ordinations (with ellipses, hulls and spiders), tests, and the other results; `composition_barplot()`, `abundance_heatmap()`, `ternary_plot()` |
-| Data preparation         |                   | `rarefy()`, `rarefaction_curve()`, `normalize()`, `read_tree()`                                                                                           |
+| Data preparation         |                   | `rarefy()`, `rarefaction_curve()`, `normalize()` (also CSS, TMM, RLE and GMPR), `size_factors()`, `read_tree()`                                            |
 
 Each wrapper runs its functions by name, such as `beta_div(counts, 'bray')`
 or `dist_ord(dm, 'nmds')`.

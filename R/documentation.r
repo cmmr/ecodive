@@ -43,6 +43,11 @@
 #'     to every value first.
 #'   * `'chisq'`: The chi-square transformation, which uses the whole
 #'     table's feature totals (see [normalize()]).
+#'   * `'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`: Library-size
+#'     normalizations (cumulative-sum scaling, trimmed mean of M-values,
+#'     relative log expression, and geometric mean of pairwise ratios):
+#'     each sample divided by its size factor, which depends on every
+#'     sample in the table (see [size_factors()] and [normalize()]).
 #'   
 #'   Default: `'none'`.
 #' 

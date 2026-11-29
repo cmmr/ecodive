@@ -110,7 +110,8 @@
 #'
 #' @param norm  How the forest's table is normalized: `'percent'` (relative
 #'        abundances, the default), `'none'` (the values as given, as q2
-#'        does), or any other `norm` of [normalize()]. The statistics and
+#'        does), or any other `norm` of [normalize()] except `'chisq'` and
+#'        the size-factor ones (see [random_forest()]). The statistics and
 #'        the chart always use relative abundances, as q2's do.
 #'
 #' @param n_trees  The number of trees. Default: `100`, as q2.

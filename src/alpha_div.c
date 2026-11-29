@@ -775,7 +775,7 @@ SEXP C_alpha_div(
   sexp_extra     = &sexp_extra_args;
   
   ecomatrix_t *em = new_ecomatrix(sexp_otu_mtx, sexp_margin);
-  if (norm) normalize(em, norm, n_threads, 0);
+  if (norm) normalize(em, norm, n_threads, 0, NULL);
   
   n_samples = em->n_samples;
   pos_vec   = em->pos_vec;

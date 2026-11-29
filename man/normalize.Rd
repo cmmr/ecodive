@@ -41,8 +41,25 @@ chi-square distances (\code{\link[=chisq_distance]{chisq_distance()}}). It depen
 table: the same sample gets other values in another table. Features
 that are absent from every sample, and samples that are empty, stay
 zero (vegan gives \code{NaN} for them).
+\item \code{'css'}: Cumulative-sum scaling (Paulson et al. 2013;
+\pkg{metagenomeSeq}'s \code{MRcounts(norm = TRUE)}): each sample's counts
+divided by its sum up to a data-chosen percentile, over 1000.
+\item \code{'tmm'}: The trimmed mean of M-values (Robinson & Oshlack 2010):
+counts per million of each sample's TMM-normalized library size, as
+\pkg{edgeR}'s \code{cpm()}.
+\item \code{'rle'}: Relative log expression (Anders & Huber 2010; \pkg{DESeq2}'s
+median-of-ratios size factors, \code{counts(dds, normalized = TRUE)}).
+Not run-length encoding (that is \code{base::rle()}).
+\item \code{'rle_poscounts'}: RLE with \pkg{DESeq2}'s \code{type = "poscounts"}
+geometric means, for tables where every feature has a zero.
+\item \code{'gmpr'}: The geometric mean of pairwise ratios (Chen et al. 2018;
+\pkg{GUniFrac}'s \code{GMPR()}).
 \item \code{'none'}: No transformation.
-}}
+}
+
+The last five divide each sample by a size factor that depends on every
+sample in the table; \code{\link[=size_factors]{size_factors()}} returns them, and describes the
+methods and when a factor is undefined.}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object
@@ -82,6 +99,12 @@ Applies one of the transformations that \code{\link[=beta_div]{beta_div()}}, \co
 The values are exactly those that these functions compute internally.
 }
 \details{
+\strong{Size factors.} With \code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'}
+and \code{'gmpr'}, a sample's values depend on the other samples in \code{counts},
+so adding or removing samples changes them, as with \code{'chisq'}. Zeros
+stay zero, so sparse tables stay sparse. \code{normalize(counts, norm)} is
+\code{identical()} to dividing each sample by \code{size_factors(counts, norm)}.
+
 Samples whose counts are already proportions (summing to 1, within
 \eqn{10^{-6}}) are left as they are by \code{norm = 'percent'}, as in the
 functions with a \code{norm} argument. Stored zeros in sparse input are
@@ -143,11 +166,28 @@ log-ratio predictor table.
 
 }
 \references{
+Paulson, J. N., Stine, O. C., Bravo, H. C., & Pop, M. (2013).
+Differential abundance analysis for microbial marker-gene surveys.
+\emph{Nature Methods}, 10, 1200--1202. \doi{10.1038/nmeth.2658}
+
+Robinson, M. D., & Oshlack, A. (2010). A scaling normalization method for
+differential expression analysis of RNA-seq data. \emph{Genome Biology}, 11,
+R25. \doi{10.1186/gb-2010-11-3-r25}
+
+Anders, S., & Huber, W. (2010). Differential expression analysis for
+sequence count data. \emph{Genome Biology}, 11, R106.
+\doi{10.1186/gb-2010-11-10-r106}
+
+Chen, L., Reeve, J., Zhang, L., Huang, S., Wang, X., & Chen, J. (2018).
+GMPR: a robust normalization method for zero-inflated count data with
+application to microbiome sequencing data. \emph{PeerJ}, 6, e4600.
+\doi{10.7717/peerj.4600}
+
 Yerke, A., Fry Brumit, D., & Fodor, A. A. (2024). Proportion-based
 normalizations outperform compositional data transformations in machine
 learning applications. \emph{Microbiome}, 12, 45.
 \doi{10.1186/s40168-023-01747-z}
 }
 \seealso{
-\code{\link[=beta_div]{beta_div()}}, \code{\link[=pca]{pca()}}, \code{\link[=envfit]{envfit()}}, \code{\link[=rarefy]{rarefy()}}, \code{\link[=qmp_scale]{qmp_scale()}}
+\code{\link[=size_factors]{size_factors()}}, \code{\link[=beta_div]{beta_div()}}, \code{\link[=pca]{pca()}}, \code{\link[=envfit]{envfit()}}, \code{\link[=rarefy]{rarefy()}}, \code{\link[=qmp_scale]{qmp_scale()}}
 }

@@ -316,7 +316,7 @@ SEXP C_nmit (
 
   init_n_ptrs(20);
   ecomatrix_t *em = new_ecomatrix(sexp_counts, sexp_margin);
-  if (norm) normalize(em, norm, n_thr, asReal(sexp_pseudocount));
+  if (norm) normalize(em, norm, n_thr, asReal(sexp_pseudocount), NULL);
 
   int n = em->n_samples;
   int D = em->n_otus;

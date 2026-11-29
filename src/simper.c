@@ -293,7 +293,7 @@ SEXP C_simper(
     }
   }
 
-  if (norm) normalize(em, norm, n_threads, 0);
+  if (norm) normalize(em, norm, n_threads, 0, NULL);
 
   if (LENGTH(sexp_grp) != n || g < 1) {
     free_all();                                  // # nocov

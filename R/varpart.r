@@ -46,7 +46,8 @@
 #'
 #' @param norm  Normalize the count table first, as in [rda()]: `'none'`,
 #'        `'percent'`, `'chord'`, `'hellinger'`, `'binary'`, `'clr'`,
-#'        `'rclr'`, or `'log'`. `vegan::varpart(transfo = 'hel')` is `norm =
+#'        `'rclr'`, `'log'`, `'chisq'`, or a library-size normalization
+#'        (`'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see [size_factors()]). `vegan::varpart(transfo = 'hel')` is `norm =
 #'        'hellinger'`. Not used for distances, and only `'none'` with
 #'        `chisquare = TRUE`. Default: `'none'`.
 #'
@@ -334,7 +335,6 @@ varpart_response <- function (x, norm, pseudocount, margin, chisquare) {
 
   counts <- x
   validate_counts()
-  norm_name <- if (is.character(norm) && length(norm) == 1) tolower(norm) else norm
   validate_norm()
   validate_pseudocount()
   validate_margin()
@@ -352,7 +352,7 @@ varpart_response <- function (x, norm, pseudocount, margin, chisquare) {
     counts      = counts,
     margin      = margin,
     norm        = norm,
-    norm_name   = match.arg(norm_name, c('none', 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log')),
+    norm_name   = NORM_NAMES[[norm + 1L]],
     pseudocount = pseudocount )
 }
 

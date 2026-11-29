@@ -36,6 +36,15 @@
 #'   * `'binary'`: Presence/absence (each count is either 0 or 1).
 #'   * `'clr'`: Centered log ratio.
 #'   * `'rclr'`: Robust centered log ratio. Zeros stay 0.
+#'   * `'log'`: Log relative abundance (log-TSS), with `pseudocount` added
+#'     to every value first.
+#'   * `'chisq'`: The chi-square transformation, which uses the whole
+#'     table's feature totals (see [normalize()]).
+#'   * `'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`: Library-size
+#'     normalizations (cumulative-sum scaling, trimmed mean of M-values,
+#'     relative log expression, and geometric mean of pairwise ratios):
+#'     each sample divided by its size factor, which depends on every
+#'     sample in the table that matches `ord` (see [size_factors()] and [normalize()]).
 #'
 #'   Default: `'none'`.
 #'

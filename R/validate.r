@@ -11,6 +11,21 @@ NORM_RCLR    <- 5L
 NORM_HELLINGER <- 6L
 NORM_LOG     <- 7L
 NORM_CHISQ   <- 8L
+NORM_CSS     <- 9L    # The size factors (size_factors()), from here on.
+NORM_TMM     <- 10L
+NORM_RLE     <- 11L
+NORM_RLE_POSCOUNTS <- 12L
+NORM_GMPR    <- 13L
+
+# Every `norm` name, in the order of its code (code + 1).
+NORM_NAMES <- c(
+  'none', 'percent', 'clr', 'chord', 'binary', 'rclr', 'hellinger', 'log',
+  'chisq', 'css', 'tmm', 'rle', 'rle_poscounts', 'gmpr' )
+
+# The size-factor norms, and how their errors name them.
+SF_NORM_LABELS <- c(
+  css = 'CSS', tmm = 'TMM', rle = 'RLE', rle_poscounts = 'RLE (poscounts)',
+  gmpr = 'GMPR' )
 
 
 # The stored values of a count table, with repeated (i, j) entries of a
@@ -359,6 +374,11 @@ validate_pseudocount <- function (env = parent.frame()) {
       if (identical(norm, NORM_CHISQ) && isTRUE(any(stored_values(counts) < 0)))
         stop('`counts` contains negative values; cannot perform chi-square normalization.')
 
+      # Size factors are defined for counts.
+      if (norm >= NORM_CSS && isTRUE(any(stored_values(counts) < 0)))
+        stop('`counts` contains negative values; cannot perform ',
+             SF_NORM_LABELS[[NORM_NAMES[[norm + 1L]]]], ' normalization.')
+
       pseudocount <- 0
     }
 
@@ -468,7 +488,8 @@ validate_norm <- function (env = parent.frame()) {
     norm <- switch(
       EXPR = match.arg(
         arg     = tolower(norm), 
-        choices = c('none', 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log', 'chisq') ),
+        choices = c('none', 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log', 'chisq',
+                    'css', 'tmm', 'rle', 'rle_poscounts', 'gmpr') ),
       'none'      = NORM_NONE,
       'percent'   = NORM_PERCENT,
       'chord'     = NORM_CHORD,
@@ -477,7 +498,12 @@ validate_norm <- function (env = parent.frame()) {
       'clr'       = NORM_CLR,
       'rclr'      = NORM_RCLR,
       'log'       = NORM_LOG,
-      'chisq'     = NORM_CHISQ )
+      'chisq'     = NORM_CHISQ,
+      'css'       = NORM_CSS,
+      'tmm'       = NORM_TMM,
+      'rle'       = NORM_RLE,
+      'rle_poscounts' = NORM_RLE_POSCOUNTS,
+      'gmpr'      = NORM_GMPR )
     
   })
 }

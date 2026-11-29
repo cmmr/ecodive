@@ -431,10 +431,14 @@ SEXP C_envfit(
       error("Invalid arguments to C_envfit()."); // # nocov
     }
 
+    // Only the matched samples set size factors (norm = 'tmm', ...).
+    int *use = (int *) R_alloc((size_t) ns + 1, sizeof(int));
+    for (int j = 0; j < ns; j++) use[j] = map[j] >= 0;
+
     // Before normalizing, which could hide them (as 'binary'
     // did); and again after, for what `norm` makes.
     for (int pass = 0; pass < 2; pass++) {
-      if (pass == 1 && norm) normalize(em, norm, n_threads, pseudocount);
+      if (pass == 1 && norm) normalize(em, norm, n_threads, pseudocount, use);
       for (int j = 0; j < ns; j++) {
         if (map[j] < 0) continue;
         for (int e = em->pos_vec[j]; e < em->pos_vec[j + 1]; e++)

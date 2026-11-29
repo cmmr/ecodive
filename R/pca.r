@@ -27,6 +27,13 @@
 #'   * `'rclr'`: Robust centered log ratio. Zeros stay 0.
 #'   * `'log'`: Log relative abundance (log-TSS), with `pseudocount` added
 #'     to every value first.
+#'   * `'chisq'`: The chi-square transformation, which uses the whole
+#'     table's feature totals (see [normalize()]).
+#'   * `'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`: Library-size
+#'     normalizations (cumulative-sum scaling, trimmed mean of M-values,
+#'     relative log expression, and geometric mean of pairwise ratios):
+#'     each sample divided by its size factor, which depends on every
+#'     sample in the table (see [size_factors()] and [normalize()]).
 #'
 #'   Default: `'none'`.
 #'
@@ -158,7 +165,7 @@ pca <- function (
   k <- ord_k(n_axes)
 
   # The transform's name (validate_norm() leaves its code), for the result.
-  norm_name <- c('none', 'percent', 'clr', 'chord', 'binary', 'rclr', 'hellinger', 'log', 'chisq')[[norm + 1L]]
+  norm_name <- NORM_NAMES[[norm + 1L]]
 
   if (!isTRUE(scale) && !isFALSE(scale))
     stop('`scale` must be TRUE or FALSE.', call. = FALSE)

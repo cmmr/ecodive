@@ -35,7 +35,7 @@ void da_table_init(
 
   init_n_ptrs(10);
   ecomatrix_t *em = new_ecomatrix(sexp_counts, sexp_margin);
-  if (norm != NORM_NONE) normalize(em, norm, n_threads, pc);
+  if (norm != NORM_NONE) normalize(em, norm, n_threads, pc, NULL);
 
   int n   = em->n_samples;
   int D   = em->n_otus;

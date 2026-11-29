@@ -91,18 +91,17 @@ part_index <- function (index) {
 part_norm <- function (norm, incidence) {
   if (!is.character(norm) || length(norm) != 1 || is.na(norm))
     stop('`norm` must be a single string.', call. = FALSE)
-  m <- pmatch(tolower(norm), c(
-    'none', 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log' ))
+  m <- pmatch(tolower(norm), NORM_NAMES)
   if (is.na(m)) return (invisible())
   if (incidence && m != 1L)
     stop(
       "`norm` is only used by the abundance indices ('bray', 'ruzicka'); ",
       "the incidence indices use presence and absence.", call. = FALSE )
-  if (m >= 6L)
+  if (NORM_NAMES[[m]] %in% c('clr', 'rclr', 'log'))
     stop(
       "`norm = '", norm, "'` gives negative values, which the abundance ",
-      "partition can't use. Use 'none', 'percent', 'chord', 'hellinger' ",
-      "or 'binary'.", call. = FALSE )
+      "partition can't use. Use one that keeps them non-negative, such as ",
+      "'none', 'percent', 'hellinger' or 'tmm'.", call. = FALSE )
   invisible()
 }
 
@@ -269,8 +268,10 @@ jaccard_nestedness <- function (counts, margin = 1L, pairs = NULL, clust = NULL,
 #'
 #' @param norm   Normalize the incoming counts first: `'none'` (the
 #'        default, as betapart and abdiv), `'percent'` (relative
-#'        abundances), `'chord'`, `'hellinger'` or `'binary'`. `'clr'`,
-#'        `'rclr'` and `'log'` give negative values and are refused.
+#'        abundances), `'chord'`, `'hellinger'`, `'binary'`, `'chisq'`, or
+#'        a library-size normalization (`'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+#'        [size_factors()]). `'clr'`, `'rclr'` and `'log'` give negative
+#'        values and are refused.
 #'
 #' @family Partitioned metrics
 #' @seealso [beta_partition()] for the three matrices of a family at once,
@@ -381,9 +382,10 @@ soergel_gradient <- function (counts, margin = 1L, norm = 'none', pairs = NULL, 
 #'
 #' @param norm   Only for `index = "bray"` or `"ruzicka"`. Normalize the
 #'        incoming counts first: `'none'` (the default, as betapart),
-#'        `'percent'` (relative abundances), `'chord'`, `'hellinger'` or
-#'        `'binary'`. `'clr'`, `'rclr'` and `'log'` give negative values and
-#'        are refused.
+#'        `'percent'` (relative abundances), `'chord'`, `'hellinger'`,
+#'        `'binary'`, `'chisq'`, or a library-size normalization
+#'        (`'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see [size_factors()]).
+#'        `'clr'`, `'rclr'` and `'log'` give negative values and are refused.
 #'
 #' @param clust  Whether and how to cluster the samples, as for any metric
 #'        (see [beta_div()]): the samples are ordered by the clustering of

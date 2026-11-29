@@ -43,7 +43,9 @@
 #' @param norm   How to normalize each sample before growing the trees:
 #'   `'percent'` (relative abundances, the default), `'none'` (the values
 #'   as given, for any numeric table), or one of [normalize()]'s other
-#'   choices except `'chisq'`, which depends on the whole table. Trees
+#'   choices except `'chisq'` and the size-factor normalizations (`'css'`,
+#'   `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`), which depend on the
+#'   whole table. Trees
 #'   don't change under monotone transforms of a feature, so only
 #'   transforms across features (percent, clr, chord, ...) matter.
 #'   Default: `'percent'`
@@ -363,6 +365,10 @@ rf_run <- function (env, numpy_random_state = NULL, sparse = NULL, details = FAL
     stop("`norm = 'chisq'` scales by the whole table's feature totals, so new ",
          "samples could not be scaled as the training ones; choose another `norm`.",
          call. = FALSE)
+  if (env$norm >= NORM_CSS)
+    stop("`norm = '", NORM_NAMES[[env$norm + 1L]], "'` computes each sample's size ",
+         "factor from the whole table, so new samples could not be scaled as the ",
+         "training ones; choose another `norm`.", call. = FALSE)
   counts <- env$counts; margin <- env$margin; norm <- env$norm
   pseudocount <- env$pseudocount; cpus <- env$cpus; seed <- env$seed
 

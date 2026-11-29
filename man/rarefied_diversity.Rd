@@ -88,6 +88,11 @@ transformation).
 to every value first.
 \item \code{'chisq'}: The chi-square transformation, which uses the whole
 table's feature totals (see \code{\link[=normalize]{normalize()}}).
+\item \code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'}, \code{'gmpr'}: Library-size
+normalizations (cumulative-sum scaling, trimmed mean of M-values,
+relative log expression, and geometric mean of pairwise ratios):
+each sample divided by its size factor, which depends on every
+sample in the table (see \code{\link[=size_factors]{size_factors()}} and \code{\link[=normalize]{normalize()}}).
 }
 
 Default: \code{'none'}.}

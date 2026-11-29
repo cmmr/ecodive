@@ -41,7 +41,24 @@
 #'     table: the same sample gets other values in another table. Features
 #'     that are absent from every sample, and samples that are empty, stay
 #'     zero (vegan gives `NaN` for them).
+#'   * `'css'`: Cumulative-sum scaling (Paulson et al. 2013;
+#'     \pkg{metagenomeSeq}'s `MRcounts(norm = TRUE)`): each sample's counts
+#'     divided by its sum up to a data-chosen percentile, over 1000.
+#'   * `'tmm'`: The trimmed mean of M-values (Robinson & Oshlack 2010):
+#'     counts per million of each sample's TMM-normalized library size, as
+#'     \pkg{edgeR}'s `cpm()`.
+#'   * `'rle'`: Relative log expression (Anders & Huber 2010; \pkg{DESeq2}'s
+#'     median-of-ratios size factors, `counts(dds, normalized = TRUE)`).
+#'     Not run-length encoding (that is `base::rle()`).
+#'   * `'rle_poscounts'`: RLE with \pkg{DESeq2}'s `type = "poscounts"`
+#'     geometric means, for tables where every feature has a zero.
+#'   * `'gmpr'`: The geometric mean of pairwise ratios (Chen et al. 2018;
+#'     \pkg{GUniFrac}'s `GMPR()`).
 #'   * `'none'`: No transformation.
+#'
+#'   The last five divide each sample by a size factor that depends on every
+#'   sample in the table; [size_factors()] returns them, and describes the
+#'   methods and when a factor is undefined.
 #'
 #' @return The normalized table, with the same orientation (samples in rows
 #'   or columns, as given by `margin`) and dimnames as `counts`, and in the
@@ -66,6 +83,12 @@
 #' @inheritSection ml_section Machine learning
 #'
 #' @details
+#' **Size factors.** With `'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'`
+#' and `'gmpr'`, a sample's values depend on the other samples in `counts`,
+#' so adding or removing samples changes them, as with `'chisq'`. Zeros
+#' stay zero, so sparse tables stay sparse. `normalize(counts, norm)` is
+#' `identical()` to dividing each sample by `size_factors(counts, norm)`.
+#'
 #' Samples whose counts are already proportions (summing to 1, within
 #' \eqn{10^{-6}}) are left as they are by `norm = 'percent'`, as in the
 #' functions with a `norm` argument. Stored zeros in sparse input are
@@ -77,12 +100,29 @@
 #' `ecodive::normalize()` to be sure of getting this one.
 #'
 #' @references
+#' Paulson, J. N., Stine, O. C., Bravo, H. C., & Pop, M. (2013).
+#' Differential abundance analysis for microbial marker-gene surveys.
+#' *Nature Methods*, 10, 1200--1202. \doi{10.1038/nmeth.2658}
+#'
+#' Robinson, M. D., & Oshlack, A. (2010). A scaling normalization method for
+#' differential expression analysis of RNA-seq data. *Genome Biology*, 11,
+#' R25. \doi{10.1186/gb-2010-11-3-r25}
+#'
+#' Anders, S., & Huber, W. (2010). Differential expression analysis for
+#' sequence count data. *Genome Biology*, 11, R106.
+#' \doi{10.1186/gb-2010-11-10-r106}
+#'
+#' Chen, L., Reeve, J., Zhang, L., Huang, S., Wang, X., & Chen, J. (2018).
+#' GMPR: a robust normalization method for zero-inflated count data with
+#' application to microbiome sequencing data. *PeerJ*, 6, e4600.
+#' \doi{10.7717/peerj.4600}
+#'
 #' Yerke, A., Fry Brumit, D., & Fodor, A. A. (2024). Proportion-based
 #' normalizations outperform compositional data transformations in machine
 #' learning applications. *Microbiome*, 12, 45.
 #' \doi{10.1186/s40168-023-01747-z}
 #'
-#' @seealso [beta_div()], [pca()], [envfit()], [rarefy()], [qmp_scale()]
+#' @seealso [size_factors()], [beta_div()], [pca()], [envfit()], [rarefy()], [qmp_scale()]
 #'
 #' @export
 #' @examples
@@ -102,10 +142,10 @@ normalize <- function (
     counts, norm, margin = 1L, pseudocount = NULL, cpus = n_cpus() ) {
 
   if (missing(norm))
-    stop("`norm` is required: 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log', 'chisq', or 'none'.",
+    stop("`norm` is required: 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log', 'chisq', 'css', 'tmm', 'rle', 'rle_poscounts', 'gmpr', or 'none'.",
          call. = FALSE)
   if (!is.character(norm) || length(norm) != 1 || is.na(norm))
-    stop("`norm` must be one of 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log', 'chisq', or 'none'.",
+    stop("`norm` must be one of 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log', 'chisq', 'css', 'tmm', 'rle', 'rle_poscounts', 'gmpr', or 'none'.",
          call. = FALSE)
 
   validate_counts()

@@ -49,7 +49,10 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{norm}{Normalize \code{counts} before fitting them, as in
 \code{\link[=beta_div]{beta_div()}}: \code{'none'}, \code{'percent'}, \code{'chord'}, \code{'hellinger'},
-\code{'binary'}, \code{'clr'}, \code{'rclr'}, or \code{'log'}. Default: \code{'none'}. \code{margin}, \code{norm}, and
+\code{'binary'}, \code{'clr'}, \code{'rclr'}, \code{'log'}, \code{'chisq'}, or a library-size
+normalization (\code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'} or \code{'gmpr'}; see
+\code{\link[=size_factors]{size_factors()}}), whose factors come from the samples that match
+\code{ord} only. Default: \code{'none'}. \code{margin}, \code{norm}, and
 \code{pseudocount} apply only to \code{counts}.}
 
 \item{pseudocount}{Value added to counts to handle zeros when

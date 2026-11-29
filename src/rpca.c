@@ -1376,7 +1376,7 @@ SEXP C_rpca(
       .n_samples = n, .n_otus = m, .nnz = nnz,
       .pos_vec = rpos, .otu_vec = ridx, .val_vec = rval };
     int nt = threads_for(n_threads, (double) nnz * (r + 1), RPCA_MIN_WORK);
-    normalize(&fem, RPCA_NORM_RCLR, nt, 0);
+    normalize(&fem, RPCA_NORM_RCLR, nt, 0, NULL);
     memcpy(rval, fem.val_vec, nnz_z * sizeof(double));
   }
   free_all();

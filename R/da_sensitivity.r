@@ -413,7 +413,7 @@ da_sens_grids <- function (method, args, pseudocounts, zeros, scale_sds) {
     if ('norm' %in% method$params) {
       norm <- if ('norm' %in% names(args)) args$norm else eval(formals(method$func)$norm)
       norm <- tryCatch(
-        match.arg(tolower(norm), c('none', 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log')),
+        match.arg(tolower(norm), NORM_NAMES),
         error = function (e) NULL )
       if (!is.null(norm) && !norm %in% c('clr', 'log'))
         stop(

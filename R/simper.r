@@ -41,8 +41,10 @@
 #'
 #' @param norm  Normalize `counts` first: `'none'` (as `vegan::simper()`,
 #'        which uses the values as given), `'percent'`, `'chord'`,
-#'        `'hellinger'`, or `'binary'`, as in [beta_div()]. `'clr'` and
-#'        `'rclr'` are not allowed: they give negative values, which
+#'        `'hellinger'`, `'binary'`, `'chisq'`, or a library-size
+#'        normalization (`'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+#'        [size_factors()]), as in [beta_div()]. `'clr'`, `'rclr'` and
+#'        `'log'` are not allowed: they give negative values, which
 #'        Bray-Curtis can't use. Default: `'none'`.
 #'
 #' @param p_adjust  How to adjust each pair's p-values for testing many

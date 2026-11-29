@@ -47,8 +47,8 @@ CA_METHOD_CODES <- c(pearson = 0L, spearman = 1L, kendall = 2L)
 #'        `'pearson'`, or `'kendall'` (tau-b).
 #'
 #' @param norm  How `x` is transformed first: any of [normalize()]'s norms
-#'        (`'percent'`, `'clr'`, `'log'`, `'rclr'`, `'hellinger'`, ...,
-#'        `'none'`). Default: `'percent'` (relative abundances).
+#'        (`'percent'`, `'clr'`, `'log'`, `'rclr'`, `'hellinger'`, `'tmm'`,
+#'        ..., `'none'`). Default: `'percent'` (relative abundances).
 #'
 #' @param y_norm  How `y` is transformed first, as `norm`. Default: `'none'`.
 #'        Any other choice needs `y` to be a table of non-negative values

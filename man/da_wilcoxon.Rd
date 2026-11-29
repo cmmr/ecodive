@@ -78,8 +78,10 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{norm}{How to transform each sample before testing: \code{'clr'} (the
 default), \code{'log'} (log relative abundance, "log-TSS"), \code{'rclr'},
-\code{'percent'} (relative abundance, "TSS"), or any other choice of
-\code{\link[=normalize]{normalize()}}. With \code{'rclr'}, zeros are missing values, left out
+\code{'percent'} (relative abundance, "TSS"), a library-size
+normalization (\code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'} or \code{'gmpr'}; see
+\code{\link[=size_factors]{size_factors()}}), or any other choice of \code{\link[=normalize]{normalize()}} but
+\code{'chisq'}. With \code{'rclr'}, zeros are missing values, left out
 of their feature's test. See \strong{Normalization}.}
 
 \item{pseudocount}{For \code{norm = 'clr'} or \code{'log'}: the value added to

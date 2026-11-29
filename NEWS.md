@@ -97,6 +97,28 @@
   values. The docs of `jaccard()`, `soergel()` and `beta_div()` give how
   every `vegdist()` method maps to ecodive's metrics.
 
+* New library-size normalizations as `norm` choices, for `normalize()` and
+  every function with a `norm` argument: `'css'` (cumulative-sum scaling,
+  metagenomeSeq), `'tmm'` (trimmed mean of M-values, edgeR), `'rle'`
+  (relative log expression, DESeq2's median of ratios; not `base::rle()`),
+  `'rle_poscounts'` (DESeq2's `type = "poscounts"`) and `'gmpr'` (geometric
+  mean of pairwise ratios, GUniFrac). Each divides a sample by a size factor
+  that depends on every sample in the table; zeros stay zero, so sparse
+  tables stay sparse. New `size_factors()` returns the factors (with edgeR's
+  normalization factors and library sizes, and metagenomeSeq's
+  `normFactors` and percentile, as attributes), matching metagenomeSeq,
+  edgeR, DESeq2 and GUniFrac. The CSS code is ported from metagenomeSeq
+  (Artistic-2.0); TMM, RLE and GMPR are written from the papers.
+  `envfit()` and `pcoa_biplot()` compute the factors from the samples that
+  match the ordination only (and `norm = 'chisq'`'s feature totals now
+  leave out unmatched samples too). `da_wilcoxon()`, `da_ttest()` and
+  `da_lm()` accept them; `random_forest()` and `feature_volatility()` refuse
+  them, as `'chisq'`, since new samples couldn't be scaled as the training
+  ones.
+
+* `norm = 'r'` used to mean `'rclr'`; with `'rle'` and `'rle_poscounts'` it
+  is now ambiguous, an error. Write `'rclr'`.
+
 * New `norm = 'chisq'`, the chi-square transformation (vegan's
   `decostand(x, "chi.square")`), for every metric with a `norm` argument
   and for `normalize()`; `euclidean(x, norm = 'chisq')` is

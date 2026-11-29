@@ -36,6 +36,15 @@ transformation).
 \item \code{'binary'}: Presence/absence (each count is either 0 or 1).
 \item \code{'clr'}: Centered log ratio.
 \item \code{'rclr'}: Robust centered log ratio. Zeros stay 0.
+\item \code{'log'}: Log relative abundance (log-TSS), with \code{pseudocount} added
+to every value first.
+\item \code{'chisq'}: The chi-square transformation, which uses the whole
+table's feature totals (see \code{\link[=normalize]{normalize()}}).
+\item \code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'}, \code{'gmpr'}: Library-size
+normalizations (cumulative-sum scaling, trimmed mean of M-values,
+relative log expression, and geometric mean of pairwise ratios):
+each sample divided by its size factor, which depends on every
+sample in the table that matches \code{ord} (see \code{\link[=size_factors]{size_factors()}} and \code{\link[=normalize]{normalize()}}).
 }
 
 Default: \code{'none'}.}

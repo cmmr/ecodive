@@ -48,8 +48,10 @@
 #'
 #' @param norm  How to transform each sample before testing: `'clr'` (the
 #'        default), `'log'` (log relative abundance, "log-TSS"), `'rclr'`,
-#'        `'percent'` (relative abundance, "TSS"), or any other choice of
-#'        [normalize()]. With `'rclr'`, zeros are missing values, left out
+#'        `'percent'` (relative abundance, "TSS"), a library-size
+#'        normalization (`'css'`, `'tmm'`, `'rle'`, `'rle_poscounts'` or `'gmpr'`; see
+#'        [size_factors()]), or any other choice of [normalize()] but
+#'        `'chisq'`. With `'rclr'`, zeros are missing values, left out
 #'        of their feature's test. See **Normalization**.
 #'
 #' @param pseudocount  For `norm = 'clr'` or `'log'`: the value added to
@@ -279,9 +281,11 @@ da_input <- function (env) {
   if (!is.character(norm) || length(norm) != 1L || is.na(norm))
     stop(
       "`norm` must be one of 'clr', 'log', 'rclr', 'percent', 'chord', ",
-      "'hellinger', 'binary', or 'none'.", call. = FALSE )
+      "'hellinger', 'binary', 'css', 'tmm', 'rle', 'rle_poscounts', 'gmpr', ",
+      "or 'none'.", call. = FALSE )
   norm_name <- match.arg(
-    tolower(norm), c('none', 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log') )
+    tolower(norm), c('none', 'percent', 'chord', 'hellinger', 'binary', 'clr', 'rclr', 'log',
+                     'css', 'tmm', 'rle', 'rle_poscounts', 'gmpr') )
 
   pkg  <- get_matrix_package(counts)
   vals <- switch(pkg, base = counts, slam = counts$v, Matrix = counts@x)

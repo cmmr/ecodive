@@ -46,7 +46,8 @@ name (or, without row names, in the same order). Default: \code{NULL}.}
 
 \item{norm}{Normalize the count table first, as in \code{\link[=rda]{rda()}}: \code{'none'},
 \code{'percent'}, \code{'chord'}, \code{'hellinger'}, \code{'binary'}, \code{'clr'},
-\code{'rclr'}, or \code{'log'}. \code{vegan::varpart(transfo = 'hel')} is \code{norm = 'hellinger'}. Not used for distances, and only \code{'none'} with
+\code{'rclr'}, \code{'log'}, \code{'chisq'}, or a library-size normalization
+(\code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'} or \code{'gmpr'}; see \code{\link[=size_factors]{size_factors()}}). \code{vegan::varpart(transfo = 'hel')} is \code{norm = 'hellinger'}. Not used for distances, and only \code{'none'} with
 \code{chisquare = TRUE}. Default: \code{'none'}.}
 
 \item{pseudocount}{Value added to counts to handle zeros when

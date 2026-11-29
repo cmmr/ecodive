@@ -44,8 +44,10 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{norm}{Normalize \code{counts} first: \code{'none'} (as \code{vegan::simper()},
 which uses the values as given), \code{'percent'}, \code{'chord'},
-\code{'hellinger'}, or \code{'binary'}, as in \code{\link[=beta_div]{beta_div()}}. \code{'clr'} and
-\code{'rclr'} are not allowed: they give negative values, which
+\code{'hellinger'}, \code{'binary'}, \code{'chisq'}, or a library-size
+normalization (\code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'} or \code{'gmpr'}; see
+\code{\link[=size_factors]{size_factors()}}), as in \code{\link[=beta_div]{beta_div()}}. \code{'clr'}, \code{'rclr'} and
+\code{'log'} are not allowed: they give negative values, which
 Bray-Curtis can't use. Default: \code{'none'}.}
 
 \item{p_adjust}{How to adjust each pair's p-values for testing many

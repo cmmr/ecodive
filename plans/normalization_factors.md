@@ -285,3 +285,98 @@ true: these are scalings, not log ratios.)
 - Kumar, M. S., Slud, E. V., Okrah, K., Hicks, S. C., Hannenhalli, S., & Corrada Bravo, H. (2018). Analysis and correction of compositional bias in sparse sequencing count data. *BMC Genomics*, 19, 799. doi:10.1186/s12864-018-5160-5
 - Nixon, M. P., Gloor, G. B., & Silverman, J. D. (2025). Incorporating scale uncertainty in microbiome and gene expression analysis as an extension of normalization. *Genome Biology*, 26, 139. doi:10.1186/s13059-025-03609-3
 - Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical packages. *The American Statistician*, 50, 361–365. doi:10.1080/00031305.1996.10473566
+
+
+## Decisions made while implementing
+
+- **The user's answers (2026-11-29):** `da_wilcoxon()`, `da_ttest()` and
+  `da_lm()` accept the new norms (not `'chisq'`, as before);
+  `random_forest()` (and so `feature_volatility()`) refuses them, as it
+  refuses `'chisq'`, since new samples couldn't be scaled as the training
+  ones.
+- **Codes:** `NORM_CSS 9` to `NORM_GMPR 13` (`'log'` and `'chisq'` had
+  taken 7 and 8). The C codes moved to `src/ecodive.h` (with
+  `IS_SF_NORM()`); R has `NORM_NAMES` (indexed by code + 1), which
+  `pca()`, `varpart()` and `da_sensitivity()` now use instead of their own
+  lists (`varpart()`'s list lacked `'chisq'`).
+- **`normalize(em, norm, n_threads, pc, use)`**: `use` (NULL = all)
+  leaves samples out of the size factors; `envfit()` and `pcoa_biplot()`
+  pass their matched samples. `'chisq'`'s feature totals now honour `use`
+  too (before, an unmatched sample with NA made every value NaN).
+  Unmatched samples are left undivided (they are never read).
+- **Errors from C:** `sf_compute()` frees the `safe_malloc()` memory and
+  raises the error itself, naming the sample (its name, or its position):
+  empty sample (every method), one non-zero value (CSS), a CSS factor that
+  isn't positive, no all-positive feature (`'rle'`), no qualifying pair
+  (GMPR), and negative or non-finite values in the samples in use. R checks
+  negatives first (`validate_pseudocount()`), worded as the Hellinger check.
+- **CSS:** metagenomeSeq's files are identical in 1.43.0 (Bioconductor
+  3.18, the fixtures), 1.54.0 (the port) and 1.56.0. `cumNormStat()`
+  (qFlag = TRUE) and `cumNormStatFast()` build the same reference and use
+  the same quantile points for non-negative tables (the zero rows that
+  `cumNormStat()` drops are exactly those above the L-row block), so they
+  choose the same percentile: identical on every fixture and on 134
+  random tables. They differ only in what they refuse (`cumNormStat()`
+  allows a sample with one non-zero value). The variant is a flag of
+  `css_factors()` (`CSS_FAST` / `CSS_STAT`, `src/norm_css.h`), reachable
+  from R through the internal `css_size_factors_stat()`.
+  - p = 0.5 when no k qualifies (metagenomeSeq fails); a factor ≤ 0
+    (values below ~1e-15, where each value's −ε outweighs it; metagenomeSeq
+    returns the negative factor) is an error. Both are documented under
+    "Differences from metagenomeSeq".
+  - Type-7 quantiles as `?quantile` documents them, (1 − g) x_j + g
+    x_{j+1}, with tied neighbours giving that value; the factors and
+    MRcounts tables then match metagenomeSeq **exactly** (difference 0).
+  - Note for fixtures: `cumNormStatFast()` and `cumNormStat()` fail on a
+    plain matrix under R ≥ 4.2 (`class(obj) == "MRexperiment"` on a
+    length-2 class); give them an `MRexperiment`. metagenomeSeq's p carries
+    a quantile name ("52%"); compare `unname()`.
+- **TMM, settled from edgeR 4.0.16's outputs** (300 + 1,500 random tables
+  and crafted ones, all within 3e-16):
+  - Upper quartile: type 7 of x / N over the features present in some
+    sample, zeros included. Reference: closest to the mean upper quartile,
+    first on ties — **unless the median upper quartile is below 1e-20**,
+    when it is the sample with the largest Σ√x (first on ties). The manual
+    states this rule only for TMMwsp, but edgeR applies it to TMM; the
+    threshold lies between 4.6e-21 and 2.3e-20 (crafted tiny-value tables),
+    consistent with 1e-20.
+  - Trims: m shared features; loL = ⌊0.3 m⌋ + 1, hiL = m + 1 − loL (and
+    the same with 0.05 for A); keep a feature when its average rank (ties
+    share the mean rank) lies in both ranges.
+  - f = 1 when no feature is shared, when max |M| < 1e-6, and when the
+    trims leave nothing (M = a, a, b, b with m = 4).
+  - `lib_size` is the sample total; `reference` its 1-based position.
+- **RLE, settled from DESeq2 1.42.1's outputs and PyDESeq2 0.7.0 (MIT,
+  read):** medians of log ratios (R's median: the mean of the two middle
+  log ratios); `'rle'` is not rescaled; `'rle_poscounts'` is rescaled to a
+  geometric mean of 1, as `estimateSizeFactors(dds, type = "poscounts")`
+  and PyDESeq2 do — `estimateSizeFactorsForMatrix(type = "poscounts")`
+  isn't, so its factors differ by one constant (documented, and tested
+  through `gm1()`). Zeros leave each sample's median.
+- **GMPR, settled from GUniFrac 1.9's outputs** (2,000 random tables):
+  r_ij = median of x_i / x_j over features counting ≥ `min_ct` = 2 in
+  both, for pairs sharing ≥ `intersect_no` = 4, computed for i < j with
+  r_ji = 1 / r_ij (not the median of x_j / x_i); s_i = exp(Σ log r_ij /
+  (1 + #pairs)), i.e. r_ii = 1 counts in the geometric mean. No rescaling.
+  **GUniFrac quirk:** it returns NA for any sample whose factor is exactly
+  1 (in its own arithmetic: e.g. a sample whose only pair is an identical
+  sample, or whose ratios cancel); ecodive returns 1 (documented; the
+  tests check that ecodive is exactly 1 wherever GMPR() is NA and ecodive
+  isn't an error). A sample with no qualifying pair is an error.
+- **`size_factors()`** returns the factors named by sample, attributes in
+  the order `norm`, then `norm_factors`, `quantile` (CSS) or
+  `norm_factors`, `lib_size`, `reference` (TMM). `'percent'` gives the
+  totals summed as `norm_percent()` sums them, so `normalize(x,
+  'percent')` is `identical()` to `x / size_factors(x, 'percent')`.
+- **Threads:** `run_parallel()` threads only from 100 tasks, so the
+  `cpus` tests use a 150-sample table. Sums are in fixed orders (long
+  double, as R's `rowMeans()` / `sum()`), so results are identical for any
+  `cpus`. GMPR computes each pair from both sides (O(n) memory instead of
+  an n × n matrix).
+- **Fixtures** (`data-raw/expected/normalization_factors.r` and `.py`): 32
+  tables (the plan's (a)–(c), plus TMM's sparse-reference and tiny-value
+  cases, two-sample tables sharing m = 2–40 features for the trims, a
+  sample with one non-zero value, non-integer values); 84 KB.
+- **Docs:** shared `@param norm` (documentation.r, pca, pcoa_biplot) gets
+  one bullet for the five; the other functions' lists name them; NEWS
+  notes `norm = 'r'`'s new ambiguity.

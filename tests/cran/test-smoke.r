@@ -103,11 +103,20 @@
   expect_identical(length(attr(z, 'target')), 20L)
   expect_identical(length(attr(z, 'sampling_depth')), 20L)
 
-  for (nm in c('percent', 'chord', 'binary', 'clr', 'rclr')) {
+  for (nm in c('percent', 'chord', 'binary', 'clr', 'rclr', 'css', 'gmpr')) {
     z <- normalize(counts, nm, cpus = cpus)
     expect_identical(dim(z), dim(counts), info = nm)
     expect_true(all(is.finite(as.matrix(z))), info = nm)
   }
+
+  # Size factors.
+  for (nm in c('css', 'tmm', 'rle', 'rle_poscounts', 'gmpr')) {
+    sf <- size_factors(counts, nm, cpus = cpus)
+    expect_true(is.numeric(sf) && length(sf) == 20L && all(is.finite(sf) & sf > 0), info = nm)
+    expect_identical(names(sf), rownames(counts), info = nm)
+  }
+  d <- bray(counts, norm = 'tmm', cpus = cpus)
+  expect_true(inherits(d, 'ecodive_dist') && length(d) == 190L && all(is.finite(d)))
 
   # Log-ratio transforms.
   z <- alr(counts, denominator = 'F1', cpus = cpus)

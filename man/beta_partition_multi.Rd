@@ -30,9 +30,10 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{norm}{Only for \code{index = "bray"} or \code{"ruzicka"}. Normalize the
 incoming counts first: \code{'none'} (the default, as betapart),
-\code{'percent'} (relative abundances), \code{'chord'}, \code{'hellinger'} or
-\code{'binary'}. \code{'clr'}, \code{'rclr'} and \code{'log'} give negative values and
-are refused.}
+\code{'percent'} (relative abundances), \code{'chord'}, \code{'hellinger'},
+\code{'binary'}, \code{'chisq'}, or a library-size normalization
+(\code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'} or \code{'gmpr'}; see \code{\link[=size_factors]{size_factors()}}).
+\code{'clr'}, \code{'rclr'} and \code{'log'} give negative values and are refused.}
 
 \item{n_sites}{\code{NULL} (the default) for the values of all the samples
 only; or a number of samples (at least 2, at most the number of

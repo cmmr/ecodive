@@ -4,15 +4,6 @@
 #include "ecodive.h"
 
 
-#define NORM_NONE    0
-#define NORM_PERCENT 1
-#define NORM_CLR     2
-#define NORM_CHORD   3
-#define NORM_BINARY  4
-#define NORM_RCLR    5
-#define NORM_HELLINGER 6
-#define NORM_LOG     7
-#define NORM_CHISQ   8
 
 static int     n_samples;
 static int     n_otus;
@@ -250,10 +241,14 @@ static void *norm_chisq(void *arg) {
 // The column sums, summed in sample order, and the grand
 // total, summed in feature order: the same for any thread
 // count.
-static void chisq_setup(ecomatrix_t *em) {
+static void chisq_setup(ecomatrix_t *em, const int *use) {
   double *col = (double*) R_alloc((size_t) n_otus, sizeof(double));
   for (int k = 0; k < n_otus; k++) col[k] = 0;
-  for (int e = 0; e < em->nnz; e++) col[em->otu_vec[e]] += em->val_vec[e];
+  for (int s = 0; s < em->n_samples; s++) {
+    if (use && !use[s]) continue;
+    for (int e = em->pos_vec[s]; e < em->pos_vec[s + 1]; e++)
+      col[em->otu_vec[e]] += em->val_vec[e];
+  }
   double total = 0;
   for (int k = 0; k < n_otus; k++) total += col[k];
   double sqrt_total = sqrt(total);
@@ -263,12 +258,38 @@ static void chisq_setup(ecomatrix_t *em) {
 }
 
 
-void normalize(ecomatrix_t *em, int norm, int n_threads, double pseudocount_) {
+//======================================================
+// Size factors (src/size_factors.c): x / d, per sample.
+// Samples left out by `use` are left as they are.
+//======================================================
+static const double *sf_div_vec;
+
+static void *norm_size_factor(void *arg) {
+  FOREACH_SAMPLE(
+    double d = sf_div_vec[sam];
+    if (!ISNAN(d)) FOREACH_VAL(*val /= d);
+  );
+  return NULL;
+}
+
+
+void normalize(
+    ecomatrix_t *em, int norm, int n_threads, double pseudocount_,
+    const int *use ) {
   
   n_samples = em->n_samples;
   n_otus    = em->n_otus;
   pos_vec   = em->pos_vec;
   val_vec   = em->val_vec;
+
+  if (IS_SF_NORM(norm)) {
+    double *sf = (double *) R_alloc((size_t) n_samples + 1, sizeof(double));
+    sf_compute(em, norm, n_threads, use, sf, NULL);
+    sf_div_vec = sf;
+    val_vec    = rw_val_vec(em);
+    run_parallel(norm_size_factor, n_threads, n_samples);
+    return;
+  }
   
   if (norm == NORM_PERCENT) {
     // Check if it's already normalized to percent. If so, skip.
@@ -292,7 +313,7 @@ void normalize(ecomatrix_t *em, int norm, int n_threads, double pseudocount_) {
     case NORM_RCLR:    norm_func = norm_rclr;    break;
     case NORM_HELLINGER: norm_func = norm_hellinger; break;
     case NORM_LOG:     norm_func = norm_log;     break;
-    case NORM_CHISQ:   norm_func = norm_chisq;   chisq_setup(em); break;
+    case NORM_CHISQ:   norm_func = norm_chisq;   chisq_setup(em, use); break;
   }
   
   pseudocount = pseudocount_;
@@ -406,7 +427,7 @@ SEXP C_normalize(
   init_n_ptrs(10);
 
   ecomatrix_t *em = new_ecomatrix(sexp_counts, sexp_margin);
-  if (norm) normalize(em, norm, n_thr, pc);
+  if (norm) normalize(em, norm, n_thr, pc, NULL);
 
   const double *z0 = (norm == NORM_CLR || norm == NORM_LOG) ? em->clr_vec : NULL;
   SEXP result = PROTECT(ecomatrix_table(em, margin, dense, z0));

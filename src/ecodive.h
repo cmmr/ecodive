@@ -275,7 +275,39 @@ void* free_one(void *ptr);
 void* maybe_free_one(void *ptr);
 
 /* --- normalize.c --- */
-void normalize(ecomatrix_t *em, int norm, int n_threads, double pseudocount_);
+// The `norm` codes, as R/validate.r's NORM_* constants.
+#define NORM_NONE          0
+#define NORM_PERCENT       1
+#define NORM_CLR           2
+#define NORM_CHORD         3
+#define NORM_BINARY        4
+#define NORM_RCLR          5
+#define NORM_HELLINGER     6
+#define NORM_LOG           7
+#define NORM_CHISQ         8
+#define NORM_CSS           9   // Size factors (size_factors.c) from here on.
+#define NORM_TMM          10
+#define NORM_RLE          11
+#define NORM_RLE_POSCOUNTS 12
+#define NORM_GMPR         13
+#define IS_SF_NORM(n) ((n) >= NORM_CSS && (n) <= NORM_GMPR)
+
+// `use`: NULL, or per sample 0 to leave a sample out of the size
+// factors (envfit() and pcoa_biplot()'s unmatched samples), which
+// the size-factor norms then leave as they are.
+void normalize(ecomatrix_t *em, int norm, int n_threads, double pseudocount_,
+               const int *use);
+
+/* --- size_factors.c --- */
+typedef struct {
+  int     css_variant;   // In: CSS_FAST (0) or CSS_STAT (src/norm_css.h).
+  double  quantile;      // CSS: the percentile.
+  double *norm_factors;  // Per sample: CSS normFactors, or TMM factors.
+  double *lib_size;      // Per sample: TMM library sizes.
+  int     reference;     // TMM: the reference sample (0-based).
+} sf_info_t;
+void sf_compute(ecomatrix_t *em, int norm, int n_threads, const int *use,
+                double *sf, sf_info_t *info);
 
 /* --- da_tests.c: a normalized table by feature, for the DA tests --- */
 typedef struct {

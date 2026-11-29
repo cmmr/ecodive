@@ -87,7 +87,8 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{norm}{How the forest's table is normalized: \code{'percent'} (relative
 abundances, the default), \code{'none'} (the values as given, as q2
-does), or any other \code{norm} of \code{\link[=normalize]{normalize()}}. The statistics and
+does), or any other \code{norm} of \code{\link[=normalize]{normalize()}} except \code{'chisq'} and
+the size-factor ones (see \code{\link[=random_forest]{random_forest()}}). The statistics and
 the chart always use relative abundances, as q2's do.}
 
 \item{pseudocount}{Value added to counts to handle zeros when

@@ -1391,7 +1391,7 @@ SEXP C_beta_div(
   init_n_ptrs(10);
   
   ecomatrix_t *em = new_ecomatrix(sexp_otu_mtx, sexp_margin);
-  if (norm) normalize(em, norm, n_threads, pseudocount);
+  if (norm) normalize(em, norm, n_threads, pseudocount, NULL);
   
   n_samples = em->n_samples;
   n_otus    = em->n_otus;
@@ -1532,7 +1532,7 @@ static ecomatrix_t *part_table(SEXP sexp_otu_mtx, SEXP sexp_margin,
                                SEXP sexp_norm, int n_threads) {
   int norm = asInteger(sexp_norm);
   ecomatrix_t *em = new_ecomatrix(sexp_otu_mtx, sexp_margin);
-  if (norm) normalize(em, norm, n_threads, 0);
+  if (norm) normalize(em, norm, n_threads, 0, NULL);
   n_samples = em->n_samples;
   n_otus    = em->n_otus;
   pos_vec   = em->pos_vec;

@@ -53,8 +53,10 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{norm}{Normalize the incoming counts first: \code{'none'} (the
 default, as betapart and abdiv), \code{'percent'} (relative
-abundances), \code{'chord'}, \code{'hellinger'} or \code{'binary'}. \code{'clr'},
-\code{'rclr'} and \code{'log'} give negative values and are refused.}
+abundances), \code{'chord'}, \code{'hellinger'}, \code{'binary'}, \code{'chisq'}, or
+a library-size normalization (\code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'} or \code{'gmpr'}; see
+\code{\link[=size_factors]{size_factors()}}). \code{'clr'}, \code{'rclr'} and \code{'log'} give negative
+values and are refused.}
 
 \item{pairs}{Which combinations of samples should distances be
 calculated for? The default value (\code{NULL}) calculates all-vs-all.

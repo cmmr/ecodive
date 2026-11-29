@@ -49,8 +49,8 @@ row names, otherwise taken in the same order. Default: \code{NULL}.}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{norm}{How \code{x} is transformed first: any of \code{\link[=normalize]{normalize()}}'s norms
-(\code{'percent'}, \code{'clr'}, \code{'log'}, \code{'rclr'}, \code{'hellinger'}, ...,
-\code{'none'}). Default: \code{'percent'} (relative abundances).}
+(\code{'percent'}, \code{'clr'}, \code{'log'}, \code{'rclr'}, \code{'hellinger'}, \code{'tmm'},
+..., \code{'none'}). Default: \code{'percent'} (relative abundances).}
 
 \item{y_norm}{How \code{y} is transformed first, as \code{norm}. Default: \code{'none'}.
 Any other choice needs \code{y} to be a table of non-negative values
