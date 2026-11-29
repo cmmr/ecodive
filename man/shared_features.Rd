@@ -147,6 +147,16 @@ has no detection limit, so keep \code{detection = 0}): the regions of
 \code{weight = TRUE} diagram are \code{mean_abundance} (with \code{relative = FALSE}, of
 \code{norm = "none"}).
 
+\strong{ampvis2.} \code{amp_venn(data, group_by, cut_a, cut_f)} (at most 3 groups)
+puts an OTU in a group by the same rule, with \code{detection = cut_a / 100}
+and \code{prevalence = cut_f / 100} (its abundance is strictly above \code{cut_a}\%
+in at least \code{cut_f}\% of the group's samples): its regions are those of
+\code{shared_features()}, except at \code{cut_f = 0}, where ampvis2 puts every OTU
+in every group. Its percentages differ from \code{share_abundance}: they are
+each region's share of the features' abundances averaged over all the
+groups (not only those a feature is in), with the features in no group
+("Non-core") in the total.
+
 \strong{Feature lists.} \code{attr(x, "members")} lists the features of each row,
 as MicEco's \code{ps_venn(plot = FALSE)} does, and \code{attr(x, "presence")} says
 which groups each feature is in.

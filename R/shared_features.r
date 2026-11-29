@@ -119,6 +119,16 @@
 #' `weight = TRUE` diagram are `mean_abundance` (with `relative = FALSE`, of
 #' `norm = "none"`).
 #'
+#' **ampvis2.** `amp_venn(data, group_by, cut_a, cut_f)` (at most 3 groups)
+#' puts an OTU in a group by the same rule, with `detection = cut_a / 100`
+#' and `prevalence = cut_f / 100` (its abundance is strictly above `cut_a`%
+#' in at least `cut_f`% of the group's samples): its regions are those of
+#' `shared_features()`, except at `cut_f = 0`, where ampvis2 puts every OTU
+#' in every group. Its percentages differ from `share_abundance`: they are
+#' each region's share of the features' abundances averaged over all the
+#' groups (not only those a feature is in), with the features in no group
+#' ("Non-core") in the total.
+#'
 #' **Feature lists.** `attr(x, "members")` lists the features of each row,
 #' as MicEco's `ps_venn(plot = FALSE)` does, and `attr(x, "presence")` says
 #' which groups each feature is in.

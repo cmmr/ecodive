@@ -35,7 +35,8 @@
 #     with phyloseq 1.46.0): ps_venn() on the counts themselves, so it
 #     tests the rule too (see below).
 #
-# ampvis2's amp_venn() is not in the fixture (see plans/shared_features.md).
+#   * ampvis2 2.8.11 (AGPL-3, output only; from GitHub through jsDelivr):
+#     amp_venn() on the counts (see below).
 #
 # Inputs (simulated):
 #
@@ -76,6 +77,9 @@
 #                              ps_venn(weight = TRUE, relative = TRUE or
 #                              FALSE)'s region values, named "A&C" (only at
 #                              fractions 0 and 0.5).
+#   ampvis2     A list, one per grouping and cutoffs ("k3_a0.1_f80"), each
+#               with k, cut_a, cut_f and shared: each OTU's region, named by
+#               OTU ("Core", "A_B", "C", "Non-core").
 
 root <- 'data-raw/expected/shared_features'
 dir.create(root, showWarnings = FALSE, recursive = TRUE)
@@ -260,10 +264,37 @@ if (have('MicEco') && have('phyloseq')) {
   }
 }
 
+
+#--------------------------------------------------
+# ampvis2's amp_venn() (AGPL-3, output only; at most 3 groups), on the
+# counts: each OTU's region ("Shared": "Core", "A_B", ..., "Non-core") from
+# detailed_output = TRUE, at cut_a 0, 0.1, 1 and 2 (%) and cut_f 25, 50, 80
+# (its default) and 100 (%), for 2 and 3 groups. amp_load() drops OTUs with
+# no reads, so they have no label.
+#--------------------------------------------------
+ampvis2 <- NULL
+if (have('ampvis2')) {
+  refs    <- c(refs, 'ampvis2')
+  ampvis2 <- list()
+  for (k in c('2', '3')) {
+    g <- groupings[[k]]
+    d <- suppressWarnings(suppressMessages(ampvis2::amp_load(
+      otutable = as.data.frame(t(counts)),
+      metadata = data.frame(SampleID = rownames(counts), grp = g) )))
+    for (ca in c(0, 0.1, 1, 2)) for (cf in c(25, 50, 80, 100)) {
+      v <- suppressWarnings(suppressMessages(ampvis2::amp_venn(
+        d, group_by = 'grp', cut_a = ca, cut_f = cf, detailed_output = TRUE )))
+      ampvis2[[sprintf('k%s_a%s_f%s', k, ca, cf)]] <- list(
+        k = as.integer(k), cut_a = ca, cut_f = cf,
+        shared = stats::setNames(v$Otutable$Shared, v$Otutable$OTU) )
+    }
+  }
+}
+
 versions <- vapply(refs, function (p) as.character(utils::packageVersion(p)), '')
 print(versions)
 
 saveRDS(
   list(counts = counts, groupings = groupings, rules = rules, cases = cases, miceco = miceco,
-       versions = versions),
+       ampvis2 = ampvis2, versions = versions),
   'tests/full/expected/shared_features.rds', version = 2 )

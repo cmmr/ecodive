@@ -396,9 +396,9 @@ Made while implementing:
     built from jsDelivr's files). The user then allowed a retry, which worked:
     MicEco 0.10.0 (GitHub `master` as jsDelivr served it on 2026-11-29) with phyloseq 1.46.0. Only
     its `man/ps_venn.Rd` was read. ampvis2 2.8.11 (from jsDelivr, `main`)
-    was refused again (`R CMD INSTALL --library=<scratch>
-    ampvis2.tar.gz`), and was not retried; its ✱ (`cut_a`, `cut_f`) stays
-    open and the docs say nothing about ampvis2's numbers.
+    was refused at first (`R CMD INSTALL --library=<scratch>
+    ampvis2.tar.gz`); the user then asked for it to be installed, which
+    worked (decision 22). Only its `man/amp_venn.Rd` was read.
 20. **Reference versions:** UpSetR 1.4.1, VennDiagram 1.8.2 and
     ggVennDiagram 1.5.7 from CRAN; ComplexHeatmap 2.18.0 (Bioconductor 3.18,
     Ubuntu's package, for this container's R 4.3.3, not 2.25.3); UpSetPlot
@@ -430,6 +430,27 @@ Made while implementing:
       the divisor.
     - The docs gain a "MicEco" paragraph: `prevalence` is `fraction`, keep
       `detection = 0`, and the weighted values are `mean_abundance`.
+22. **ampvis2's ✱ answers, from its outputs** (`amp_venn(detailed_output
+    = TRUE)`'s `Otutable$Shared`, each OTU's region, on the counts, 2 and 3
+    groups):
+    - `cut_a` is **per sample** and strict, and `cut_f` is the share of the
+      group's samples, inclusive: an OTU is in a group when its relative
+      abundance is above `cut_a`% in at least `cut_f`% of the group's
+      samples. That is ecodive's rule with `detection = cut_a / 100`,
+      `prevalence = cut_f / 100`: the regions agree in all 32 fixture cases
+      (`cut_a` 0, 0.1, 1, 2 × `cut_f` 25, 50, 80, 100) and in 40 probed
+      ones. The exception is `cut_f = 0`, where ampvis2 puts every OTU in
+      every group (its `>= 0` holds even for an OTU in no sample of the
+      group); ecodive still needs one sample. `amp_load()` drops OTUs with no
+      reads, so its "Non-core" count is `n_absent` less those.
+    - Its plotted percentages are a **third abundance definition**: each
+      region's share of the features' mean over **all** groups of their
+      group means (MicEco's sums only the groups a feature is in), with the
+      non-core features in the total (it labels "Non-core: 36 (63.9%)").
+      Probed on one case (3 groups, the defaults) to the plot's one decimal.
+      Not adopted: `mean_abundance` stays MicEco's (decision 21), which the
+      two agree with when `prevalence = 0` and `detection = 0`. The docs say
+      how ampvis2's percentages differ.
 
 
 ## Outcome (from the implementing session's final report)
@@ -457,5 +478,6 @@ Made while implementing:
 - **Plots** were rendered to PNG and looked at: Venn for 2, 3, 4 and 5
   groups, weighted Venn, UpSet for 4, 5, 6 and 12 groups (by size and by
   degree, weighted), and varpart's Venn unchanged.
-- **Open:** ampvis2 was not run (install refused), so its `cut_a` /
-  `cut_f` are not related to `detection` / `prevalence` in the docs.
+- **ampvis2** (added after the first push, at the user's request): each
+  OTU's region equals ecodive's in all 32 fixture cases (decision 22).
+- **Open:** none known.

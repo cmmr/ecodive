@@ -12,6 +12,9 @@
 #     regions' sizes (VennDiagram's are inclusive for 2 sets);
 #   * UpSetPlot 0.9.0 (BSD-3): query()'s subset sizes, and its orders by
 #     degree and by cardinality.
+# and on the counts themselves:
+#   * MicEco 0.10.0 ps_venn() (GPL >= 3, outputs only): regions and weights;
+#   * ampvis2 2.8.11 amp_venn() (AGPL-3, outputs only): each OTU's region.
 
 E <- readRDS(file.path('expected', 'shared_features.rds'))
 
@@ -107,6 +110,25 @@ for (nm in names(E$miceco)) {
   }
 }
 expect_null(E$miceco[['k2_f1']]$members)   # ps_venn() errors there
+
+
+#--------------------------------------------------
+# ampvis2's amp_venn(), on the counts: each OTU's region at cut_a (%) and
+# cut_f (%) is ours at detection = cut_a / 100 and prevalence = cut_f / 100.
+# ("Core" is in every group; amp_load() drops OTUs with no reads.)
+#--------------------------------------------------
+expect_true(length(E$ampvis2) == 32L)
+for (nm in names(E$ampvis2)) {
+  M   <- E$ampvis2[[nm]]
+  grp <- E$groupings[[as.character(M$k)]]
+  res <- suppressMessages(shared_features(
+    E$counts, grp, detection = M$cut_a / 100, prevalence = M$cut_f / 100 ))
+  pr  <- A(res, 'presence')[names(M$shared), , drop = FALSE]
+  lab <- apply(pr, 1, function (r) {
+    if (!any(r)) 'Non-core' else if (all(r)) 'Core' else paste(colnames(pr)[r], collapse = '_')
+  })
+  expect_identical(lab, M$shared, info = nm)
+}
 
 
 # The examples used for the rest.
