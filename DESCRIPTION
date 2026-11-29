@@ -131,7 +131,7 @@ Authors@R: c(
     person(
       "Harvard School of Public Health",
       role    = c("ctb", "cph"),
-      comment = "'MMUPHin', from which batch_mmuphin() is ported; multivariable abundance and prevalence models with a median comparison (maaslin3()), ported from 'maaslin3'"),
+      comment = "'MMUPHin', from which batch_mmuphin() is ported; multivariable abundance and prevalence models with a median comparison (maaslin3()), ported from 'maaslin3'; per-feature linear models (maaslin2()), ported from 'Maaslin2'"),
     person(
       "sva authors",
       role    = c("ctb", "cph"),

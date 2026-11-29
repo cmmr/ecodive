@@ -300,6 +300,7 @@ print_df_label <- function (x) {
     ecodive_dirmult_lm    = ,
     ecodive_fastancom     = ,
     ecodive_linda         = ,
+    ecodive_maaslin2      = ,
     ecodive_maaslin3      = {
       # Subsetting rows with `[` drops the `method` attribute.
       m <- attr(x, 'method', exact = TRUE)
@@ -389,6 +390,8 @@ print.ecodive_indicator_species <- print_table_result
 print.ecodive_fastancom        <- print_table_result
 #' @export
 print.ecodive_linda            <- print_table_result
+#' @export
+print.ecodive_maaslin2         <- print_table_result
 #' @export
 print.ecodive_maaslin3         <- print_table_result
 #' @export

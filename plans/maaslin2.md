@@ -492,3 +492,124 @@ Rd page in *Differential abundance*:
 - Dunn, P. K., & Smyth, G. K. (2005). Series evaluation of Tweedie
   exponential dispersion model densities. *Statistics and Computing*, 15,
   267–280. doi:10.1007/s11222-005-4070-y (later CPLM phase)
+
+
+## Decisions made while implementing (item 71, 2026-11-29)
+
+Asked of the user at the start (one round):
+
+- **Filters: kept, with MaAsLin 2's defaults** (`min_abundance = 0`,
+  `min_prevalence = 0.1`, `min_variance = 0`). Filtered features are
+  reported with `NaN` results and a flag.
+- **`alpha = 0.05`, `p_adjust = 'holm'`** (ecodive's DA convention, as
+  maaslin3); the docs and examples give MaAsLin 2's `0.25` / `'BH'`.
+- **`match_da_test('MaAsLin')` (no digit) is an ambiguity error**, not
+  maaslin3: "matches multiple options: maaslin2, maaslin3". maaslin3's
+  `maaslin` alias was removed (both ids reduce to `maaslin` letters-only);
+  the haystack keeps only the first entry for a shared prefix, so
+  `match_da_test()` widens a match to both whenever the needle is a prefix
+  of `maaslin` (`'maas'` too). `'MaAsLin2'`, `'MaAsLin 2'`, `'maaslin2'`
+  resolve to maaslin2 through the digit-exact step; `'MaAsLin1'`,
+  `'MaAsLin 4'`... error "ecodive has MaAsLin 2 (`maaslin2`) and MaAsLin 3
+  (`maaslin3`)". `DA_DIGIT_ALIASES` unchanged.
+- **Later phases (several random intercepts, NEGBIN, ZINB, CPLM): only if
+  users ask.** `analysis_method = 'cplm' / 'negbin' / 'zinb'` errors,
+  naming the FDR inflation (Mallick et al. 2021); not queued in TODO.md.
+
+Settled from Maaslin2 1.28.0's source (MIT) and from the outputs of glm(),
+lme4 2.1.0 / lmerTest 3.2.1, vegan's `decostand()`, chemometrics' `clr()`
+and car's `logit()` (GPL, run only):
+
+- **Version.** Maaslin2 1.28.0 (Bioconductor 3.24 tarball) installs on R
+  4.3.3 as is (`Depends: R (>= 3.6)`), with its dependencies from
+  Bioconductor 3.18 (metagenomeSeq 1.43.0, edgeR 4.0.16) and CRAN.
+- **TSS of an empty sample**: `decostand("total")` divides by
+  `max(total, .Machine$double.eps)` (its `parameters$total` shows
+  2.22e-16), so the sample's values stay 0; ecodive does the same (fixture
+  case `empty`).
+- **CLR** = `log(x + 1)` minus its mean over the sample's kept features
+  (natural log), matched to 6e-15.
+- **A warning during a fit does not stop Maaslin2** (the plan expected
+  "object 'fit1' not found"): with lme4's "Some predictor variables are on
+  very different scales" for every feature, Maaslin2 logs "Fitting problem
+  for feature i a warning was issued" and reports that fit's results
+  (fixture case `scales`, which ecodive matches as the plain mixed case).
+- **A feature constant after its transform** (e.g. TSS + NONE of a feature
+  that is the same share of every sample): Maaslin2 reports glm()'s noise
+  (coef -1.5e-16, p 0.43); ecodive flags "All values are the same" with
+  `NaN`. Documented.
+- **`car::logit()` of values above 1** reads them as percentages (its note
+  "largest value of p > 1 so values of p interpreted as percents", per
+  feature column); ecodive errors instead ("needs proportions"), since
+  with TSS it can't happen and with NONE it silently rescales one feature
+  but not another.
+- **CSS percentiles.** No table was found where `cumNormStat()` and
+  `cumNormStatFast()` differ: about 700 random tables (6 to 40 samples, 8
+  to 400 features, negative-binomial counts with varied prevalence) all
+  gave metagenomeSeq's floor, 0.5, for both. The fixture stores both
+  percentiles (0.5, 0.5), the CSS factors and normalized table, and edgeR's
+  TMM factors for the `css` / `tmm` cases.
+
+Made while implementing:
+
+- **Signature** as planned: `maaslin2(counts, formula = NULL, data = NULL,
+  groups = NULL, margin = 1L, norm = 'percent', transform = 'log',
+  analysis_method = 'lm', min_abundance = 0, min_prevalence = 0.1,
+  min_variance = 0, standardize = TRUE, alpha = 0.05, p_adjust = 'holm',
+  cpus = n_cpus())`. `test-wrapper_args.r` passes.
+- **`norm`**: `'percent'`, `'clr'`, `'none'`; `'css'` and `'tmm'` error
+  "is not available yet" (item 76 had not landed when this item finished;
+  see Outcome). MaAsLin 2's own names (`'TSS'`) are not accepted, as in
+  maaslin3.
+- **Negative values** only with `norm = 'none'` and `transform = 'none'`
+  or `'ast'` (AST keeps the sign). `'ast'` with `norm = 'none'` and |x| > 1
+  errors with MaAsLin 2's message. `min_abundance` and `min_variance` may be
+  any finite number (negative ones keep zeros / constant features, which
+  are then flagged), `min_prevalence` in [0, 1].
+- **LOG of a feature without a positive value** (only reachable with a
+  negative `min_abundance` and `min_variance`): flagged "All values are the
+  same" (MaAsLin 2 would take log2(Inf)).
+- **Variance filter**: R's `var()` algorithm (long double mean corrected by
+  the mean deviation, then the sum of squares), so that ties at
+  `min_variance` go the same way.
+- **Fits**: one pivoted QR of the design (glm()'s tolerance 1e-11) shared by
+  every feature; with `(1 | id)`, `lmm_design_init()` once and
+  `lmm_fit()` per feature. A random intercept needs a full-rank design
+  (error); an aliased fixed-effects column is reported `NaN` with the flag
+  "Aliased: a combination of other design columns" (glm()'s summary drops
+  it, so MaAsLin 2 has no row).
+- **Result** as planned: `feature, covariate, coef, se, dof, n, n_nonzero,
+  p_value, p_adjusted, reject, flag`; flags `'Filtered: min_prevalence'`,
+  `'Filtered: min_variance'`, `'All values are the same'`, `'The mixed
+  model did not converge'` (unreachable in practice: `lmm_fit()` finds the
+  optimum of any full-rank design; marked nocov), and the aliased one.
+  `n`, `n_nonzero` and `prevalence` are reported for filtered features too.
+  Attributes as planned, with `filters` a named numeric vector, `mean` the
+  mean transformed value over all samples, and `log_base` 2 (log), e
+  (logit, or clr + none), else NA.
+- **Plots**: volcano (default), MA, forest and rank, as maaslin3's
+  abundance model (`plot.ecodive_maaslin2(x, covariate, type, labels,
+  n_features, conf_level, numerator, denominator, ...)`), the x-axis label
+  naming the transform.
+- **`DA_TESTS` row**: `MaAsLin 2, maaslin2, formula, coef, 2, TRUE, TRUE`,
+  no aliases. `da_sensitivity()` already reads the result's `log_base`
+  first, so `norm = 'clr', transform = 'none'` gives e: no change needed.
+- **Speed** (4 cores, -O2): 200 samples x 2,000 features, `~ g + age`:
+  0.03 s on 1 core; with `(1 | id)` (50 subjects): 0.23 s on 1 core, 0.11 s
+  on 4.
+
+Reference results (`data-raw/expected/maaslin2.r`, fixture
+`tests/full/expected/maaslin2.rds`, 34 KB; 14 Maaslin2 runs on 7 tables,
+12 compared now, `css` and `tmm` stored for later):
+
+- Fixed effects, every normalization and transform (TSS + LOG with the
+  default filters, a three-level factor + numeric + 0/1 numeric +
+  character with Holm, CLR + NONE, TSS + LOGIT / AST / NONE, NONE + LOG /
+  AST / LOGIT / NONE, all three filters at non-default values, an empty
+  sample): coefficients 2.1e-13, standard errors 6.1e-16, p and q 2.6e-14
+  relative; kept features, `N`, `N.not.zero` and `reject` identical.
+- Random intercept (12 subjects x 4; and the same with lme4's scale
+  warning): coefficients 2.0e-7, standard errors 3.8e-7, p and q 3.2e-6
+  (lme4's optimizer).
+- Threads 1, 2, 4, dense, double, `Matrix`, `slam` and `margin = 2`:
+  identical, with and without a random intercept, and for CLR.
