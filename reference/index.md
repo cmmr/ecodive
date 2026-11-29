@@ -390,6 +390,8 @@ don’t matter.
   Per-feature Wilcoxon, t and Linear Model Tests
 - [`linda()`](https://cmmr.github.io/ecodive/reference/linda.md) :
   Linear Models for Differential Abundance (LinDA)
+- [`maaslin2()`](https://cmmr.github.io/ecodive/reference/maaslin2.md) :
+  Multivariable Association with Linear Models (MaAsLin 2)
 - [`maaslin3()`](https://cmmr.github.io/ecodive/reference/maaslin3.md) :
   Multivariable Association with Linear Models (MaAsLin 3)
 - [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md) :
@@ -749,6 +751,8 @@ than every value.
   : Plot a Per-feature Test Result
 - [`plot(`*`<ecodive_linda>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_linda.md)
   : Plot a LinDA Result
+- [`plot(`*`<ecodive_maaslin2>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_maaslin2.md)
+  : Plot a MaAsLin 2 Result
 - [`plot(`*`<ecodive_maaslin3>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_maaslin3.md)
   : Plot a MaAsLin 3 Result
 - [`plot(`*`<ecodive_lefse>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_lefse.md)

@@ -123,7 +123,8 @@
 - **Harvard School of Public Health**. Contributor, copyright holder.  
   'MMUPHin', from which batch_mmuphin() is ported; multivariable
   abundance and prevalence models with a median comparison (maaslin3()),
-  ported from 'maaslin3'
+  ported from 'maaslin3'; per-feature linear models (maaslin2()), ported
+  from 'Maaslin2'
 
 - **sva authors**. Contributor, copyright holder.  
   ComBat batch correction (batch_combat()), ported from 'sva'

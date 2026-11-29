@@ -1619,6 +1619,25 @@
   methods, with volcano, MA, forest and rank plots of either model.
 
 - New
+  [`maaslin2()`](https://cmmr.github.io/ecodive/reference/maaslin2.md):
+  MaAsLin 2 (Mallick et al. 2021), ported from Maaslin2 1.28.0:
+  per-feature linear models of any `formula` on filtered, normalized and
+  transformed abundances (by default log2 proportions, zeros replaced by
+  half each feature’s smallest proportion), with one adjustment over
+  every feature and covariate. MaAsLin 2’s filters (`min_abundance`,
+  `min_prevalence`, `min_variance`, with its defaults), normalizations
+  (`norm = 'percent'`, `'clr'`, `'none'`) and transforms (`'log'`,
+  `'logit'`, `'ast'`, `'none'`) are ported, and a random intercept,
+  `~ group + (1 | subject)`, gives REML fits with Satterthwaite degrees
+  of freedom, as its `lmerTest::lmer()`. It matches Maaslin2 to about
+  1e-10 (1e-6 with a random intercept, where lme4 stops short of the
+  optimum), reports every feature (the filtered ones flagged), and fits
+  in parallel C from a sparse table, the same for any `cpus`. One of
+  [`da_test()`](https://cmmr.github.io/ecodive/reference/da_test.md)’s
+  methods (`'MaAsLin 2'`; `'MaAsLin'` alone is now an error naming
+  both), with volcano, MA, forest and rank plots.
+
+- New
   [`sourcetracker()`](https://cmmr.github.io/ecodive/reference/sourcetracker.md)
   estimates what share of each sink sample’s community came from each of
   several source environments, and from an unknown source, with
