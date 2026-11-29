@@ -667,7 +667,7 @@ Committed in 96ec2e6 (2026-11-29), merged with items 67 and 71 in a18d841.
   printed decimals (Q₁ ≥ 2). SpadeR 0.1.1: ICE estimate, SE and interval,
   Chao2 and both jackknives to its 3 decimals (Q₁ ≥ 2); bias-corrected
   Chao2's SE within 0.3% (SpadeR's approximation).
-- **Tests:** 790 in test-species_accumulation.r and 3 smoke tests; 100% line
+- **Tests:** 779 in test-species_accumulation.r and 3 smoke tests; 100% line
   coverage of the new R and C code. Both suites on an -O2 install: CRAN 610
   and full 44,227 (baseline 607 and 43,448), and after merging items 67 and
   71, 618 and 45,387, all ok. `R CMD check --no-manual --ignore-vignettes`:
