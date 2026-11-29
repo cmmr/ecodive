@@ -313,7 +313,7 @@ dpcoa_taxa_dm <- function (taxa_dm, features, D) {
       length(missing), ' tax', if (length(missing) > 1) 'a' else 'on', ' of `counts` ',
       if (length(missing) > 1) 'are' else 'is', ' not in `taxa_dm`: ',
       paste(dQuote(utils::head(missing, 5), FALSE), collapse = ', '),
-      if (length(missing) > 5) ', ...', '.', call. = FALSE )
+      if (length(missing) > 5) sprintf(', and %d more', length(missing) - 5), '.', call. = FALSE )
 
   i <- match(features, labels)
   if (identical(i, seq_len(v$n))) return (v$dm)

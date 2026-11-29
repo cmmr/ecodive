@@ -544,7 +544,7 @@ indsp_combos <- function (K, lev, index, min_order, max_order, combinations) {
           '`combinations`: "', s, '" is not a group or a combination of ',
           'groups joined with "+". The groups are ',
           paste0('"', utils::head(lev, 10), '"', collapse = ', '),
-          if (K > 10) ', ...', '.', call. = FALSE )
+          if (K > 10) sprintf(', and %d more', K - 10), '.', call. = FALSE )
       sort(set)
     })
   }

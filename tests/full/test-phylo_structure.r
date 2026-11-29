@@ -472,7 +472,7 @@ expect_equal(r$obs, unname(mpd(samp, taxa_dm = dis)))
 x7 <- matrix(1, 2, 7, dimnames = list(NULL, paste0('T', 1:7)))
 expect_error(
   mpd(x7, taxa_dm = dmt),
-  '7 taxa of `counts` are not in `taxa_dm`: "T1", "T2", "T3", "T4", "T5", ...', fixed = TRUE )
+  '7 taxa of `counts` are not in `taxa_dm`: "T1", "T2", "T3", "T4", "T5", and 2 more.', fixed = TRUE )
 # plot() of a result without sample names, p-values or null model.
 y <- mpd_ses(samp, tree, n_draws = 99L)
 y$sample <- NULL; y$p_value <- NULL; attr(y, 'null_model') <- NULL

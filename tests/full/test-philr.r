@@ -275,7 +275,7 @@
   m2 <- m; colnames(m2)[1] <- 'nope'
   expect_error(philr(m2, tr), '1 feature of `counts` is not in `tree`: "nope"')
   m2 <- m; colnames(m2)[1:7] <- paste0('nope', 1:7)
-  expect_error(philr(m2, tr), '7 features of `counts` are not in `tree`: "nope1", "nope2", "nope3", "nope4", "nope5", ....', fixed = TRUE)
+  expect_error(philr(m2, tr), '7 features of `counts` are not in `tree`: "nope1", "nope2", "nope3", "nope4", "nope5", and 2 more.', fixed = TRUE)
   m2 <- m; colnames(m2)[2] <- colnames(m2)[1]
   expect_error(philr(m2, tr), 'duplicated feature names')
   tr2 <- tr; tr2$tip.label[2] <- tr2$tip.label[1]

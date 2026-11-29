@@ -248,7 +248,7 @@
   expect_error(cca(bc), 's3, s5')
   expect_error(cca(bc[3, , drop = FALSE]), 'no observations')
   bc[1:7, ] <- 0
-  expect_error(cca(bc), '7 samples .*: s1, s2, s3, s4, s5, \\.\\.\\.')
+  expect_error(cca(bc), '7 samples .*: s1, s2, s3, s4, s5, and 2 more\\. Remove them first\\.')
 
 
 

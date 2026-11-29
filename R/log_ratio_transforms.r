@@ -444,8 +444,8 @@ ilr_basis <- function (basis, D, features = NULL) {
       extra <- setdiff(colnames(basis), features)
       stop(
         "`basis`'s column names don't match the features of `counts`.",
-        if (length(miss))  paste0(' Not in `basis`: ',  paste(utils::head(miss,  5), collapse = ', '), if (length(miss) > 5)  ', ...', '.'),
-        if (length(extra)) paste0(' Not in `counts`: ', paste(utils::head(extra, 5), collapse = ', '), if (length(extra) > 5) ', ...', '.'),
+        if (length(miss))  paste0(' Not in `basis`: ',  paste(utils::head(miss,  5), collapse = ', '), if (length(miss) > 5)  sprintf(', and %d more', length(miss) - 5),  '.'),
+        if (length(extra)) paste0(' Not in `counts`: ', paste(utils::head(extra, 5), collapse = ', '), if (length(extra) > 5) sprintf(', and %d more', length(extra) - 5), '.'),
         call. = FALSE )
     }
     basis <- basis[, features, drop = FALSE]

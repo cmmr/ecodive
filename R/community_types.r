@@ -87,7 +87,9 @@ TYPES_CRITERIA <- c(
 
 
 community_types_row <- function (x) {
-  i <- match(attr(x, 'method', exact = TRUE), COMMUNITY_TYPES$id)
+  method <- attr(x, 'method', exact = TRUE)
+  if (!is.character(method) || length(method) != 1L) return (NULL)
+  i <- match(method, COMMUNITY_TYPES$id)
   if (is.na(i)) return (NULL)
   reg  <- COMMUNITY_TYPES[i, , drop = FALSE]
   crit <- attr(x, 'criterion', exact = TRUE)

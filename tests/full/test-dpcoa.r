@@ -314,7 +314,7 @@
   x7 <- matrix(1, 2, 7, dimnames = list(NULL, paste0('T', 1:7)))
   expect_error(
     dpcoa(x7, taxa_dm = d1),
-    '7 taxa of `counts` are not in `taxa_dm`: "T1", "T2", "T3", "T4", "T5", ...', fixed = TRUE )
+    '7 taxa of `counts` are not in `taxa_dm`: "T1", "T2", "T3", "T4", "T5", and 2 more.', fixed = TRUE )
   expect_error(dpcoa(x, taxa_dm = unname(d1[1:4, 1:4])), 'one row per taxon of `counts` \\(5\\)')
   expect_error(dpcoa(x, taxa_dm = matrix(1:4, 2)), '`taxa_dm` must be a dist object or a symmetric numeric matrix')
   expect_error(dpcoa(x, taxa_dm = -d1), '`taxa_dm` must not contain negative distances')

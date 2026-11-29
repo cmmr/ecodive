@@ -611,7 +611,7 @@ mantel_align <- function (v, arg, labels, n) {
   if (anyNA(idx))
     stop('`', arg, '` has no samples named ',
          paste0('"', utils::head(labels[is.na(idx)], 5), '"', collapse = ', '),
-         if (sum(is.na(idx)) > 5) ', ...', '.', call. = FALSE)
+         if (sum(is.na(idx)) > 5) sprintf(', and %d more', sum(is.na(idx)) - 5), '.', call. = FALSE)
 
   # Pair (i, j), i > j, of dm is pair (idx[i], idx[j]) of v.
   j  <- rep.int(seq_len(n - 1L), (n - 1L):1)

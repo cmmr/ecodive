@@ -256,7 +256,7 @@
   # A bad combination's message lists the first 10 groups.
   expect_error(
     indicator_species(matrix(1:66, 22, 3), rep(letters[1:11], 2), combinations = 'z'),
-    '"i", "j", \\.\\.\\.\\.$' )
+    '"i", "j", and 1 more\\.$' )
 
 
   # Errors. ====

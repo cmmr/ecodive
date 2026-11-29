@@ -329,7 +329,7 @@
   expect_identical(log_ratio_ylab(log_ratio(w, 1:4, 5:40)), 'log(4 features / 36 features)')
   expect_identical(
     log_ratio_plot_sub(log_ratio(w, 1:4, 5:40)),
-    "Numerator: 'f1', 'f2', 'f3', 'f4'; denominator: 'f5', 'f6', 'f7', 'f8', 'f9', ..." )
+    "Numerator: 'f1', 'f2', 'f3', 'f4'; denominator: 'f5', 'f6', 'f7', 'f8', 'f9', and 31 more" )
   expect_error(plot(suppressWarnings(log_ratio(xz[2:3, ], 1:2, 3:4))), 'no defined values')
 
   # The spread within a box: by value, from the golden ratio, no RNG.

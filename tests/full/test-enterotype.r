@@ -371,11 +371,19 @@
   attr(bare, 'types') <- NULL
   attr(bare, 'method') <- 'nope'
   expect_identical(capture.output(print(bare))[[2]], '# 105 samples in 3 types')
+  # Or with no method at all.
+  attr(bare, 'method') <- NULL
+  expect_null(community_types_row(bare))
+  expect_identical(capture.output(print(bare))[[2]], '# 105 samples in 3 types')
   expect_identical(types_top_feature(matrix(c(0.1, 0.8, 0.9, 0.2), 2), 2), c('2', '1'))
 
   grDevices::pdf(NULL)
   expect_identical(plot(et), et)
   expect_identical(plot(et, 'selection'), et)
+  et_nm <- et
+  attr(et_nm, 'method') <- NULL
+  expect_identical(plot(et_nm), et_nm)
+  expect_error(plot(et_nm, 'selection'), 'no criterion to plot')
   expect_identical(plot(et, n_features = 2, main = 'Mine'), et)
   expect_identical(plot(et, n_features = Inf), et)
   expect_identical(plot(et4, 'selection'), et4)

@@ -383,7 +383,7 @@ philr_tree <- function (tree, features) {
       length(missing), ' feature', if (length(missing) > 1) 's', ' of `counts` ',
       if (length(missing) > 1) 'are' else 'is', ' not in `tree`: ',
       paste(dQuote(utils::head(missing, 5), FALSE), collapse = ', '),
-      if (length(missing) > 5) ', ...', '.', call. = FALSE )
+      if (length(missing) > 5) sprintf(', and %d more', length(missing) - 5), '.', call. = FALSE )
 
   edge <- tree$edge
   if (!is.integer(edge)) {
@@ -478,7 +478,7 @@ philr_part_weights <- function (pw, counts, margin, pc, info) {
       else 'weights that are not positive numbers',
       ' (', if (is.null(info$features)) paste(utils::head(bad, 5), collapse = ', ') # nocov (philr_tree() requires feature names)
             else paste(dQuote(utils::head(info$features[bad], 5), FALSE), collapse = ', '),
-      if (length(bad) > 5) ', ...', '). Remove them, or choose other weights.', call. = FALSE )
+      if (length(bad) > 5) sprintf(', and %d more', length(bad) - 5), '). Remove them, or choose other weights.', call. = FALSE )
   }
 
   stats::setNames(p, info$features)
@@ -527,7 +527,7 @@ philr_named_weights <- function (w, nms, n, arg, what) {
         '`', arg, '` has no value for ', length(miss), ' ', what,
         if (length(miss) > 1) 's', ': ',
         paste(dQuote(utils::head(miss, 5), FALSE), collapse = ', '),
-        if (length(miss) > 5) ', ...', '.', call. = FALSE )
+        if (length(miss) > 5) sprintf(', and %d more', length(miss) - 5), '.', call. = FALSE )
     if (anyDuplicated(names(w)))
       stop('`', arg, '` has duplicated names.', call. = FALSE)
     return (unname(w[nms]))

@@ -568,7 +568,7 @@ cca_dims <- function (counts, margin) {
 
 cca_empty_msg <- function (idx, labels, what = 'CCA') {
   which_ <- if (is.null(labels)) idx else labels[idx]
-  if (length(which_) > 5) which_ <- c(which_[1:5], '...')
+  if (length(which_) > 5) which_ <- c(which_[1:5], sprintf('and %d more', length(which_) - 5))
   paste0(
     '`counts` has ', length(idx), ' sample', if (length(idx) > 1) 's',
     ' with no observations (all zero), which ', what, ' cannot place: ',

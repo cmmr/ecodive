@@ -347,7 +347,7 @@ centred_model_matrix <- function (tt, data) {
 # 'a', 'b', 'c', ... for error messages.
 name_list <- function (x, max = 5) {
   x <- paste0("'", x, "'")
-  if (length(x) > max) x <- c(x[seq_len(max)], '...')
+  if (length(x) > max) x <- c(x[seq_len(max)], sprintf('and %d more', length(x) - max))
   paste(x, collapse = ', ')
 }
 

@@ -384,7 +384,7 @@ procrustes_inputs <- function (ord, target, axes, n_axes, cpus) {
       miss      <- if (length(miss_x)) miss_x else miss_y
       stop('`', which_arg[1], '` has no samples named ',
            paste0('"', utils::head(miss, 5), '"', collapse = ', '),
-           if (length(miss) > 5) ', ...', ', which `', which_arg[2], '` has. ',
+           if (length(miss) > 5) sprintf(', and %d more', length(miss) - 5), ', which `', which_arg[2], '` has. ',
            'Both must have the same samples.', call. = FALSE)
     }
 

@@ -475,9 +475,12 @@
   expect_true(grepl('may not show', ord_links_norm_msg(NULL, NULL)))
   expect_true(grepl('of relative abundances, not', ord_links_norm_msg('percent', FALSE)))
   expect_true(grepl('of rclr values, whose zeros stay 0', ord_links_norm_msg('rclr', FALSE)))
+  # Without a method: no subtitle, and no scaling.
   o_nm <- ord
   attr(o_nm, 'method') <- NULL
-  expect_error(ord_plot_scaling(o_nm, 1:2, scaling = 1), 'not this one\\.')
+  expect_null(ord_subtitle(o_nm))
+  expect_identical(plot(o_nm), o_nm)
+  expect_error(plot(o_nm, scaling = 1), 'not this one\\.')
   expect_silent(plot(bo, scaling = 'covariance', links = lx[1:3]))   # 95% on the plane
   expect_true(sum(attr(bo, 'prop')[1:2]) >= 0.5)
 

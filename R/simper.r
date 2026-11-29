@@ -288,7 +288,7 @@ simper <- function (
     empty <- if (is.null(dn[[1]])) which(res$totals == 0) else dn[[1]][res$totals == 0]
     stop(
       'Samples with no counts: ', paste(utils::head(empty, 10), collapse = ', '),
-      if (length(empty) > 10) ', ...', '. Bray-Curtis is undefined between ',
+      if (length(empty) > 10) sprintf(', and %d more', length(empty) - 10), '. Bray-Curtis is undefined between ',
       'two empty samples; remove them first.', call. = FALSE )
   }
 

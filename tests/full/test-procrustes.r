@@ -143,7 +143,7 @@
   expect_equal(coords(procrustes(unname(Y), unname(X))), coords(res))
   expect_error(procrustes(Y[-1, ], X), 'no samples named "18"')
   expect_error(procrustes(Y, X[-1, ]), '`target` has no samples named "18"')
-  expect_error(procrustes(Y, X[-(1:6), ]), '`target` has no samples named "18", .*, [.][.][.], which `ord` has')
+  expect_error(procrustes(Y, X[-(1:6), ]), '`target` has no samples named "18", .*, and 1 more, which `ord` has')
   expect_error(procrustes(unname(Y)[-1, ], X), '`ord` has 23 samples, but `target` has 24')
   y2 <- Y; rownames(y2)[2] <- rownames(y2)[1]
   expect_error(procrustes(y2, X), 'duplicate sample names')

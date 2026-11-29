@@ -708,10 +708,13 @@ ord_subtitle <- function (x) {
 
   a <- function (nm) attr(x, nm, exact = TRUE)
 
-  switch(
-    as.character(a('method')),
+  method <- a('method')
+  if (!is.character(method) || length(method) != 1L || is.na(method)) return (NULL)
 
-    pcoa = if (!is.null(a('correction')) && !identical(a('correction'), 'none'))
+  switch(
+    method,
+
+    pcoa =if (!is.null(a('correction')) && !identical(a('correction'), 'none'))
       sprintf('%s correction, constant %s', plot_cap(a('correction')), plot_num(a('constant'))),
 
     mds  = ,
