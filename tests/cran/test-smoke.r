@@ -373,6 +373,10 @@
   expect_true(all(z$p_value >= 0 & z$p_value <= 1, na.rm = TRUE) && any(is.finite(z$coef_abundance)))
   z <- maaslin2(cz, ~ grp + x, meta, min_prevalence = 0, cpus = cpus)
   expect_true(inherits(z, 'ecodive_maaslin2') && nrow(z) == 24L && !anyNA(z$reject) && identical(attr(z, 'method'), 'maaslin2'))
+  for (nm in c('css', 'tmm')) {
+    z <- maaslin2(cz, ~ grp + x, meta, norm = nm, min_prevalence = 0, cpus = cpus)
+    expect_true(inherits(z, 'ecodive_maaslin2') && nrow(z) == 24L && !anyNA(z$reject), info = nm)
+  }
   expect_true(all(z$p_value >= 0 & z$p_value <= 1, na.rm = TRUE) && any(is.finite(z$coef)))
   z <- suppressWarnings(fastancom(cz, ~ grp + x, meta, groups = 'grp', cpus = cpus))
   expect_true(inherits(z, 'ecodive_fastancom') && nrow(z) == 12L && identical(attr(z, 'method'), 'fastancom'))

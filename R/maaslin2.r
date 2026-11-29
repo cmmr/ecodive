@@ -28,8 +28,13 @@
 #'        `normalization`): `'percent'` (the default; each sample's values
 #'        divided by its total over the kept features, MaAsLin 2's `'TSS'`),
 #'        `'clr'` (MaAsLin 2's `'CLR'`: \eqn{\ln(x + 1)} minus its mean over
-#'        the sample's kept features), or `'none'`. MaAsLin 2's `'CSS'` and
-#'        `'TMM'` (`'css'`, `'tmm'`) are not available yet.
+#'        the sample's kept features), `'css'` (MaAsLin 2's `'CSS'`:
+#'        metagenomeSeq's cumulative-sum scaling, with `cumNormStat()`'s
+#'        percentile, as `MRcounts(norm = TRUE)`), `'tmm'` (MaAsLin 2's
+#'        `'TMM'`: each sample divided by its edgeR TMM effective library
+#'        size and multiplied by their mean), or `'none'`. CSS and TMM are
+#'        computed over the kept features, as [size_factors()] computes
+#'        them, so a sample without counts in those is an error.
 #'
 #' @param transform  The transform of the normalized values (MaAsLin 2's
 #'        `transform`): `'log'` (the default): \eqn{\log_2}, each feature's
@@ -181,7 +186,7 @@
 #'   design column in `covariate` (MaAsLin 2: sorted by q-value, with the
 #'   variable and its level in `metadata` and `value`; for a factor,
 #'   `covariate` is the variable's name followed by the level).
-#' * Not ported: the count models, `CSS` and `TMM` (yet), the plots, files
+#' * Not ported: the count models, the plots, files
 #'   and logs, `save_models`, residuals, fitted values and random effects,
 #'   and reading tables from files.
 #'
@@ -282,12 +287,6 @@ maaslin2 <- function (
       'discovery rate in its own benchmark (Mallick et al. 2021).', call. = FALSE )
   analysis_method <- m2_choice(am, 'analysis_method', c('lm', 'lm'))
 
-  if (norm %in% c('css', 'tmm'))
-    stop(
-      "`norm = '", norm, "'` is not available yet: MaAsLin 2's ", toupper(norm),
-      ' needs ecodive\'s ', toupper(norm), ' normalization, which is planned ',
-      "(with `size_factors()`). Use 'percent', 'clr' or 'none'.", call. = FALSE )
-
   if (transform %in% c('logit', 'ast') && !norm %in% c('percent', 'none'))
     stop(
       "`transform = '", transform, "'` can only be used with `norm = 'percent'` ",
@@ -376,12 +375,14 @@ maaslin2 <- function (
   #--------------------------------------------------------
   # The fits.
   #--------------------------------------------------------
-  fit <- .Call(
-    C_maaslin2_fit, counts, env$margin, as.double(min_abundance),
-    as.double(n * min_prevalence), as.double(min_variance),
-    match(norm, c('none', 'percent', 'clr')) - 1L,
-    match(transform, c('none', 'log', 'logit', 'ast')) - 1L,
-    dX, codes, cpus )
+  fit <- tryCatch(
+    .Call(
+      C_maaslin2_fit, counts, env$margin, as.double(min_abundance),
+      as.double(n * min_prevalence), as.double(min_variance),
+      match(norm, c('none', 'percent', 'clr', 'css', 'tmm')) - 1L,
+      match(transform, c('none', 'log', 'logit', 'ast')) - 1L,
+      dX, codes, cpus ),
+    error = function (e) m2_sample_error(e, norm, info$samples) )
 
   st <- fit$status
   if (all(st %in% 1:2))
@@ -567,4 +568,22 @@ plot.ecodive_maaslin2 <- function (
     num = numerator, den = denominator )
 
   invisible(x)
+}
+
+
+# C_maaslin2_fit()'s "m2_sample <code> <sample>" errors (norm = 'css' or
+# 'tmm'), reworded with the sample's name; other errors as they are.
+m2_sample_error <- function (e, norm, samples) {
+  m <- regmatches(conditionMessage(e), regexec('m2_sample ([0-9]+) ([0-9]+)', conditionMessage(e)))[[1]]
+  if (!length(m)) stop(e)  # nocov
+  s  <- as.integer(m[[3]])
+  nm <- if (is.null(samples)) s else paste0("'", samples[[s]], "'")
+  if (m[[2]] == '1')
+    stop(
+      'Sample ', nm, ' has no counts in the features kept by the filters; ',
+      "MaAsLin 2's ", toupper(norm), ' normalization needs some. Remove it, ',
+      'or lower `min_abundance`, `min_prevalence` or `min_variance`.', call. = FALSE )
+  stop(
+    'Sample ', nm, "'s values are too small for CSS normalization (its ",
+    'factor is not positive). Scale them up, or choose another `norm`.', call. = FALSE )
 }

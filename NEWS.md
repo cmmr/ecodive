@@ -1133,7 +1133,8 @@
   zeros replaced by half each feature's smallest proportion), with one
   adjustment over every feature and covariate. MaAsLin 2's filters
   (`min_abundance`, `min_prevalence`, `min_variance`, with its defaults),
-  normalizations (`norm = 'percent'`, `'clr'`, `'none'`) and transforms
+  normalizations (`norm = 'percent'`, `'clr'`, `'css'`, `'tmm'`, `'none'`;
+  CSS and TMM through `size_factors()`'s code) and transforms
   (`'log'`, `'logit'`, `'ast'`, `'none'`) are ported, and a random
   intercept, `~ group + (1 | subject)`, gives REML fits with Satterthwaite
   degrees of freedom, as its `lmerTest::lmer()`. It matches Maaslin2 to

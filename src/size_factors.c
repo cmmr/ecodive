@@ -253,6 +253,34 @@ static void sf_tmm(int n_threads, double *f, double *N, int *ref) {
 
 
 //======================================================
+// TMM for other C code (maaslin2(norm = 'tmm')): n samples
+// whose non-zero values (positive, finite, in feature order)
+// are val[beg[k]] .. val[end[k] - 1], of features otu[]
+// (0 .. D-1). Writes the TMM factors f (product 1), the
+// library sizes N and the reference's index *ref. Returns
+// -1, or the first empty sample (nothing written). Main
+// thread only; memory from R_alloc().
+//======================================================
+int tmm_factors(
+    int n, int D, const int *beg, const int *end, const int *otu,
+    const double *val, int n_threads, double *f, double *N, int *ref ) {
+
+  for (int k = 0; k < n; k++) if (end[k] == beg[k]) return k;
+
+  sf_n   = n;
+  sf_D   = D;
+  sf_beg = beg;
+  sf_end = end;
+  sf_otu = otu;
+  sf_val = val;
+  sf_out = (double *) R_alloc((size_t) n + 1, sizeof(double));
+  sf_tmm(n_threads, f, N, ref);
+  return -1;
+}
+
+
+
+//======================================================
 // RLE (median of ratios)
 //======================================================
 static double *rle_lv;     // log of every value (as sf_val).

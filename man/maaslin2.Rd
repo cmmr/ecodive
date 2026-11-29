@@ -54,8 +54,13 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 \code{normalization}): \code{'percent'} (the default; each sample's values
 divided by its total over the kept features, MaAsLin 2's \code{'TSS'}),
 \code{'clr'} (MaAsLin 2's \code{'CLR'}: \eqn{\ln(x + 1)} minus its mean over
-the sample's kept features), or \code{'none'}. MaAsLin 2's \code{'CSS'} and
-\code{'TMM'} (\code{'css'}, \code{'tmm'}) are not available yet.}
+the sample's kept features), \code{'css'} (MaAsLin 2's \code{'CSS'}:
+metagenomeSeq's cumulative-sum scaling, with \code{cumNormStat()}'s
+percentile, as \code{MRcounts(norm = TRUE)}), \code{'tmm'} (MaAsLin 2's
+\code{'TMM'}: each sample divided by its edgeR TMM effective library
+size and multiplied by their mean), or \code{'none'}. CSS and TMM are
+computed over the kept features, as \code{\link[=size_factors]{size_factors()}} computes
+them, so a sample without counts in those is an error.}
 
 \item{transform}{The transform of the normalized values (MaAsLin 2's
 \code{transform}): \code{'log'} (the default): \eqn{\log_2}, each feature's
@@ -220,7 +225,7 @@ percentages).
 design column in \code{covariate} (MaAsLin 2: sorted by q-value, with the
 variable and its level in \code{metadata} and \code{value}; for a factor,
 \code{covariate} is the variable's name followed by the level).
-\item Not ported: the count models, \code{CSS} and \code{TMM} (yet), the plots, files
+\item Not ported: the count models, the plots, files
 and logs, \code{save_models}, residuals, fitted values and random effects,
 and reading tables from files.
 }

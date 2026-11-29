@@ -40,7 +40,13 @@
 //   * The normalizations, over the kept features only: percent (TSS),
 //     each sample's values divided by its total (at least DBL_EPSILON,
 //     summed in feature order in long double); clr (MaAsLin 2's CLR),
-//     log(x + 1) minus its mean over the sample's kept features.
+//     log(x + 1) minus its mean over the sample's kept features; css
+//     (CSSnorm(): metagenomeSeq's cumNorm(p = cumNormStat()) and
+//     MRcounts(norm = TRUE)), each value divided by the sample's
+//     normFactor / 1000, from src/norm_css.c's port of metagenomeSeq
+//     (Artistic-2.0, see that file) with cumNormStat()'s rules
+//     (CSS_STAT); tmm (TMMnorm(): edgeR's TMM), x / E * mean(E), E = N f
+//     the effective library sizes, from src/size_factors.c's TMM.
 //   * The transforms, per feature: log2 with zeros replaced by half the
 //     feature's smallest positive value; logit, log(x / (1 - x)) with
 //     non-finite values set to 0; arcsine square root.
@@ -53,10 +59,13 @@
 // for any number of threads.
 
 #include "ecodive.h"
+#include "norm_css.h"
 
 #define M2_NORM_NONE    0
 #define M2_NORM_PERCENT 1
 #define M2_NORM_CLR     2
+#define M2_NORM_CSS     3
+#define M2_NORM_TMM     4
 
 #define M2_TR_NONE      0
 #define M2_TR_LOG       1
@@ -74,7 +83,8 @@
 
 static da_table_t    m2_tab;
 static const int    *m2_status_in;     // D: 0 kept, else filtered
-static double       *m2_div;           // n: each sample's divisor (percent) or mean log (clr)
+static double       *m2_div;           // n: each sample's divisor (percent, css, tmm) or mean log (clr)
+static double        m2_mul;           // tmm: the mean effective library size
 static int           m2_norm, m2_tr;
 static const double *m2_X;
 static int           m2_P;
@@ -104,7 +114,9 @@ static int m2_column (int f, double *y) {
   for (int e = m2_tab.fpos[f]; e < m2_tab.fpos[f + 1]; e++) {
     int    s = m2_tab.fsam[e];
     double v = m2_tab.fval[e];
-    if      (m2_norm == M2_NORM_PERCENT) v = v / m2_div[s];
+    if      (m2_norm == M2_NORM_PERCENT ||
+             m2_norm == M2_NORM_CSS)     v = v / m2_div[s];
+    else if (m2_norm == M2_NORM_TMM)     v = v / m2_div[s] * m2_mul;
     else if (m2_norm == M2_NORM_CLR)     v = log(v + 1) - m2_div[s];
     y[s] = v;
   }
@@ -225,7 +237,12 @@ static void *m2_worker (void *arg) {
 //   min_samples     A feature is kept when more samples
 //                   than this have such values,
 //   min_variance    and its variance (n - 1) is above this.
-//   norm            0 none, 1 percent (TSS), 2 clr (CLR).
+//   norm            0 none, 1 percent (TSS), 2 clr (CLR),
+//                   3 css (CSS), 4 tmm (TMM). css and tmm
+//                   raise "m2_sample <code> <sample>" (1
+//                   empty over the kept features, 2 a CSS
+//                   factor that isn't positive), which R
+//                   rewords with the sample's name.
 //   transform       0 none, 1 log, 2 logit, 3 ast.
 //   X               n x P design.
 //   groups          1-based random intercept groups, or
@@ -339,6 +356,55 @@ SEXP C_maaslin2_fit(
       else {
         m2_div[s] = kept ? (double) (tot[s] / kept) : 0;
       }
+    }
+  }
+  else if (m2_norm == M2_NORM_CSS || m2_norm == M2_NORM_TMM) {
+
+    // The kept features' values by sample, in feature order
+    // (a counting sort of the table by feature).
+    int *beg = (int *) R_alloc((size_t) n + 1, sizeof(int));
+    int *end = (int *) R_alloc((size_t) n + 1, sizeof(int));
+    for (int s = 0; s <= n; s++) beg[s] = 0;
+    int kept = 0, nnz = 0;
+    for (int f = 0; f < D; f++) {
+      if (st_in[f]) continue;
+      kept++;
+      for (int e = m2_tab.fpos[f]; e < m2_tab.fpos[f + 1]; e++)
+        if (m2_tab.fval[e] != 0) { beg[m2_tab.fsam[e] + 1]++; nnz++; }
+    }
+    for (int s = 0; s < n; s++) beg[s + 1] += beg[s];
+    for (int s = 0; s < n; s++) end[s] = beg[s];
+    int    *otu = (int *)    R_alloc((size_t) nnz + 1, sizeof(int));
+    double *val = (double *) R_alloc((size_t) nnz + 1, sizeof(double));
+    for (int f = 0, k = 0; f < D; f++) {
+      if (st_in[f]) continue;
+      for (int e = m2_tab.fpos[f]; e < m2_tab.fpos[f + 1]; e++) {
+        double v = m2_tab.fval[e];
+        if (v == 0) continue;
+        int s = m2_tab.fsam[e], d = end[s]++;
+        otu[d] = k;
+        val[d] = v;
+      }
+      k++;
+    }
+    for (int s = 0; s < n; s++)
+      if (end[s] == beg[s]) error("m2_sample 1 %d", s + 1);
+
+    if (m2_norm == M2_NORM_CSS) {
+      double p, *nf = (double *) R_alloc((size_t) n + 1, sizeof(double));
+      int    bad = 0;
+      int    rc  = css_factors(n, kept, beg, end, val, CSS_STAT, n_thr, &p, nf, &bad);
+      if (rc) error("m2_sample 2 %d", bad + 1);  // CSS_ERR_FACTOR: empty samples are checked above
+      for (int s = 0; s < n; s++) m2_div[s] = nf[s] / 1000;
+    }
+    else {
+      double *f = (double *) R_alloc((size_t) n + 1, sizeof(double));
+      double *N = (double *) R_alloc((size_t) n + 1, sizeof(double));
+      int     ref = 0;
+      tmm_factors(n, kept, beg, end, otu, val, n_thr, f, N, &ref);
+      long double sum = 0;
+      for (int s = 0; s < n; s++) { m2_div[s] = N[s] * f[s]; sum += m2_div[s]; }
+      m2_mul = (double) (sum / n);
     }
   }
   else {

@@ -94,12 +94,21 @@ tables$scales$meta$big <- tables$scales$meta$age * 1e9
 # for the record.)
 css_p <- function (x) {
   obj <- metagenomeSeq::newMRexperiment(t(x))
-  c(slow = metagenomeSeq::cumNormStat(obj), fast = metagenomeSeq::cumNormStatFast(obj))
+  c(slow = unname(metagenomeSeq::cumNormStat(obj)), fast = unname(metagenomeSeq::cumNormStatFast(obj)))
 }
 x <- sim(100, 30, 25, prev = c(rep(0.5, 10), rep(0.9, 15)), mu = 12)
 x[16:30, 1:3] <- x[16:30, 1:3] * 3
 tables$css <- list(x = x, meta = data.frame(
   grp = rep(c('a', 'b'), each = 15), row.names = rownames(x) ))
+
+# A table whose CSS percentile, over the features MaAsLin 2 keeps, is above
+# metagenomeSeq's floor (0.607; found with ecodive's port, item 76), with
+# skewed counts and a group effect on the first five features.
+x  <- sim(1095, 30, 40, prev = runif(40, 0.2, 0.95), mu = 100)  # (prev is drawn after sim()'s set.seed())
+x  <- round(x * matrix(rexp(30 * 40) + 0.2, 30, 40))
+x[16:30, 1:5] <- x[16:30, 1:5] * 2
+tables$css_p <- list(x = x, meta = data.frame(
+  grp = rep(c('a', 'b'), each = 15), age = seq(20, 78, by = 2), row.names = rownames(x) ))
 
 
 #--------------------------------------------------------
@@ -158,7 +167,15 @@ cases <- list(
     eco = list(formula = '~ grp', norm = 'css', p_adjust = 'BH', alpha = 0.25)),
   tmm = list(table = 'css',
     ref = list(fixed_effects = 'grp', normalization = 'TMM'),
-    eco = list(formula = '~ grp', norm = 'tmm', p_adjust = 'BH', alpha = 0.25)) )
+    eco = list(formula = '~ grp', norm = 'tmm', p_adjust = 'BH', alpha = 0.25)),
+  css_p = list(table = 'css_p',
+    ref = list(fixed_effects = 'grp,age', reference = 'grp,a', normalization = 'CSS'),
+    eco = list(formula = '~ grp + age', norm = 'css', p_adjust = 'BH', alpha = 0.25)),
+  tmm_p = list(table = 'css_p',
+    ref = list(fixed_effects = 'grp,age', reference = 'grp,a', normalization = 'TMM',
+               min_prevalence = 0.3),
+    eco = list(formula = '~ grp + age', norm = 'tmm', min_prevalence = 0.3,
+               p_adjust = 'BH', alpha = 0.25)) )
 
 
 #--------------------------------------------------------
@@ -191,6 +208,19 @@ norms <- list(
   css_factors = metagenomeSeq::normFactors(obj),
   css         = t(metagenomeSeq::MRcounts(obj, norm = TRUE, log = FALSE)),
   tmm_factors = edgeR::calcNormFactors(t(x), method = 'TMM') )
+
+# The same for css_p's table, over the features kept by the defaults.
+x    <- tables$css_p$x
+keep <- res$css_p$kept
+obj  <- metagenomeSeq::newMRexperiment(t(x[, keep]))
+pp   <- suppressMessages(css_p(x[, keep]))
+obj  <- metagenomeSeq::cumNorm(obj, p = pp[['slow']])
+norms$css_p <- list(
+  kept        = keep,
+  css_p_slow  = pp[['slow']],
+  css_p_fast  = pp[['fast']],
+  css_factors = metagenomeSeq::normFactors(obj),
+  css         = t(metagenomeSeq::MRcounts(obj, norm = TRUE, log = FALSE)) )
 
 saveRDS(
   list(tables = tables, cases = lapply(cases, `[[`, 'eco'), case_table = vapply(cases, `[[`, '', 'table'),

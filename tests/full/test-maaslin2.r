@@ -24,7 +24,7 @@
   # Maaslin2 1.28.0
   # -----------------------------------------------------------------------
 
-  for (nm in setdiff(names(ref$cases), c('css', 'tmm'))) {
+  for (nm in names(ref$cases)) {
 
     cs    <- ref$cases[[nm]]
     mixed <- grepl('|', cs$formula, fixed = TRUE)
@@ -324,8 +324,44 @@
 
   xx <- tb$x
   expect_error(maaslin2(xx, groups = px$grp, norm = 'tss'), "`norm` must be 'percent', 'clr', 'css', 'tmm', or 'none'.")
-  expect_error(maaslin2(xx, groups = px$grp, norm = 'css'), "`norm = 'css'` is not available yet")
-  expect_error(maaslin2(xx, groups = px$grp, norm = 'tmm'), "`norm = 'tmm'` is not available yet")
+
+
+  # CSS and TMM (item 76's size factors, over the kept features).
+  tb <- ref$tables$css_p
+  np <- ref$norms$css_p
+  xk <- tb$x[, np$kept]
+  sk <- css_size_factors_stat(xk, cpus = 1)
+  expect_identical(attr(sk, 'quantile'), np$css_p_slow)  # above the 0.5 floor
+  expect_true(np$css_p_slow > 0.5)
+  expect_true(maxrel(attr(sk, 'norm_factors'), np$css_factors) < 1e-12)
+  expect_true(maxrel(xk / sk, np$css) < 1e-12)
+  expect_true(maxrel(normalize(xk, 'css'), np$css) < 1e-12)  # cumNormStatFast(): same p here
+  tf <- attr(size_factors(ref$tables$css$x, 'tmm'), 'norm_factors')
+  expect_true(maxrel(tf, ref$norms$tmm_factors) < 1e-12)
+  for (nm in c('css_p', 'tmm_p')) {
+    r1 <- run(nm, cpus = 1L)
+    expect_identical(run(nm, cpus = 4L), r1, info = nm)
+    expect_identical(attr(r1, 'norm'), ref$cases[[nm]]$norm, info = nm)
+  }
+  tb <- ref$tables$css_p
+  if (requireNamespace('Matrix', quietly = TRUE))
+    expect_identical(
+      maaslin2(Matrix::Matrix(tb$x, sparse = TRUE), ~ grp + age, tb$meta, norm = 'tmm'),
+      maaslin2(tb$x, ~ grp + age, tb$meta, norm = 'tmm') )
+
+  # A sample with no counts in the kept features; CSS's tiny values.
+  xe <- tb$x
+  xe[3, ] <- 0
+  for (nm in c('css', 'tmm')) {
+    expect_error(maaslin2(xe, ~ grp, tb$meta, norm = nm),
+                 "Sample 's03' has no counts in the features kept by the filters", info = nm)
+    expect_error(maaslin2(unname(xe), groups = tb$meta$grp, norm = nm),
+                 'Sample 3 has no counts', info = nm)
+  }
+  xt <- tb$x * 1e-20
+  expect_error(maaslin2(xt, ~ grp, tb$meta, norm = 'css'), "Sample 's01''s values are too small for CSS")
+  expect_true(is.data.frame(maaslin2(xt, ~ grp, tb$meta, norm = 'tmm')))
+  xx <- ref$tables$mixed$x
   expect_error(maaslin2(xx, groups = px$grp, transform = 'sqrt'), "`transform` must be 'log', 'logit', 'ast', or 'none'.")
   expect_error(maaslin2(xx, groups = px$grp, transform = NA), '`transform` must be')
   expect_error(maaslin2(xx, groups = px$grp, analysis_method = 'NEGBIN'), "linear model \\('lm'\\) only")

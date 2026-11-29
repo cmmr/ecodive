@@ -308,6 +308,8 @@ typedef struct {
 } sf_info_t;
 void sf_compute(ecomatrix_t *em, int norm, int n_threads, const int *use,
                 double *sf, sf_info_t *info);
+int  tmm_factors(int n, int D, const int *beg, const int *end, const int *otu,
+                 const double *val, int n_threads, double *f, double *N, int *ref);
 
 /* --- da_tests.c: a normalized table by feature, for the DA tests --- */
 typedef struct {

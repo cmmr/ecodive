@@ -645,3 +645,37 @@ Reference results (`data-raw/expected/maaslin2.r`, fixture
   keeps the fit); `decostand("total")` divides an empty sample by
   `.Machine$double.eps`; `car::logit()` reads values above 1 as
   percentages (ecodive errors instead).
+
+
+## Follow-up: `norm = 'css'` and `'tmm'` (after item 76, 2026-11-29)
+
+Done by item 76's session, at the user's request, once item 76 had landed.
+
+- **CSS:** `C_maaslin2_fit()` builds the kept features' values by sample
+  and calls `css_factors(..., CSS_STAT, ...)` (`src/norm_css.c`, the
+  metagenomeSeq port with `cumNormStat()`'s rules); each value is divided
+  by normFactor / 1000, as `MRcounts(norm = TRUE)`.
+- **TMM:** `tmm_factors()` (new entry point in `src/size_factors.c`) on the
+  kept features; each value becomes x / E × mean(E), E = N f, in
+  `TMMnorm()`'s order of operations.
+- A sample with no counts in the kept features is an error naming it
+  (metagenomeSeq's `cumNormStat()` and edgeR both fail on it), as is a
+  CSS factor that isn't positive (values below ~1e-15). C raises
+  `m2_sample <code> <sample>`; R (`m2_sample_error()`) rewords it with the
+  sample's name.
+- **Fixture:** a new table `css_p` whose CSS percentile over the kept
+  features is **0.607**, above metagenomeSeq's 0.5 floor (found with item
+  76's port), with cases `css_p` (`~ grp + age`, defaults) and `tmm_p`
+  (`min_prevalence = 0.3`). The fixture script was rerun with Maaslin2
+  1.28.0, lme4 2.1.0 and lmerTest 3.2.1 (the versions recorded): every
+  existing case, table and normalization is byte-identical. `css_p()` now
+  `unname()`s metagenomeSeq's percentile, which carries a quantile name
+  ("60.7%") when above the floor.
+- **Matches** (relative): `css` coef 6.7e-15, p 7.9e-15; `tmm` coef
+  9.6e-15, p 7.1e-15; `css_p` coef 1.3e-13, SE 4e-16, p 1.1e-14; `tmm_p`
+  coef 1.8e-13, p 1.1e-14. Identical for `cpus` 1 and 4, dense and sparse.
+- `cumNormStat()` and `cumNormStatFast()` agree on `css_p` too (0.607);
+  for non-negative tables they build the same reference (see
+  normalization_factors.md), so the variant differs only in accepting a
+  sample with one non-zero value.
+
