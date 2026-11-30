@@ -483,6 +483,29 @@ attr(ph, 'effect_size') <- NULL
 expect_identical(power_label(ph), 'Power')
 expect_identical(power_label(no_display(d5)), 'Power (alpha = 0.05; d = 0.5)')
 
+# A group of one sample adds no variance to the pooled SD: d = (5 - 2) / 1.
+o1 <- alpha_power(c(1, 2, 3, 5), c('a', 'a', 'a', 'b'), sizes = 2)
+expect_equal(unname(A(o1, 'effect_size')), 3)
+
+# power_solve() steps from the root's ceiling to the smallest whole size
+# that reaches the target, so a root that is off, low or high, still gives
+# the answer (64 per group for d = 0.5 at 80% power).
+off_root <- function (r) {
+  f <- power_solve
+  environment(f) <- list2env(list(power_root = function (...) r), parent = environment(power_solve))
+  f
+}
+expect_identical(power_solve(0.5, 2, 0.05, 0.8, 'cohen_d'), 64)
+for (r in c(3.5, 90))
+  expect_identical(off_root(r)(0.5, 2, 0.05, 0.8, 'cohen_d'), 64)
+
+# Several metrics: the subtitle gives each one's d (two groups) or f.
+w2 <- alpha_power(
+  cbind(shannon = c(1, 2, 3, 2, 4, 5, 6, 5), rich = c(10, 12, 11, 13, 20, 18, 22, 19)),
+  rep(c('a', 'b'), each = 4), sizes = c(5, 10) )
+expect_true('d: shannon 3.67, rich 5.45' %in% titles(w2))
+expect_true(any(startsWith(titles(m3), 'f: shannon ')))
+
 # composition_power(): taxa absent from a group's pi; a group with no reads.
 pz0 <- composition_power(pi = rbind(c(0.5, 0.5, 0), c(0.3, 0.3, 0.4)), theta = 0.1, depths = 100, sizes = 3, n_draws = 20)
 expect_true(pz0$power >= 0 && pz0$power <= 1)
