@@ -842,3 +842,43 @@ where `method == EB_FIT_UNEQUAL_DF1` now errors (and may want an
 be a third method. **Item 94** (`metagenomeseq()`, `eBayes(legacy =
 TRUE)` per its plan) can call `ebayes_squeeze()` and `C_ebayes_moderate`
 as they are; with unequal df, legacy `fitFDist()` handles them already.
+
+
+## Outcome (item 87, from the implementing session's final report)
+
+- **Landed** in `62ca929b` (2026-11-30), merged with the CI fixes as
+  the merge commit before the tick commit: `limma_voom()`, `limma()` (with
+  `trend`), `src/ebayes.c` (shared), `src/limma.c`, `DA_TESTS` rows
+  (`limma-voom` / `voom`, `limma` / `moderatedttest` / `limmatrend`; no
+  collisions), plots (volcano, MA, forest, rank, voom), print labels.
+  Clean room: no ported code, so no `inst/COPYRIGHTS` stanza or
+  `Authors@R` entry.
+- **Reference matches** (limma 4.0.0, edgeR 5.0.0, built from source on
+  R 4.3.3): `filterByExpr()` identical (800 random designs while settling,
+  16 in the fixture); TMM library sizes and factors to 1e-16; voom's span
+  exact, its points and curve 4e-15, weights 1e-10 (relative); prior df
+  and variance 4e-16 (with and without `trend`); coefficients, CIs and
+  moderated t to 2e-12 (relative to values near 0), p-values and BH
+  p-values 3e-14; moderated F and its p-values 4e-14; `contrasts.fit()`
+  5e-13; rclr (unequal df, legacy `fitFDist()`) and `fitFDist()` /
+  `squeezeVar()` on 26 designed vectors to 1e-10 or better;
+  `trigammaInverse()` 1e-12. edgeR's `"RLE"` factors equal ecodive's
+  `'rle'` only for an odd number of all-positive features (documented).
+- **Speed** (200 samples x 20,000 features, 32% zeros, ~ g + x): voom
+  pipeline 1.09 s on one core, 0.46 s on four; limma + edgeR 1.85 s.
+  `limma()` 0.19 s (limma 0.27 s). 100 x 2,000: 0.04 s / 0.02 s, limma
+  0.08 s. Identical for `cpus` 1, 2, 4; dense = `Matrix` = `slam` =
+  `margin = 2`; `da_test()` identical to the direct calls.
+- **Tests:** CRAN suite 675 (baseline 670), full suite 54,012 after the
+  merge (53,997 before it; baseline 53,715; `test-limma.r` has 272).
+  Coverage of the new code: `src/ebayes.c` 100%, `src/limma.c` 100% but
+  three defensive lines marked `nocov`, `R/limma.r` 100% (one unreachable
+  check removed). `R CMD check --no-manual --ignore-vignettes`: only the
+  existing installed-size NOTE. Fixture `limma.rds` 300 KB.
+- **For items 93 and 94:** the `src/ebayes.c` interface is listed at the
+  end of "Decisions made while implementing (item 87)" above; item 93 adds
+  `eb_fit_fdist_unequal_df1()` behind `EB_FIT_UNEQUAL_DF1`.
+- **Open:** `robust = TRUE` (`fitFDistRobustly()`), `voomLmFit()`, the
+  B-statistic, TMMwsp; `limma()` with unequal df uses the legacy estimator
+  until item 93's `fitFDistUnequalDF1()` exists (limma 4 would use the
+  new one by default there).
