@@ -4,6 +4,22 @@
 #ifndef ECODIVE_H
 #define ECODIVE_H
 
+// No contraction of a * b + c into one fused multiply-add (FMA), which
+// rounds once instead of twice. Clang contracts by default (Apple silicon
+// and other targets with FMA), and so does GCC wherever the target has
+// FMA (aarch64, or x86-64-v3 such as Ubuntu's amd64v3 packages). The last
+// bits then differ from x86-64's, which moves tie-breaks: other splits in
+// random_forest(), other ranks of tied values, other p-values. Without
+// contraction, every platform does the same arithmetic as the reference
+// implementations. GCC has no STDC FP_CONTRACT (it warns), hence its own
+// pragma, and only where it could contract. Before any #include, so that
+// inline functions from headers are compiled the same way.
+#if defined(__clang__)
+#  pragma STDC FP_CONTRACT OFF
+#elif defined(__GNUC__) && defined(__FP_FAST_FMA)
+#  pragma GCC optimize ("fp-contract=off")
+#endif
+
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h> // R_registerRoutines, R_useDynamicSymbols

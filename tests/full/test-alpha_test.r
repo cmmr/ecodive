@@ -19,7 +19,11 @@
   quiet <- function (expr) suppressWarnings(expr)
 
   ref <- readRDS(file.path('expected', 'alpha_test.rds'))
-  R46 <- getRversion() >= '4.6.0'
+  # R 4.6.0's wilcox.test(). R-devel snapshots from before its release also
+  # call themselves 4.6.0 (R-hub's intel image: r89439, 2026-02-19, with the
+  # old intervals), so those don't count.
+  R46 <- getRversion() >= '4.6.1' ||
+    (getRversion() >= '4.6.0' && R.version$status != 'Under development (unstable)')
 
   set.seed(48)
   n <- 40L

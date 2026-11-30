@@ -49,7 +49,12 @@
     s <- size_factors(tx, 'tmm', cpus = 1)
     expect_true(same(attr(s, 'norm_factors'), ref[["tmm_f"]]), info = inf('tmm f'))
     expect_true(same(s * 1e6, colSums(x) * ref[["tmm_f"]]), info = inf('tmm libsize'))
-    expect_identical(unname(attr(s, 'lib_size')), as.vector(colSums(x)) + 0, info = inf('tmm N'))
+    # colSums() sums in long double, as size_factors() does; R built without
+    # one (R-hub's nold) can differ in the last bit on fractional counts.
+    if (isTRUE(capabilities('long.double')))
+      expect_identical(unname(attr(s, 'lib_size')), as.vector(colSums(x)) + 0, info = inf('tmm N'))
+    else
+      expect_equal(unname(attr(s, 'lib_size')), as.vector(colSums(x)), tolerance = 1e-15, info = inf('tmm N'))
     expect_true(same(normalize(tx, 'tmm', cpus = 1), t(ref[["tmm_cpm"]])), info = inf('tmm cpm'))
 
     # RLE

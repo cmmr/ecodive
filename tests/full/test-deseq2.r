@@ -391,7 +391,9 @@
   xc[matrix(stats::runif(2000) < 0.3, 10, 200)] <- 0
   expect_warning(rc <- deseq2(xc, groups = rep(c('a', 'b'), 5), cpus = 1L), 'local fit')
   expect_identical(attr(rc, 'fit_type'), 'mean')
-  expect_null(ecodive:::deseq2_parametric(rep(1e-3, 3), c(1, 2, 3)))
+  # Dispersions rising with the mean: a1 < 0 (-0.0026). Constant ones gave
+  # a1 = 0 only to rounding, whose sign depends on the BLAS (ATLAS: > 0).
+  expect_null(ecodive:::deseq2_parametric(c(1e-3, 2e-3, 3e-3), c(1, 2, 3)))
 
   # Argument checks.
   expect_error(deseq2(x, ~ g, m, fit_type = 'local'), 'fit_type')
