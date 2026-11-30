@@ -84,6 +84,9 @@ common depth or, by default, one common coverage (as
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hill_extrapolation</span><span class="op">(</span></span>
 <span>  <span class="va">counts</span>,</span>
 <span>  q <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  incidence <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  groups <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  depths <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  max_depth <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_depths <span class="op">=</span> <span class="fl">40L</span>,</span>
@@ -97,6 +100,9 @@ common depth or, by default, one common coverage (as
 <span><span class="fu">hill_standardize</span><span class="op">(</span></span>
 <span>  <span class="va">counts</span>,</span>
 <span>  q <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  incidence <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  groups <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  coverage <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  depth <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_boot <span class="op">=</span> <span class="fl">50L</span>,</span>
@@ -113,7 +119,9 @@ common depth or, by default, one common coverage (as
 
 <dl><dt id="arg-counts">counts<a class="anchor" aria-label="anchor" href="#arg-counts"></a></dt>
 <dd><p>A count table (samples \(\times\) features) of whole
-numbers; see <strong>Input Types</strong>. Each sample is one assemblage.</p></dd>
+numbers; see <strong>Input Types</strong>. Each sample is one assemblage. With
+<code>incidence = TRUE</code>, any non-negative numbers: only whether a value
+is above 0 matters.</p></dd>
 
 
 <dt id="arg-q">q<a class="anchor" aria-label="anchor" href="#arg-q"></a></dt>
@@ -122,9 +130,29 @@ numbers; see <strong>Input Types</strong>. Each sample is one assemblage.</p></d
 <code>c(0, 1, 2)</code>. Shannon diversity costs the most.</p></dd>
 
 
+<dt id="arg-incidence">incidence<a class="anchor" aria-label="anchor" href="#arg-incidence"></a></dt>
+<dd><p><code>FALSE</code> (the default) for abundance data, each
+sample's observations; <code>TRUE</code> for incidence data, each group of
+samples one assemblage and its samples the sampling units (see
+"Incidence data").</p></dd>
+
+
+<dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
+<dd><p>With <code>incidence = TRUE</code>: each sample's group, the
+assemblages. The name of a column of <code>data</code>, or a vector with one
+value per sample (matched by name when both are named). Samples
+whose group is <code>NA</code> are left out. Default: <code>NULL</code>, all samples in
+one group (<code>"all"</code>).</p></dd>
+
+
+<dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
+<dd><p>A data frame of sample metadata (matched to the samples by
+row name, else in order), when <code>groups</code> names one of its columns.</p></dd>
+
+
 <dt id="arg-depths">depths<a class="anchor" aria-label="anchor" href="#arg-depths"></a></dt>
 <dd><p>The depths to compute the curves at, for every sample:
-whole numbers of at least 1. Each sample's own size is added.
+whole numbers of at least 1 (numbers of samples, with <code>incidence = TRUE</code>). Each sample's own size is added.
 Default: <code>NULL</code>, <code>n_depths</code> depths from 1 to <code>max_depth</code> (see
 "The depths").</p></dd>
 
@@ -175,14 +203,16 @@ their size (iNEXT's default for <code>base = "coverage"</code>). A coverage of
 
 
 <dt id="arg-depth">depth<a class="anchor" aria-label="anchor" href="#arg-depth"></a></dt>
-<dd><p>The depth (number of observations) to compare the samples
-at instead, a whole number of at least 1.</p></dd>
+<dd><p>The depth (number of observations; with <code>incidence = TRUE</code>,
+of samples) to compare the samples at instead, a whole number of at
+least 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>hill_extrapolation()</code>: a list of class <code>ecodive_hill_extrapolation</code>, of
-four data frames, with attributes <code>conf_level</code> and <code>n_boot</code>:</p><ul><li><p><code>size</code>: the curves by depth (iNEXT's <code>size_based</code>), with columns
+four data frames, with attributes <code>conf_level</code>, <code>n_boot</code> and <code>incidence</code>
+(<code>TRUE</code> or <code>FALSE</code>):</p><ul><li><p><code>size</code>: the curves by depth (iNEXT's <code>size_based</code>), with columns
 <code>sample</code>, <code>q</code>, <code>depth</code>, <code>method</code> (<code>"rarefaction"</code>, <code>"observed"</code> or
 <code>"extrapolation"</code>), <code>estimate</code>, <code>lower</code>, <code>upper</code>, <code>coverage</code>,
 <code>coverage_lower</code> and <code>coverage_upper</code>. Ordered by sample, <code>q</code> and
@@ -201,19 +231,34 @@ features seen once to ten times (iNEXT's <code>DataInfo</code>).</p></li>
 </ul><p>Without bootstrap (<code>n_boot</code> of 0 or 1), the interval and <code>se</code> columns are
 <code>NA</code>. An empty sample has no rows in <code>size</code> and <code>coverage</code>, and <code>NA</code>s in
 <code>asymptotic</code> and <code>info</code> (with a warning).</p>
+<p>With <code>incidence = TRUE</code>, the rows are by group: column <code>sample</code> is
+<code>group</code> and <code>depth</code> is <code>units</code> (the number of samples), and <code>info</code> has
+columns <code>group</code>, <code>units</code> (\(T\)), <code>incidences</code> (\(U\)), <code>s_obs</code>,
+<code>coverage</code> and <code>Q1</code> to <code>Q10</code>, the numbers of features found in one to
+ten samples (iNEXT's <code>DataInfo</code> for incidence data).</p>
 <p><code>hill_standardize()</code>: a numeric matrix with one row per sample and one
 column per order (<code>q0</code>, <code>q1</code>, <code>q2</code>), of class <code>ecodive_hill_standardize</code>
 (it prints a preview; <code><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass()</a></code> gives the plain matrix), with
 attributes:</p><ul><li><p><code>lower</code>, <code>upper</code>: matrices of the interval limits (only with
 <code>n_boot &gt; 1</code>).</p></li>
+<li><p>With <code>incidence = TRUE</code>, the rows are groups, and the attribute
+<code>units</code> (each group's number of samples there) replaces <code>depth</code>, and
+<code>base</code> is <code>"units"</code> instead of <code>"depth"</code>.</p></li>
 <li><p><code>depth</code>, <code>coverage</code>: each sample's depth and coverage there (one of
 them is the common level; the depth can be fractional at a fixed
 coverage, and <code>Inf</code> at coverage 1).</p></li>
 <li><p><code>method</code>: each sample's <code>"rarefaction"</code>, <code>"observed"</code> or
 <code>"extrapolation"</code>.</p></li>
 <li><p><code>level</code> and <code>base</code> (<code>"coverage"</code> or <code>"depth"</code>): what was held equal.</p></li>
-<li><p><code>conf_level</code>.</p></li>
+<li><p><code>conf_level</code>, and <code>incidence</code> (<code>TRUE</code> or <code>FALSE</code>).</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>With <code>incidence = TRUE</code>, the same is done for <strong>incidence data</strong>: each
+group of samples (<code>groups</code>) is one assemblage, its samples are the
+sampling units, and only which features each sample holds matters (see
+"Incidence data").</p>
+    </div>
     <div class="section level2">
     <h2 id="rarefaction-extrapolation-and-coverage">Rarefaction, extrapolation and coverage<a class="anchor" aria-label="anchor" href="#rarefaction-extrapolation-and-coverage"></a></h2>
 
@@ -248,6 +293,48 @@ in iNEXT.</p>
 sample's size; Shannon and Simpson diversity, if the data aren't too
 sparse, to their asymptotes (Chao et al. 2014). <code>max_depth</code> beyond twice
 a sample's size is allowed, but read richness there with care.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="incidence-data">Incidence data<a class="anchor" aria-label="anchor" href="#incidence-data"></a></h2>
+
+
+<p>With <code>incidence = TRUE</code>, each group of samples is one assemblage, and its
+samples are <strong>sampling units</strong>, scored only for which features they hold
+(iNEXT's <code>datatype = "incidence_raw"</code>; Chao et al. 2014, Colwell et al.
+2012). This estimates the <strong>gamma diversity</strong> of a body site, treatment
+arm or habitat, and asks whether enough subjects were sampled: how many
+features the group's population holds, compared between groups at an
+equal number of samples or an equal coverage. Read depth enters only
+through detection.</p>
+<p>For a group of \(T\) samples in which feature \(i\) is found in
+\(Y_i\) (its incidence frequency), with \(U = \sum_i Y_i\)
+incidences and \(Q_k\) features found in \(k\) samples, every
+estimate above holds with \(T\) for the number of observations
+\(n\) and the \(Y_i\) for the counts, except that diversity is of the
+<strong>relative incidences</strong> \(Y_i / U\):</p><ul><li><p>Rarefaction to \(t &lt; T\) samples: richness \(S_{obs} - \sum_i
+  \binom{T - Y_i}{t} / \binom{T}{t}\) (as <code><a href="species_accumulation.html">species_accumulation()</a></code>'s exact
+curve), and Shannon and Simpson diversity of the expected incidence
+counts of \(t\) samples, whose total is \(tU/T\).</p></li>
+<li><p>Extrapolation to \(T + t^*\) samples: as above, with Chao2's
+\(\hat Q_0 = \frac{T - 1}{T} Q_1^2 / (2 Q_2)\) for Chao1's
+\(\hat f_0\).</p></li>
+<li><p><strong>Sample coverage</strong> is the share of the assemblage's incidences that
+belong to features found in \(t\) samples: \(1 - \frac{Q_1}{U}
+  \frac{(T - 1) Q_1}{(T - 1) Q_1 + 2 Q_2}\) at \(T\).</p></li>
+<li><p>Asymptotes: Chao2 (as <code><a href="species_pool.html">species_pool()</a></code>'s), the entropy estimator of
+Chao et al. (2014, Appendix H) and \((1 - 1/T) U^2 / \sum_i Y_i (Y_i -
+  1)\).</p></li>
+</ul><p>The bootstrap draws each feature's incidence frequency independently,
+\(Y_i^* \sim \text{Binomial}(T, \hat\pi_i)\), from the observed
+features' incidence probabilities, adjusted for coverage, and Chao2's
+undetected ones (a replicate with no incidences at all counts as no
+diversity and no coverage).</p>
+<p>The depth arguments (<code>depths</code>, <code>max_depth</code>, <code>n_depths</code>, <code>depth</code>) count
+samples here, and richness can be extrapolated reliably to about twice
+the group's number of samples. An empty sample in a group is a sampling
+unit with no incidences; a group of one sample gives only its observed
+values, and a group with no incidences none (each with a warning).
+Samples whose group is <code>NA</code> are left out.</p>
     </div>
     <div class="section level2">
     <h2 id="equal-depth-or-equal-coverage">Equal depth or equal coverage<a class="anchor" aria-label="anchor" href="#equal-depth-or-equal-coverage"></a></h2>
@@ -300,9 +387,18 @@ lands anywhere in the range, and repeats the row.</p></li>
 <li><p>With <code>depths</code>, each sample's own size is added (iNEXT also adds
 \(n - 1\) and \(n + 1\)). With <code>n_depths</code> below 4, iNEXT's grid
 differs.</p></li>
-<li><p>Abundance data only, \(q \in \{0, 1, 2\}\), and the results' shapes
-(below). <code>hill_standardize()</code> holds coverage equal by default;
-<code>estimateD()</code> holds depth equal (<code>base = "size"</code>).</p></li>
+<li><p>\(q \in \{0, 1, 2\}\), and the results' shapes (below).
+<code>hill_standardize()</code> holds coverage equal by default; <code>estimateD()</code>
+holds depth equal (<code>base = "size"</code>).</p></li>
+<li><p><strong>Incidence data</strong> come as the samples \(\times\) features table and
+<code>groups</code>, not as iNEXT's <code>incidence_freq</code> vectors or <code>incidence_raw</code>
+matrices; the tables' columns are named <code>group</code> and <code>units</code>, where
+iNEXT has <code>Assemblage</code> and <code>t</code>. iNEXT's Simpson asymptote for incidence
+data comes from a numerical evaluation, up to about \(2 \times
+  10^{-7}\) off the closed form ecodive uses, and is a large finite number
+where ecodive's is <code>Inf</code> (every feature in one sample). iNEXT stops
+with an error for groups of one or two samples; ecodive gives the
+observed values of one sample, and every estimate for two.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="same-names-in-other-packages">Same names in other packages<a class="anchor" aria-label="anchor" href="#same-names-in-other-packages"></a></h2>
@@ -347,11 +443,19 @@ under a framework of Hill numbers: the iNEXT.beta3D standardization.
 <em>Ecological Monographs</em>, 93, e1588. <a href="https://doi.org/10.1002/ecm.1588" class="external-link">doi:10.1002/ecm.1588</a></p>
 <p>Chao, A. (1984). Nonparametric estimation of the number of classes in a
 population. <em>Scandinavian Journal of Statistics</em>, 11, 265–270.</p>
+<p>Chao, A. (1987). Estimating the population size for capture-recapture data
+with unequal catchability. <em>Biometrics</em>, 43, 783–791.
+<a href="https://doi.org/10.2307/2531532" class="external-link">doi:10.2307/2531532</a></p>
+<p>Colwell, R. K., Chao, A., Gotelli, N. J., Lin, S.-Y., Mao, C. X., Chazdon,
+R. L., &amp; Longino, J. T. (2012). Models and estimators linking
+individual-based and sample-based rarefaction, extrapolation and
+comparison of assemblages. <em>Journal of Plant Ecology</em>, 5, 3–21.
+<a href="https://doi.org/10.1093/jpe/rtr044" class="external-link">doi:10.1093/jpe/rtr044</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="plot.ecodive_hill_extrapolation.html">plot.ecodive_hill_extrapolation()</a></code>, <code><a href="rarefaction_curve.html">rarefaction_curve()</a></code>,
-<code><a href="hill.html">hill()</a></code>, <code><a href="rarefy.html">rarefy()</a></code></p></div>
+<code><a href="species_accumulation.html">species_accumulation()</a></code>, <code><a href="species_pool.html">species_pool()</a></code>, <code><a href="hill.html">hill()</a></code>, <code><a href="rarefy.html">rarefy()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -398,7 +502,8 @@ population. <em>Scandinavian Journal of Statistics</em>, 11, 265–270.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Gums   3.61 1.44 1.23</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Nose   4.72 3.1  2.76</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Stool  7.92 1.05 1.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: lower, upper, depth, coverage, method, level, base, conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: lower, upper, depth, coverage, method, level, base, conf_level,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> #   incidence</span>
 <span class="r-in"><span>    <span class="fu">hill_standardize</span><span class="op">(</span><span class="va">ex_counts</span>, depth <span class="op">=</span> <span class="fl">1000</span>, n_boot <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # A matrix: 4 samples × 3 orders</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Hill numbers at depth 1000</span>
@@ -407,7 +512,27 @@ population. <em>Scandinavian Journal of Statistics</em>, 11, 265–270.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Gums   5.23 1.44 1.23</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Nose   6    3.13 2.78</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Stool  7.05 1.05 1.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: depth, coverage, method, level, base, conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: depth, coverage, method, level, base, conf_level, incidence</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>    <span class="co"># Incidence data: the gamma diversity of two groups of samples.</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">x</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">30</span> <span class="op">*</span> <span class="fl">40</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">2</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">)</span>, <span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'A'</span>, <span class="st">'B'</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">hi</span>  <span class="op">&lt;-</span> <span class="fu">hill_extrapolation</span><span class="op">(</span><span class="va">x</span>, incidence <span class="op">=</span> <span class="cn">TRUE</span>, groups <span class="op">=</span> <span class="va">grp</span>, n_boot <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">hi</span><span class="op">$</span><span class="va">info</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   group units incidences s_obs  coverage Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     A    15        191    37 0.9654652  7  3  3  6  3  3  4  1  2   2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     B    15        193    35 0.9858076  3  2  5  4  5  6  3  1  2   1</span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hi</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="hill_extrapolation-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span>    <span class="fu">hill_standardize</span><span class="op">(</span><span class="va">x</span>, incidence <span class="op">=</span> <span class="cn">TRUE</span>, groups <span class="op">=</span> <span class="va">grp</span>, n_boot <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # A matrix: 2 groups × 3 orders</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Hill numbers at coverage 0.9858</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     q0   q1   q2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A 41.5 31.2 26.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B 35   30   26.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: lower, upper, units, coverage, method, level, base, conf_level,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> #   incidence</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

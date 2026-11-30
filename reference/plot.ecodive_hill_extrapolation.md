@@ -2,8 +2,9 @@
 
 Draws the curves of
 [`hill_extrapolation()`](https://cmmr.github.io/ecodive/reference/hill_extrapolation.md):
-one per sample, rarefaction as a solid line, extrapolation dashed, each
-sample's own size as a point, with interval bands when `x` has them.
+one per sample (or group, for incidence data), rarefaction as a solid
+line, extrapolation dashed, each sample's own size as a point, with
+interval bands when `x` has them.
 
 ## Usage
 
@@ -40,7 +41,7 @@ plot(
 
 - samples:
 
-  Which samples to draw, by name or position. Default: all.
+  Which samples (or groups) to draw, by name or position. Default: all.
 
 - legend:
 
@@ -70,7 +71,8 @@ The titles are "Sample-size-based Rarefaction and Extrapolation",
 "Sample Completeness Curves" and "Coverage-based Rarefaction and
 Extrapolation"; the y axis is "Species richness" (\\q = 0\\), "Shannon
 diversity" (\\q = 1\\) or "Simpson diversity" (\\q = 2\\), as in Chao et
-al. (2014). The subtitle names the bands' confidence level.
+al. (2014). The x axis is "Depth", or for incidence data "Number of
+sampling units". The subtitle names the bands' confidence level.
 
 ## References
 

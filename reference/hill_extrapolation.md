@@ -18,6 +18,9 @@ common depth or, by default, one common coverage (as
 hill_extrapolation(
   counts,
   q = c(0, 1, 2),
+  incidence = FALSE,
+  groups = NULL,
+  data = NULL,
   depths = NULL,
   max_depth = NULL,
   n_depths = 40L,
@@ -31,6 +34,9 @@ hill_extrapolation(
 hill_standardize(
   counts,
   q = c(0, 1, 2),
+  incidence = FALSE,
+  groups = NULL,
+  data = NULL,
   coverage = NULL,
   depth = NULL,
   n_boot = 50L,
@@ -46,7 +52,9 @@ hill_standardize(
 - counts:
 
   A count table (samples \\\times\\ features) of whole numbers; see
-  **Input Types**. Each sample is one assemblage.
+  **Input Types**. Each sample is one assemblage. With
+  `incidence = TRUE`, any non-negative numbers: only whether a value is
+  above 0 matters.
 
 - q:
 
@@ -54,11 +62,30 @@ hill_standardize(
   diversity) and `2` (Simpson diversity). Default: `c(0, 1, 2)`. Shannon
   diversity costs the most.
 
+- incidence:
+
+  `FALSE` (the default) for abundance data, each sample's observations;
+  `TRUE` for incidence data, each group of samples one assemblage and
+  its samples the sampling units (see "Incidence data").
+
+- groups:
+
+  With `incidence = TRUE`: each sample's group, the assemblages. The
+  name of a column of `data`, or a vector with one value per sample
+  (matched by name when both are named). Samples whose group is `NA` are
+  left out. Default: `NULL`, all samples in one group (`"all"`).
+
+- data:
+
+  A data frame of sample metadata (matched to the samples by row name,
+  else in order), when `groups` names one of its columns.
+
 - depths:
 
   The depths to compute the curves at, for every sample: whole numbers
-  of at least 1. Each sample's own size is added. Default: `NULL`,
-  `n_depths` depths from 1 to `max_depth` (see "The depths").
+  of at least 1 (numbers of samples, with `incidence = TRUE`). Each
+  sample's own size is added. Default: `NULL`, `n_depths` depths from 1
+  to `max_depth` (see "The depths").
 
 - max_depth:
 
@@ -108,13 +135,15 @@ hill_standardize(
 
 - depth:
 
-  The depth (number of observations) to compare the samples at instead,
-  a whole number of at least 1.
+  The depth (number of observations; with `incidence = TRUE`, of
+  samples) to compare the samples at instead, a whole number of at least
+  1.
 
 ## Value
 
 `hill_extrapolation()`: a list of class `ecodive_hill_extrapolation`, of
-four data frames, with attributes `conf_level` and `n_boot`:
+four data frames, with attributes `conf_level`, `n_boot` and `incidence`
+(`TRUE` or `FALSE`):
 
 - `size`: the curves by depth (iNEXT's `size_based`), with columns
   `sample`, `q`, `depth`, `method` (`"rarefaction"`, `"observed"` or
@@ -140,6 +169,12 @@ Without bootstrap (`n_boot` of 0 or 1), the interval and `se` columns
 are `NA`. An empty sample has no rows in `size` and `coverage`, and
 `NA`s in `asymptotic` and `info` (with a warning).
 
+With `incidence = TRUE`, the rows are by group: column `sample` is
+`group` and `depth` is `units` (the number of samples), and `info` has
+columns `group`, `units` (\\T\\), `incidences` (\\U\\), `s_obs`,
+`coverage` and `Q1` to `Q10`, the numbers of features found in one to
+ten samples (iNEXT's `DataInfo` for incidence data).
+
 `hill_standardize()`: a numeric matrix with one row per sample and one
 column per order (`q0`, `q1`, `q2`), of class `ecodive_hill_standardize`
 (it prints a preview; [`unclass()`](https://rdrr.io/r/base/class.html)
@@ -147,6 +182,10 @@ gives the plain matrix), with attributes:
 
 - `lower`, `upper`: matrices of the interval limits (only with
   `n_boot > 1`).
+
+- With `incidence = TRUE`, the rows are groups, and the attribute
+  `units` (each group's number of samples there) replaces `depth`, and
+  `base` is `"units"` instead of `"depth"`.
 
 - `depth`, `coverage`: each sample's depth and coverage there (one of
   them is the common level; the depth can be fractional at a fixed
@@ -157,7 +196,14 @@ gives the plain matrix), with attributes:
 
 - `level` and `base` (`"coverage"` or `"depth"`): what was held equal.
 
-- `conf_level`.
+- `conf_level`, and `incidence` (`TRUE` or `FALSE`).
+
+## Details
+
+With `incidence = TRUE`, the same is done for **incidence data**: each
+group of samples (`groups`) is one assemblage, its samples are the
+sampling units, and only which features each sample holds matters (see
+"Incidence data").
 
 ## Rarefaction, extrapolation and coverage
 
@@ -199,6 +245,55 @@ in iNEXT.
 the sample's size; Shannon and Simpson diversity, if the data aren't too
 sparse, to their asymptotes (Chao et al. 2014). `max_depth` beyond twice
 a sample's size is allowed, but read richness there with care.
+
+## Incidence data
+
+With `incidence = TRUE`, each group of samples is one assemblage, and
+its samples are **sampling units**, scored only for which features they
+hold (iNEXT's `datatype = "incidence_raw"`; Chao et al. 2014, Colwell et
+al. 2012). This estimates the **gamma diversity** of a body site,
+treatment arm or habitat, and asks whether enough subjects were sampled:
+how many features the group's population holds, compared between groups
+at an equal number of samples or an equal coverage. Read depth enters
+only through detection.
+
+For a group of \\T\\ samples in which feature \\i\\ is found in \\Y_i\\
+(its incidence frequency), with \\U = \sum_i Y_i\\ incidences and
+\\Q_k\\ features found in \\k\\ samples, every estimate above holds with
+\\T\\ for the number of observations \\n\\ and the \\Y_i\\ for the
+counts, except that diversity is of the **relative incidences** \\Y_i /
+U\\:
+
+- Rarefaction to \\t \< T\\ samples: richness \\S\_{obs} - \sum_i
+  \binom{T - Y_i}{t} / \binom{T}{t}\\ (as
+  [`species_accumulation()`](https://cmmr.github.io/ecodive/reference/species_accumulation.md)'s
+  exact curve), and Shannon and Simpson diversity of the expected
+  incidence counts of \\t\\ samples, whose total is \\tU/T\\.
+
+- Extrapolation to \\T + t^\*\\ samples: as above, with Chao2's \\\hat
+  Q_0 = \frac{T - 1}{T} Q_1^2 / (2 Q_2)\\ for Chao1's \\\hat f_0\\.
+
+- **Sample coverage** is the share of the assemblage's incidences that
+  belong to features found in \\t\\ samples: \\1 - \frac{Q_1}{U}
+  \frac{(T - 1) Q_1}{(T - 1) Q_1 + 2 Q_2}\\ at \\T\\.
+
+- Asymptotes: Chao2 (as
+  [`species_pool()`](https://cmmr.github.io/ecodive/reference/species_pool.md)'s),
+  the entropy estimator of Chao et al. (2014, Appendix H) and \\(1 -
+  1/T) U^2 / \sum_i Y_i (Y_i - 1)\\.
+
+The bootstrap draws each feature's incidence frequency independently,
+\\Y_i^\* \sim \text{Binomial}(T, \hat\pi_i)\\, from the observed
+features' incidence probabilities, adjusted for coverage, and Chao2's
+undetected ones (a replicate with no incidences at all counts as no
+diversity and no coverage).
+
+The depth arguments (`depths`, `max_depth`, `n_depths`, `depth`) count
+samples here, and richness can be extrapolated reliably to about twice
+the group's number of samples. An empty sample in a group is a sampling
+unit with no incidences; a group of one sample gives only its observed
+values, and a group with no incidences none (each with a warning).
+Samples whose group is `NA` are left out.
 
 ## Equal depth or equal coverage
 
@@ -249,9 +344,19 @@ so the results are the same for any `cpus`. The cost grows with
 - With `depths`, each sample's own size is added (iNEXT also adds \\n -
   1\\ and \\n + 1\\). With `n_depths` below 4, iNEXT's grid differs.
 
-- Abundance data only, \\q \in \\0, 1, 2\\\\, and the results' shapes
-  (below). `hill_standardize()` holds coverage equal by default;
-  `estimateD()` holds depth equal (`base = "size"`).
+- \\q \in \\0, 1, 2\\\\, and the results' shapes (below).
+  `hill_standardize()` holds coverage equal by default; `estimateD()`
+  holds depth equal (`base = "size"`).
+
+- **Incidence data** come as the samples \\\times\\ features table and
+  `groups`, not as iNEXT's `incidence_freq` vectors or `incidence_raw`
+  matrices; the tables' columns are named `group` and `units`, where
+  iNEXT has `Assemblage` and `t`. iNEXT's Simpson asymptote for
+  incidence data comes from a numerical evaluation, up to about \\2
+  \times 10^{-7}\\ off the closed form ecodive uses, and is a large
+  finite number where ecodive's is `Inf` (every feature in one sample).
+  iNEXT stops with an error for groups of one or two samples; ecodive
+  gives the observed values of one sample, and every estimate for two.
 
 ## Same names in other packages
 
@@ -301,10 +406,22 @@ standardization. *Ecological Monographs*, 93, e1588.
 Chao, A. (1984). Nonparametric estimation of the number of classes in a
 population. *Scandinavian Journal of Statistics*, 11, 265–270.
 
+Chao, A. (1987). Estimating the population size for capture-recapture
+data with unequal catchability. *Biometrics*, 43, 783–791.
+[doi:10.2307/2531532](https://doi.org/10.2307/2531532)
+
+Colwell, R. K., Chao, A., Gotelli, N. J., Lin, S.-Y., Mao, C. X.,
+Chazdon, R. L., & Longino, J. T. (2012). Models and estimators linking
+individual-based and sample-based rarefaction, extrapolation and
+comparison of assemblages. *Journal of Plant Ecology*, 5, 3–21.
+[doi:10.1093/jpe/rtr044](https://doi.org/10.1093/jpe/rtr044)
+
 ## See also
 
 [`plot.ecodive_hill_extrapolation()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_hill_extrapolation.md),
 [`rarefaction_curve()`](https://cmmr.github.io/ecodive/reference/rarefaction_curve.md),
+[`species_accumulation()`](https://cmmr.github.io/ecodive/reference/species_accumulation.md),
+[`species_pool()`](https://cmmr.github.io/ecodive/reference/species_pool.md),
 [`hill()`](https://cmmr.github.io/ecodive/reference/hill.md),
 [`rarefy()`](https://cmmr.github.io/ecodive/reference/rarefy.md)
 
@@ -353,7 +470,8 @@ population. *Scandinavian Journal of Statistics*, 11, 265–270.
 #> Gums   3.61 1.44 1.23
 #> Nose   4.72 3.1  2.76
 #> Stool  7.92 1.05 1.01
-#> # Attributes: lower, upper, depth, coverage, method, level, base, conf_level
+#> # Attributes: lower, upper, depth, coverage, method, level, base, conf_level,
+#> #   incidence
     hill_standardize(ex_counts, depth = 1000, n_boot = 0)
 #> # A matrix: 4 samples × 3 orders
 #> # Hill numbers at depth 1000
@@ -362,5 +480,25 @@ population. *Scandinavian Journal of Statistics*, 11, 265–270.
 #> Gums   5.23 1.44 1.23
 #> Nose   6    3.13 2.78
 #> Stool  7.05 1.05 1.01
-#> # Attributes: depth, coverage, method, level, base, conf_level
+#> # Attributes: depth, coverage, method, level, base, conf_level, incidence
+
+    # Incidence data: the gamma diversity of two groups of samples.
+    set.seed(1)
+    x   <- matrix(rpois(30 * 40, rep(rexp(40, 2), each = 30)), 30, 40)
+    grp <- rep(c('A', 'B'), each = 15)
+    hi  <- hill_extrapolation(x, incidence = TRUE, groups = grp, n_boot = 10)
+    hi$info
+#>   group units incidences s_obs  coverage Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10
+#> 1     A    15        191    37 0.9654652  7  3  3  6  3  3  4  1  2   2
+#> 2     B    15        193    35 0.9858076  3  2  5  4  5  6  3  1  2   1
+    plot(hi)
+
+    hill_standardize(x, incidence = TRUE, groups = grp, n_boot = 10)
+#> # A matrix: 2 groups × 3 orders
+#> # Hill numbers at coverage 0.9858
+#>     q0   q1   q2
+#> A 41.5 31.2 26.4
+#> B 35   30   26.8
+#> # Attributes: lower, upper, units, coverage, method, level, base, conf_level,
+#> #   incidence
 ```

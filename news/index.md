@@ -2237,7 +2237,14 @@
   or depth, as a matrix ready for testing. The estimates equal iNEXT
   3.0.2’s to rounding; the bootstrap runs in C, with one random stream
   per replicate, so results are the same for any `cpus`, and is a few
-  hundred times faster than iNEXT per thread at microbiome depths.
+  hundred times faster than iNEXT per thread at microbiome depths. With
+  `incidence = TRUE`, both do the same for incidence data (iNEXT’s
+  `datatype = "incidence_raw"`): each group of samples (`groups`,
+  `data`) is one assemblage and its samples the sampling units, for the
+  gamma diversity of a body site, treatment arm or habitat compared at
+  an equal number of samples or an equal coverage, with Chao2 and the
+  incidence entropy and Simpson estimators as asymptotes and an
+  independent-binomial bootstrap.
 
 - New
   [`species_accumulation()`](https://cmmr.github.io/ecodive/reference/species_accumulation.md):
