@@ -201,7 +201,18 @@ is used instead.</p></li>
 PaCMAP.</p></li>
 <li><p>A matrix: Used as is. (PaCMAP standardizes a given matrix's columns
 and multiplies them by 0.0001; do that first to match it.)</p></li>
-</ul><p><strong>Differences from PaCMAP</strong></p><ul><li><p>PaCMAP takes a feature table, and finds approximate neighbours (with
+</ul><p><strong>A faster start from <code><a href="pca.html">pca()</a></code>.</strong> The PCoA start reads all the distances
+at every step of its eigensolver, and can take about half of the run time
+for thousands of samples. When <code>dm</code> holds Euclidean distances between the
+rows of a table you have at hand (such as <code><a href="euclidean.html">euclidean()</a></code> of counts, or
+Hellinger distances, the Euclidean distances after <code>norm = "hellinger"</code>),
+a PCA of that table gives the same start (the same axes, up to their
+signs, which don't change <code>pacmap()</code>'s result), and is far faster when
+there are fewer features than samples: pass <code>init = 0.01 * pca(counts, norm = ..., n_axes = 2)</code>, with the <code>norm</code> that gave <code>dm</code> (see the
+examples). For other distances, such as Bray-Curtis, a PCA of suitably
+transformed counts (e.g. <code>norm = "hellinger"</code>) is a different start, but
+gave layouts of the same quality in our tests.</p>
+<p><strong>Differences from PaCMAP</strong></p><ul><li><p>PaCMAP takes a feature table, and finds approximate neighbours (with
 FAISS, Annoy or Voyager) under a Euclidean, Manhattan, angular or
 Hamming distance; it does not accept precomputed distances. <code>pacmap()</code>
 takes any distances, finds the neighbours exactly, and compares
@@ -318,6 +329,10 @@ Controlled Manifold Approximation Projection. Python package, version
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Use print(x, n = ...) to see more samples</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method, eig, prop, init, n_iters, n_neighbors, n_mid_near,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> #   n_further, mn_ratio, fp_ratio</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>    <span class="co"># The same start from a PCA of the table, for Euclidean distances.</span></span></span>
+<span class="r-in"><span>    <span class="va">x</span>   <span class="op">&lt;-</span> <span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span></span>
+<span class="r-in"><span>    <span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu">pacmap</span><span class="op">(</span><span class="fu"><a href="euclidean.html">euclidean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, init <span class="op">=</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="fu"><a href="pca.html">pca</a></span><span class="op">(</span><span class="va">x</span>, n_axes <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

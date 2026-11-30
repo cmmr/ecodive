@@ -168,6 +168,23 @@ are at most \\n - 6\\ mid-near pairs.
 - A matrix: Used as is. (PaCMAP standardizes a given matrix's columns
   and multiplies them by 0.0001; do that first to match it.)
 
+**A faster start from
+[`pca()`](https://cmmr.github.io/ecodive/reference/pca.md).** The PCoA
+start reads all the distances at every step of its eigensolver, and can
+take about half of the run time for thousands of samples. When `dm`
+holds Euclidean distances between the rows of a table you have at hand
+(such as
+[`euclidean()`](https://cmmr.github.io/ecodive/reference/euclidean.md)
+of counts, or Hellinger distances, the Euclidean distances after
+`norm = "hellinger"`), a PCA of that table gives the same start (the
+same axes, up to their signs, which don't change `pacmap()`'s result),
+and is far faster when there are fewer features than samples: pass
+`init = 0.01 * pca(counts, norm = ..., n_axes = 2)`, with the `norm`
+that gave `dm` (see the examples). For other distances, such as
+Bray-Curtis, a PCA of suitably transformed counts (e.g.
+`norm = "hellinger"`) is a different start, but gave layouts of the same
+quality in our tests.
+
 **Differences from PaCMAP**
 
 - PaCMAP takes a feature table, and finds approximate neighbours (with
@@ -336,4 +353,8 @@ Controlled Manifold Approximation Projection. Python package, version
 #> # Use print(x, n = ...) to see more samples
 #> # Attributes: method, eig, prop, init, n_iters, n_neighbors, n_mid_near,
 #> #   n_further, mn_ratio, fp_ratio
+
+    # The same start from a PCA of the table, for Euclidean distances.
+    x   <- iris[, 1:4]
+    ord <- pacmap(euclidean(x), init = 0.01 * pca(x, n_axes = 2))
 ```
