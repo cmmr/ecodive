@@ -584,3 +584,50 @@ My own calls:
   `permutation` reads "<model> null tables" for `print()`.
 - **`vegan::nestednodf()`'s `dune` and `sipoo`** are stored in the fixture
   (as earlier fixtures store `dune`).
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `d7c7cdb9` (the implementation, on top of items 84, 88 and
+  89; the only conflict while bringing it onto `main` was `inst/COPYRIGHTS`,
+  both stanzas kept), then this bookkeeping commit.
+- **Exports:** `nodf()`, `weighted_nodf()` (class `ecodive_nodf`, with
+  `print()` and `plot()` of the packed table), `nodf_test()` (an
+  `ecodive_test` with `test_details()` and `plot()`). Files:
+  `R/nestedness.r`, `src/nestedness.c`, the binary null models in
+  `src/null_models.c`, `tests/full/test-nestedness.r` (1,669 results),
+  `data-raw/expected/nestedness.r` and `.py`, and a 53 KB `.rds`.
+- **Tests:** 670 in the CRAN suite and 53,713 in the full suite on the
+  merged tree, all OK (baseline 659 / 48,533 before items 84, 88, 89 and
+  90). `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  pre-existing). `src/nestedness.c`, the new code of `src/null_models.c` and
+  `R/nestedness.r` fully covered outside `nocov` lines; -O2 and
+  `_FORTIFY_SOURCE` builds without warnings in the new code.
+- **References** (largest differences): vegan's `nestednodf()` on seven
+  tables × both orders × NODF / WNODF / `wbinary`, and on 300 random tables
+  × every setting: 7.3e-16 relative (tests use 1e-12); FALCON's `NODF()` and
+  `WNODF()` (given order) ≤ 1e-12; nestedness_calculator's NODF / 100 ≤
+  1e-14. Given `oecosimu()`'s own null tables, ecodive's statistics, null
+  means and z equal vegan's to 1e-12 and the p-values of all three
+  alternatives exactly, for r00, r0, r1, r2, c0, curveball, quasiswap,
+  swap, tswap (NODF), r00_samp, r0_samp, c0_samp, swsh_samp (WNODF, with
+  and without `wbinary`) and `order = FALSE`. With ecodive's own draws, the
+  null means of all three statistics are within 4.5 Monte Carlo SE of
+  vegan's (999 tables each, sequential models thinned) and the sds within
+  20%; r1 / r2 feature frequencies within 4.5 SE of vegan's over 4,000
+  tables; quasiswap's final tables follow the exact law (χ² 69.4 / 81 df
+  over 8 tables).
+- **Speed:** `nodf()` of 500 × 4,670 (142,581 presences) 0.06 s, vegan's
+  `nestednodf()` 59 s (WNODF: 124 s). 999 null tables of that table:
+  curveball 78 s on 1 thread, 25 s on 4; r0 and r00 31 s / 9–10 s;
+  quasiswap about 3.4 s per table with the greedy fallback (vegan had not
+  finished one table in about 13 min). On 100 × 718 (5,488 presences), 999
+  tables: curveball 2.8 s / 0.8 s (vegan's `oecosimu()`: about 11 min),
+  quasiswap 14 s / 4 s (vegan about 93 min), r0 0.6 s / 0.2 s (vegan about
+  11 min).
+- **For later:** nestedness temperature and NODFc (the plan's "Later");
+  WNODF with `order = FALSE` counts each feature's (sample's) pairs by brute
+  force (three conditions), O(Σ fill²) rather than O(nnz log n);
+  quasiswap's greedy fallback is reached on large tables with nearly full
+  features (23 of 30 tables of the 500 × 4,670 example), where curveball is
+  the better choice.
