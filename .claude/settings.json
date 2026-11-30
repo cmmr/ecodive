@@ -13,7 +13,13 @@
             "Bash(python:*)",
             "Bash(python3:*)",
             "Bash(R:*)",
-            "Bash(Rscript:*)"
+            "Bash(Rscript:*)",
+            "Bash(R CMD INSTALL *)",
+            "Bash(R CMD build *)",
+            "Bash(R CMD check *)",
+            "Bash(python3 -m venv *)",
+            "Bash(pip install *)",
+            "Bash(pip3 install *)"
         ]
     }
 }
