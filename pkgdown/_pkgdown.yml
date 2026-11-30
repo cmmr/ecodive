@@ -202,6 +202,12 @@ reference:
   contents:
   - niche_breadth
   - plot.ecodive_niche_breadth
+- subtitle: Nestedness
+  desc: Whether poorer samples hold subsets of richer samples' features (NODF and weighted NODF), and whether more than in null tables. See also Baselga's partition of beta diversity, beta_partition().
+  contents:
+  - nodf
+  - nodf_test
+  - plot.ecodive_nodf
 
 - title: Longitudinal
   desc: Repeated measures of the same subjects over time (q2-longitudinal). Each subject's change from one time point to the next or from a baseline, a control chart of a variable over time, distances between subjects in how their features vary together (NMIT, then tested with permanova()), and the features that change most predictably over time (feature volatility, with random_forest()).

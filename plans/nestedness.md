@@ -443,3 +443,191 @@ parameter_names.md: `order`, and the new `null_model` values.
 - Wright, D. H., Patterson, B. D., Mikkelson, G. M., Cutler, A., &
   Atmar, W. (1998). A comparative analysis of nested subset patterns of
   species composition. *Oecologia*, 113, 1–20. doi:10.1007/s004420050348
+
+
+## Decisions made while implementing
+
+Answers from the user (one round of questions, 2026-11-30):
+
+- **Default `null_model`: `curveball`.** **Default `alternative`:
+  `'greater'`.**
+- **`plot()` of `nodf()`: yes.** The result is the named vector with class
+  `ecodive_nodf`; `plot()` draws the packed table (`graphics::image()`,
+  presences dark, WNODF shaded by log value).
+- **`wbinary`: offered**, as `weighted_nodf(wbinary =)` and
+  `nodf_test(wbinary =)` (vegan's meaning: x_a >= x_b counts).
+- **Scope: WNODF's null models now too** (not phase 2): positions from the
+  binary model, then the observed non-zero values dealt onto the presences
+  freely (`r00`, `curveball`, `quasiswap`, the swaps), within samples (`r0`,
+  `r1`, `r2`) or within features (`c0`). vegan's `r00_samp`, `r0_samp`,
+  `c0_samp` and `swsh_samp` are accepted as names, and match vegan's given
+  its tables.
+- **Two-sided p: vegan's.** Found from `oecosimu()`'s outputs (40 seeds × 3
+  statistics, difference 0): min(1, (2 min(n_ge, n_le) + 1) / (n + 1)), not
+  twice the one-sided p. One-sided: (n_ge + 1) / (n + 1), (n_le + 1) /
+  (n + 1).
+- **One sample or one feature: vegan's formula.** vegan's `nestednodf()`
+  errors ("incorrect number of dimensions") on a one-row table, so there is
+  no value to match; ecodive gives `NA` for the part with no pairs and NODF
+  from the other part (no warning), and `NA` for a 1 x 1 table.
+- **pkgdown:** a "Nestedness" subtitle under Community Assembly; README's
+  Community assembly row.
+
+Black-box findings (vegan 2.7-8's outputs and Rd files only):
+
+- ✱1 **Empty rows and columns** stay in the pair counts' denominators
+  (n(n − 1)/2 over all rows) and score 0. FALCON gives NaN for them (0/0);
+  `nestedness_calculator` refuses them.
+- ✱2 Scale 0–100 (vegan, FALCON); `nestedness_calculator` 0–1 (checked:
+  ecodive / 100 equals it to 1e-14).
+- ✱3 **`order = TRUE` is order-free** for NODF and WNODF (vegan's results on
+  a permuted table differ by 0), so ecodive scores every pair with unequal
+  fills, larger fill first, without sorting; the sort (fill, then total for
+  WNODF, ties in the table's order, as R's `order()`) is kept only for the
+  plot.
+- ✱4 **r1 / r2** keep each row's richness and draw columns one at a time
+  with probability ∝ frequency (or its square), as `sample(prob =)`:
+  implemented with a Fenwick tree of integer weights (exact), each draw
+  O(log D). Each feature's mean frequency over 4,000 tables matches vegan's
+  within 4.5 SE (tested).
+- ✱5 two-sided p: above. Also: vegan's `z` is 0 when every null value is
+  equal; ecodive's is `NA` (perm_z()'s rule), documented.
+- `fill` is the share of non-zero cells (vegan's `fill`); `statistic` names
+  `N.columns`, `N.rows`, `NODF` map to `nodf_features`, `nodf_samples`,
+  `nodf`.
+- **vegan's `quasiswap` rule**, which its docs only describe ("inspects
+  random 2 by 2 matrices and performs a quasiswap on them ... can reduce
+  numbers above one to ones"), settled as item 82 settled
+  `quasiswap_count`: for 8 tiny tables (3 x 3 to 4 x 4) whose every
+  integer table with the margins can be enumerated, the exact absorption
+  probabilities of candidate rules, started from r2dtable's exact law,
+  against the frequencies of vegan's final tables (10^5–2 × 10^5 each).
+  Accepted: a uniformly random 2 x 2 submatrix; one unit moves from a
+  diagonal (a, d) to the other when a + d − b − c ≥ 2 (the sum of squares
+  doesn't rise, so ordinary swaps are made too); stop when every cell is 0
+  or 1 (χ² 41.1 / 33 df and 13.5 / 7 on the two largest tables). Rejected:
+  only strictly SS-lowering moves (χ² 134 / 23, 178 / 33; can also get
+  stuck), "min(a, d) > max(b, c)" (45.3 / 33, 20.2 / 7), and any move with
+  a, d ≥ 1 and a value above 1 (73.9 / 33). ecodive's implementation then
+  matches the exact law (χ² 69.4 on 81 df over all 8 tables; tested on two).
+  It isn't uniform over the tables with the margins (vegan's isn't either).
+- **quasiswap's stalls and the greedy fallback.** On a realistic large table
+  (500 x 4,670, 142,581 presences, a feature in 495 of 500 samples), the
+  exact rule took about 6 s per table on average, and 9 of 99 tables ran
+  past the give-up limit (1.17 × 10^8 proposals without progress): the last
+  counts above 1 sit in nearly full features, where a lowering move needs
+  one of a few rare cell pairs, while ordinary swaps go on. vegan's own
+  `simulate(nullmodel(x, 'quasiswap'), 1)` on that table had not finished
+  one table after about 13 min (it inspects random submatrices, almost all
+  empty at 6% fill), when the benchmark was stopped.
+  So after 100 × (presences) proposals in a row (at least 10^5) without
+  lowering the excess, the rest of that table's proposals take P from the
+  cells above 1 (vegan's `greedyqswap` idea), and `n_greedy` reports how
+  many tables did. The law is untouched until then: it never triggers on
+  the tests' tables (tested; the exact-law and vegan comparisons are made
+  without it), and forced from the first step it still gives binary tables
+  with both margins (tested). On the large table, 23 of 30 tables reached
+  it, each table then took about 3.4 s, and the null mean of NODF (13.768,
+  sd 0.041, 40 tables) agreed with curveball's (13.762, sd 0.030). The docs
+  recommend curveball for large tables.
+- The independent swap isn't uniform either (Miklós & Podani 2004; seen on
+  a 3 x 3 table), but its null means match vegan's `swap`; the trial swap
+  and curveball are uniform (tested by χ² on a tiny table).
+
+My own calls:
+
+- **Co-occurring pairs by dominance counts.** For each row b, S_b = Σ over
+  its columns of #{rows a in the column that beat b} (larger fill; with
+  `order = FALSE` also earlier; WNODF also a larger value, or not smaller
+  with `wbinary`), so Σ_a k_ab = S_b and the rows' numerator is 100 Σ S_b /
+  F_b. Per column: a sort and a sweep (NODF `order = TRUE`: a binary
+  search over sorted fills; `order = FALSE`: a Fenwick tree over fills;
+  WNODF `order = TRUE`: groups of equal fill and a Fenwick tree over value
+  ranks), brute force for lines under 24 entries and for WNODF with
+  `order = FALSE` (three conditions). O(nnz log n) per table instead of
+  the plan's O(Σ K_j²); the counts are integers, so the sums are exact.
+  Matches vegan to 7.3e-16 on 300 random tables × every setting.
+- **`nodf()` and `weighted_nodf()` take no `cpus`**: one table costs
+  0.06 s for 500 × 4,670 with 142,581 presences, single-threaded.
+- **Defaults of `n_swaps`** (`NULL`), from a mixing study (null mean and sd
+  of NODF over 999 tables against long runs, on 60 x 357, 200 x 278 and
+  400 x 1,398 tables): curveball 20 n trades (FALCON's 5 n was 5–28 SE short
+  of the converged mean), independent swap 10 × fill successful swaps (2 ×
+  fill was 2.6–3.7 SE short), trial swap 1,000 × fill attempts (500 × was
+  3.3 SE short), each at least 1,000.
+- **Shared code** (`src/null_models.c`): `bnull_t`, `bnull_ws_t`,
+  `bnull_init()`, `bnull_ws_init()`, `bnull_draw()` (presences into
+  row / column arrays) for the nine models; `CNULL_QUASISWAP_BIN`, the
+  binary quasiswap on item 82's r2dtable and non-zero-cell list; item 72's
+  `swap_attempt()`, `draw_k()` and nested check moved there as
+  `null_swap_attempt()` (values optional), `null_draw_k()` and
+  `null_all_nested()`. `mpd_ses()`, `mntd_ses()`, `beta_nti()` and
+  `niche_breadth_test()` give identical results before and after (30
+  results compared with `identical()`), and their test files pass unchanged.
+- **Streams:** draw r uses PCG stream r of `seed` for its positions and
+  stream 2^62 + r for WNODF's value shuffle. Threads claim draws one at a
+  time; each writes its three statistics into its own slot.
+- **Nested tables:** when no other table has both margins (the plan's
+  all-ones case, detected in O(nnz) by `null_all_nested()`), the four
+  margin-keeping models warn and return the observed table; z is then `NA`
+  and p 1.
+- **Ties** with the observed value: within a relative 1e-12 (item 72's rule).
+- **`null_tables` hook** (`nodf_test_core()`), item 72's pattern; vegan's
+  tables are recorded in the fixture script through the statistic function
+  `oecosimu()` calls (so sequential models' burnin and thinning need no
+  re-implementation). Given them, z, null means and p for all three
+  alternatives equal `oecosimu()`'s for all 13 models (and `order =
+  FALSE`, `wbinary`).
+- **Result names:** `statistic = c(nodf =)` for WNODF too (the title says
+  "Weighted Nestedness (WNODF)"); `null_mean`, `null_sd` added beside the
+  core fields; the parts' null values are attribute `parts_perm`.
+  `permutation` reads "<model> null tables" for `print()`.
+- **`vegan::nestednodf()`'s `dune` and `sipoo`** are stored in the fixture
+  (as earlier fixtures store `dune`).
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `d7c7cdb9` (the implementation, on top of items 84, 88 and
+  89; the only conflict while bringing it onto `main` was `inst/COPYRIGHTS`,
+  both stanzas kept), then this bookkeeping commit.
+- **Exports:** `nodf()`, `weighted_nodf()` (class `ecodive_nodf`, with
+  `print()` and `plot()` of the packed table), `nodf_test()` (an
+  `ecodive_test` with `test_details()` and `plot()`). Files:
+  `R/nestedness.r`, `src/nestedness.c`, the binary null models in
+  `src/null_models.c`, `tests/full/test-nestedness.r` (1,669 results),
+  `data-raw/expected/nestedness.r` and `.py`, and a 53 KB `.rds`.
+- **Tests:** 670 in the CRAN suite and 53,713 in the full suite on the
+  merged tree, all OK (baseline 659 / 48,533 before items 84, 88, 89 and
+  90). `R CMD check --no-manual --ignore-vignettes`: 1 NOTE (installed size,
+  pre-existing). `src/nestedness.c`, the new code of `src/null_models.c` and
+  `R/nestedness.r` fully covered outside `nocov` lines; -O2 and
+  `_FORTIFY_SOURCE` builds without warnings in the new code.
+- **References** (largest differences): vegan's `nestednodf()` on seven
+  tables × both orders × NODF / WNODF / `wbinary`, and on 300 random tables
+  × every setting: 7.3e-16 relative (tests use 1e-12); FALCON's `NODF()` and
+  `WNODF()` (given order) ≤ 1e-12; nestedness_calculator's NODF / 100 ≤
+  1e-14. Given `oecosimu()`'s own null tables, ecodive's statistics, null
+  means and z equal vegan's to 1e-12 and the p-values of all three
+  alternatives exactly, for r00, r0, r1, r2, c0, curveball, quasiswap,
+  swap, tswap (NODF), r00_samp, r0_samp, c0_samp, swsh_samp (WNODF, with
+  and without `wbinary`) and `order = FALSE`. With ecodive's own draws, the
+  null means of all three statistics are within 4.5 Monte Carlo SE of
+  vegan's (999 tables each, sequential models thinned) and the sds within
+  20%; r1 / r2 feature frequencies within 4.5 SE of vegan's over 4,000
+  tables; quasiswap's final tables follow the exact law (χ² 69.4 / 81 df
+  over 8 tables).
+- **Speed:** `nodf()` of 500 × 4,670 (142,581 presences) 0.06 s, vegan's
+  `nestednodf()` 59 s (WNODF: 124 s). 999 null tables of that table:
+  curveball 78 s on 1 thread, 25 s on 4; r0 and r00 31 s / 9–10 s;
+  quasiswap about 3.4 s per table with the greedy fallback (vegan had not
+  finished one table in about 13 min). On 100 × 718 (5,488 presences), 999
+  tables: curveball 2.8 s / 0.8 s (vegan's `oecosimu()`: about 11 min),
+  quasiswap 14 s / 4 s (vegan about 93 min), r0 0.6 s / 0.2 s (vegan about
+  11 min).
+- **For later:** nestedness temperature and NODFc (the plan's "Later");
+  WNODF with `order = FALSE` counts each feature's (sample's) pairs by brute
+  force (three conditions), O(Σ fill²) rather than O(nnz log n);
+  quasiswap's greedy fallback is reached on large tables with nearly full
+  features (23 of 30 tables of the 500 × 4,670 example), where curveball is
+  the better choice.

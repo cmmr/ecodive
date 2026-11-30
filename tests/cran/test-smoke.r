@@ -208,6 +208,14 @@
   nbc <- niche_breadth_community(counts, cpus = cpus)
   expect_true(is.numeric(nbc) && length(nbc) == 20L && all(is.finite(nbc)))
 
+  # Nestedness.
+  nod <- nodf(counts)
+  expect_true(inherits(nod, 'ecodive_nodf') && length(nod) == 3L && all(is.finite(nod)))
+  wnod <- weighted_nodf(counts)
+  expect_true(inherits(wnod, 'ecodive_nodf') && length(wnod) == 3L && all(is.finite(wnod)))
+  ndt <- nodf_test(ecodive::ex_counts, n_draws = 9L, cpus = cpus)
+  expect_true(inherits(ndt, 'ecodive_nodf_test') && ndt$n_perm == 9L && ndt$p_value > 0 && ndt$p_value <= 1)
+
   # The core microbiome.
   cf <- core_features(counts, 'grp', meta, cpus = cpus)
   expect_true(inherits(cf, 'ecodive_core_features') && nrow(cf) == 24L && is.logical(cf$core))
@@ -669,6 +677,8 @@
   expect_true(drawn(nmod))   # neutral_model()
   expect_true(drawn(nbr))    # niche_breadth()
   expect_true(drawn(nbt))    # niche_breadth_test()
+  expect_true(drawn(nod))    # nodf()
+  expect_true(drawn(ndt))    # nodf_test()
   expect_true(drawn(cf))     # core_features()
   expect_true(drawn(cf1))
   expect_true(drawn(sf))     # shared_features()
