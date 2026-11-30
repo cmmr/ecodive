@@ -20,10 +20,12 @@
 
   ref <- readRDS(file.path('expected', 'alpha_test.rds'))
   # R 4.6.0's wilcox.test(). R-devel snapshots from before its release also
-  # call themselves 4.6.0 (R-hub's intel image: r89439, 2026-02-19, with the
-  # old intervals), so those don't count.
-  R46 <- getRversion() >= '4.6.1' ||
-    (getRversion() >= '4.6.0' && R.version$status != 'Under development (unstable)')
+  # call themselves 4.6.0, and it arrived between r89439 (R-hub's intel
+  # image, 2026-02-19: the old intervals) and r89623 (R-hub's c23 image,
+  # 2026-03-14: the new ones), so 4.6.0 counts from r89623.
+  svn_rev <- suppressWarnings(as.numeric(R.version[['svn rev']]))
+  R46 <- getRversion() >= '4.6.0' &&
+    !(getRversion() < '4.6.1' && isTRUE(svn_rev < 89623))
 
   set.seed(48)
   n <- 40L
