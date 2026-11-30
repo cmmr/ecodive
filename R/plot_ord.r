@@ -15,8 +15,8 @@
 #'
 #' @param x  An ordination result: a matrix of class `ecodive_ord`, from
 #'        [dist_ord()], [count_ord()], [pcoa()], [mds()], [nmds()],
-#'        [isomap()], [tsne()], [umap()], [dbrda()], [capscale()], [rda()],
-#'        [cca()], [ca()], [pca()], [rpca()], [rpca_phylo()], [lda()],
+#'        [isomap()], [tsne()], [umap()], [pacmap()], [dbrda()], [capscale()],
+#'        [rda()], [cca()], [ca()], [pca()], [rpca()], [rpca_phylo()], [lda()],
 #'        [plsda()], [oplsda()], or [procrustes()].
 #'
 #' @param groups  Colours the samples by group, with a legend: the name of a
@@ -162,8 +162,8 @@
 #'   `stress` of [mds()] and [nmds()], the `kl_divergence` of [tsne()], the
 #'   \eqn{R^2} (`r_squared` and `adj_r_squared`) of a constrained
 #'   ordination, `r2x` and `r2y` of [oplsda()], and the `ss` of
-#'   [procrustes()]; and for [pcoa()], [isomap()] and [umap()], their
-#'   settings.
+#'   [procrustes()]; and for [pcoa()], [isomap()], [umap()] and [pacmap()],
+#'   their settings.
 #'
 #' The axes have the same scale (`asp = 1`), so that distances on the plot
 #' are true to the ordination; give `asp = NA` to let each axis fill the
@@ -731,6 +731,11 @@ ord_subtitle <- function (x) {
 
     umap = if (!is.null(a('n_neighbors')))
       sprintf('%d nearest neighbours', a('n_neighbors')),
+
+    pacmap = if (!is.null(a('n_neighbors')))
+      sprintf(
+        '%d nearest neighbours, %d mid-near and %d further pairs',
+        a('n_neighbors'), a('n_mid_near'), a('n_further') ),
 
     dbrda    = ,
     capscale = ,

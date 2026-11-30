@@ -243,6 +243,7 @@ reference:
   - isomap
   - tsne
   - umap
+  - pacmap
   - diffusion_map
   - dbrda
   - capscale

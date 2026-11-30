@@ -50,7 +50,7 @@ extern SEXP C_da_lm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_combat(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_mmuphin(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_da_tests(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP C_hill_ext(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_hill_ext(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_binom(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_multinom(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_indicator_species(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -181,6 +181,8 @@ extern SEXP C_ternary_means(SEXP, SEXP, SEXP);
 extern SEXP C_ternary_sums(SEXP, SEXP, SEXP);
 extern SEXP C_tsne_p(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_tsne_run(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_pacmap_layout(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_pacmap_pairs(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_umap_ab(SEXP, SEXP);
 extern SEXP C_umap_graph(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_umap_rand(SEXP, SEXP, SEXP);
@@ -239,7 +241,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_batch_combat",  (DL_FUNC) &C_batch_combat,  13},
   {"C_batch_mmuphin", (DL_FUNC) &C_batch_mmuphin, 11},
   {"C_da_tests",      (DL_FUNC) &C_da_tests,      7},
-  {"C_hill_ext",  (DL_FUNC) &C_hill_ext,  12},
+  {"C_hill_ext",  (DL_FUNC) &C_hill_ext,  14},
   {"C_rng_binom", (DL_FUNC) &C_rng_binom,  4},
   {"C_rng_multinom", (DL_FUNC) &C_rng_multinom, 4},
   {"C_indicator_species", (DL_FUNC) &C_indicator_species, 13},
@@ -370,6 +372,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ternary_sums",  (DL_FUNC) &C_ternary_sums,  3},
   {"C_tsne_p",    (DL_FUNC) &C_tsne_p,    7},
   {"C_tsne_run",  (DL_FUNC) &C_tsne_run,  4},
+  {"C_pacmap_layout", (DL_FUNC) &C_pacmap_layout, 5},
+  {"C_pacmap_pairs",  (DL_FUNC) &C_pacmap_pairs,  6},
   {"C_umap_ab",       (DL_FUNC) &C_umap_ab,       2},
   {"C_umap_graph",    (DL_FUNC) &C_umap_graph,    5},
   {"C_umap_rand",     (DL_FUNC) &C_umap_rand,     3},

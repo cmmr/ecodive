@@ -292,6 +292,7 @@ that take the count table itself, run by name with `count_ord()`.
 | `isomap()`   | Isometric Feature Mapping (Isomap)              |
 | `tsne()`     | t-distributed Stochastic Neighbor Embedding     |
 | `umap()`     | Uniform Manifold Approximation and Projection   |
+| `pacmap()`   | Pairwise Controlled Manifold Approximation (PaCMAP) |
 | `dbrda()`    | Distance-based Redundancy Analysis (db-RDA)     |
 | `capscale()` | Constrained Analysis of Principal Coordinates   |
 | `capda()`    | Discriminant Canonical Analysis of Principal Coordinates (CAP) |

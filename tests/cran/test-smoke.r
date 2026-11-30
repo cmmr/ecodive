@@ -91,6 +91,10 @@
   expect_true(inherits(z, 'ecodive_hill_extrapolation') && all(is.finite(z$size$estimate)) && nrow(z$asymptotic) == 60L)
   z <- hill_standardize(counts, n_boot = 2, cpus = cpus)
   expect_true(is.matrix(z) && identical(dim(z), c(20L, 3L)) && all(is.finite(z)) && is.matrix(attr(z, 'lower')))
+  z <- hill_extrapolation(counts, incidence = TRUE, groups = 'grp', data = meta, n_depths = 6, n_boot = 2, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_hill_extrapolation') && nrow(z$info) == 2L && nrow(z$asymptotic) == 6L)
+  z <- hill_standardize(counts, incidence = TRUE, groups = 'grp', data = meta, n_boot = 2, cpus = cpus)
+  expect_true(is.matrix(z) && identical(dim(z), c(2L, 3L)))
 
   # Species accumulation and pool estimates.
   z <- species_accumulation(counts, 'random', permutations = 9, cpus = cpus)
@@ -484,6 +488,7 @@
   expect_true(is_ord(nmds(dm, n_starts = 1, max_iters = 50, cpus = cpus), 'NMDS'))
   expect_true(is_ord(tsne(dm, perplexity = 5, max_iters = 50, cpus = cpus), 'TSNE'))
   expect_true(is_ord(umap(dm, n_neighbors = 5, n_epochs = 20, cpus = cpus), 'UMAP'))
+  expect_true(is_ord(pacmap(dm, n_neighbors = 5, n_iters = 20, cpus = cpus), 'PaCMAP'))
   expect_true(is_ord(isomap(dm, cpus = cpus), 'Isomap'))
   expect_true(is_ord(diffusion_map(dm, n_neighbors = 5, cpus = cpus), 'DC'))
   expect_true(is_ord(dbrda(dm, 'grp', meta, cpus = cpus), 'dbRDA'))

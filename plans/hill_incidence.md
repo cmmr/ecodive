@@ -384,3 +384,151 @@ RNG; column names). NEWS (under the feature's entry). parameter_names.md:
   rarefaction and extrapolation of species diversity (Hill numbers).
   *Methods in Ecology and Evolution*, 7, 1451–1456.
   doi:10.1111/2041-210X.12613
+
+
+## Decisions made while implementing (2026-11-30)
+
+The user's answers to the upfront questions:
+
+- **Q1:** an `incidence` argument on `hill_extrapolation()` and
+  `hill_standardize()`, not a separate pair of functions.
+- **Q2:** `incidence`, `groups`, `data` come right after `q`.
+- **Q3:** in incidence mode the per-assemblage column is `group` and the
+  count column `units`; `info` has `group, units, incidences, s_obs,
+  coverage, Q1..Q10` (upper case, so the frequency counts can't be taken
+  for `hill_standardize()`'s order columns `q0`, `q1`, `q2`).
+  `hill_standardize()` has attribute `units` instead of `depth`, and `base
+  = 'units'` instead of `'depth'`.
+
+Settled from iNEXT 3.0.2's incidence outputs (the black-box protocol):
+
+- **(a) Knots:** item 64's rule with T for n (default endpoint 2T),
+  matched on the ant, ciliates and simulated groups.
+- **(b) Extrapolation:** every Table 2 form in the plan holds as written.
+  Shannon diversity above T is Chao et al.'s (2023) unified form with
+  β̂ = (D_obs − D(T − 1))/(D̂(∞) − D(T − 1)), as for abundance data; the
+  q = 2 interpolation and extrapolation are 1/(ρ/t + (t − 1)/t ρ² S₂ᵀ),
+  ρ = T/U, S₂ᵀ = ΣY(Y − 1)/(T(T − 1)), the same number as the plan's
+  Û_t²/[Û_t + ...] form. All match to ≤ 4e-13.
+- **One structural change, not two constants:** the C code keeps item 64's
+  arithmetic in "T-form" (T for n, the Y_i for the X_i) and rescales where
+  relative incidences divide by U: entropy H = ρ H_T − log ρ (so the
+  interpolated Shannon exponent and the plan's Ĥ of Appendix H, (T/U)
+  [bracket] + log(U/T), are the same rescaling), coverage C = 1 − ρ(1 −
+  C_T) (computed as 1 − ρ s/(T − t) to keep precision), and U in Ĉ(T),
+  the extrapolated coverage and its closed-form inversion. Richness needs
+  nothing. At t = 1 richness is U/T (not 1). Abundance data is ρ = 1,
+  and its outputs are bit-for-bit those of the code before the change
+  (checked with `identical()` on seven calls, point estimates and
+  bootstrap, against an install of 686c664; the internal `info` matrix
+  gained a U column).
+- **(c) Q₂ = 0, Q₁ = 0, all singletons, Q₁ = 1, a feature in every unit:**
+  Chao2 with Q₁(Q₁ − 1)/2 when Q₂ = 0, and the (T − 1)(Q₁ − 1) variant in
+  Ĉ, its extrapolation and A, as for abundance; all match.
+- **The Simpson asymptote** is the closed form (1 − 1/T) U²/ΣY(Y − 1)
+  (Table 2's footnote). iNEXT's incidence `AsyEst` differs from it by up to
+  2e-7 relative, with either sign, and with every feature in one unit it
+  gives a large finite number (1/(1.5·√ε) for T = 3, U = 4) where the
+  formula is infinite: a numerical evaluation inside iNEXT (its abundance
+  asymptote, by contrast, matched item 64 exactly). ecodive keeps the
+  closed form (Inf there, as for abundance data); the tests compare that
+  value at 1e-6 and say why; documented under "Differences from iNEXT".
+- **(d) Bootstrap (d1):** the plan's assemblage exactly: detected features
+  π̂_i = (Y_i/T)[1 − λ̂(1 − Y_i/T)^T], λ̂ = (Q₁/T)B / Σ(Y/T)(1 − Y/T)^T (the
+  T-form coverage deficit), and ⌈Q̂₀⌉ undetected features of (Q₁/T)B/⌈Q̂₀⌉
+  each, sorted most likely first. iNEXT draws **each feature's B
+  replicates in turn**, `rbinom(B, T, π_i)` feature after feature (the
+  matrix filled by rows), found by matching standard errors and the number
+  of uniforms consumed (102 × 10 for nboot = 2 on a 10-feature assemblage:
+  the curves' 2 replicates, then the asymptotes'). A warning iNEXT printed
+  from `ChaoSimpson()` showed a `matrix(rbinom(length(pi.star) * B, t,
+  pi.star), ncol = B)` call; that was output, not source, and isn't the
+  order `iNEXT()` uses. With these draws through the hook, ecodive
+  reproduces iNEXT's size-based, coverage and asymptotic SEs to 1e-10
+  (Simpson asymptote 1e-5, its numerical error above), `estimateD(base =
+  'size')` to 1e-10, and fixed-coverage SEs to 1e-4 (iNEXT's search).
+  **(d2):** the asymptotes again use 100 replicates after the curves'.
+  ecodive draws Y*_i ~ Binomial(T, π̂_i) with NumPy's sampler from replicate
+  b's own stream; a replicate with no incidences at all gives 0 for every
+  Hill number and coverage (iNEXT gives no rule; possible only for tiny
+  groups).
+- **(e)** `incidence_raw` and `incidence_freq` give iNEXT identical curves;
+  an all-zero column of `incidence_raw` counts as a unit (T + 1), as
+  ecodive's empty sample in a group does (and as `species_accumulation()`).
+- **(f) `estimateD()`:** default levels as for abundance with T: base size,
+  the smallest 2T; base coverage, the smallest Ĉ(2T). iNEXT's `SC` column
+  carries its search error (≈1e-7), even for the group that sets the level.
+- **iNEXT fails for T ≤ 2** ("Error in yi[i]:(nT - 1)"), and on small
+  assemblages its incidence code also fails at random: it draws from R's RNG
+  even with `nboot = 0` (its point estimates don't depend on the draws).
+  The fixture generator retries with seeds 1, 2, ... ecodive computes every
+  estimate for T = 2 (tested against the formulas by hand).
+
+Other decisions:
+
+- **Groups** go through species_accumulation's `sa_input()` (factor levels,
+  unused dropped, else sorted; `NA` left out; `NULL` = one group `"all"`),
+  so `groups`/`data` behave as in `species_pool()`. With `incidence =
+  FALSE`, `groups` or `data` is an error (first version; Later unchanged).
+- **T = 1** (a group of one sample): a warning, one size row at one unit
+  with the observed Hill numbers (no coverage or intervals), no coverage
+  rows, `NA` asymptotes and `info$coverage`; `hill_standardize()` gives an
+  `NA` row. A group with no incidences: warning, no rows, `NA`s (as an
+  empty sample).
+- **C:** `C_hill_ext()` gains `groups` and `n_groups`; with groups, one
+  O(nnz) pass builds each group's incidence classes (`hx_groups()`), and
+  everything downstream is item 64's code with `hx_t` carrying `U`, `ρ`
+  and an `inc` flag. `hx_run(grp =)` passes them; the per-assemblage
+  depth lists are per group. An extra `hx_run()` with no rows finds the
+  groups with no incidences before the main run.
+- **The shared q = 0 helper** with species_accumulation.c was not
+  factored out: both already call `rc_absence()`-style running products,
+  and the tests check the agreement instead (q = 0 curve = the exact curve
+  at 1e-14; asymptote = `species_pool()`'s Chao2 at 1e-12).
+- **Tests and fixtures** are a separate file and fixture,
+  `test-hill_incidence.r` and `data-raw/expected/hill_incidence.r`
+  (`hill_incidence.rds`, 68 KB), rather than extending item 64's, so its
+  fixture needn't be regenerated. Tables are built in the test from the
+  stored incidence frequencies (ant, ciliates) or stored (`sim`).
+- **The paper's Example 2 numbers** weren't available offline; the test
+  checks the ant h50m summary (T = 599, U = 5,976, S = 227, Q₁ = 49, Q₂ =
+  23, Ĉ = 0.9918) instead.
+- **Plot:** x label "Number of sampling units"; `samples =` selects
+  groups. `alpha_test()` takes the incidence `hill_standardize()` matrix
+  with one value per group (tested with `alpha_test(hs, 'cor', groups =
+  elevation)`).
+
+
+## Outcome (from the implementing session's final report)
+
+Committed in ee897dd (2026-11-30).
+
+- **Reference comparisons** (iNEXT 3.0.2, `datatype = 'incidence_freq'`, on
+  ant, ciliates, a simulated 60-sample table in three groups and six edge
+  assemblages): size-based estimates and coverage ≤ 4e-13 (Shannon
+  extrapolation included), asymptotes q = 0, 1 ≤ 8e-14, observed values and
+  `DataInfo` exact (coverage to its 4 printed digits). The Simpson asymptote
+  differs by ≤ 2e-7 (iNEXT's numerical evaluation; see Decisions).
+  `estimateD()` at 1e-10 (size base, and coverage base when extrapolating),
+  1e-5 when rarefying to a coverage (iNEXT's search), 1e-10 at iNEXT's own
+  fractional unit counts. Bootstrap SEs with iNEXT's own draws through the
+  hook: 1e-10 (size-based, coverage, asymptotes q = 0, 1, `estimateD(base =
+  'size')`), 1e-5 for the Simpson asymptote, 1e-4 at fixed coverage. With
+  ecodive's draws, SEs from 2,000 replicates within 10% of iNEXT's.
+  Identities: q = 0 curve = `species_accumulation()`'s exact curve (1e-14),
+  q = 0 asymptote = `species_pool()`'s Chao2 (1e-12); one feature per unit
+  (T = U) reproduces the abundance results (1e-14).
+- **Abundance results** are `identical()` to those of 686c664 (seven calls,
+  with bootstrap).
+- **Tests:** 1,130 in test-hill_incidence.r plus 2 smoke tests. Both suites
+  on an -O2 install: CRAN 661 and full 49,663 (baseline 659 and 48,533),
+  all ok. Line coverage of src/hill_extrapolation.c 100%; of
+  R/hill_extrapolation.r 100% after the last fixes (covr). `R CMD check
+  --no-manual --ignore-vignettes`: 1 NOTE (installed size, as before).
+  gcc -O2 -Wall -Wextra with _FORTIFY_SOURCE: no warnings.
+- **Speed** (4 groups × 100 samples × 3,000 features, ~1,200 features per
+  group, 50 replicates, 4-core container): iNEXT 42.9 s; ecodive 0.11 s on
+  1 thread (≈ 400×), 0.056 s on 4, 0.036 s from a sparse matrix.
+  `hill_standardize()`: 0.045 s.
+- **Open:** `groups` with abundance data (Later); the paper's Example 2
+  printed numbers weren't checked (not available offline).

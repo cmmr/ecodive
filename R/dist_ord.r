@@ -24,6 +24,7 @@ ORDINATIONS <- local({
       Isometric Feature Mapping,           isomap, isometricmapping
       Metric Multidimensional Scaling,     mds,  metricmds
       Non-metric Multidimensional Scaling, nmds, nonmetricmds metamds monomds isomds
+      Pairwise Controlled Manifold Approximation, pacmap, pairwisecontrolledmanifoldapproximation
       Principal Coordinates Analysis,      pcoa, pco cmdscale classicalmds
       t-distributed Stochastic Neighbor Embedding, tsne, rtsne bhtsne barneshuttsne
       Uniform Manifold Approximation and Projection, umap, uwot
@@ -48,7 +49,7 @@ ORDINATIONS <- local({
 #'
 #' @param method   The name of an ordination method: `"capda"`, `"capscale"`,
 #'        `"dbrda"`, `"diffusion_map"`, `"isomap"`, `"mds"`, `"nmds"`,
-#'        `"pcoa"`, `"tsne"`, or `"umap"`. Flexible matching is supported (see below).
+#'        `"pacmap"`, `"pcoa"`, `"tsne"`, or `"umap"`. Flexible matching is supported (see below).
 #'        Programmatic access via `list_dist_ords()`.
 #'
 #' @param ...   Further arguments for the method's function, such as `n_axes`,
@@ -56,8 +57,8 @@ ORDINATIONS <- local({
 #'        defaults; see [capscale()] and [dbrda()] (which also need `groups`,
 #'        or `data` and `formula`, as in `dist_ord(dm, 'dbrda', 'treatment',
 #'        meta)`), [capda()] (which needs `groups`, and `data` if `groups`
-#'        names a column of it), [diffusion_map()], [isomap()], [mds()], [nmds()], [pcoa()],
-#'        [tsne()], and [umap()]. `seed` is ignored by the methods that have no
+#'        names a column of it), [diffusion_map()], [isomap()], [mds()], [nmds()],
+#'        [pacmap()], [pcoa()], [tsne()], and [umap()]. `seed` is ignored by the methods that have no
 #'        random parts (`capscale`, `dbrda`, `diffusion_map`, `isomap` and `pcoa`), so the same
 #'        arguments can be given to every method.
 #'
@@ -77,6 +78,7 @@ ORDINATIONS <- local({
 #' | `isomap`               | Isometric Feature Mapping (Isomap)                    |
 #' | `mds`                  | Metric Multidimensional Scaling (MDS)                 |
 #' | `nmds`                 | Non-metric Multidimensional Scaling (NMDS)            |
+#' | `pacmap`               | Pairwise Controlled Manifold Approximation (PaCMAP)   |
 #' | `pcoa`                 | Principal Coordinates Analysis (PCoA)                 |
 #' | `tsne`                 | t-distributed Stochastic Neighbor Embedding (t-SNE)   |
 #' | `umap`                 | Uniform Manifold Approximation and Projection (UMAP)  |
@@ -92,7 +94,7 @@ ORDINATIONS <- local({
 #' have eigenvalues (`capscale`, `dbrda`, `diffusion_map`, `isomap`, `pcoa`, and [pca()] and
 #' [rpca()]; `capda` returns up to 3, and at most one fewer than the number
 #' of groups), and `n_axes = 2` for those that fit a layout in a fixed number
-#' of dimensions (`mds`, `nmds`, `tsne`, and `umap`).
+#' of dimensions (`mds`, `nmds`, `pacmap`, `tsne`, and `umap`).
 #'
 #'
 #' **Flexible name matching**
@@ -103,7 +105,7 @@ ORDINATIONS <- local({
 #' `'MDS'` or `'metric MDS'` for `mds`; `'non-metric MDS'`, `'metaMDS'`,
 #' `'monoMDS'`, or `'isoMDS'` for `nmds`; `'isometric mapping'` for `isomap`;
 #' `'Rtsne'`, `'bhtsne'`, or `'Barnes-Hut t-SNE'` for `tsne`; `'uwot'`
-#' for `umap`; and `'diffusion map'`, `'diffmap'` (scanpy's name) or
+#' for `umap`; `'PaCMAP'` for `pacmap`; and `'diffusion map'`, `'diffmap'` (scanpy's name) or
 #' `'dmap'` for `diffusion_map`. `'dbRDA'` or `'distance-based RDA'` select `dbrda`, and `'CAP'`
 #' selects `capscale` (but `'CA'` names [ca()], which takes a count table).
 #' `'CAPdiscrim'` (BiodiversityR's name) or `'discriminant CAP'` select
@@ -123,8 +125,8 @@ ORDINATIONS <- local({
 #'
 #' @inheritSection ordination_section Ordination result
 #'
-#' @seealso [capda()], [capscale()], [dbrda()], [diffusion_map()], [isomap()], [mds()], [nmds()], [pcoa()],
-#'   [tsne()], [umap()], [list_dist_ords()]; [count_ord()] for [pca()],
+#' @seealso [capda()], [capscale()], [dbrda()], [diffusion_map()], [isomap()], [mds()], [nmds()],
+#'   [pacmap()], [pcoa()], [tsne()], [umap()], [list_dist_ords()]; [count_ord()] for [pca()],
 #'   [rda()], [cca()], [ca()] and [rpca()], which take a count table; [dist_test()] for
 #'   ecodive's tests.
 #'
