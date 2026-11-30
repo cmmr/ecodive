@@ -345,6 +345,95 @@ plot(res)
 
 ![](stat_tests_files/figure-html/unnamed-chunk-14-1.png)
 
+## How many samples?
+
+Before a study, the question is the reverse: how many samples would a
+test need to detect the differences seen in a pilot study?
+[`permanova_power()`](https://cmmr.github.io/ecodive/reference/permanova_power.md)
+draws studies of several sizes from a pilot distance matrix, runs
+[`permanova()`](https://cmmr.github.io/ecodive/reference/permanova.md)
+on each, and reports the share that are significant: the power at each
+size (Kelly et al. 2015). Here the pilot is 12 flowers each of two
+species, compared on their sepals alone.
+
+``` r
+
+pilot <- iris[c(51:62, 101:112), ]
+pwr   <- permanova_power(bray(pilot[, 1:2]), 'Species', pilot,
+                         n_draws = 100, permutations = 199)
+pwr
+#> # A data.frame: 9 × 8
+#> # PERMANOVA Power of Bray-Curtis Dissimilarity (alpha = 0.05; pilot omega^2 = 0.067)
+#>    size n_total power  lower upper statistic r_squared omega_squared
+#>   <int>   <int> <dbl>  <dbl> <dbl>     <dbl>     <dbl>         <dbl>
+#> 1     3       6  0    0      0.037      1.98     0.27         0.0824
+#> 2     4       8  0.05 0.0215 0.112      2.07     0.209        0.0725
+#> 3     5      10  0.05 0.0215 0.112      1.87     0.163        0.055
+#> 4     6      12  0.13 0.0776 0.21       2.32     0.166        0.0777
+#> 5     7      14  0.13 0.0776 0.21       2.34     0.15         0.0748
+#> 6     8      16  0.13 0.0776 0.21       2.41     0.137        0.0713
+#> 7     9      18  0.14 0.0853 0.221      2.65     0.135        0.0768
+#> 8    10      20  0.07 0.0343 0.137      2.39     0.115        0.0625
+#> 9    11      22  0.1  0.0552 0.174      2.74     0.119        0.0716
+#> # Attributes: method, alpha, n_draws, permutations, replace, conf_level,
+#> #   statistic, r_squared, omega_squared
+plot(pwr)
+```
+
+![](stat_tests_files/figure-html/unnamed-chunk-15-1.png)
+
+`attr(pwr, 'omega_squared')` is the effect size the pilot shows. Plan
+for a size whose power reaches the target, often 0.8, and allow for a
+pilot’s optimism: its effect is estimated with error.
+
+[`alpha_power()`](https://cmmr.github.io/ecodive/reference/alpha_power.md)
+does the same for tests of alpha diversity values: in closed form for
+the t-test and the one-way ANOVA, from the pilot’s Cohen’s d or f (or
+one you give), and by resampling the pilot for rank tests. `power = 0.8`
+solves for the samples per group.
+
+``` r
+
+alpha_power(pilot$Sepal.Width, 'Species', pilot, power = 0.8)
+#> # A data.frame: 10 × 5
+#> # Power of Student's t-test (alpha = 0.05; d = 0.366)
+#>     size n_total  power lower upper
+#>    <int>   <int>  <dbl> <dbl> <dbl>
+#>  1     2       4 0.0562    NA    NA
+#>  2    15      30 0.162     NA    NA
+#>  3    28      56 0.27      NA    NA
+#>  4    41      82 0.374     NA    NA
+#>  5    54     108 0.47      NA    NA
+#>  6    67     134 0.557     NA    NA
+#>  7    80     160 0.634     NA    NA
+#>  8    93     186 0.7       NA    NA
+#>  9   106     212 0.756     NA    NA
+#> 10   119     238 0.803     NA    NA
+#> # Attributes: method, test, analytic, alpha, n_draws, conf_level, effect_size,
+#> #   effect_type, power_target, size_required
+alpha_power(pilot$Sepal.Width, 'Species', pilot, test = 'wilcoxon', n_draws = 200)
+#> # A data.frame: 9 × 5
+#> # Power of Wilcoxon Rank-Sum Test (alpha = 0.05; d = 0.366)
+#>    size n_total power    lower  upper
+#>   <int>   <int> <dbl>    <dbl>  <dbl>
+#> 1     3       6 0     0        0.0188
+#> 2     4       8 0.005 0.000883 0.0278
+#> 3     5      10 0.005 0.000883 0.0278
+#> 4     6      12 0.005 0.000883 0.0278
+#> 5     7      14 0     0        0.0188
+#> 6     8      16 0     0        0.0188
+#> 7     9      18 0     0        0.0188
+#> 8    10      20 0     0        0.0188
+#> 9    11      22 0     0        0.0188
+#> # Attributes: method, test, analytic, alpha, n_draws, conf_level, effect_size,
+#> #   effect_type
+```
+
+[`composition_power()`](https://cmmr.github.io/ecodive/reference/composition_power.md)
+estimates the power to show that groups differ in their mean taxa
+composition, by Dirichlet-multinomial simulation (as the HMP package
+does).
+
 ## Running tests by name
 
 [`dist_test()`](https://cmmr.github.io/ecodive/reference/dist_test.md)

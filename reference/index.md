@@ -714,6 +714,22 @@ name, and alpha_test() any test of alpha diversity.
   [`match_alpha_test()`](https://cmmr.github.io/ecodive/reference/alpha_tests.md)
   : Find and Browse Alpha Diversity Tests
 
+## Power Analysis
+
+How many samples a study needs, from a pilot study or an effect size.
+Power by subsampling a pilot distance matrix for PERMANOVA, in closed
+form or by resampling for tests of alpha diversity, and by
+Dirichlet-multinomial simulation for mean compositions.
+
+- [`permanova_power()`](https://cmmr.github.io/ecodive/reference/permanova_power.md)
+  : Power and Sample Size for PERMANOVA
+- [`alpha_power()`](https://cmmr.github.io/ecodive/reference/alpha_power.md)
+  : Power and Sample Size for Tests of Alpha Diversity
+- [`composition_power()`](https://cmmr.github.io/ecodive/reference/composition_power.md)
+  : Power and Sample Size for Comparing Mean Compositions
+- [`plot(`*`<ecodive_power>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_power.md)
+  : Plot a Power Curve
+
 ## Spatial
 
 Spatial structure among samples from their positions (coordinates,

@@ -420,6 +420,84 @@ and a factor’s are 0 (same species) or 1 (different).</p>
 <p><img src="stat_tests_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
+<h2 id="how-many-samples">How many samples?<a class="anchor" aria-label="anchor" href="#how-many-samples"></a>
+</h2>
+<p>Before a study, the question is the reverse: how many samples would a
+test need to detect the differences seen in a pilot study?
+<code><a href="../reference/permanova_power.html">permanova_power()</a></code> draws studies of several sizes from a
+pilot distance matrix, runs <code><a href="../reference/permanova.html">permanova()</a></code> on each, and
+reports the share that are significant: the power at each size (Kelly et
+al. 2015). Here the pilot is 12 flowers each of two species, compared on
+their sepals alone.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pilot</span> <span class="op">&lt;-</span> <span class="va">iris</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">51</span><span class="op">:</span><span class="fl">62</span>, <span class="fl">101</span><span class="op">:</span><span class="fl">112</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">pwr</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/permanova_power.html">permanova_power</a></span><span class="op">(</span><span class="fu"><a href="../reference/bray.html">bray</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="st">'Species'</span>, <span class="va">pilot</span>,</span>
+<span>                         n_draws <span class="op">=</span> <span class="fl">100</span>, permutations <span class="op">=</span> <span class="fl">199</span><span class="op">)</span></span>
+<span><span class="va">pwr</span></span>
+<span><span class="co">#&gt; # A data.frame: 9 × 8</span></span>
+<span><span class="co">#&gt; # PERMANOVA Power of Bray-Curtis Dissimilarity (alpha = 0.05; pilot omega^2 = 0.067)</span></span>
+<span><span class="co">#&gt;    size n_total power  lower upper statistic r_squared omega_squared</span></span>
+<span><span class="co">#&gt;   &lt;int&gt;   &lt;int&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;         &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     3       6  0    0      0.037      1.98     0.27         0.0824</span></span>
+<span><span class="co">#&gt; 2     4       8  0.05 0.0215 0.112      2.07     0.209        0.0725</span></span>
+<span><span class="co">#&gt; 3     5      10  0.05 0.0215 0.112      1.87     0.163        0.055</span></span>
+<span><span class="co">#&gt; 4     6      12  0.13 0.0776 0.21       2.32     0.166        0.0777</span></span>
+<span><span class="co">#&gt; 5     7      14  0.13 0.0776 0.21       2.34     0.15         0.0748</span></span>
+<span><span class="co">#&gt; 6     8      16  0.13 0.0776 0.21       2.41     0.137        0.0713</span></span>
+<span><span class="co">#&gt; 7     9      18  0.14 0.0853 0.221      2.65     0.135        0.0768</span></span>
+<span><span class="co">#&gt; 8    10      20  0.07 0.0343 0.137      2.39     0.115        0.0625</span></span>
+<span><span class="co">#&gt; 9    11      22  0.1  0.0552 0.174      2.74     0.119        0.0716</span></span>
+<span><span class="co">#&gt; # Attributes: method, alpha, n_draws, permutations, replace, conf_level,</span></span>
+<span><span class="co">#&gt; #   statistic, r_squared, omega_squared</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">pwr</span><span class="op">)</span></span></code></pre></div>
+<p><img src="stat_tests_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="576"></p>
+<p><code>attr(pwr, 'omega_squared')</code> is the effect size the pilot
+shows. Plan for a size whose power reaches the target, often 0.8, and
+allow for a pilot’s optimism: its effect is estimated with error.</p>
+<p><code><a href="../reference/alpha_power.html">alpha_power()</a></code> does the same for tests of alpha diversity
+values: in closed form for the t-test and the one-way ANOVA, from the
+pilot’s Cohen’s d or f (or one you give), and by resampling the pilot
+for rank tests. <code>power = 0.8</code> solves for the samples per
+group.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_power.html">alpha_power</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">$</span><span class="va">Sepal.Width</span>, <span class="st">'Species'</span>, <span class="va">pilot</span>, power <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A data.frame: 10 × 5</span></span>
+<span><span class="co">#&gt; # Power of Student's t-test (alpha = 0.05; d = 0.366)</span></span>
+<span><span class="co">#&gt;     size n_total  power lower upper</span></span>
+<span><span class="co">#&gt;    &lt;int&gt;   &lt;int&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt;  1     2       4 0.0562    NA    NA</span></span>
+<span><span class="co">#&gt;  2    15      30 0.162     NA    NA</span></span>
+<span><span class="co">#&gt;  3    28      56 0.27      NA    NA</span></span>
+<span><span class="co">#&gt;  4    41      82 0.374     NA    NA</span></span>
+<span><span class="co">#&gt;  5    54     108 0.47      NA    NA</span></span>
+<span><span class="co">#&gt;  6    67     134 0.557     NA    NA</span></span>
+<span><span class="co">#&gt;  7    80     160 0.634     NA    NA</span></span>
+<span><span class="co">#&gt;  8    93     186 0.7       NA    NA</span></span>
+<span><span class="co">#&gt;  9   106     212 0.756     NA    NA</span></span>
+<span><span class="co">#&gt; 10   119     238 0.803     NA    NA</span></span>
+<span><span class="co">#&gt; # Attributes: method, test, analytic, alpha, n_draws, conf_level, effect_size,</span></span>
+<span><span class="co">#&gt; #   effect_type, power_target, size_required</span></span>
+<span><span class="fu"><a href="../reference/alpha_power.html">alpha_power</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">$</span><span class="va">Sepal.Width</span>, <span class="st">'Species'</span>, <span class="va">pilot</span>, test <span class="op">=</span> <span class="st">'wilcoxon'</span>, n_draws <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A data.frame: 9 × 5</span></span>
+<span><span class="co">#&gt; # Power of Wilcoxon Rank-Sum Test (alpha = 0.05; d = 0.366)</span></span>
+<span><span class="co">#&gt;    size n_total power    lower  upper</span></span>
+<span><span class="co">#&gt;   &lt;int&gt;   &lt;int&gt; &lt;dbl&gt;    &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     3       6 0     0        0.0188</span></span>
+<span><span class="co">#&gt; 2     4       8 0.005 0.000883 0.0278</span></span>
+<span><span class="co">#&gt; 3     5      10 0.005 0.000883 0.0278</span></span>
+<span><span class="co">#&gt; 4     6      12 0.005 0.000883 0.0278</span></span>
+<span><span class="co">#&gt; 5     7      14 0     0        0.0188</span></span>
+<span><span class="co">#&gt; 6     8      16 0     0        0.0188</span></span>
+<span><span class="co">#&gt; 7     9      18 0     0        0.0188</span></span>
+<span><span class="co">#&gt; 8    10      20 0     0        0.0188</span></span>
+<span><span class="co">#&gt; 9    11      22 0     0        0.0188</span></span>
+<span><span class="co">#&gt; # Attributes: method, test, analytic, alpha, n_draws, conf_level, effect_size,</span></span>
+<span><span class="co">#&gt; #   effect_type</span></span></code></pre></div>
+<p><code><a href="../reference/composition_power.html">composition_power()</a></code> estimates the power to show that
+groups differ in their mean taxa composition, by Dirichlet-multinomial
+simulation (as the HMP package does).</p>
+</div>
+<div class="section level2">
 <h2 id="running-tests-by-name">Running tests by name<a class="anchor" aria-label="anchor" href="#running-tests-by-name"></a>
 </h2>
 <p><code><a href="../reference/dist_test.html">dist_test()</a></code> runs any test by name, as
@@ -427,7 +505,7 @@ and a factor’s are 0 (same species) or 1 (different).</p>
 variable suits the test (categorical or numeric), and names are matched
 forgivingly: <code>'adonis2'</code> finds <code>permanova</code> and
 <code>'betadisper'</code> finds <code>permdisp</code>.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dist_test.html">dist_test</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'adonis2'</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Permutational multivariate analysis of variance (PERMANOVA) of Bray-Curtis Dissimilarity</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -444,7 +522,7 @@ forgivingly: <code>'adonis2'</code> finds <code>permanova</code> and
 <span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
 <p>Each result converts to a one-row data frame with the same columns,
 so several tests combine into one table.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dist_tests.html">list_dist_tests</a></span><span class="op">(</span>val <span class="op">=</span> <span class="st">'id'</span>, groups <span class="op">=</span> <span class="st">'categorical'</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">tests</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">test</span><span class="op">)</span></span>
@@ -464,7 +542,7 @@ so several tests combine into one table.</p>
 <code>seed</code> (default <code>0</code>), so the same call always
 gives the same p-value, on any computer and with any number of
 <code>cpus</code>. R’s <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> has no effect.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/permanova.html">permanova</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'Species'</span>, <span class="va">iris</span>, seed <span class="op">=</span> <span class="fl">1</span>, cpus <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/permanova.html">permanova</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'Species'</span>, <span class="va">iris</span>, seed <span class="op">=</span> <span class="fl">1</span>, cpus <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">)</span></span>

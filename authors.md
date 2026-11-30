@@ -20,9 +20,11 @@
   rooting (root_midpoint()), PCoA biplot scores, BIOENV, the alr and ilr
   transforms and balances, multiplicative zero replacement, the variance
   of log ratios, ANCOM, ANCOM-BC and ANCOM-BC2, Dirichlet-multinomial
-  t-tests, and alpha diversity metrics (evenness, coverage, Hill
-  numbers, Renyi and Tsallis entropies, dominance, the Gini index, and
-  the bias-corrected Chao1), from scikit-bio
+  t-tests, the draws of power analyses by subsampling
+  (permanova_power(), alpha_power()), and alpha diversity metrics
+  (evenness, coverage, Hill numbers, Renyi and Tsallis entropies,
+  dominance, the Gini index, and the bias-corrected Chao1), from
+  scikit-bio
 
 - **Makoto Matsumoto**. Copyright holder.  
   MT19937, in random_forest()'s parity mode
@@ -56,6 +58,15 @@
 
 - **Huang Lin**. Contributor, copyright holder.  
   ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port
+
+- **Gibraan Rahman**. Contributor, copyright holder.  
+  effect sizes for power analysis (alpha_power()), following 'Evident'
+  (copyright 'Gibs')
+
+- **HMP authors**. Contributor, copyright holder.  
+  Patricio S. La Rosa, Elena Deych, Sharina Carter, Berkley Shands, Dake
+  Yang and William D. Shannon: Dirichlet-multinomial power of mean
+  compositions (composition_power()), ported from 'HMP'
 
 - **ALDEx3 authors**. Contributor, copyright holder.  
   the scale model and effect sizes of dirmult_ttest(), and dirmult_lm(),
