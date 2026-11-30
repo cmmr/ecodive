@@ -176,7 +176,7 @@
   (3 by default for the methods whose axes have eigenvalues: `pcoa()`,
   `pca()`, `rpca()`, `dbrda()`, `capscale()`, `isomap()` and
   `diffusion_map()`; 2 for `mds()`,
-  `nmds()`, `tsne()` and `umap()`). The name says what it counts; `k`, as
+  `nmds()`, `tsne()`, `umap()` and `pacmap()`). The name says what it counts; `k`, as
   `cmdscale()` and vegan call it, often means a number of neighbours in
   these methods.
 
@@ -243,6 +243,19 @@
   from the packed distances, with a sparse kernel and block Lanczos, the
   same for any `cpus`; `dist_ord(dm, "diffusion_map")` (or `"diffmap"`)
   runs it.
+
+* New `pacmap()` runs Pairwise Controlled Manifold Approximation (PaCMAP;
+  Wang, Huang, Rudin & Shaposhnik 2021), a neighbour embedding that pulls
+  each sample's near neighbours close, holds mid-near pairs together and
+  pushes further pairs apart, with weights that change over three phases,
+  so that clusters keep their places relative to each other. A parallel C
+  port of the Python package pacmap 0.9.1 (Apache-2.0) that works from
+  `dm` directly, with exact neighbours, in double precision, and with PCG
+  random pairs, so results are identical for any `cpus`. Given the same
+  random draws it picks the same pairs as PaCMAP, and from the same pairs
+  and start it gives PaCMAP's layout (run in double precision) to about
+  1e-13; its layouts keep neighbours, trustworthiness and triplet order as
+  well as PaCMAP's. `dist_ord(dm, "pacmap")` runs it.
 
 * New `tsne()` runs t-distributed stochastic neighbor embedding (t-SNE) on a
   `dist` object, as a port of scikit-learn's `TSNE` to parallel C.
@@ -1171,6 +1184,26 @@
   `da_test()`'s methods (`'MaAsLin 2'`; `'MaAsLin'` alone is now an error
   naming both), with volcano, MA, forest and rank plots.
 
+* New `deseq2()`: DESeq2 (Love, Huber & Anders 2014), written from its
+  paper, documentation and outputs (and PyDESeq2's): negative binomial
+  GLMs per feature with size factors (`norm`: `'rle_poscounts'` by default,
+  `'rle'`, `'iterate'`, the other `size_factors()` norms, or given), gene-wise
+  Cox-Reid dispersions shrunk towards a parametric or mean trend, Wald
+  tests of every covariate or a `contrast` (with `lfc_threshold` and four
+  `alternative`s) or a likelihood ratio test against `reduced`, Cook's
+  distance outliers (replaced and refitted in cells of `min_replicates`
+  samples), and DESeq2's independent filtering by the base mean (with a
+  clean-room `lowess()`). `shrink = 'apeglm'` adds log fold changes
+  shrunk with apeglm's adaptive Cauchy prior. Given the same dispersions it
+  equals DESeq2 to rounding; the dispersions themselves are solved to full
+  precision, where DESeq2's and PyDESeq2's optimizers stop short. It runs
+  in threaded C from a sparse table, the same for any `cpus` (100 samples x
+  2,000 features: 0.7 s on one core, 0.2 s on four; DESeq2 4.3 s,
+  PyDESeq2 7.0 s, or 4.1 s on four). One
+  of `da_test()`'s methods (`'DESeq2'`, `'PyDESeq2'`), with volcano, MA,
+  forest, rank and dispersion plots. Its benchmark record on microbiome
+  data is poor (inflated false discoveries); its help page says so.
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported
@@ -1535,6 +1568,13 @@
   to rounding; the bootstrap runs in C, with one random stream per
   replicate, so results are the same for any `cpus`, and is a few hundred
   times faster than iNEXT per thread at microbiome depths.
+  With `incidence = TRUE`, both do the same for incidence data (iNEXT's
+  `datatype = "incidence_raw"`): each group of samples (`groups`, `data`)
+  is one assemblage and its samples the sampling units, for the gamma
+  diversity of a body site, treatment arm or habitat compared at an equal
+  number of samples or an equal coverage, with Chao2 and the incidence
+  entropy and Simpson estimators as asymptotes and an independent-binomial
+  bootstrap.
 
 * New `species_accumulation()`: species accumulation curves, the number of
   features found as samples (not reads) are added, by each of

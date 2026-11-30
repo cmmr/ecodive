@@ -91,6 +91,10 @@
   expect_true(inherits(z, 'ecodive_hill_extrapolation') && all(is.finite(z$size$estimate)) && nrow(z$asymptotic) == 60L)
   z <- hill_standardize(counts, n_boot = 2, cpus = cpus)
   expect_true(is.matrix(z) && identical(dim(z), c(20L, 3L)) && all(is.finite(z)) && is.matrix(attr(z, 'lower')))
+  z <- hill_extrapolation(counts, incidence = TRUE, groups = 'grp', data = meta, n_depths = 6, n_boot = 2, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_hill_extrapolation') && nrow(z$info) == 2L && nrow(z$asymptotic) == 6L)
+  z <- hill_standardize(counts, incidence = TRUE, groups = 'grp', data = meta, n_boot = 2, cpus = cpus)
+  expect_true(is.matrix(z) && identical(dim(z), c(2L, 3L)))
 
   # Species accumulation and pool estimates.
   z <- species_accumulation(counts, 'random', permutations = 9, cpus = cpus)
@@ -391,6 +395,12 @@
   z <- maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)
   expect_true(inherits(z, 'ecodive_maaslin3') && nrow(z) == 24L && !anyNA(z$reject) && identical(attr(z, 'method'), 'maaslin3'))
   expect_true(all(z$p_value >= 0 & z$p_value <= 1, na.rm = TRUE) && any(is.finite(z$coef_abundance)))
+  mu <- exp(seq(2, 6, length.out = 30))   # overdispersed, without the RNG
+  xd <- matrix(round(rep(mu, each = 12) * exp(0.6 * sin(1:360 * 1.7))), 12, 30)
+  xd[7:12, 1:3] <- xd[7:12, 1:3] * 4
+  z <- deseq2(xd, groups = rep(c('a', 'b'), each = 6), fit_type = 'mean', shrink = 'apeglm', cpus = cpus)
+  expect_true(inherits(z, 'ecodive_deseq2') && nrow(z) == 30L && identical(attr(z, 'method'), 'deseq2'))
+  expect_true(all(is.finite(z$log2_fc_shrunk)) && all(z$p_value >= 0 & z$p_value <= 1) && !anyNA(z$reject))
   z <- maaslin2(cz, ~ grp + x, meta, min_prevalence = 0, cpus = cpus)
   expect_true(inherits(z, 'ecodive_maaslin2') && nrow(z) == 24L && !anyNA(z$reject) && identical(attr(z, 'method'), 'maaslin2'))
   for (nm in c('css', 'tmm')) {
@@ -478,6 +488,7 @@
   expect_true(is_ord(nmds(dm, n_starts = 1, max_iters = 50, cpus = cpus), 'NMDS'))
   expect_true(is_ord(tsne(dm, perplexity = 5, max_iters = 50, cpus = cpus), 'TSNE'))
   expect_true(is_ord(umap(dm, n_neighbors = 5, n_epochs = 20, cpus = cpus), 'UMAP'))
+  expect_true(is_ord(pacmap(dm, n_neighbors = 5, n_iters = 20, cpus = cpus), 'PaCMAP'))
   expect_true(is_ord(isomap(dm, cpus = cpus), 'Isomap'))
   expect_true(is_ord(diffusion_map(dm, n_neighbors = 5, cpus = cpus), 'DC'))
   expect_true(is_ord(dbrda(dm, 'grp', meta, cpus = cpus), 'dbRDA'))
@@ -684,6 +695,7 @@
   expect_true(drawn(da_ttest(counts, 'grp', meta, cpus = cpus)))
   expect_true(drawn(da_lm(counts, ~ grp + x, meta, cpus = cpus)))
   expect_true(drawn(linda(counts, ~ grp + x, meta, cpus = cpus)))
+  expect_true(drawn(deseq2(xd, groups = rep(c('a', 'b'), each = 6), fit_type = 'mean', cpus = cpus), type = 'dispersion'))
   expect_true(drawn(fastancom(counts, ~ grp + x, meta, groups = 'grp', cpus = cpus)))
   expect_true(drawn(fastancom(counts, 'grp', meta, cpus = cpus), type = 'volcano'))
   expect_true(drawn(maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)))

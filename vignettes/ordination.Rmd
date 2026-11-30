@@ -73,6 +73,7 @@ plot(dm, 'Species', iris)
 | `isomap()`   | Isometric Feature Mapping (Isomap)             | `dm`   | Long gradients that PCoA bends into an arch.                            |
 | `tsne()`     | t-distributed Stochastic Neighbor Embedding    | `dm`   | Separating clusters; distances between clusters mean little.            |
 | `umap()`     | Uniform Manifold Approximation and Projection  | `dm`   | Clusters, with more of the global layout kept than t-SNE.               |
+| `pacmap()`   | Pairwise Controlled Manifold Approximation (PaCMAP) | `dm` | Clusters, kept in place relative to each other by mid-near pairs.   |
 | `diffusion_map()` | Diffusion Map                             | `dm`   | Gradients and trajectories, by a random walk among near neighbours.     |
 | `dbrda()`    | Distance-based Redundancy Analysis (db-RDA)    | `dm`   | Axes that sample metadata explain (a constrained ordination).           |
 | `capscale()` | Constrained Analysis of Principal Coordinates  | `dm`   | The same, as `vegan::capscale()` computes it.                           |
@@ -538,7 +539,7 @@ plot(fit)
 
 Every method runs on all available cores by default; set `cpus` to use
 fewer. Results are identical for any number of threads. Methods with random
-starts (`mds()`, `nmds()`, `tsne()`, and `umap()`) take a `seed`, so a seed
+starts (`mds()`, `nmds()`, `tsne()`, `umap()`, and `pacmap()`) take a `seed`, so a seed
 always gives the same result.
 
 ```{r}

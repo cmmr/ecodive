@@ -50,7 +50,7 @@ extern SEXP C_da_lm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_combat(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_mmuphin(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_da_tests(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP C_hill_ext(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_hill_ext(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_binom(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_multinom(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_indicator_species(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -67,6 +67,15 @@ extern SEXP C_envfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
 extern SEXP C_isomap(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_helmert_basis(SEXP);
 extern SEXP C_lda(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_columns(SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_nonzero(SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_shrink(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_iterate_sf(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_sample_totals(SEXP, SEXP);
+extern SEXP C_deseq2_cr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_gene(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_lowess(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_prep(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_mode(SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -172,6 +181,8 @@ extern SEXP C_ternary_means(SEXP, SEXP, SEXP);
 extern SEXP C_ternary_sums(SEXP, SEXP, SEXP);
 extern SEXP C_tsne_p(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_tsne_run(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_pacmap_layout(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_pacmap_pairs(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_umap_ab(SEXP, SEXP);
 extern SEXP C_umap_graph(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_umap_rand(SEXP, SEXP, SEXP);
@@ -230,7 +241,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_batch_combat",  (DL_FUNC) &C_batch_combat,  13},
   {"C_batch_mmuphin", (DL_FUNC) &C_batch_mmuphin, 11},
   {"C_da_tests",      (DL_FUNC) &C_da_tests,      7},
-  {"C_hill_ext",  (DL_FUNC) &C_hill_ext,  12},
+  {"C_hill_ext",  (DL_FUNC) &C_hill_ext,  14},
   {"C_rng_binom", (DL_FUNC) &C_rng_binom,  4},
   {"C_rng_multinom", (DL_FUNC) &C_rng_multinom, 4},
   {"C_indicator_species", (DL_FUNC) &C_indicator_species, 13},
@@ -246,6 +257,15 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_envfit",    (DL_FUNC) &C_envfit,   12},
   {"C_isomap",    (DL_FUNC) &C_isomap,    7},
   {"C_lda",       (DL_FUNC) &C_lda,       5},
+  {"C_deseq2_columns", (DL_FUNC) &C_deseq2_columns, 3},
+  {"C_deseq2_nonzero", (DL_FUNC) &C_deseq2_nonzero, 3},
+  {"C_deseq2_shrink", (DL_FUNC) &C_deseq2_shrink, 10},
+  {"C_deseq2_iterate_sf", (DL_FUNC) &C_deseq2_iterate_sf, 6},
+  {"C_deseq2_sample_totals", (DL_FUNC) &C_deseq2_sample_totals, 2},
+  {"C_deseq2_cr", (DL_FUNC) &C_deseq2_cr, 6},
+  {"C_deseq2_fit",  (DL_FUNC) &C_deseq2_fit, 12},
+  {"C_deseq2_gene", (DL_FUNC) &C_deseq2_gene, 6},
+  {"C_lowess",      (DL_FUNC) &C_lowess, 5},
   {"C_linda_prep", (DL_FUNC) &C_linda_prep, 5},
   {"C_linda_fit",  (DL_FUNC) &C_linda_fit, 12},
   {"C_linda_mode", (DL_FUNC) &C_linda_mode, 5},
@@ -352,6 +372,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ternary_sums",  (DL_FUNC) &C_ternary_sums,  3},
   {"C_tsne_p",    (DL_FUNC) &C_tsne_p,    7},
   {"C_tsne_run",  (DL_FUNC) &C_tsne_run,  4},
+  {"C_pacmap_layout", (DL_FUNC) &C_pacmap_layout, 5},
+  {"C_pacmap_pairs",  (DL_FUNC) &C_pacmap_pairs,  6},
   {"C_umap_ab",       (DL_FUNC) &C_umap_ab,       2},
   {"C_umap_graph",    (DL_FUNC) &C_umap_graph,    5},
   {"C_umap_rand",     (DL_FUNC) &C_umap_rand,     3},

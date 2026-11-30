@@ -13,15 +13,15 @@ listed by \code{list_dist_ords()} takes distances.}
 
 \item{method}{The name of an ordination method: \code{"capda"}, \code{"capscale"},
 \code{"dbrda"}, \code{"diffusion_map"}, \code{"isomap"}, \code{"mds"}, \code{"nmds"},
-\code{"pcoa"}, \code{"tsne"}, or \code{"umap"}. Flexible matching is supported (see below).
+\code{"pacmap"}, \code{"pcoa"}, \code{"tsne"}, or \code{"umap"}. Flexible matching is supported (see below).
 Programmatic access via \code{list_dist_ords()}.}
 
 \item{...}{Further arguments for the method's function, such as \code{n_axes},
 \code{seed}, \code{cpus}, or \code{pcoa}'s \code{correction}. Each method keeps its own
 defaults; see \code{\link[=capscale]{capscale()}} and \code{\link[=dbrda]{dbrda()}} (which also need \code{groups},
 or \code{data} and \code{formula}, as in \code{dist_ord(dm, 'dbrda', 'treatment', meta)}), \code{\link[=capda]{capda()}} (which needs \code{groups}, and \code{data} if \code{groups}
-names a column of it), \code{\link[=diffusion_map]{diffusion_map()}}, \code{\link[=isomap]{isomap()}}, \code{\link[=mds]{mds()}}, \code{\link[=nmds]{nmds()}}, \code{\link[=pcoa]{pcoa()}},
-\code{\link[=tsne]{tsne()}}, and \code{\link[=umap]{umap()}}. \code{seed} is ignored by the methods that have no
+names a column of it), \code{\link[=diffusion_map]{diffusion_map()}}, \code{\link[=isomap]{isomap()}}, \code{\link[=mds]{mds()}}, \code{\link[=nmds]{nmds()}},
+\code{\link[=pacmap]{pacmap()}}, \code{\link[=pcoa]{pcoa()}}, \code{\link[=tsne]{tsne()}}, and \code{\link[=umap]{umap()}}. \code{seed} is ignored by the methods that have no
 random parts (\code{capscale}, \code{dbrda}, \code{diffusion_map}, \code{isomap} and \code{pcoa}), so the same
 arguments can be given to every method.}
 }
@@ -46,6 +46,7 @@ and \code{dist_test()}.
    \code{isomap} \tab Isometric Feature Mapping (Isomap) \cr
    \code{mds} \tab Metric Multidimensional Scaling (MDS) \cr
    \code{nmds} \tab Non-metric Multidimensional Scaling (NMDS) \cr
+   \code{pacmap} \tab Pairwise Controlled Manifold Approximation (PaCMAP) \cr
    \code{pcoa} \tab Principal Coordinates Analysis (PCoA) \cr
    \code{tsne} \tab t-distributed Stochastic Neighbor Embedding (t-SNE) \cr
    \code{umap} \tab Uniform Manifold Approximation and Projection (UMAP) \cr
@@ -63,7 +64,7 @@ Default numbers of axes differ: \code{n_axes = 3} for the methods whose axes
 have eigenvalues (\code{capscale}, \code{dbrda}, \code{diffusion_map}, \code{isomap}, \code{pcoa}, and \code{\link[=pca]{pca()}} and
 \code{\link[=rpca]{rpca()}}; \code{capda} returns up to 3, and at most one fewer than the number
 of groups), and \code{n_axes = 2} for those that fit a layout in a fixed number
-of dimensions (\code{mds}, \code{nmds}, \code{tsne}, and \code{umap}).
+of dimensions (\code{mds}, \code{nmds}, \code{pacmap}, \code{tsne}, and \code{umap}).
 
 \strong{Flexible name matching}
 
@@ -73,7 +74,7 @@ also work: \code{'PCO'}, \code{'cmdscale'}, or \code{'classical MDS'} for \code{
 \code{'MDS'} or \code{'metric MDS'} for \code{mds}; \code{'non-metric MDS'}, \code{'metaMDS'},
 \code{'monoMDS'}, or \code{'isoMDS'} for \code{nmds}; \code{'isometric mapping'} for \code{isomap};
 \code{'Rtsne'}, \code{'bhtsne'}, or \code{'Barnes-Hut t-SNE'} for \code{tsne}; \code{'uwot'}
-for \code{umap}; and \code{'diffusion map'}, \code{'diffmap'} (scanpy's name) or
+for \code{umap}; \code{'PaCMAP'} for \code{pacmap}; and \code{'diffusion map'}, \code{'diffmap'} (scanpy's name) or
 \code{'dmap'} for \code{diffusion_map}. \code{'dbRDA'} or \code{'distance-based RDA'} select \code{dbrda}, and \code{'CAP'}
 selects \code{capscale} (but \code{'CA'} names \code{\link[=ca]{ca()}}, which takes a count table).
 \code{'CAPdiscrim'} (BiodiversityR's name) or \code{'discriminant CAP'} select
@@ -143,8 +144,8 @@ matrix or data frame without the attributes.
 
 }
 \seealso{
-\code{\link[=capda]{capda()}}, \code{\link[=capscale]{capscale()}}, \code{\link[=dbrda]{dbrda()}}, \code{\link[=diffusion_map]{diffusion_map()}}, \code{\link[=isomap]{isomap()}}, \code{\link[=mds]{mds()}}, \code{\link[=nmds]{nmds()}}, \code{\link[=pcoa]{pcoa()}},
-\code{\link[=tsne]{tsne()}}, \code{\link[=umap]{umap()}}, \code{\link[=list_dist_ords]{list_dist_ords()}}; \code{\link[=count_ord]{count_ord()}} for \code{\link[=pca]{pca()}},
+\code{\link[=capda]{capda()}}, \code{\link[=capscale]{capscale()}}, \code{\link[=dbrda]{dbrda()}}, \code{\link[=diffusion_map]{diffusion_map()}}, \code{\link[=isomap]{isomap()}}, \code{\link[=mds]{mds()}}, \code{\link[=nmds]{nmds()}},
+\code{\link[=pacmap]{pacmap()}}, \code{\link[=pcoa]{pcoa()}}, \code{\link[=tsne]{tsne()}}, \code{\link[=umap]{umap()}}, \code{\link[=list_dist_ords]{list_dist_ords()}}; \code{\link[=count_ord]{count_ord()}} for \code{\link[=pca]{pca()}},
 \code{\link[=rda]{rda()}}, \code{\link[=cca]{cca()}}, \code{\link[=ca]{ca()}} and \code{\link[=rpca]{rpca()}}, which take a count table; \code{\link[=dist_test]{dist_test()}} for
 ecodive's tests.
 }

@@ -2776,3 +2776,31 @@ License:
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+Files: src/pacmap.c R/pacmap.r
+Copyright: 2020 Yingfan Wang, Haiyang Huang, Cynthia Rudin, Yaron Shaposhnik
+Comment: pacmap() is a modified port of the Python package pacmap 0.9.1
+ (pacmap/pacmap.py: PaCMAP.decide_num_pairs(), generate_pair(), scale_dist(),
+ sample_neighbors_pair(), sample_FP(), sample_MN_pair_deterministic(),
+ sample_FP_pair_deterministic(), find_weight(), pacmap_grad(),
+ update_embedding_adam() and pacmap(); Apache License 2.0, whose full text
+ is in the src/pcg_basic.c stanza above). pacmap has no NOTICE file. The
+ changes (distances from a dist object with exact neighbours, double
+ precision, PCG random draws per sample, a stable sort of scaled distances,
+ sigma for fewer than 4 neighbours, the cap on mid-near pairs, and a
+ thread-independent gradient) are listed in each file's header, and are
+ Copyright 2026 ecodive authors, under the Apache License 2.0.
+License:
+   Copyright 2020 Yingfan Wang, Haiyang Huang, Cynthia Rudin, Yaron Shaposhnik
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.

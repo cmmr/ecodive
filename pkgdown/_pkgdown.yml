@@ -148,6 +148,7 @@ reference:
   - dirmult_lm
   - da_wilcoxon
   - linda
+  - deseq2
   - maaslin2
   - maaslin3
   - lefse
@@ -242,6 +243,7 @@ reference:
   - isomap
   - tsne
   - umap
+  - pacmap
   - diffusion_map
   - dbrda
   - capscale
@@ -325,6 +327,7 @@ reference:
   - plot.ecodive_fastancom
   - plot.ecodive_da_ttest
   - plot.ecodive_linda
+  - plot.ecodive_deseq2
   - plot.ecodive_maaslin2
   - plot.ecodive_maaslin3
   - plot.ecodive_lefse

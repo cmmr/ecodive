@@ -224,7 +224,7 @@ da_plot <- function (
 da_plot_title <- function (x, type = 'volcano') {
   lab <- c(
     volcano = 'Volcano plot', effect = 'Effect plot', ma = 'MA plot',
-    forest = 'Forest plot', rank = 'Rank plot' )
+    forest = 'Forest plot', rank = 'Rank plot', dispersion = 'Dispersion plot' )
   paste(lab[[type]], 'of', da_method_name(attr(x, 'method', exact = TRUE)))
 }
 

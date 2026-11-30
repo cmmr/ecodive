@@ -24,7 +24,8 @@ number against coverage (type 3). A prefix is enough.}
 
 \item{q}{Which order to draw, one of \code{x}'s. Default: the first.}
 
-\item{samples}{Which samples to draw, by name or position. Default: all.}
+\item{samples}{Which samples (or groups) to draw, by name or position.
+Default: all.}
 
 \item{legend}{Where to put the legend of samples (drawn for up to 10): a
 keyword for \code{\link[graphics:legend]{graphics::legend()}}, or \code{NULL} for none. Default:
@@ -40,16 +41,17 @@ keyword for \code{\link[graphics:legend]{graphics::legend()}}, or \code{NULL} fo
 \code{x}, invisibly.
 }
 \description{
-Draws the curves of \code{\link[=hill_extrapolation]{hill_extrapolation()}}: one per sample, rarefaction
-as a solid line, extrapolation dashed, each sample's own size as a point,
-with interval bands when \code{x} has them.
+Draws the curves of \code{\link[=hill_extrapolation]{hill_extrapolation()}}: one per sample (or group, for
+incidence data), rarefaction as a solid line, extrapolation dashed, each
+sample's own size as a point, with interval bands when \code{x} has them.
 }
 \details{
 The titles are "Sample-size-based Rarefaction and Extrapolation", "Sample
 Completeness Curves" and "Coverage-based Rarefaction and Extrapolation";
 the y axis is "Species richness" (\eqn{q = 0}), "Shannon diversity"
 (\eqn{q = 1}) or "Simpson diversity" (\eqn{q = 2}), as in Chao et al.
-(2014). The subtitle names the bands' confidence level.
+(2014). The x axis is "Depth", or for incidence data "Number of sampling
+units". The subtitle names the bands' confidence level.
 }
 \examples{
     he <- hill_extrapolation(ex_counts, n_boot = 10)
