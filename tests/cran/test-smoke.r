@@ -745,6 +745,19 @@
 
 
 
+  # Power analysis. ====
+
+  z <- permanova_power(dm, 'grp', meta, sizes = c(3, 5), n_draws = 20, permutations = 49, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_power') && nrow(z) == 2L && all(z$power >= 0 & z$power <= 1))
+  z <- alpha_power(adiv, 'grp', meta, sizes = c(3, 5), cpus = cpus)
+  expect_true(inherits(z, 'ecodive_power') && nrow(z) == 4L && all(is.finite(z$power)))
+  z <- alpha_power(adiv[, 1], 'grp', meta, test = 'wilcoxon', sizes = c(3, 5), n_draws = 20, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_power') && nrow(z) == 2L && all(z$power >= 0 & z$power <= 1))
+  z <- suppressWarnings(composition_power(counts, 'grp', meta, sizes = c(3, 5), n_draws = 20, cpus = cpus))  # Poisson: theta < 0
+  expect_true(inherits(z, 'ecodive_power') && nrow(z) == 2L && all(z$power >= 0 & z$power <= 1))
+
+
+
   # Input checks. ====
 
   bad <- dm

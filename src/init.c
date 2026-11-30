@@ -109,6 +109,10 @@ extern SEXP C_pcoa(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_pcoa_correct(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_pcoa_biplot(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_permanova(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_permanova_power(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_power_draws(SEXP, SEXP, SEXP);
+extern SEXP C_composition_power(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_xmcupo(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_permdisp(SEXP, SEXP, SEXP);
 extern SEXP C_protest(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_permdisp_perm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -285,6 +289,10 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_pcoa_correct", (DL_FUNC) &C_pcoa_correct, 5},
   {"C_pcoa_biplot",  (DL_FUNC) &C_pcoa_biplot,  7},
   {"C_permanova", (DL_FUNC) &C_permanova, 9},
+  {"C_permanova_power",   (DL_FUNC) &C_permanova_power,   4},
+  {"C_power_draws",       (DL_FUNC) &C_power_draws,       3},
+  {"C_composition_power", (DL_FUNC) &C_composition_power, 6},
+  {"C_xmcupo",            (DL_FUNC) &C_xmcupo,            4},
   {"C_permdisp",  (DL_FUNC) &C_permdisp,  3},
   {"C_permdisp_perm", (DL_FUNC) &C_permdisp_perm, 6},
   {"C_spatial_median", (DL_FUNC) &C_spatial_median, 2},

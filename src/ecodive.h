@@ -171,6 +171,14 @@ typedef struct {
 
 void perm_source_init(perm_source_t *ps, int n, SEXP sexp_perms, SEXP sexp_strata, int seed);
 void perm_source_get(const perm_source_t *ps, int k, int *p);
+int  pair_seed(int seed, int pair);
+
+/* --- permanova.c: one block of permutations of a one-factor design --- */
+#define PERMANOVA_FW 32  // Permutations per block.
+#define PERMANOVA_FW_WORK(n) ((size_t) (n) * PERMANOVA_FW + PERMANOVA_FW + 2 * (size_t) (n))
+void permanova_factor_block(const double *d, int n, const int *grp, const double *inv_ng,
+                            double sst, const perm_source_t *ps, int k0, int nb,
+                            double *work, int *p, double *out);
 
 /* --- gower.c --- */
 // Products with Gower's centered matrix G = -1/2 J D^2 J.

@@ -335,77 +335,98 @@ static void *quad_worker(void *arg) {
 
 
 //------------------------------------------------------
-// One factor. Each task is one block of PERM_FW
-// permutations. L holds each sample's group (as a double,
-// so comparisons vectorize alongside the sums) under each
+// One factor: one block of nb <= PERM_FW permutations,
+// k0 .. k0 + nb - 1, of n samples in groups grp (0 ..
+// g - 1, with inv_ng[c] = 1 / size of group c). Writes
+// the model's sum of squares, sst - SS_W, for each to
+// out[0 .. nb - 1]. Shared with permanova_power(), which
+// runs it on each simulated study (see power.c).
+//
+// L holds each sample's group (as a double, so
+// comparisons vectorize alongside the sums) under each
 // permutation: chunk h is L + h * n * PERM_W, row-major
 // (n x PERM_W). Unused lanes are group 0, and ignored.
+//
+// work: PERMANOVA_FW_WORK(n) doubles; p: n ints.
 //------------------------------------------------------
-#define PERM_FW (4 * PERM_W)
+#define PERM_FW PERMANOVA_FW
 
+#if PERM_FW != 4 * PERM_W
+#  error "PERMANOVA_FW must be 4 * GK_W"
+#endif
+
+void permanova_factor_block(
+    const double *d, int n, const int *grp, const double *inv_ng, double sst,
+    const perm_source_t *ps, int k0, int nb, double *work, int *p, double *out ) {
+
+  int nc = PERM_FW / PERM_W;
+
+  double *L   = work;                    // nc x n x W
+  double *s   = L + (size_t) n * PERM_FW; // PERM_FW
+  double *dsq = s + PERM_FW;             // 2 x n
+
+  memset(L, 0, (size_t) n * PERM_FW * sizeof(double));
+
+  for (int b = 0; b < nb; b++) {
+    double *lc = L + (size_t) (b / PERM_W) * n * PERM_W + b % PERM_W;
+    perm_source_get(ps, k0 + b, p);
+    for (int a = 0; a < n; a++)
+      lc[(size_t) p[a] * PERM_W] = grp[a];
+  }
+
+  for (int b = 0; b < PERM_FW; b++) s[b] = 0;
+
+  for (int j = 0; j < n - 1; ) {
+
+    int nd = n - j - 1;
+    const double *d0 = d + col_start(j, n);
+    for (int t = 0; t < nd; t++) dsq[t] = d0[t] * d0[t];
+
+    if (nd >= 2) {
+
+      // Columns j and j + 1.
+      const double *d1 = d + col_start(j + 1, n);
+      for (int t = 0; t < nd - 1; t++) dsq[n + t] = d1[t] * d1[t];
+
+      for (int h = 0; h < nc; h++) {
+        const double *vc = L + (size_t) h * n * PERM_W;
+        group_chunk2(
+          dsq, dsq + n, vc + (size_t) (j + 1) * PERM_W,
+          vc + (size_t) j * PERM_W, vc + (size_t) (j + 1) * PERM_W,
+          nd, s + h * PERM_W, inv_ng );
+      }
+      j += 2;
+    }
+    else {
+      for (int h = 0; h < nc; h++) {
+        const double *vc = L + (size_t) h * n * PERM_W;
+        group_chunk(
+          dsq, vc + (size_t) (j + 1) * PERM_W, vc + (size_t) j * PERM_W,
+          nd, s + h * PERM_W, inv_ng );
+      }
+      j += 1;
+    }
+  }
+
+  for (int b = 0; b < nb; b++)
+    out[b] = sst - s[b];
+}
+
+
+// Each task is one block of PERM_FW permutations.
 static void *factor_worker(void *arg) {
 
   int thread_i  = ((worker_t *) arg)->i;
   int n_threads = ((worker_t *) arg)->n;
-  int n         = pm_n;
-  int nc        = PERM_FW / PERM_W;
 
-  double *L   = pm_work + (size_t) thread_i * pm_wlen;   // nc x n x W
-  double *s   = L + (size_t) n * PERM_FW;                // PERM_FW
-  double *dsq = s + PERM_FW;                             // 2 x n
-  int    *p   = pm_iwork + (size_t) thread_i * pm_iwlen; // n
+  double *work = pm_work  + (size_t) thread_i * pm_wlen;
+  int    *p    = pm_iwork + (size_t) thread_i * pm_iwlen;
 
   for (int blk = pm_blk0 + thread_i; blk < pm_blk1; blk += n_threads) {
-
     int k0 = blk * PERM_FW;
     int nb = pm_total - k0;
     if (nb > PERM_FW) nb = PERM_FW;
-
-    memset(L, 0, (size_t) n * PERM_FW * sizeof(double));
-
-    for (int b = 0; b < nb; b++) {
-      double *lc = L + (size_t) (b / PERM_W) * n * PERM_W + b % PERM_W;
-      perm_source_get(&pm_ps, k0 + b, p);
-      for (int a = 0; a < n; a++)
-        lc[(size_t) p[a] * PERM_W] = pm_grp[a];
-    }
-
-    for (int b = 0; b < PERM_FW; b++) s[b] = 0;
-
-    for (int j = 0; j < n - 1; ) {
-
-      int nd = n - j - 1;
-      const double *d0 = pm_d + col_start(j, n);
-      for (int t = 0; t < nd; t++) dsq[t] = d0[t] * d0[t];
-
-      if (nd >= 2) {
-
-        // Columns j and j + 1.
-        const double *d1 = pm_d + col_start(j + 1, n);
-        for (int t = 0; t < nd - 1; t++) dsq[n + t] = d1[t] * d1[t];
-
-        for (int h = 0; h < nc; h++) {
-          const double *vc = L + (size_t) h * n * PERM_W;
-          group_chunk2(
-            dsq, dsq + n, vc + (size_t) (j + 1) * PERM_W,
-            vc + (size_t) j * PERM_W, vc + (size_t) (j + 1) * PERM_W,
-            nd, s + h * PERM_W, pm_inv_ng );
-        }
-        j += 2;
-      }
-      else {
-        for (int h = 0; h < nc; h++) {
-          const double *vc = L + (size_t) h * n * PERM_W;
-          group_chunk(
-            dsq, vc + (size_t) (j + 1) * PERM_W, vc + (size_t) j * PERM_W,
-            nd, s + h * PERM_W, pm_inv_ng );
-        }
-        j += 1;
-      }
-    }
-
-    for (int b = 0; b < nb; b++)
-      pm_out[k0 + b] = pm_sst - s[b];
+    permanova_factor_block(pm_d, pm_n, pm_grp, pm_inv_ng, pm_sst, &pm_ps, k0, nb, work, p, pm_out + k0);
   }
 
   return NULL;
@@ -552,7 +573,7 @@ SEXP C_permanova(
 
   pm_iwlen = (size_t) n;
   if (pm_grp) {
-    pm_wlen = (size_t) n * PERM_FW + PERM_FW + 2 * (size_t) n;
+    pm_wlen = PERMANOVA_FW_WORK(n);
   }
   else {
     size_t W = (size_t) ((pm_bsize * pm_m + PERM_W - 1) / PERM_W) * PERM_W;

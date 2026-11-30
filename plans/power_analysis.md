@@ -487,3 +487,195 @@ Follows [README.md](README.md) § "Result attributes and plots".
 - Weir, B. S., & Hill, W. G. (2002). Estimating F-statistics. *Annual
   Review of Genetics*, 36, 721–750.
   doi:10.1146/annurev.genet.36.050802.090940 (HMP's θ estimator)
+
+
+## Decisions made while implementing (2026-11-29)
+
+Item 83, phases 1 and 2. Files: `R/power.r` (`permanova_power()`,
+`alpha_power()`, the shared helpers, `print()` and `plot()` of
+`ecodive_power`), `R/composition_power.r`, `src/power.c` (the study draws
+and `permanova_power()`'s tasks), `src/composition_power.c` (the HMP port);
+`permanova_factor_block()` was factored out of `src/permanova.c`'s
+one-factor worker and `pair_seed()` out of `C_pair_seed()` in
+`src/permute.c`, so that both are shared.
+
+**The user's answers to the upfront questions:**
+
+- `replace = FALSE` by default (scikit-bio's draws); `TRUE` is micropower's
+  bootstrap, documented as inflating power.
+- The sizes argument is `sizes` (per group; a vector, or a matrix with one
+  column per group). The pkgdown section is **"Power Analysis"**, after
+  Hypothesis Tests.
+- Phase 2 is built now, named **`composition_power()`** (asked a second time
+  with the names explained: "HMP" is the package named after the Human
+  Microbiome Project, "dirmult" reads like `dirmult_ttest()` / `dirmult_lm()`,
+  which are a different thing).
+- Phase 2's degrees of freedom are **an argument, default HMP's**: `df =
+  'hmp'` (K(J − 1), as `MC.Xmcupo.statistics()`) or `'test'` ((K − 1)(J − 1),
+  as `Xmcupo.sevsample()`).
+- Kelly's simulated distance matrices (open question 4) stay in "Later"
+  (offered as such in the question; not objected to).
+
+**Made while implementing:**
+
+- **The PERMANOVA kernel is permanova()'s own.** Each study runs
+  `permanova_factor_block()` (the block of 32 permutations of the
+  one-factor path, with `group_kernel.h`'s `group_chunk2()`) serially on the
+  study's own packed triangle (copies of a subject at distance 0). Study k =
+  s · n_draws + b + 1 draws its subjects from PCG stream
+  (`pair_seed(seed, k)`, 0) and its permutations from `perm_source_get()`
+  with seed `pair_seed(seed, k)`, streams 1 .. B: exactly `permanova(dm_k,
+  groups_k, permutations = B, seed = pair_seed(seed, k))`'s, so each study's
+  F and p are `identical()` to that call's (tested on 12 draws), and vegan's
+  `adonis2()` given the same permutation matrix agrees (F and R² to 1e-12, p
+  exactly). trace(G) is summed as `C_permanova()` sums it (by column, then
+  over columns) and F as `permanova()` computes it, so the doubles match.
+- **Default grid without replacement ends one below the smallest group**
+  (3 to n_min − 1), not at n_min as the plan said: at a group's full size
+  every draw is the pilot itself, so its power is 0 or 1 by construction
+  (scikit-bio's `np.arange()` also stops short of its largest group). With
+  `replace = TRUE` the grid goes to 2 · n_min. Given `sizes` may still
+  reach a group's size.
+- **`permutations`**: a count from 1 to 1e8 (no matrix: studies differ in
+  size), and an error when (B + 1)⁻¹ ≥ α, since no p-value could then be
+  below α.
+- **Power counts p < α strictly** (scikit-bio); a study that can't be
+  tested (all its distances 0, possible with `replace = TRUE`) has NA
+  statistics and counts as not significant, in the denominator (skbio's
+  NaN < α is false). Means of F, R², ω² leave NA studies out. Each study
+  needs more subjects than groups (else an error).
+- **Wilson's interval** at `conf_level` (`prop.test(correct = FALSE)`;
+  tested to 1e-12); NA in closed form. Per-draw p-values aren't stored.
+- **`alpha_power(test = NULL)`**: the plan's default was `'ttest'`; `NULL`
+  follows Evident instead (the t-test for two groups, one-way ANOVA,
+  `alpha_lm`, for more), so a 3-group pilot needs no `test`. A two-group
+  test with more groups is an error naming `alpha_lm` and `alpha_kruskal`;
+  `alpha_cor` is "Later" (an error).
+- **Effect sizes** are Evident's (pooled SD; d = |x̄₁ − x̄₂| / s_p, f as
+  the plan); `effect_type` is `'cohen_d'` for the two-group tests and
+  `'cohen_f'` for `alpha_lm` / `alpha_kruskal` (even with two groups). With
+  `x`, `effect_size` overrides the estimate for every metric (closed form
+  only; with resampling it is an error).
+- **Without `x`**, `groups` is the number of groups (default 2), or a
+  `sizes` matrix gives it; `sizes` or `power` set the grid. The closed
+  form's default grid is 10 sizes from 2 to the size reaching `power` (or
+  0.95).
+- **Solving for n**: `uniroot()` on the continuous per-group n (to 1e-10),
+  then the smallest whole n whose power reaches the target (checked by
+  stepping), so `size_required` is exact; with an effect of 0 it is `Inf`.
+  Evident's two-group total is 2 · `size_required` (tested); for k groups
+  statsmodels' continuous total equals k times ecodive's continuous root
+  (1e-6).
+- **Titles**: "Power of Student's t-test" and "Power of One-Way ANOVA" for
+  the closed form (the registry's "Welch t-test" and "Linear Model" would
+  misname it); resampling uses the registry's name. `permanova_power()`:
+  `title_of('PERMANOVA Power', <dm's title>)`; `composition_power()`:
+  "Power of Dirichlet-Multinomial Mean Composition Test".
+- **Resampled tests**: draws come from `C_power_draws()` (the same draw
+  code as `permanova_power()`); a size's draws form an N × n_draws matrix
+  tested at once by `C_da_tests` (Wilcoxon: `da_wilcox_p()`; Welch's t:
+  `da_ttest_values()`, alpha_ttest's default `var_equal = FALSE`),
+  `C_alpha_ranks` + `kw_stat()` (Kruskal-Wallis), or `C_alpha_lm` with the
+  one-way design (`alpha_lm()`'s `by = 'terms'` F). Each draw's p-value is
+  `identical()` to the test function's on that draw (Wilcoxon, t,
+  Kruskal-Wallis; `alpha_lm` to 1e-10). Values that are NA in a metric are
+  left out of it (with `alpha_test()`'s warning), so each metric has its
+  own group sizes and grid.
+- **Printing**: `print_table_result` with the header "<title> (alpha =
+  0.05; pilot omega^2 = 0.0702)" (`power_label()`, hooked into
+  `print_df_label()`); ASCII in the header, plotmath ω² in the plot's
+  subtitle (a UTF-8 string fails in pdf(NULL) under a C locale).
+- **Plot**: power against per-group n (against `n_total` for unequal
+  sizes), the Wilson band, points, a dashed line at α, a dotted line at
+  `power_target` with each metric's `size_required` marked; one line per
+  metric with a legend.
+- **composition_power()** (HMP port): π = pooled proportions and θ =
+  `weirMoM()` per group (`DM.MoM()`); taxa with no reads in the pilot are
+  dropped. Depths default to each group's pilot depths, recycled; or one
+  value, a vector, or a list per group. Default `sizes` with `counts`: 10
+  values from 2 to twice the largest pilot group; required with `pi`. HMP's
+  quirks kept: `weirMoM()`'s +1e-6 on depths, the zero replacement
+  1/(2(N + 1)) taken evenly off the non-zero shares, x_g from the requested
+  depths, strict `>` against the critical value. A pilot θ below 0 (less
+  variable than a multinomial) is simulated as θ = 0 (a multinomial), with
+  a warning; θ = 0 given is allowed; θ ≥ 1 is an error. Dirichlet draws
+  are normalized on the log scale (`rng_log_gamma()`), one PCG stream per
+  simulated study (`rng_seed(seed, k)`). Attributes: `pi`, `theta`, `df`
+  (the number), the pilot's `statistic` and `phi` (HMP's modified Cramér's
+  φ, from `Xmcupo.effectsize()`, when J ≥ K).
+- **Licensing**: `R/power.r` carries scikit-bio's and Evident's BSD-3
+  texts, `src/power.c` scikit-bio's; `R/composition_power.r` and
+  `src/composition_power.c` keep HMP's Apache-2.0 notice ("Changes Copyright
+  2026 ecodive authors, under the same license"). Three `inst/COPYRIGHTS`
+  stanzas; `Authors@R`: the scikit-bio comment extended, Gibraan Rahman
+  (Evident, "Gibs") and "HMP authors" (the six names) as ctb/cph.
+- **Fixtures** (`data-raw/expected/power_analysis.r` and `.py`):
+  micropower 0.4 calls vegan's `adonis()`, defunct in vegan 2.7, so it runs
+  in a separate R process with vegan 2.6-4 (`MPLIB`). permute 0.10.1 breaks
+  `adonis2(permutations = <matrix>)` in vegan 2.7.8 ("No default method for
+  getType()"), so the fixtures use permute 0.9-7. Evident 0.4.0 keeps only
+  `object`-dtype columns as categories, so under pandas 3 the metadata
+  column is made `object` explicitly. HMP's simulation is checked exactly by
+  replacing `Dirichlet.multinomial()` (with `assignInNamespace()`) so that
+  `Xmcupo.statistics.Hnull.Ha()` runs on a given table.
+- **Tolerances**: base R's `power.t.test()` / `power.anova.test()` 1e-12;
+  Evident's t-test power 1e-10, its ANOVA power 1e-8 (statsmodels takes
+  scipy's noncentral F, which differs from R's `pf()` in the tenth digit);
+  simulated power within 3.5 Monte Carlo SEs (with a floor of 0.1 on the
+  binomial SD for powers near 0 or 1).
+- **The null test** averages 30 random groupings of an iid pilot (power
+  from one pilot depends on how its groups happen to differ) and compares
+  with the exact discrete expectation for 99 permutations and 5 vs 5
+  (mean(pbinom(3, 99, (1:126) / 126)) = 0.036, not 0.05: p < 0.05 needs at
+  most 3 of 99 permutations to reach F).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 83, phases 1 and 2, done 2026-11-30.** Commit `74dad98` (work); this
+tick in a second commit. Phase 3 (`da_power()`, Kelly's simulated distance
+matrices) remains in "Later".
+
+- Tests on R 4.3.3, -O2 install: `test-power_analysis.r` 249 tests, plus 4
+  smoke tests. Before merging items 77, 81 and 82: CRAN suite 639 and full
+  suite 46,766 (baseline 635 / 46,517). On the merged tree: 659 / 48,533,
+  all ok. Coverage (covr, the power tests and the smoke tests):
+  `R/power.r`, `R/composition_power.r` and `src/composition_power.c`
+  100%; `src/power.c` 98.8% (gcov counts two lines of the NA branch as
+  missed, though a test checks the NAs it writes). `R CMD check
+  --no-manual --ignore-vignettes`: the installed-size NOTE only.
+- Reference comparisons (largest differences):
+  - exact or to rounding: single studies against `permanova()` (F and p
+    `identical()`) and `adonis2()` (F 6e-16, R² 4e-16, p identical);
+    micropower's `calcOmega2()` 0; `power.t.test()` and
+    `power.anova.test()` 0; Evident's d and f 2e-15, its t-test power
+    6e-13 and ANOVA power 3.5e-10 (scipy's noncentral F against R's
+    `pf()`); statsmodels' continuous solved n 5e-9 (uniroot tolerances);
+    HMP's `DM.MoM()` π and θ 2e-16, `Xmcupo.sevsample()` 2e-16,
+    `Xmcupo.effectsize()`'s modified Cramér's φ 0,
+    `Xmcupo.statistics.Hnull.Ha()` on a given table 2e-16. Resampled alpha
+    tests: each draw's p-value identical to `alpha_wilcoxon()`,
+    `alpha_ttest()`, `alpha_kruskal()` (and `alpha_lm()` to 1e-10).
+  - in distribution: scikit-bio's PERMANOVA power within 0.8 Monte Carlo
+    SEs (largest |difference| 0.022), its Welch t-test and Kruskal-Wallis
+    power within 1.0 and 2.0 SEs; micropower's `bootPower()` within 2.2
+    SEs (0.672 vs 0.712 at 6 per group); HMP's `MC.Xmcupo.statistics()`
+    within 1.3 SEs.
+- Results identical for cpus 1, 2 and 4 (all three functions).
+- Speed (4-core container): `permanova_power()` with 10 sizes × 500 draws
+  × 999 permutations, up to 58 subjects, 2.0 s on 1 thread and 0.7 s on 4;
+  one study of 20 + 20 with 999 permutations, 0.5 ms on 1 thread against
+  28 ms for an `adonis2()` call (about 56×). `alpha_power()` Wilcoxon,
+  100,000 draws, 0.9 s (about 11× a `wilcox.test()` loop).
+  `composition_power()` with 100 taxa, 4 sizes × 1,000 studies, 2.5 s on 1
+  thread and 0.7 s on 4; about 0.6 ms a study against HMP's 12.7 ms (about
+  20× on one thread).
+- Merge conflicts (items 77, 81, 82 landed meanwhile): `DESCRIPTION` (the
+  scikit-bio comment: root_midpoint() and this item's phrase both kept),
+  `R/print.r` (both sets of header hooks), `inst/COPYRIGHTS` (both
+  stanzas), `plans/parameter_names.md` (the `n_draws` row: both items'
+  uses).
+- Open: `da_power()`; Kelly's distance-matrix simulation for planning
+  without a pilot; formulas, strata and covariates in `permanova_power()`;
+  `alpha_cor` and repeated-measures power; skbio's matched draws; HMP's
+  Xdc (likelihood-ratio) power.
