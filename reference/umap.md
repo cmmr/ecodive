@@ -353,21 +353,21 @@ Applications*, 22(2), 602-616.
 #> # A matrix: 150 samples × 2 axes
 #> # Uniform Manifold Approximation and Projection of Bray-Curtis Dissimilarity
 #>    UMAP1   UMAP2
-#>  1  5.25 -1.77
-#>  2  4.4  -0.19
-#>  3  5.16  0.119
-#>  4  4.95 -0.0174
-#>  5  5.25 -1.6
-#>  6  4.97 -2.73
-#>  7  5.25 -0.189
-#>  8  4.86 -1.27
-#>  9  4.79  0.405
-#> 10  4.34 -0.339
+#>  1  5.64  0.146
+#>  2  7.52 -0.245
+#>  3  7.06 -0.937
+#>  4  7.23 -0.679
+#>  5  5.71 -0.0593
+#>  6  5.73  1.26
+#>  7  6.82 -0.711
+#>  8  6.28  0.0276
+#>  9  7.6  -0.906
+#> 10  7.43 -0.12
 #> # … 140 more samples
 #> # Use print(x, n = ...) to see more samples
 #> # Attributes: method, eig, prop, a, b, init, n_epochs, n_neighbors
     str(ord)
-#>  'ecodive_ord' num [1:150, 1:2] 5.25 4.4 5.16 4.95 5.25 ...
+#>  'ecodive_ord' num [1:150, 1:2] 5.64 7.52 7.06 7.23 5.71 ...
 #>  - attr(*, "dimnames")=List of 2
 #>   ..$ : NULL
 #>   ..$ : chr [1:2] "UMAP1" "UMAP2"

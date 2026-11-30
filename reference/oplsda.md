@@ -455,8 +455,8 @@ Research*, 14(8), 3322-3335.
     ord <- oplsda(ex_counts, grp, norm = 'clr', pseudocount = 1, n_orthogonal = 2)
     attr(ord, 'centroids')
 #>           p1            o1            o2
-#> a  0.9726967 -1.110223e-16  2.775558e-16
-#> b -0.9726967  2.220446e-16 -2.775558e-16
+#> a  0.9726967 -2.220446e-16  1.665335e-16
+#> b -0.9726967  1.110223e-16 -1.387779e-16
 
     # Supervised: always validate the separation, e.g. with PERMANOVA.
     permanova(aitchison(ex_counts, pseudocount = 1), grp, permutations = 99)

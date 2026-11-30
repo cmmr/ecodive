@@ -112,8 +112,10 @@ will be applied to the
 #> 11                              MaAsLin 2          maaslin2 formula
 #> 12                              MaAsLin 3          maaslin3 formula
 #> 13                                 DESeq2            deseq2 formula
-#> 14                                  LEfSe             lefse  groups
-#> 15             Indicator Species Analysis indicator_species  groups
+#> 14                             limma-voom        limma_voom formula
+#> 15                                  limma             limma formula
+#> 16                                  LEfSe             lefse  groups
+#> 17             Indicator Species Analysis indicator_species  groups
 #>            effect base zero_free_ok signed
 #> 1            <NA> <NA>         TRUE  FALSE
 #> 2          log_fc    e         TRUE   TRUE
@@ -128,8 +130,10 @@ will be applied to the
 #> 11           coef    2         TRUE   TRUE
 #> 12 coef_abundance    2        FALSE   TRUE
 #> 13        log2_fc    2        FALSE   TRUE
-#> 14      lda_score <NA>         TRUE  FALSE
-#> 15           stat <NA>        FALSE  FALSE
+#> 14        log2_fc    2        FALSE   TRUE
+#> 15       estimate norm         TRUE   TRUE
+#> 16      lda_score <NA>         TRUE  FALSE
+#> 17           stat <NA>        FALSE  FALSE
 
     # Find the method for 'Mann-Whitney'.
     m <- match_da_test('Mann-Whitney')

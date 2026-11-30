@@ -384,16 +384,16 @@ single-cell gene expression data analysis. *Genome Biology*, 19, 15.
 #> # A matrix: 150 samples × 3 axes
 #> # Diffusion Map of Bray-Curtis Dissimilarity
 #>     DC1    DC2       DC3
-#>  1 1.42 -0.25  -3.64e-13
-#>  2 1.42 -0.25  -3.67e-13
-#>  3 1.42 -0.249 -3.62e-13
-#>  4 1.42 -0.249 -3.64e-13
-#>  5 1.42 -0.25  -3.66e-13
-#>  6 1.42 -0.25  -3.64e-13
-#>  7 1.42 -0.249 -3.67e-13
-#>  8 1.42 -0.25  -3.65e-13
-#>  9 1.42 -0.248 -3.54e-13
-#> 10 1.42 -0.25  -3.67e-13
+#>  1 1.42 -0.25  -3.41e-14
+#>  2 1.42 -0.25     -4e-14
+#>  3 1.42 -0.249 -4.12e-14
+#>  4 1.42 -0.249 -4.31e-14
+#>  5 1.42 -0.25  -3.54e-14
+#>  6 1.42 -0.25  -3.39e-14
+#>  7 1.42 -0.249 -4.12e-14
+#>  8 1.42 -0.25  -3.54e-14
+#>  9 1.42 -0.248 -4.37e-14
+#> 10 1.42 -0.25  -3.96e-14
 #> # … 140 more samples
 #> # Use print(x, n = ...) to see more samples
 #> # Attributes: method, eig, prop, kernel, epsilon, alpha, t, n_neighbors,

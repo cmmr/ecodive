@@ -411,30 +411,30 @@ Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python.
     ord
 #> # A matrix: 150 samples × 2 axes
 #> # t-distributed Stochastic Neighbor Embedding of Bray-Curtis Dissimilarity
-#>    TSNE1 TSNE2
-#>  1  25.1 -6.86
-#>  2  24.9 -4.25
-#>  3  25.9 -4.58
-#>  4  25.5 -4.18
-#>  5  25.3 -6.65
-#>  6  24.2 -8.87
-#>  7  26.2 -5.14
-#>  8  24.7 -6.19
-#>  9  25.9 -3.44
-#> 10  24.6 -4.56
+#>    TSNE1  TSNE2
+#>  1  26.3 -0.108
+#>  2  25.5 -2.41
+#>  3  26.6 -2.84
+#>  4  26.3 -2.93
+#>  5  25.9 -0.219
+#>  6  26.7  1.9
+#>  7  27.2 -2.45
+#>  8  26.6 -0.819
+#>  9  25.9 -3.7
+#> 10  25.6 -2.13
 #> # … 140 more samples
 #> # Use print(x, n = ...) to see more samples
 #> # Attributes: method, eig, prop, kl_divergence, perplexity, init, n_iters,
 #> #   learning_rate, gradient
     str(ord)
-#>  'ecodive_ord' num [1:150, 1:2] 25.1 24.9 25.9 25.5 25.3 ...
+#>  'ecodive_ord' num [1:150, 1:2] 26.3 25.5 26.6 26.3 25.9 ...
 #>  - attr(*, "dimnames")=List of 2
 #>   ..$ : NULL
 #>   ..$ : chr [1:2] "TSNE1" "TSNE2"
 #>  - attr(*, "method")= chr "tsne"
 #>  - attr(*, "eig")= num [1:2] NA NA
 #>  - attr(*, "prop")= num [1:2] NA NA
-#>  - attr(*, "kl_divergence")= num 0.14
+#>  - attr(*, "kl_divergence")= num 0.142
 #>  - attr(*, "perplexity")= num 30
 #>  - attr(*, "init")= chr "pcoa"
 #>  - attr(*, "n_iters")= int 1000

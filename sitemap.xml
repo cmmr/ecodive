@@ -1,5 +1,6 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://cmmr.github.io/ecodive/404.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/CLAUDE.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/CODE_OF_CONDUCT.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/LICENSE-text.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/LICENSE.html</loc></url>
@@ -138,6 +139,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/kulczynski.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/lda.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/lefse.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/limma_voom.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/linda.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/log_ratio.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/log_ratio_features.html</loc></url>
@@ -217,6 +219,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_hill_extrapolation.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_indicator_species.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_lefse.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_limma_voom.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_linda.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_log_ratio.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_maaslin2.html</loc></url>

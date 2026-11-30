@@ -23,8 +23,8 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
   The name of a DA method: `"ancom"`, `"ancombc"`, `"ancombc2"`,
   `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`, `"dirmult_lm"`,
   `"dirmult_ttest"`, `"fastancom"`, `"indicator_species"`, `"lefse"`,
-  `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is
-  supported (see below). Programmatic access via
+  `"limma"`, `"limma_voom"`, `"linda"`, `"maaslin2"`, or `"maaslin3"`.
+  Flexible matching is supported (see below). Programmatic access via
   [`list_da_tests()`](https://cmmr.github.io/ecodive/reference/da_tests.md).
 
 - groups:
@@ -67,6 +67,8 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
   [`fastancom()`](https://cmmr.github.io/ecodive/reference/fastancom.md),
   [`indicator_species()`](https://cmmr.github.io/ecodive/reference/indicator_species.md),
   [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md),
+  [`limma()`](https://cmmr.github.io/ecodive/reference/limma_voom.md),
+  [`limma_voom()`](https://cmmr.github.io/ecodive/reference/limma_voom.md),
   [`linda()`](https://cmmr.github.io/ecodive/reference/linda.md),
   [`maaslin2()`](https://cmmr.github.io/ecodive/reference/maaslin2.md),
   and
@@ -104,6 +106,8 @@ methods) and a `method` attribute, the method's id.
 | `fastancom` | ANCOM from marginal models, with log fold changes (fastANCOM) | formula |
 | `indicator_species` | Indicator species analysis (IndVal, multilevel pattern analysis) | groups |
 | `lefse` | LDA effect size (LEfSe) | groups |
+| `limma` | Linear models with moderated t-tests (limma) | formula |
+| `limma_voom` | limma with voom's precision weights (limma-voom) | formula |
 | `linda` | Linear models for differential abundance (LinDA) | formula |
 | `maaslin2` | Linear models of log relative abundance (MaAsLin 2) | formula |
 | `maaslin3` | Abundance and prevalence models with a median comparison (MaAsLin 3) | formula |
@@ -141,7 +145,8 @@ results agree with it in direction and rough size only); `'ALDEx3'`
 selects `dirmult_lm`, a port of ALDEx3's linear models; `'IndVal'` or
 `'multipatt'` selects `indicator_species`; `'MaAsLin 2'` selects
 `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
-ambiguous, an error).
+ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`,
+and `'limma-trend'` or `'moderated t-test'` selects `limma`.
 
 Finished code should always use the full primary option name to avoid
 ambiguity with future additions to the list of methods.
@@ -199,6 +204,8 @@ abundance analysis. *Briefings in Bioinformatics*, 26, bbaf130.
 [`fastancom()`](https://cmmr.github.io/ecodive/reference/fastancom.md),
 [`indicator_species()`](https://cmmr.github.io/ecodive/reference/indicator_species.md),
 [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md),
+[`limma()`](https://cmmr.github.io/ecodive/reference/limma_voom.md),
+[`limma_voom()`](https://cmmr.github.io/ecodive/reference/limma_voom.md),
 [`linda()`](https://cmmr.github.io/ecodive/reference/linda.md),
 [`maaslin2()`](https://cmmr.github.io/ecodive/reference/maaslin2.md),
 [`maaslin3()`](https://cmmr.github.io/ecodive/reference/maaslin3.md),
