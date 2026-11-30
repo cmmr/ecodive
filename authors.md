@@ -164,6 +164,13 @@
 - **Steven W. Kembel**. Contributor, copyright holder.  
   phylocom's independent and trial swaps (mpd_ses(), mntd_ses())
 
+- **Stephen J. Beckett**. Contributor, copyright holder.  
+  FALCON's NODF, WNODF and curveball null model (nodf(),
+  weighted_nodf(), nodf_test())
+
+- **Mika J. Straka**. Contributor, copyright holder.  
+  nestedness_calculator's order-free NODF (nodf())
+
 - **Ralf Banisch**. Contributor, copyright holder.  
   the Gaussian kernel, bandwidth choice and density normalization of
   diffusion_map(), from 'pydiffmap'

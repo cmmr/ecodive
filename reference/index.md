@@ -534,6 +534,20 @@ tables, and each sample’s community-level breadth.
   [`plot(`*`<ecodive_niche_breadth_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_niche_breadth.md)
   : Plot Niche Breadth
 
+### Nestedness
+
+Whether poorer samples hold subsets of richer samples’ features (NODF
+and weighted NODF), and whether more than in null tables. See also
+Baselga’s partition of beta diversity, beta_partition().
+
+- [`nodf()`](https://cmmr.github.io/ecodive/reference/nodf.md)
+  [`weighted_nodf()`](https://cmmr.github.io/ecodive/reference/nodf.md)
+  : Nestedness: NODF and WNODF
+- [`nodf_test()`](https://cmmr.github.io/ecodive/reference/nodf_test.md)
+  : Nestedness Against Null Models
+- [`plot(`*`<ecodive_nodf>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_nodf.md)
+  : Plot a Nestedness Result
+
 ## Longitudinal
 
 Repeated measures of the same subjects over time (q2-longitudinal). Each
@@ -778,7 +792,8 @@ than every value.
   : Plot cohesion
 - [`plot(`*`<ecodive_envfit>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_envfit.md)
   : Plot fitted variables
-- [`plot(`*`<ecodive_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
+- [`plot(`*`<ecodive_nodf_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
+  [`plot(`*`<ecodive_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_mrpp>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_permdisp>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_procrustes_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)

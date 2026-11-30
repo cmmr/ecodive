@@ -172,6 +172,8 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/niche_breadth.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/nmds.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/nmit.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/nodf.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/nodf_test.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/normalize.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/normalized_unifrac.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/observed.html</loc></url>
@@ -225,6 +227,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_network_robustness.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_neutral_model.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_niche_breadth.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_nodf.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_power.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_prc.html</loc></url>

@@ -20,6 +20,9 @@ results.
 ## Usage
 
 ``` r
+# S3 method for class 'ecodive_nodf_test'
+plot(x, type = "null", ...)
+
 # S3 method for class 'ecodive_test'
 plot(x, type = "null", ...)
 
