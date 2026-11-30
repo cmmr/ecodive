@@ -182,6 +182,19 @@ Made while implementing:
   samples with PaCMAP's defaults; 50 swiss-roll points with 3 axes,
   `n_neighbors = 5`, ratios 1 and 3, phases (50, 30, 20), learning rate
   0.5; 9 samples, where the counts are rearranged).
+- **A faster start from `pca()` is documented, not built in** (added
+  after review, 2026-11-30, at the user's request). The PCoA start reads
+  all distances at every Lanczos step: at n = 10,000 (10 Gaussian
+  clusters, 30 dimensions) it is 2.9 s of 6.1 s on one core, where PaCMAP
+  takes 2.9 s in all from the 30 features. `pca()` of the table takes
+  0.01 s and, for Euclidean distances, gives the same axes up to signs
+  (the same layout, to 1e-12 on iris); for Bray-Curtis, a Hellinger PCA
+  start gave the same quality as the PCoA start (5 seeds). `pacmap()`
+  takes only `dm`, so the recipe `init = 0.01 * pca(counts, norm = ...,
+  n_axes = 2)` is in the docs and examples. A looser Lanczos tolerance for
+  the PCoA start (1e-4) was tried: quality unchanged, but only 8 steps to
+  5 (about 3.0 s to 1.9 s), and the user judged the gain not worth the
+  extra code, so `pacmap()` keeps `pcoa()`'s exact axes.
 - **Quality** is compared with PaCMAP end to end (its FAISS neighbours,
   PCA start and, for the GEMS-like data, PCA to 100 dimensions) by 10-NN
   preservation, trustworthiness and random triplet accuracy (5,000 fixed

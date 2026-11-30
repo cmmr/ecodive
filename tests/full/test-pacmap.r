@@ -238,6 +238,13 @@
   expect_identical(unclass(no_display(pmx))[, ], unclass(no_display(p))[, ])
   expect_identical(pacmap(dm, init = as.data.frame(m)), pmx)
   expect_error(pacmap(dm, init = matrix(0, 150, 2)), 'all the same')
+
+  # The documented PCA start: for Euclidean distances, the PCoA start up to
+  # signs, so the same layout.
+  x  <- iris[, 1:4]
+  pe <- pacmap(euclidean(x), init = 0.01 * pca(x, n_axes = 2))
+  expect_identical(attr(pe, 'init'), 'matrix')
+  expect_equal(unclass(pe), unclass(pacmap(euclidean(x))), check.attributes = FALSE, tolerance = 1e-8)
   expect_error(pacmap(dm, init = matrix(0, 3, 2)), '150 rows and 2 columns')
 
   # PCoA with too few positive axes falls back to the random start.

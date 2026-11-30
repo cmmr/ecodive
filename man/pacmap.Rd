@@ -139,6 +139,18 @@ PaCMAP.
 and multiplies them by 0.0001; do that first to match it.)
 }
 
+\strong{A faster start from \code{\link[=pca]{pca()}}.} The PCoA start reads all the distances
+at every step of its eigensolver, and can take about half of the run time
+for thousands of samples. When \code{dm} holds Euclidean distances between the
+rows of a table you have at hand (such as \code{\link[=euclidean]{euclidean()}} of counts, or
+Hellinger distances, the Euclidean distances after \code{norm = "hellinger"}),
+a PCA of that table gives the same start (the same axes, up to their
+signs, which don't change \code{pacmap()}'s result), and is far faster when
+there are fewer features than samples: pass \code{init = 0.01 * pca(counts, norm = ..., n_axes = 2)}, with the \code{norm} that gave \code{dm} (see the
+examples). For other distances, such as Bray-Curtis, a PCA of suitably
+transformed counts (e.g. \code{norm = "hellinger"}) is a different start, but
+gave layouts of the same quality in our tests.
+
 \strong{Differences from PaCMAP}
 \itemize{
 \item PaCMAP takes a feature table, and finds approximate neighbours (with
@@ -231,6 +243,10 @@ matrix or data frame without the attributes.
     ord <- pacmap(dm)
     plot(ord, 'Species', iris)
     ord
+
+    # The same start from a PCA of the table, for Euclidean distances.
+    x   <- iris[, 1:4]
+    ord <- pacmap(euclidean(x), init = 0.01 * pca(x, n_axes = 2))
 
 }
 \references{
