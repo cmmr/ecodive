@@ -643,3 +643,58 @@ Per-feature GLM work threads naturally and is where ecodive wins
 - **Not offered:** `fitType = 'local'` / `'glmGamPoi'`, VST / rlog,
   observation weights, per-sample normalization factors, DESeq2's
   `"normal"` and `"ashr"` shrinkage, `useT`.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Landed** in `d9507877` (2026-11-30), merged as `6bcaf3b3`: all three
+  phases. `deseq2()` (Wald, LRT, `contrast`, `lfc_threshold` /
+  `alternative`, Cook's filtering and outlier refits, independent
+  filtering, `shrink = 'apeglm'`, `norm = 'iterate'` or any size-factor
+  norm or a vector), `DA_TESTS` row (aliases `deseq`, `pydeseq`; no
+  collisions), `plot.ecodive_deseq2()` (volcano, MA, forest, rank,
+  dispersion), print label. Clean room throughout (PyDESeq2 not ported:
+  no MIT notice, `inst/COPYRIGHTS` stanza or `Authors@R` entries).
+- **Reference matches:** size factors equal DESeq2's and PyDESeq2's to
+  1e-15. With DESeq2's own dispersions and size factors injected:
+  coefficients 1e-12, SEs 1e-15, Wald and LRT statistics and p-values
+  1e-10 to 1e-13, Cook's maxima 4e-14, IRLS iteration counts identical,
+  the independent filter's threshold and whole 50-point rejection curve
+  identical, contrasts, `alpha`, all four alternatives, replaced counts
+  identical; trend coefficients 5e-16 and prior variance exact from
+  DESeq2's gene-wise estimates. Full pipeline: case b (40 samples, `~ g +
+  x`, poscounts) equals DESeq2 with tight dispersion tolerances to 5e-7
+  (dispersions), p-values median 8e-9 / max 4.5e-5; DESeq2's default line
+  search is 1e-4 to 10% off, and on features started at the 1e-8 bound
+  both references stay there while ecodive finds the (higher-likelihood)
+  maximum (case a: 3 of 200 features, trend 9.5% apart). Decisions at
+  alpha 0.1 equal both references' on every case. apeglm: prior scale
+  within 1e-5, MAP median 4.5e-5 / max 8e-3 log2, posterior SD median
+  1.4e-5. `iterate`: within 0.7% of both (which agree to 3e-4). df <= 3
+  prior: within 3% of DESeq2's simulation on its residuals. `lowess()`
+  equals R's to 1.6e-12 (windows of >= 4 points).
+- **Speed** (100 samples x 2,000 features, 45% zeros, 4 cores): 0.72 s on
+  one core, 0.23 s on four; DESeq2 4.25 s; PyDESeq2 7.0 s (4.1 s with 4
+  processes). Shrinkage adds 0.8 s (one core) / 0.3 s (four); apeglm
+  1.5 s, PyDESeq2 3.0 s / 0.9 s. Identical results for `cpus` 1, 2, 4 and
+  dense, `Matrix`, `slam`, `margin = 2`.
+- **Tests:** CRAN suite 665 (662 before the merge; baseline 659), full
+  suite 52,034 after merging items 88 and 89 (49,160 before; baseline
+  48,533; `test-deseq2.r` has 622). 100% line coverage of `R/deseq2.r`,
+  `src/deseq2.c`, `src/lowess.c`, `src/nb_glm.c`, `src/special.h` (a few
+  defensive lines marked `nocov`). `R CMD check --no-manual
+  --ignore-vignettes`: only the existing installed-size NOTE. Fixture
+  `deseq2.rds` 299 KB (the largest; CSVs in `data-raw/expected/deseq2/`).
+- **For items 87 and 93:** `lowess()` (`src/lowess.c`, declared in
+  `ecodive.h`) is ready; the NB log density and its dispersion
+  derivatives (`nb_logdens()`, `nb_logdens_da()`, `nb_gterms()`, accurate
+  as a -> 0) in `src/nb_glm.c`; stateless digamma / trigamma / lgamma in
+  `src/special.h`. The Cox-Reid adjusted profile likelihood with exact
+  derivatives (`ds_cr()`) and the ridge IRLS are `static` in
+  `src/deseq2.c`: edgeR's APL could reuse `ds_cr()` if moved out. Not
+  written: the NB unit deviance, `src/edger_glm.c`, `src/ebayes.c`.
+- **Open:** the parametric-trend fallback is `'mean'` (DESeq2: locfit);
+  DESeq2's small-df prior simulation and its `iterate` are matched only
+  approximately; DESeq2's leverages on IRLS-failure features differ by
+  design. VST / rlog, `'local'`, glmGamPoi, weights and normalization
+  factors stay unplanned.
