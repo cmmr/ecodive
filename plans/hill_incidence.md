@@ -497,3 +497,38 @@ Other decisions:
   groups. `alpha_test()` takes the incidence `hill_standardize()` matrix
   with one value per group (tested with `alpha_test(hs, 'cor', groups =
   elevation)`).
+
+
+## Outcome (from the implementing session's final report)
+
+Committed in ee897dd (2026-11-30).
+
+- **Reference comparisons** (iNEXT 3.0.2, `datatype = 'incidence_freq'`, on
+  ant, ciliates, a simulated 60-sample table in three groups and six edge
+  assemblages): size-based estimates and coverage ≤ 4e-13 (Shannon
+  extrapolation included), asymptotes q = 0, 1 ≤ 8e-14, observed values and
+  `DataInfo` exact (coverage to its 4 printed digits). The Simpson asymptote
+  differs by ≤ 2e-7 (iNEXT's numerical evaluation; see Decisions).
+  `estimateD()` at 1e-10 (size base, and coverage base when extrapolating),
+  1e-5 when rarefying to a coverage (iNEXT's search), 1e-10 at iNEXT's own
+  fractional unit counts. Bootstrap SEs with iNEXT's own draws through the
+  hook: 1e-10 (size-based, coverage, asymptotes q = 0, 1, `estimateD(base =
+  'size')`), 1e-5 for the Simpson asymptote, 1e-4 at fixed coverage. With
+  ecodive's draws, SEs from 2,000 replicates within 10% of iNEXT's.
+  Identities: q = 0 curve = `species_accumulation()`'s exact curve (1e-14),
+  q = 0 asymptote = `species_pool()`'s Chao2 (1e-12); one feature per unit
+  (T = U) reproduces the abundance results (1e-14).
+- **Abundance results** are `identical()` to those of 686c664 (seven calls,
+  with bootstrap).
+- **Tests:** 1,130 in test-hill_incidence.r plus 2 smoke tests. Both suites
+  on an -O2 install: CRAN 661 and full 49,663 (baseline 659 and 48,533),
+  all ok. Line coverage of src/hill_extrapolation.c 100%; of
+  R/hill_extrapolation.r 100% after the last fixes (covr). `R CMD check
+  --no-manual --ignore-vignettes`: 1 NOTE (installed size, as before).
+  gcc -O2 -Wall -Wextra with _FORTIFY_SOURCE: no warnings.
+- **Speed** (4 groups × 100 samples × 3,000 features, ~1,200 features per
+  group, 50 replicates, 4-core container): iNEXT 42.9 s; ecodive 0.11 s on
+  1 thread (≈ 400×), 0.056 s on 4, 0.036 s from a sparse matrix.
+  `hill_standardize()`: 0.045 s.
+- **Open:** `groups` with abundance data (Later); the paper's Example 2
+  printed numbers weren't checked (not available offline).
