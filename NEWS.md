@@ -1171,6 +1171,26 @@
   `da_test()`'s methods (`'MaAsLin 2'`; `'MaAsLin'` alone is now an error
   naming both), with volcano, MA, forest and rank plots.
 
+* New `deseq2()`: DESeq2 (Love, Huber & Anders 2014), written from its
+  paper, documentation and outputs (and PyDESeq2's): negative binomial
+  GLMs per feature with size factors (`norm`: `'rle_poscounts'` by default,
+  `'rle'`, `'iterate'`, the other `size_factors()` norms, or given), gene-wise
+  Cox-Reid dispersions shrunk towards a parametric or mean trend, Wald
+  tests of every covariate or a `contrast` (with `lfc_threshold` and four
+  `alternative`s) or a likelihood ratio test against `reduced`, Cook's
+  distance outliers (replaced and refitted in cells of `min_replicates`
+  samples), and DESeq2's independent filtering by the base mean (with a
+  clean-room `lowess()`). `shrink = 'apeglm'` adds log fold changes
+  shrunk with apeglm's adaptive Cauchy prior. Given the same dispersions it
+  equals DESeq2 to rounding; the dispersions themselves are solved to full
+  precision, where DESeq2's and PyDESeq2's optimizers stop short. It runs
+  in threaded C from a sparse table, the same for any `cpus` (100 samples x
+  2,000 features: 0.7 s on one core, 0.2 s on four; DESeq2 4.3 s,
+  PyDESeq2 7.0 s, or 4.1 s on four). One
+  of `da_test()`'s methods (`'DESeq2'`, `'PyDESeq2'`), with volcano, MA,
+  forest, rank and dispersion plots. Its benchmark record on microbiome
+  data is poor (inflated false discoveries); its help page says so.
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported

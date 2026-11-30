@@ -67,6 +67,15 @@ extern SEXP C_envfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
 extern SEXP C_isomap(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_helmert_basis(SEXP);
 extern SEXP C_lda(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_columns(SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_nonzero(SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_shrink(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_iterate_sf(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_sample_totals(SEXP, SEXP);
+extern SEXP C_deseq2_cr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_deseq2_gene(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_lowess(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_prep(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_mode(SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -246,6 +255,15 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_envfit",    (DL_FUNC) &C_envfit,   12},
   {"C_isomap",    (DL_FUNC) &C_isomap,    7},
   {"C_lda",       (DL_FUNC) &C_lda,       5},
+  {"C_deseq2_columns", (DL_FUNC) &C_deseq2_columns, 3},
+  {"C_deseq2_nonzero", (DL_FUNC) &C_deseq2_nonzero, 3},
+  {"C_deseq2_shrink", (DL_FUNC) &C_deseq2_shrink, 10},
+  {"C_deseq2_iterate_sf", (DL_FUNC) &C_deseq2_iterate_sf, 6},
+  {"C_deseq2_sample_totals", (DL_FUNC) &C_deseq2_sample_totals, 2},
+  {"C_deseq2_cr", (DL_FUNC) &C_deseq2_cr, 6},
+  {"C_deseq2_fit",  (DL_FUNC) &C_deseq2_fit, 12},
+  {"C_deseq2_gene", (DL_FUNC) &C_deseq2_gene, 6},
+  {"C_lowess",      (DL_FUNC) &C_lowess, 5},
   {"C_linda_prep", (DL_FUNC) &C_linda_prep, 5},
   {"C_linda_fit",  (DL_FUNC) &C_linda_fit, 12},
   {"C_linda_mode", (DL_FUNC) &C_linda_mode, 5},

@@ -12,7 +12,7 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
 Types}.}
 
 \item{method}{The name of a DA method: \code{"ancom"}, \code{"ancombc"},
-\code{"ancombc2"}, \code{"da_lm"}, \code{"da_ttest"}, \code{"da_wilcoxon"},
+\code{"ancombc2"}, \code{"da_lm"}, \code{"da_ttest"}, \code{"da_wilcoxon"}, \code{"deseq2"},
 \code{"dirmult_lm"}, \code{"dirmult_ttest"}, \code{"fastancom"},
 \code{"indicator_species"}, \code{"lefse"}, \code{"linda"}, \code{"maaslin2"}, or \code{"maaslin3"}. Flexible matching is supported
 (see below). Programmatic access via \code{list_da_tests()}.}
@@ -35,7 +35,7 @@ formula of one variable, \code{~ status}, as \code{groups = "status"}.}
 \code{margin}, \code{alpha}, \code{p_adjust}, \code{cpus}, \code{contrast} (\code{\link[=da_ttest]{da_ttest()}},
 \code{\link[=da_wilcoxon]{da_wilcoxon()}}, \code{\link[=dirmult_ttest]{dirmult_ttest()}}), \code{norm} and \code{pseudocount}. Each
 method keeps its own defaults; see \code{\link[=ancom]{ancom()}}, \code{\link[=ancombc]{ancombc()}},
-\code{\link[=ancombc2]{ancombc2()}}, \code{\link[=da_lm]{da_lm()}}, \code{\link[=da_ttest]{da_ttest()}}, \code{\link[=da_wilcoxon]{da_wilcoxon()}},
+\code{\link[=ancombc2]{ancombc2()}}, \code{\link[=da_lm]{da_lm()}}, \code{\link[=da_ttest]{da_ttest()}}, \code{\link[=da_wilcoxon]{da_wilcoxon()}}, \code{\link[=deseq2]{deseq2()}},
 \code{\link[=dirmult_lm]{dirmult_lm()}}, \code{\link[=dirmult_ttest]{dirmult_ttest()}}, \code{\link[=fastancom]{fastancom()}},
 \code{\link[=indicator_species]{indicator_species()}}, \code{\link[=lefse]{lefse()}}, \code{\link[=linda]{linda()}}, \code{\link[=maaslin2]{maaslin2()}}, and \code{\link[=maaslin3]{maaslin3()}}. \code{seed} is ignored by the methods that
 have no random parts (all but \code{\link[=dirmult_lm]{dirmult_lm()}}, \code{\link[=dirmult_ttest]{dirmult_ttest()}},
@@ -60,6 +60,7 @@ or model to compare.
    \code{da_lm} \tab Linear model per feature \tab formula \cr
    \code{da_ttest} \tab Welch t-test per feature \tab groups \cr
    \code{da_wilcoxon} \tab Wilcoxon rank-sum test per feature \tab groups \cr
+   \code{deseq2} \tab Negative binomial GLMs with shrunk dispersions (DESeq2) \tab formula \cr
    \code{dirmult_lm} \tab Dirichlet-multinomial linear model with a scale model (ALDEx3) \tab formula \cr
    \code{dirmult_ttest} \tab Dirichlet-multinomial t-test (ALDEx2-style) \tab groups \cr
    \code{fastancom} \tab ANCOM from marginal models, with log fold changes (fastANCOM) \tab formula \cr
@@ -167,7 +168,7 @@ abundance analysis. \emph{Briefings in Bioinformatics}, 26, bbaf130.
 }
 \seealso{
 \code{\link[=ancom]{ancom()}}, \code{\link[=ancombc]{ancombc()}}, \code{\link[=da_lm]{da_lm()}}, \code{\link[=da_ttest]{da_ttest()}},
-\code{\link[=da_wilcoxon]{da_wilcoxon()}}, \code{\link[=dirmult_lm]{dirmult_lm()}}, \code{\link[=dirmult_ttest]{dirmult_ttest()}}, \code{\link[=fastancom]{fastancom()}}, \code{\link[=indicator_species]{indicator_species()}}, \code{\link[=lefse]{lefse()}}, \code{\link[=linda]{linda()}}, \code{\link[=maaslin2]{maaslin2()}}, \code{\link[=maaslin3]{maaslin3()}}, \code{\link[=list_da_tests]{list_da_tests()}};
+\code{\link[=da_wilcoxon]{da_wilcoxon()}}, \code{\link[=deseq2]{deseq2()}}, \code{\link[=dirmult_lm]{dirmult_lm()}}, \code{\link[=dirmult_ttest]{dirmult_ttest()}}, \code{\link[=fastancom]{fastancom()}}, \code{\link[=indicator_species]{indicator_species()}}, \code{\link[=lefse]{lefse()}}, \code{\link[=linda]{linda()}}, \code{\link[=maaslin2]{maaslin2()}}, \code{\link[=maaslin3]{maaslin3()}}, \code{\link[=list_da_tests]{list_da_tests()}};
 \code{\link[=replace_zeros]{replace_zeros()}} for the zeros; \code{\link[=da_sensitivity]{da_sensitivity()}} to rerun a method
 over pseudocounts, zero replacements and scale uncertainties.
 }

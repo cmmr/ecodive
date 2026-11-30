@@ -51,6 +51,7 @@ DA_TESTS <- local({
       LinDA,                                   linda,         formula, log2_fc,     2,    TRUE,         TRUE,
       MaAsLin 2,                               maaslin2,      formula, coef,        2,    TRUE,         TRUE,
       MaAsLin 3,                               maaslin3,      formula, coef_abundance, 2, FALSE,        TRUE,
+      DESeq2,                                  deseq2,        formula, log2_fc,     2,    FALSE,        TRUE,   deseq pydeseq
       LEfSe,                                   lefse,         groups,  lda_score,   ,     TRUE,         FALSE,  lefser
       Indicator Species Analysis,              indicator_species, groups, stat,     ,     FALSE,        FALSE,  indval multipatt indicatorvalue multilevelpatternanalysis
   " )
@@ -76,7 +77,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        Types**.
 #'
 #' @param method   The name of a DA method: `"ancom"`, `"ancombc"`,
-#'        `"ancombc2"`, `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`,
+#'        `"ancombc2"`, `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`,
 #'        `"dirmult_lm"`, `"dirmult_ttest"`, `"fastancom"`,
 #'        `"indicator_species"`, `"lefse"`, `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is supported
 #'        (see below). Programmatic access via `list_da_tests()`.
@@ -99,7 +100,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        `margin`, `alpha`, `p_adjust`, `cpus`, `contrast` ([da_ttest()],
 #'        [da_wilcoxon()], [dirmult_ttest()]), `norm` and `pseudocount`. Each
 #'        method keeps its own defaults; see [ancom()], [ancombc()],
-#'        [ancombc2()], [da_lm()], [da_ttest()], [da_wilcoxon()],
+#'        [ancombc2()], [da_lm()], [da_ttest()], [da_wilcoxon()], [deseq2()],
 #'        [dirmult_lm()], [dirmult_ttest()], [fastancom()],
 #'        [indicator_species()], [lefse()], [linda()], [maaslin2()], and [maaslin3()]. `seed` is ignored by the methods that
 #'        have no random parts (all but [dirmult_lm()], [dirmult_ttest()],
@@ -122,6 +123,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' | `da_lm`                | Linear model per feature               | formula |
 #' | `da_ttest`             | Welch t-test per feature               | groups  |
 #' | `da_wilcoxon`          | Wilcoxon rank-sum test per feature     | groups  |
+#' | `deseq2`               | Negative binomial GLMs with shrunk dispersions (DESeq2) | formula |
 #' | `dirmult_lm`           | Dirichlet-multinomial linear model with a scale model (ALDEx3) | formula |
 #' | `dirmult_ttest`        | Dirichlet-multinomial t-test (ALDEx2-style) | groups |
 #' | `fastancom`            | ANCOM from marginal models, with log fold changes (fastANCOM) | formula |
@@ -191,7 +193,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' \doi{10.1093/bib/bbaf130}
 #'
 #' @seealso [ancom()], [ancombc()], [da_lm()], [da_ttest()],
-#'   [da_wilcoxon()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
+#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
 #'   [replace_zeros()] for the zeros; [da_sensitivity()] to rerun a method
 #'   over pseudocounts, zero replacements and scale uncertainties.
 #'

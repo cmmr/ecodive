@@ -391,6 +391,12 @@
   z <- maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)
   expect_true(inherits(z, 'ecodive_maaslin3') && nrow(z) == 24L && !anyNA(z$reject) && identical(attr(z, 'method'), 'maaslin3'))
   expect_true(all(z$p_value >= 0 & z$p_value <= 1, na.rm = TRUE) && any(is.finite(z$coef_abundance)))
+  mu <- exp(seq(2, 6, length.out = 30))   # overdispersed, without the RNG
+  xd <- matrix(round(rep(mu, each = 12) * exp(0.6 * sin(1:360 * 1.7))), 12, 30)
+  xd[7:12, 1:3] <- xd[7:12, 1:3] * 4
+  z <- deseq2(xd, groups = rep(c('a', 'b'), each = 6), fit_type = 'mean', shrink = 'apeglm', cpus = cpus)
+  expect_true(inherits(z, 'ecodive_deseq2') && nrow(z) == 30L && identical(attr(z, 'method'), 'deseq2'))
+  expect_true(all(is.finite(z$log2_fc_shrunk)) && all(z$p_value >= 0 & z$p_value <= 1) && !anyNA(z$reject))
   z <- maaslin2(cz, ~ grp + x, meta, min_prevalence = 0, cpus = cpus)
   expect_true(inherits(z, 'ecodive_maaslin2') && nrow(z) == 24L && !anyNA(z$reject) && identical(attr(z, 'method'), 'maaslin2'))
   for (nm in c('css', 'tmm')) {
@@ -684,6 +690,7 @@
   expect_true(drawn(da_ttest(counts, 'grp', meta, cpus = cpus)))
   expect_true(drawn(da_lm(counts, ~ grp + x, meta, cpus = cpus)))
   expect_true(drawn(linda(counts, ~ grp + x, meta, cpus = cpus)))
+  expect_true(drawn(deseq2(xd, groups = rep(c('a', 'b'), each = 6), fit_type = 'mean', cpus = cpus), type = 'dispersion'))
   expect_true(drawn(fastancom(counts, ~ grp + x, meta, groups = 'grp', cpus = cpus)))
   expect_true(drawn(fastancom(counts, 'grp', meta, cpus = cpus), type = 'volcano'))
   expect_true(drawn(maaslin3(cz, ~ grp + x, meta, n_sims = 200L, cpus = cpus)))

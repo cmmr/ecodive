@@ -381,6 +381,18 @@ void da_table_init(SEXP sexp_counts, SEXP sexp_margin, int norm, double pc,
                    int n_threads, da_table_t *t);
 void da_table_column(const da_table_t *t, int f, double *y);
 
+/* --- lowess.c: R's lowess() (Cleveland 1979), for deseq2() and the limma
+   and edgeR ports. x sorted; rw, res (n) and work (2 n) scratch. --- */
+void lowess(const double *x, const double *y, int n, double f, int iter,
+            double delta, double *ys, double *rw, double *res, double *work);
+
+/* --- nb_glm.c: the negative binomial log density of a whole count y and
+   its derivatives in the dispersion a (Var = mu + a mu^2), accurate as
+   a -> 0. lgy1: lgamma(y + 1), or NaN to compute it. --- */
+void   nb_gterms(double y, double a, double *g, double *g1, double *g2);
+double nb_logdens(double y, double mu, double a, double lgy1);
+void   nb_logdens_da(double y, double mu, double a, double *ll, double *d1, double *d2);
+
 /* --- feature_lm.c: least squares for one design and many responses --- */
 // A pivoted Householder QR of an n x p design, as LINPACK's dqrdc2 (which
 // lm() uses): columns whose remaining norm falls below tol times their own

@@ -303,6 +303,7 @@ print_df_label <- function (x) {
     ecodive_da_ttest      = ,
     ecodive_da_lm         = ,
     ecodive_dirmult_lm    = ,
+    ecodive_deseq2        = ,
     ecodive_fastancom     = ,
     ecodive_linda         = ,
     ecodive_maaslin2      = ,
@@ -406,6 +407,8 @@ print.ecodive_indicator_species <- print_table_result
 print.ecodive_fastancom        <- print_table_result
 #' @export
 print.ecodive_linda            <- print_table_result
+#' @export
+print.ecodive_deseq2           <- print_table_result
 #' @export
 print.ecodive_maaslin2         <- print_table_result
 #' @export
