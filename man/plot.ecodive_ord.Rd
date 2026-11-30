@@ -32,8 +32,8 @@
 \arguments{
 \item{x}{An ordination result: a matrix of class \code{ecodive_ord}, from
 \code{\link[=dist_ord]{dist_ord()}}, \code{\link[=count_ord]{count_ord()}}, \code{\link[=pcoa]{pcoa()}}, \code{\link[=mds]{mds()}}, \code{\link[=nmds]{nmds()}},
-\code{\link[=isomap]{isomap()}}, \code{\link[=tsne]{tsne()}}, \code{\link[=umap]{umap()}}, \code{\link[=dbrda]{dbrda()}}, \code{\link[=capscale]{capscale()}}, \code{\link[=rda]{rda()}},
-\code{\link[=cca]{cca()}}, \code{\link[=ca]{ca()}}, \code{\link[=pca]{pca()}}, \code{\link[=rpca]{rpca()}}, \code{\link[=rpca_phylo]{rpca_phylo()}}, \code{\link[=lda]{lda()}},
+\code{\link[=isomap]{isomap()}}, \code{\link[=tsne]{tsne()}}, \code{\link[=umap]{umap()}}, \code{\link[=pacmap]{pacmap()}}, \code{\link[=dbrda]{dbrda()}}, \code{\link[=capscale]{capscale()}},
+\code{\link[=rda]{rda()}}, \code{\link[=cca]{cca()}}, \code{\link[=ca]{ca()}}, \code{\link[=pca]{pca()}}, \code{\link[=rpca]{rpca()}}, \code{\link[=rpca_phylo]{rpca_phylo()}}, \code{\link[=lda]{lda()}},
 \code{\link[=plsda]{plsda()}}, \code{\link[=oplsda]{oplsda()}}, or \code{\link[=procrustes]{procrustes()}}.}
 
 \item{groups}{Colours the samples by group, with a legend: the name of a
@@ -193,8 +193,8 @@ each explains (the \code{prop} attribute), for methods that have one.
 \code{stress} of \code{\link[=mds]{mds()}} and \code{\link[=nmds]{nmds()}}, the \code{kl_divergence} of \code{\link[=tsne]{tsne()}}, the
 \eqn{R^2} (\code{r_squared} and \code{adj_r_squared}) of a constrained
 ordination, \code{r2x} and \code{r2y} of \code{\link[=oplsda]{oplsda()}}, and the \code{ss} of
-\code{\link[=procrustes]{procrustes()}}; and for \code{\link[=pcoa]{pcoa()}}, \code{\link[=isomap]{isomap()}} and \code{\link[=umap]{umap()}}, their
-settings.
+\code{\link[=procrustes]{procrustes()}}; and for \code{\link[=pcoa]{pcoa()}}, \code{\link[=isomap]{isomap()}}, \code{\link[=umap]{umap()}} and \code{\link[=pacmap]{pacmap()}},
+their settings.
 }
 
 The axes have the same scale (\code{asp = 1}), so that distances on the plot
