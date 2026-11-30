@@ -149,6 +149,7 @@ reference:
   - da_wilcoxon
   - linda
   - deseq2
+  - limma_voom
   - maaslin2
   - maaslin3
   - lefse
@@ -334,6 +335,7 @@ reference:
   - plot.ecodive_da_ttest
   - plot.ecodive_linda
   - plot.ecodive_deseq2
+  - plot.ecodive_limma_voom
   - plot.ecodive_maaslin2
   - plot.ecodive_maaslin3
   - plot.ecodive_lefse

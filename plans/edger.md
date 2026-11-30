@@ -650,3 +650,195 @@ Follows [README.md](README.md) § "Result attributes and plots".
   doi:10.1186/s13059-024-03390-9
 - Mallick, H., et al. (2021). *PLoS Computational Biology*, 17(11),
   e1009442. doi:10.1371/journal.pcbi.1009442
+
+
+## Decisions made while implementing (item 87)
+
+`limma_voom()` and `limma()`, and the shared `src/ebayes.c` (2026-11-30).
+`edger()` (item 93) is not built; its open questions stay open.
+
+**The user's answers (one round, at the start):**
+
+- `p_adjust = 'BH'` by default (limma's `topTable()`), as `deseq2()`.
+- `limma_voom(filter = TRUE)` by default: edgeR's `filterByExpr()`.
+- **References: limma 4.0.0 and edgeR 5.0.0** (Bioconductor 3.24), built
+  from source on the container's R 4.3.3 (both depend on R >= 3.6.0;
+  Bioconductor 3.18's limma is 3.58.1, which the task's "limma 4.x on
+  Bioconductor 3.18" doesn't exist as). limma 4's defaults: voom's adaptive
+  span (`span = NULL`); `span = 0.5` reproduces limma < 3.61 (in limma 4
+  only with `adaptive.span = FALSE`).
+- Built now: `limma(trend = TRUE)` (limma-trend), the moderated F-test of
+  the term of interest, and unequal df (rclr's missing values) through the
+  legacy `fitFDist()` (`eBayes(legacy = TRUE)`; limma 4's default there,
+  `fitFDistUnequalDF1()`, is left to item 93). **Not built:** `robust =
+  TRUE` (`fitFDistRobustly()`, Phipson et al. 2016): no `robust` argument
+  yet.
+
+**Clean room.** limma's and edgeR's Rd pages (voom, chooseLowessSpan,
+fitfdist, squeezeVar, ebayes, classifytestsF, trigammainverse, lmFit,
+filterByExpr, normLibSizes) were read; their `R/`, `src/` and `tests/`
+never were (only `man/`, `DESCRIPTION` and `inst/NEWS.Rd` were extracted
+from the tarballs). Everything else was settled from outputs on designed
+inputs (`data-raw/expected/limma.r`), as below.
+
+**Settled from outputs (all reproduced to about 1e-12 or better):**
+
+- **`filterByExpr()`** (0 mismatches in 800 random tables and designs:
+  one-way, numeric, two-term, intercept-only, interactions; integer and
+  fractional counts): keep when `#{s: x * 1e6 / N_s >= 10 / median(N) *
+  1e6} >= k - 1e-14` and the total `>= 15 - 1e-14`, `N` the column totals
+  over all features, `k = 1 / max(hat values)` (from the design's QR),
+  `k = min(10 + 0.7 (k - 10), 40)` when `k > 10`. The CPM must be computed
+  as `x * 1e6 / N` (not `x / N * 1e6`, which flips features exactly at the
+  cutoff), and without the 1e-14 slack 54 of 800 tables differ (hat values
+  like 1/5 computed as 1.0000000000000002 / 5). Then, as the User's Guide,
+  library sizes are recomputed over the kept features
+  (`keep.lib.sizes = FALSE`) and TMM runs on them.
+- **voom** exactly as `voom.Rd` and Law et al. describe, with these
+  details: the curve leaves out features with no counts (`voom.xy` has
+  them dropped); `sx = (Amean + mean(log2(L + 1))) - log2(1e6)` with R's
+  `mean()` (refined sum) and `Amean = rowMeans()` (plain long double sum);
+  `lowess(sx, sy, f = span)` with R's defaults (iter 3, delta 1% of the
+  range), on x sorted stably; `approxfun(rule = 2, ties = mean)`; fitted
+  log counts `log2(2^fitted * 1e-6 * (L + 1))` (the simpler `fitted +
+  log2(L + 1) - log2(1e6)` is 1e-15 off); weights `1 / f^4`; adaptive span
+  `0.3 + 0.7 (50 / G)^(1/3)` (1 for `G <= 50`), G the kept features
+  including all-zero ones. Weights agree to 1e-10 (relative), the curve to
+  4e-15.
+- **`fitFDist()`**: values that are NA, negative or infinite, or whose df
+  is NA or <= 0, are left out; none left: scale and df2 `NaN`; one left:
+  scale = it, df2 = 0. Values below 1e-5 x their median are raised to it
+  (limma's "Zero sample variances detected, have been offset away from
+  zero"; a median of 0 counts as 1, with "More than half of residual
+  variances are exactly zero"); ecodive warns with its own wording.
+  `e = log(x) + logmdigamma(df / 2)`, `evar = sum((e - mean(e))^2) / (G -
+  1) - mean(trigamma(df / 2))`; `evar > 0`: `d0 = 2 trigammaInverse(evar)`,
+  `s0 = exp(mean(e) - logmdigamma(d0 / 2))`; otherwise `d0 = Inf` and **`s0
+  = mean(x)` (the raised values, not `exp(mean(e))`)**. This last rule
+  surfaced on case b (a sparse 40-sample table whose prior df is
+  infinite).
+- **The trend** (`covariate`; limma-trend): `e` regressed on a natural
+  cubic spline in the covariate with `k = 0, 1, 2, 3` df for 1-2, 3-5,
+  6-29 and >= 30 values, capped at the number of distinct covariate values
+  minus 1; knots as `splines::ns(x, df = k)` (boundaries at the range,
+  `k - 1` interior knots at type 7 quantiles); `evar` divides by `G - k -
+  1`; with `d0 = Inf` the scale is `exp(trend)`. Left-out values (NA, df
+  0) get the curve's prediction. ecodive builds the spline space with a
+  truncated-power basis on the covariate scaled to [0, 1] (the space, not
+  ns's basis, fixes the fit) and fits it with `feature_lm.c`'s QR.
+- **`squeezeVar()`**: features with df 0 get the prior variance; with an
+  infinite prior df every feature does; the posterior uses the original
+  (not raised) variance.
+- **`trigammaInverse()`**: Newton on `1 / trigamma` from `0.5 + 1/x` until
+  the relative step is below 1e-8 (Smyth 2004's appendix); `1/x` for `x <
+  1e-6`, `1/sqrt(x)` for `x > 1e7` (both strict: 1e-6 and 1e7 themselves
+  go through Newton). Equal to limma's to 1e-12 on a grid.
+- **`logmdigamma()`**: computed as the recurrence up to 10 and the
+  asymptotic series; statmod's is less accurate at x = 5 (6e-13 absolute
+  off `log(5) - digamma(5)`, ecodive 4e-16), so the test tolerance there
+  is 1e-11.
+- **eBayes**: `df_total = min(d0 + d_g, sum(d_g))` for t; **the F-test's
+  df2 is `d0 + d_g` uncapped** (infinite when `d0` is: `topTable(coef =
+  c(...))`'s F p-values on case b). F = `t' R^-1 t / q` with R the
+  correlation of the design's (unweighted) coefficients, as limma's
+  `cov.coefficients`, also for voom's weighted fits.
+- **`contrast`**: `contrasts.fit()`'s approximation: the contrast's
+  unscaled SD from each feature's SDs and the unweighted correlations
+  (`sqrt(sum_jk c_j c_k u_j u_k R_jk)`), equal to limma's to 1e-10.
+- **Normalization factors** for `norm` other than `'tmm'` / `'none'`:
+  `size_factors()` / `N`, scaled to a geometric mean of 1 (edgeR's
+  convention, `normLibSizes.Rd`). **`'rle'` differs from edgeR's `"RLE"`**
+  when the number of all-positive features is even: ecodive's (DESeq2's)
+  takes the median of log ratios (geometric mean of the two middle ratios),
+  edgeR the median of ratios (their arithmetic mean): 4e-5 relative on a
+  300-feature table; equal (1e-16) with an odd number (tested). Documented
+  rather than adding a variant.
+
+**Made while implementing:**
+
+- **Results:** one row per feature x non-intercept design column (or per
+  feature for a `contrast`, labelled as `deseq2()`'s, `"g: b vs c"`);
+  columns `feature, covariate, log2_fc` (voom) or `estimate` (limma),
+  `ci_lower, ci_upper, t, df_total, ave_expr, p_value, p_adjusted,
+  reject` (`p_adjusted <= alpha`, as `da_lm()`). A `conf_level = 0.95`
+  argument was added (as `da_lm()`) for the intervals (`topTable(confint =
+  TRUE)`). Filtered features are kept as `NaN` rows, never rejected,
+  flagged in `attr(, 'filtered')`. Attributes as the plan, plus
+  `df_residual`, `mean` (= `ave_expr`, for MA plots), `lib_size`,
+  `norm_factors`, `voom_xy` (with each point's feature), `voom_line`,
+  `f_test` (a data frame: `feature, f, df1, df2, p_value, p_adjusted,
+  reject`, attribute `covariates`; the columns of `groups`'s term, else of
+  the first term; `NULL` with a contrast), `trend` and `pseudocount`
+  (limma). No B-statistic (`lods`).
+- **`limma()` norms:** any `normalize()` norm (`da_input()`'s checks);
+  default `'log'`; `log_base` `exp(1)` for clr / rclr / log, else `NA`.
+- **`limma_voom()` norms:** `'tmm'` (default), `'none'`, `'rle'`,
+  `'rle_poscounts'`, `'css'`, `'gmpr'`; non-integer counts allowed (voom
+  accepts them); negative values an error even with `'none'`. A sample
+  with no counts in the kept features is an error naming it.
+- **Errors:** `da_design()`'s "needs more samples than design columns"
+  (so residual df >= 1); no feature passing the filter; no term besides
+  the intercept (without a contrast).
+- **Registry:** `DA_TESTS` rows `limma-voom` (`limma_voom`, formula,
+  `log2_fc`, base 2, `zero_free_ok = FALSE`, aliases `voom limmavoom`) and
+  `limma` (`limma`, formula, `estimate`, base `norm`, `zero_free_ok =
+  TRUE`, aliases `moderatedttest limmatrend`). No collisions with any
+  registry (`exact_names()` checked for all eight). `'lim'` / `'limm'` are
+  now ambiguous between the two (an error naming both).
+- **C layout:** `src/ebayes.c` (shared, below); `src/limma.c`
+  (`C_limma()`: `da_table_init()` + one QR of the design, masked QRs for
+  features with missing values; `C_limma_voom()`: filter, kept table,
+  `sf_compute()` on a filtered `ecomatrix_t`, pass 1 unweighted fits, the
+  curve on the main thread, pass 2 weighted QR of `W^1/2 X` per feature,
+  weights never stored except for the tests). `special.h` gained
+  `sp_tetragamma()` (for the inverse trigamma). Each feature is one task:
+  identical results for any `cpus` (tested at 1, 2, 4 on a 40 x 3,000
+  table; dense = `Matrix` = `slam` = `margin = 2`).
+- **Internal for tests:** `limma_details()` (returns the C fits, with
+  voom's weights, and the eBayes list), `ebayes_squeeze()` (R wrapper),
+  `C_ebayes_fit_fdist`, `C_ebayes_special` (inverse trigamma,
+  logmdigamma), `C_ebayes_moderate`.
+- **Plots:** `plot.ecodive_limma_voom(type = c('volcano', 'ma', 'forest',
+  'rank', 'voom'))`, `plot.ecodive_limma()` (the first four), through
+  `da_plot()`; `'voom'` is "Mean-variance trend of limma-voom" with the
+  lowess span in the subtitle. Print headers from `da_method_name()`.
+- **Not offered:** `robust`, `voomLmFit()`, sample / array weights,
+  blocking, `treat()`, TMMwsp, the B-statistic.
+
+**`src/ebayes.c` interface (for items 93 and 94)**, declared in
+`src/ecodive.h`:
+
+```c
+#define EB_FIT_LEGACY       0   // fitFDist(): moments of log(x) (Smyth 2004)
+#define EB_FIT_UNEQUAL_DF1  1   // fitFDistUnequalDF1(): reserved for item 93
+#define EB_WARN_ZERO        1   // zero variances were raised to 1e-5 * median
+#define EB_WARN_HALF        2   // more than half of the variances are zero
+
+double eb_logmdigamma(double x);        // log(x) - digamma(x), stable
+double eb_trigamma_inverse(double x);
+int    eb_fit_fdist(int G, const double *x, const double *df1,
+                    const double *covariate,           // NULL or G values
+                    double *scale,                     // 1, or G with covariate
+                    double *df2);                      // returns EB_WARN_* flags
+int    eb_squeeze_var(int G, const double *var, const double *df,
+                      const double *covariate, int method,
+                      double *var_post, double *var_prior, double *df_prior);
+void   eb_moderated_t(int G, int P, const double *coef,
+                      const double *stdev_unscaled, const double *df_residual,
+                      const double *var_post, double df_prior,
+                      double *t, double *df_total);
+double eb_moderated_f(int q, const double *t, const double *L, double *work);
+```
+
+R side: `ebayes_squeeze(var, df, covariate = NULL)` (R/limma.r) returns
+`list(var_post, var_prior, df_prior, flags)` and issues the warnings;
+`.Call(C_ebayes_moderate, coef, sdu, df_res, var_post, df_prior, f_cols,
+chol)` gives `t`, `df_total` and F. Everything runs once on the main
+thread (cross-feature reductions in a fixed order); none of it calls R
+beyond `R_alloc`, `error()` for the reserved method. **Item 93** adds
+`eb_fit_fdist_unequal_df1()` and dispatches to it in `eb_squeeze_var()`
+where `method == EB_FIT_UNEQUAL_DF1` now errors (and may want an
+`EB_FIT_LEGACY`/`UNEQUAL` choice in `ebayes_squeeze()`); `robust` would
+be a third method. **Item 94** (`metagenomeseq()`, `eBayes(legacy =
+TRUE)` per its plan) can call `ebayes_squeeze()` and `C_ebayes_moderate`
+as they are; with unequal df, legacy `fitFDist()` handles them already.

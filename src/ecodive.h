@@ -468,6 +468,35 @@ void   flm_se(const flm_t *q, const double *y, const double *qty, double rss,
               int se_type, double *se, double *resid);
 void   flm_resid(const flm_t *q, const double *qty, double *resid);
 
+/* --- ebayes.c: limma's empirical Bayes (Smyth 2004), shared by limma(),
+   limma_voom(), and later edger() and metagenomeseq(). See the file's
+   header for what each does and the rules settled from limma's outputs. --- */
+#define EB_FIT_LEGACY       0   // fitFDist(): moments of log(x) (Smyth 2004)
+#define EB_FIT_UNEQUAL_DF1  1   // fitFDistUnequalDF1(): reserved for item 93
+#define EB_WARN_ZERO        1   // zero variances were raised to 1e-5 * median
+#define EB_WARN_HALF        2   // more than half of the variances are zero
+
+double eb_logmdigamma(double x);
+double eb_trigamma_inverse(double x);
+// x ~ scale * F(df1, df2). covariate: NULL, or G values (a spline trend;
+// scale then has G values, else 1). Returns EB_WARN_* flags.
+int    eb_fit_fdist(int G, const double *x, const double *df1,
+                    const double *covariate, double *scale, double *df2);
+// Posterior variances (G), the prior variance (G with a covariate, else 1)
+// and df. method: EB_FIT_LEGACY (EB_FIT_UNEQUAL_DF1: an error until item
+// 93 writes eb_fit_fdist_unequal_df1()). Returns EB_WARN_* flags.
+int    eb_squeeze_var(int G, const double *var, const double *df,
+                      const double *covariate, int method, double *var_post,
+                      double *var_prior, double *df_prior);
+// t (G x P, column-major) and df_total (G), as eBayes().
+void   eb_moderated_t(int G, int P, const double *coef,
+                      const double *stdev_unscaled, const double *df_residual,
+                      const double *var_post, double df_prior, double *t,
+                      double *df_total);
+// |L^-1 t|^2 / q for the q t-statistics t, whose correlation is L L'
+// (L lower triangular, q x q); work: q doubles. NaN if any t is.
+double eb_moderated_f(int q, const double *t, const double *L, double *work);
+
 /* --- feature_lmm.c: REML random-intercept models for many responses --- */
 typedef struct {
   int           n, p, J;

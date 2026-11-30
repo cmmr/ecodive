@@ -79,6 +79,12 @@ extern SEXP C_deseq2_cr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_deseq2_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_deseq2_gene(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lowess(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_squeeze(SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_fit_fdist(SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_special(SEXP, SEXP);
+extern SEXP C_ebayes_moderate(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_limma(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_limma_voom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_prep(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_mode(SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -272,6 +278,12 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_deseq2_fit",  (DL_FUNC) &C_deseq2_fit, 12},
   {"C_deseq2_gene", (DL_FUNC) &C_deseq2_gene, 6},
   {"C_lowess",      (DL_FUNC) &C_lowess, 5},
+  {"C_ebayes_squeeze",   (DL_FUNC) &C_ebayes_squeeze,   3},
+  {"C_ebayes_fit_fdist", (DL_FUNC) &C_ebayes_fit_fdist, 3},
+  {"C_ebayes_special",   (DL_FUNC) &C_ebayes_special,   2},
+  {"C_ebayes_moderate",  (DL_FUNC) &C_ebayes_moderate,  7},
+  {"C_limma",            (DL_FUNC) &C_limma,            6},
+  {"C_limma_voom",       (DL_FUNC) &C_limma_voom,       8},
   {"C_linda_prep", (DL_FUNC) &C_linda_prep, 5},
   {"C_linda_fit",  (DL_FUNC) &C_linda_fit, 12},
   {"C_linda_mode", (DL_FUNC) &C_linda_mode, 5},
