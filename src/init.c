@@ -13,7 +13,7 @@ extern SEXP C_alpha_hl(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_alpha_lm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_alpha_lmm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_alpha_ranks(SEXP, SEXP, SEXP, SEXP);
-extern SEXP C_ancom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_ancom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_fastancom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_ancombc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_ancombc_global(SEXP, SEXP, SEXP, SEXP);
@@ -53,6 +53,7 @@ extern SEXP C_da_lm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_combat(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_mmuphin(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_da_tests(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_wilcox_dist(SEXP, SEXP);
 extern SEXP C_hill_ext(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_binom(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_multinom(SEXP, SEXP, SEXP, SEXP);
@@ -101,6 +102,7 @@ extern SEXP C_dbmem(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_diffmap_eigen(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_diffmap_kernel(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_mantel_regression(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_coord_dist(SEXP);
 extern SEXP C_moran_perm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_moran_weights(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_mrpp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -213,7 +215,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_alpha_lm",    (DL_FUNC) &C_alpha_lm,    4},
   {"C_alpha_lmm",   (DL_FUNC) &C_alpha_lmm,   4},
   {"C_alpha_ranks", (DL_FUNC) &C_alpha_ranks, 4},
-  {"C_ancom",     (DL_FUNC) &C_ancom,     10},
+  {"C_ancom",     (DL_FUNC) &C_ancom,     11},
   {"C_fastancom", (DL_FUNC) &C_fastancom, 8},
   {"C_ancombc",   (DL_FUNC) &C_ancombc,   12},
   {"C_ancombc_global",  (DL_FUNC) &C_ancombc_global,   4},
@@ -253,6 +255,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_batch_combat",  (DL_FUNC) &C_batch_combat,  13},
   {"C_batch_mmuphin", (DL_FUNC) &C_batch_mmuphin, 11},
   {"C_da_tests",      (DL_FUNC) &C_da_tests,      7},
+  {"C_wilcox_dist",   (DL_FUNC) &C_wilcox_dist,   2},
   {"C_hill_ext",  (DL_FUNC) &C_hill_ext,  14},
   {"C_rng_binom", (DL_FUNC) &C_rng_binom,  4},
   {"C_rng_multinom", (DL_FUNC) &C_rng_multinom, 4},
@@ -301,6 +304,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_diffmap_eigen",  (DL_FUNC) &C_diffmap_eigen,  6},
   {"C_diffmap_kernel", (DL_FUNC) &C_diffmap_kernel, 6},
   {"C_mantel_regression", (DL_FUNC) &C_mantel_regression, 5},
+  {"C_coord_dist", (DL_FUNC) &C_coord_dist, 1},
   {"C_moran_perm",    (DL_FUNC) &C_moran_perm,    4},
   {"C_moran_weights", (DL_FUNC) &C_moran_weights, 4},
   {"C_mrpp",      (DL_FUNC) &C_mrpp,      7},

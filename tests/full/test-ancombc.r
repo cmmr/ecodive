@@ -57,7 +57,9 @@
       if (col == 'reject') { expect_identical(unname(m), unname(e), info = info); next }
       expect_true(same_na(m, e), info = info)
       if (col == 'log_fc')     expect_true(maxabs(m, e) < 1e-7, info = info)
-      if (col == 'se')         expect_true(maxrel(m, e) < 1e-8, info = info)
+      # se: 2.5e-9 from scikit-bio with the reference BLAS, but 1.4e-7 with
+      # ATLAS (R-hub's atlas; levels_bc2_ia, whose EMs stop at max_iters).
+      if (col == 'se')         expect_true(maxrel(m, e) < 1e-6, info = info)
       if (col %in% c('p_value', 'p_adjusted'))
                                expect_true(maxrel(m, e) < 1e-6, info = info)
     }

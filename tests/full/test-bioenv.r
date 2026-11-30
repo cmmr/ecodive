@@ -44,6 +44,15 @@
 
   ref <- readRDS(file.path('expected', 'bioenv.rds'))
 
+  # The variables are scale()d, whose sums R takes in long double. Where
+  # that is no wider than double (Apple silicon; R built without long
+  # double, as R-hub's nold), they differ in the last bits from x86-64's,
+  # some distances that tie there come apart, and rank correlations move
+  # (by up to 3e-4, as vegan's would on the same R). There, ranks are
+  # compared with base R on the same R (bioenv_ref(), on the small cases)
+  # and only loosely with the stored x86-64 values.
+  ld_ext <- isTRUE(.Machine$sizeof.longdouble > 8)
+
   for (cs in ref$cases) {
     info <- paste(cs$method, cs$metric, cs$max_vars, cs$partial, !is.null(cs$env))
     b <- bioenv(
@@ -67,8 +76,17 @@
       expect_identical(b$variables[1], eu$variables[1], info = info)
       expect_equal(b$correlation[1], eu$correlation[1], tolerance = 1e-14, info = info)
     }
-    else {
+    else if (cs$method == 'pearson' || ld_ext) {
       expect_equal(b$correlation, ex$correlation, tolerance = 1e-10, info = info)
+    }
+    else {
+      expect_equal(b$correlation, ex$correlation, tolerance = 1e-3, info = info)
+      if (cs$max_vars <= 3) {
+        r <- bioenv_ref(ref$dm, if (is.null(cs$env)) ref$env else cs$env, cs$method,
+                        cs$metric, cs$max_vars, if (cs$partial) ref$given)
+        expect_identical(b$variables, r$variables, info = info)
+        expect_equal(b$correlation, r$correlation, tolerance = 1e-10, info = info)
+      }
     }
   }
 
@@ -76,7 +94,7 @@
   b <- bioenv(ref$dm, ref$env, cpus = max_cpus)
   expect_identical(b$size, ref$skbio$size)
   expect_identical(b$variables, ref$skbio$variables)
-  expect_equal(b$correlation, ref$skbio$correlation, tolerance = 1e-10)
+  expect_equal(b$correlation, ref$skbio$correlation, tolerance = if (ld_ext) 1e-10 else 1e-3)
   expect_identical(attr(b, 'best'), c('N', 'P', 'Al', 'Mn', 'Baresoil'))
   expect_identical(attr(b, 'n_subsets'), 16383)
 
