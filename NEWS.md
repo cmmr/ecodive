@@ -1363,6 +1363,33 @@
     abundances (EcoNiche's `levins_calc_group()`) or not.
   * `print()` and `plot()` methods for both results.
 
+* Nestedness:
+  * New `nodf()` and `weighted_nodf()`: how nested a table is, by NODF
+    (Almeida-Neto et al. 2008) and its quantitative form WNODF
+    (Almeida-Neto & Ulrich 2011), overall and for samples and features,
+    with the table sorted by fill (`order = TRUE`) or as given, and vegan's
+    `wbinary`. Follow FALCON and nestedness_calculator (MIT), and match
+    vegan's `nestednodf()`, FALCON and nestedness_calculator to rounding.
+    Only samples (features) that share a feature (sample) are visited, so a
+    table costs O(nnz log n) rather than a loop over every pair. `plot()`
+    draws the packed table.
+  * New `nodf_test()` tests NODF or WNODF against null tables, as vegan's
+    `oecosimu()` does with `nestednodf()`: vegan's null models `"r00"`,
+    `"r0"`, `"r1"`, `"r2"`, `"c0"`, `"curveball"` (the default; Strona et
+    al. 2014, ported from FALCON), `"quasiswap"` (written from vegan's
+    documentation and the paper, and settled on its outputs) and the
+    independent and trial swaps, with WNODF's observed values dealt onto
+    the null tables (vegan's `r00_samp`, `r0_samp`, `c0_samp` and
+    `swsh_samp`). Given vegan's null tables, its z, means and p-values
+    (all three alternatives) are matched exactly. Null tables are drawn in
+    threaded C, each from its own random stream, so results are identical
+    for any `cpus`. For 100 samples of 718 features and 999 curveball
+    tables: 2.8 s on one thread, 0.8 s on four (vegan's `oecosimu()`:
+    about 11 min); `nodf()` of 500 samples x 4,670 features takes 0.06 s
+    (`nestednodf()`: 59 s).
+  * The independent and trial swaps of `mpd_ses()` and `mntd_ses()` now
+    live in shared code with `nodf_test()`'s; their results are unchanged.
+
 * Longitudinal analyses, ported from q2-longitudinal 2026.10.0 (Bokulich
   et al. 2018, BSD-3), for repeated measures of the same subjects over time
   (`subjects` and numeric `states` given per sample or as columns of

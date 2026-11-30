@@ -5,38 +5,8 @@
 // 2002), observed and against null models (NRI / NTI), for mpd(), mntd(),
 // weighted_mpd(), weighted_mntd(), mpd_ses() and mntd_ses().
 //
-// The swap moves (swap_attempt()) are adapted from IndependentSwap() and
-// TrialSwap() in phylocom 4.2's src/combase.c, restructured for ecodive: one
-// presence map per thread, PCG draws, and each null matrix a chain of its own
-// from the observed table. phylocom's notice:
-//
-//   phylocom Version 4.2 (c) 2009 Campbell O. Webb, David D. Ackerly,
-//   Steven W. Kembel. All rights reserved.
-//
-//   Redistribution and use in source and binary forms, with or without
-//   modification, are permitted provided that the following conditions are
-//   met:
-//
-//   - Redistributions of source code must retain the above copyright
-//     notice, this list of conditions and the following disclaimer.
-//   - Redistributions in binary form must reproduce the above copyright
-//     notice, this list of conditions and the following disclaimer in the
-//     documentation and/or other materials provided with the distribution.
-//   - The names of the authors may not be used to endorse or promote
-//     products derived from this software without specific prior written
-//     permission.
-//
-//   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-//   "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-//   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-//   A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-//   OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-//   SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-//   LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-//   DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-//   THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-//   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-//   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+// The independent and trial swaps use null_swap_attempt() in null_models.c
+// (adapted from phylocom; its notice is there).
 //
 //
 // Distances on a tree, without a tips x tips matrix
@@ -496,60 +466,6 @@ static double score (int thread, int S, const int *tips, const double *w) {
 
 
 //======================================================
-// Ordered draw of k of 0 .. N - 1 without replacement,
-// into out[], with arr (identity, length >= N) restored.
-//======================================================
-static void draw_k (pcg32_random_t *rng, int *arr, int *rec, int N, int k, int *out) {
-  for (int t = 0; t < k; t++) {
-    int j = t + (int) pcg32_bounded(rng, (uint32_t) (N - t));
-    int x = arr[j]; arr[j] = arr[t]; arr[t] = x;
-    rec[t] = j;
-    out[t] = x;
-  }
-  for (int t = k - 1; t >= 0; t--) {
-    int j = rec[t];
-    int x = arr[j]; arr[j] = arr[t]; arr[t] = x;
-  }
-}
-
-
-//======================================================
-// One swap attempt (adapted from phylocom; see the
-// header). Returns 1 if a checkerboard was swapped.
-//======================================================
-static int swap_attempt (pcg32_random_t *rng, int *map, int *feat, double *val) {
-
-  int n = ps.n, D = ps.D;
-  int i1 = (int) pcg32_bounded(rng, (uint32_t) n);
-  int i2 = (int) pcg32_bounded(rng, (uint32_t) (n - 1)); if (i2 >= i1) i2++;
-  int f1 = (int) pcg32_bounded(rng, (uint32_t) D);
-  int f2 = (int) pcg32_bounded(rng, (uint32_t) (D - 1)); if (f2 >= f1) f2++;
-
-  size_t a = (size_t) i1 * D + f1, b = (size_t) i1 * D + f2;
-  size_t c = (size_t) i2 * D + f1, d = (size_t) i2 * D + f2;
-
-  // (i1, f1) and (i2, f2) present, the others absent, or the reverse.
-  // A feature's values stay with the feature: each moves to the other
-  // sample.
-  if (map[a] >= 0 && map[d] >= 0 && map[b] < 0 && map[c] < 0) {
-    int ea = map[a], ed = map[d];
-    feat[ea] = f2; feat[ed] = f1;
-    double t = val[ea]; val[ea] = val[ed]; val[ed] = t;
-    map[a] = -1; map[d] = -1; map[b] = ea; map[c] = ed;
-    return 1;
-  }
-  if (map[b] >= 0 && map[c] >= 0 && map[a] < 0 && map[d] < 0) {
-    int eb = map[b], ec = map[c];
-    feat[eb] = f1; feat[ec] = f2;
-    double t = val[eb]; val[eb] = val[ec]; val[ec] = t;
-    map[b] = -1; map[c] = -1; map[a] = eb; map[d] = ec;
-    return 1;
-  }
-  return 0;
-}
-
-
-//======================================================
 // Worker: draws r0 .. r0 + nb - 1, statically shared.
 //======================================================
 static void *null_worker (void *arg) {
@@ -573,7 +489,7 @@ static void *null_worker (void *arg) {
       case PS_TAXA_LABELS: {
         pcg32_srandom_r(&rng, ps.seed, (uint64_t) r);
         int *map = ps.npos[thread_i]; // D: each feature's tip
-        draw_k(&rng, arr, rec, T, D, map);
+        null_draw_k(&rng, arr, rec, T, D, map);
         for (int i = 0; i < n; i++) {
           int S = 0;
           for (int e = ps.rpos[i]; e < ps.rpos[i + 1]; e++) {
@@ -591,7 +507,7 @@ static void *null_worker (void *arg) {
         for (int i = 0; i < n; i++) {
           pcg32_srandom_r(&rng, ps.seed, (uint64_t) r * n + i);
           int S = ps.rpos[i + 1] - ps.rpos[i];
-          draw_k(&rng, arr, rec, N, S, tips);
+          null_draw_k(&rng, arr, rec, N, S, tips);
           for (int t = 0; t < S; t++) {
             if (ps.model == PS_SAMPLE_POOL) tips[t] = ps.pool[tips[t]];
             tw[t] = ps.rval[ps.rpos[i] + t];
@@ -610,7 +526,7 @@ static void *null_worker (void *arg) {
         for (int f = 0; f < D; f++) {
           int k = ps.cpos[f + 1] - ps.cpos[f];
           if (k == 0) continue;
-          draw_k(&rng, arr, rec, n, k, who + ps.cpos[f]);
+          null_draw_k(&rng, arr, rec, n, k, who + ps.cpos[f]);
           for (int e = ps.cpos[f]; e < ps.cpos[f + 1]; e++) cnt[who[e] + 1]++;
         }
         for (int i = 0; i < n; i++) cnt[i + 1] += cnt[i];
@@ -641,11 +557,11 @@ static void *null_worker (void *arg) {
               map[(size_t) i * D + feat[e]] = e;
           if (ps.model == PS_IND_SWAP) {
             for (int s = 0; s < ps.n_swaps; )
-              s += swap_attempt(&rng, map, feat, val);
+              s += null_swap_attempt(&rng, n, D, map, feat, val);
           }
           else {
             for (int s = 0; s < ps.n_swaps; s++)
-              swap_attempt(&rng, map, feat, val);
+              null_swap_attempt(&rng, n, D, map, feat, val);
           }
           for (int i = 0; i < n; i++)
             for (int e = ps.rpos[i]; e < ps.rpos[i + 1]; e++)
@@ -947,33 +863,8 @@ SEXP C_phylo_structure (
   // observed table is the only one with its margins). Samples ranked by
   // richness, decreasing: nested iff each feature is in exactly the
   // first k of them, k its frequency.
-  if (model == PS_IND_SWAP || model == PS_TRIAL_SWAP) {
-    int nested = (n < 2 || D < 2);
-    if (!nested) {
-      int *ord  = (int *) R_alloc(n, sizeof(int));
-      int *rnk  = (int *) R_alloc(n, sizeof(int));
-      int *freq = (int *) R_alloc(D, sizeof(int));
-      int *mx   = (int *) R_alloc(D, sizeof(int));
-      // Counting sort by richness, decreasing.
-      int *bucket = (int *) R_alloc((size_t) D + 2, sizeof(int));
-      memset(bucket, 0, ((size_t) D + 2) * sizeof(int));
-      for (int i = 0; i < n; i++) bucket[D - n_taxa[i] + 1]++;
-      for (int k = 0; k <= D; k++) bucket[k + 1] += bucket[k];
-      for (int i = 0; i < n; i++) ord[bucket[D - n_taxa[i]]++] = i;
-      for (int k = 0; k < n; k++) rnk[ord[k]] = k;
-      memset(freq, 0, (size_t) D * sizeof(int));
-      for (int f = 0; f < D; f++) mx[f] = -1;
-      for (int i = 0; i < n; i++)
-        for (int e = rpos[i]; e < rpos[i + 1]; e++) {
-          int f = ridx[e];
-          freq[f]++;
-          if (rnk[i] > mx[f]) mx[f] = rnk[i];
-        }
-      nested = 1;
-      for (int f = 0; f < D && nested; f++) if (freq[f] && mx[f] != freq[f] - 1) nested = 0;
-    }
-    ps.nested = nested;
-  }
+  if (model == PS_IND_SWAP || model == PS_TRIAL_SWAP)
+    ps.nested = null_all_nested(n, D, rpos, ridx);
 
 
   //--------------------------------------------------

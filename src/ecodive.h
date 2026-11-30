@@ -277,9 +277,10 @@ static inline uint64_t rng_below (rng_t *rng, uint64_t bound) {
   return m >> 32;
 }
 
-/* --- null_models.c: null models for count tables --- */
-#define CNULL_R2DTABLE  0
-#define CNULL_QUASISWAP 1
+/* --- null_models.c: null models for count and presence-absence tables --- */
+#define CNULL_R2DTABLE      0
+#define CNULL_QUASISWAP     1
+#define CNULL_QUASISWAP_BIN 2   // binary margins: r2dtable, then quasiswaps to 0/1
 
 typedef struct {
   int        model, n, D;     // CNULL_*; samples; features
@@ -289,6 +290,7 @@ typedef struct {
   int64_t    N;               // the grand total
   int        fill;            // the observed fill (quasiswap_count)
   double     max_fails;       // proposals without a move before giving up
+  double     stall;           // binary quasiswap: proposals without progress before greedy steps
 } cnull_t;
 
 typedef struct {
@@ -297,6 +299,10 @@ typedef struct {
   uint64_t *nz;   // quasiswap: the non-zero cells, (feature << 32) | sample
   int64_t *cap;   // n: samples' remaining capacity
   int64_t *fen;   // n + 1: their Fenwick tree
+  int      F;     // binary quasiswap: nz[0 .. F-1] are the presences
+  int     *big;   // binary quasiswap: cells above 1, in its greedy phase
+  int      big_cap;
+  int      greedy;  // binary quasiswap: 1 if the last table took greedy steps
 } cnull_ws_t;
 
 void   cnull_init(cnull_t *cn, int model, int n, int D, const int *depth,
@@ -304,6 +310,50 @@ void   cnull_init(cnull_t *cn, int model, int n, int D, const int *depth,
 void   cnull_ws_init(const cnull_t *cn, cnull_ws_t *ws);
 double cnull_ws_bytes(int model, int n, int D);
 int    cnull_draw(const cnull_t *cn, cnull_ws_t *ws, uint64_t seed, uint64_t stream);
+
+// Presence-absence tables: n rows (samples) x D columns (features).
+#define BNULL_R00        0
+#define BNULL_R0         1
+#define BNULL_R1         2
+#define BNULL_R2         3
+#define BNULL_C0         4
+#define BNULL_CURVEBALL  5
+#define BNULL_QUASISWAP  6
+#define BNULL_IND_SWAP   7
+#define BNULL_TRIAL_SWAP 8
+
+typedef struct {
+  int            model, n, D, F;   // BNULL_*; rows; columns; presences
+  const int     *rpos, *ridx;      // the observed presences by row (CSR)
+  const int     *rsum, *csum;      // row and column counts
+  const int     *cpos;             // column starts, from csum
+  int            n_swaps;          // curveball trades; swaps
+  int            nested;           // swaps: no other table has the margins
+  const int64_t *w;                // r1, r2: column weights
+  cnull_t        cn;               // quasiswap: the r2dtable start
+} bnull_t;
+
+typedef struct {
+  int           *row, *col;        // F: the null table's presences
+  int           *arr, *rec;        // max(n, D): null_draw_k()'s scratch
+  int           *feat;             // F: columns in the rows' CSR layout
+  int           *map;              // swaps: n x D entry map, -1 if absent
+  unsigned char *bits;             // r00: n x D cells
+  int64_t       *fen;              // r1, r2: Fenwick tree of column weights
+  int           *mark, *pool;      // curveball: D each
+  cnull_ws_t     cws;              // quasiswap
+} bnull_ws_t;
+
+void   bnull_init(bnull_t *bn, int model, int n, int D, const int *rpos,
+                  const int *ridx, int n_swaps);
+void   bnull_ws_init(const bnull_t *bn, bnull_ws_t *ws);
+double bnull_ws_bytes(int model, int n, int D, int F);
+int    bnull_draw(const bnull_t *bn, bnull_ws_t *ws, uint64_t seed, uint64_t stream);
+
+void   null_draw_k(pcg32_random_t *rng, int *arr, int *rec, int N, int k, int *out);
+int    null_swap_attempt(pcg32_random_t *rng, int n, int D, int *map, int *feat,
+                         double *val);
+int    null_all_nested(int n, int D, const int *rpos, const int *ridx);
 
 /* --- rank_tests.c: rank tests shared by ancom.c and lefse.c --- */
 typedef struct { double v; int g; } vg_t;   // a value and its group

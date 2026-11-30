@@ -173,6 +173,14 @@ Authors@R: c(
       role    = c("ctb", "cph"),
       comment = "phylocom's independent and trial swaps (mpd_ses(), mntd_ses())"),
     person(
+      "Stephen J.", "Beckett",
+      role    = c("ctb", "cph"),
+      comment = "FALCON's NODF, WNODF and curveball null model (nodf(), weighted_nodf(), nodf_test())"),
+    person(
+      "Mika J.", "Straka",
+      role    = c("ctb", "cph"),
+      comment = "nestedness_calculator's order-free NODF (nodf())"),
+    person(
       "Ralf", "Banisch",
       role    = c("ctb", "cph"),
       comment = "the Gaussian kernel, bandwidth choice and density normalization of diffusion_map(), from 'pydiffmap'"),
