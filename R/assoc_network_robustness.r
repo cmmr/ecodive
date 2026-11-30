@@ -573,7 +573,7 @@ plot.ecodive_network_robustness <- function (
     lo <- m - ifelse(is.na(s), 0, s)
     hi <- m + ifelse(is.na(s), 0, s)
     yl <- range(c(lo[ok], hi[ok], 0), finite = TRUE)
-    if (!all(is.finite(yl))) yl <- c(0, 1)
+    if (!all(is.finite(yl))) yl <- c(0, 1) # nocov: the 0 keeps range() finite
     plot_do(graphics::plot, args, list(
       x = df$fraction, y = m, type = 'n', xlim = c(0, 1), ylim = yl,
       xlab = 'Fraction of features removed', ylab = labs[[w]],
