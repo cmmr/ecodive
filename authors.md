@@ -224,6 +224,18 @@
   Levins' niche breadth and the community mean (niche_breadth()),
   following 'EcoNiche'
 
+- **Yingfan Wang**. Contributor, copyright holder.  
+  PaCMAP (pacmap()), ported from the 'pacmap' Python package
+
+- **Haiyang Huang**. Contributor, copyright holder.  
+  PaCMAP (pacmap()), ported from the 'pacmap' Python package
+
+- **Cynthia Rudin**. Contributor, copyright holder.  
+  PaCMAP (pacmap()), ported from the 'pacmap' Python package
+
+- **Yaron Shaposhnik**. Contributor, copyright holder.  
+  PaCMAP (pacmap()), ported from the 'pacmap' Python package
+
 - **Alkek Center for Metagenomics and Microbiome Research**. Copyright
   holder, funder.
 

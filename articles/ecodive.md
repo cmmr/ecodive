@@ -298,6 +298,7 @@ take the count table itself, run by name with
 | [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md) | Isometric Feature Mapping (Isomap) |
 | [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md) | t-distributed Stochastic Neighbor Embedding |
 | [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md) | Uniform Manifold Approximation and Projection |
+| [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md) | Pairwise Controlled Manifold Approximation (PaCMAP) |
 | [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md) | Distance-based Redundancy Analysis (db-RDA) |
 | [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md) | Constrained Analysis of Principal Coordinates |
 | [`capda()`](https://cmmr.github.io/ecodive/reference/capda.md) | Discriminant Canonical Analysis of Principal Coordinates (CAP) |

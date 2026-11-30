@@ -619,6 +619,8 @@ take the count table.
   t-distributed Stochastic Neighbor Embedding (t-SNE)
 - [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md) : Uniform
   Manifold Approximation and Projection (UMAP)
+- [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md) :
+  Pairwise Controlled Manifold Approximation (PaCMAP)
 - [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md)
   : Diffusion Map
 - [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md) :

@@ -314,8 +314,9 @@
   [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md);
   2 for [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
   [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
-  [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md) and
-  [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md)). The
+  [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md),
+  [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md) and
+  [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md)). The
   name says what it counts; `k`, as
   [`cmdscale()`](https://rdrr.io/r/stats/cmdscale.html) and vegan call
   it, often means a number of neighbours in these methods.
@@ -419,6 +420,21 @@
   pieces. Parallel C from the packed distances, with a sparse kernel and
   block Lanczos, the same for any `cpus`;
   `dist_ord(dm, "diffusion_map")` (or `"diffmap"`) runs it.
+
+- New [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md)
+  runs Pairwise Controlled Manifold Approximation (PaCMAP; Wang, Huang,
+  Rudin & Shaposhnik 2021), a neighbour embedding that pulls each
+  sample’s near neighbours close, holds mid-near pairs together and
+  pushes further pairs apart, with weights that change over three
+  phases, so that clusters keep their places relative to each other. A
+  parallel C port of the Python package pacmap 0.9.1 (Apache-2.0) that
+  works from `dm` directly, with exact neighbours, in double precision,
+  and with PCG random pairs, so results are identical for any `cpus`.
+  Given the same random draws it picks the same pairs as PaCMAP, and
+  from the same pairs and start it gives PaCMAP’s layout (run in double
+  precision) to about 1e-13; its layouts keep neighbours,
+  trustworthiness and triplet order as well as PaCMAP’s.
+  `dist_ord(dm, "pacmap")` runs it.
 
 - New [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md) runs
   t-distributed stochastic neighbor embedding (t-SNE) on a `dist`

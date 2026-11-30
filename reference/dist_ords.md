@@ -85,9 +85,10 @@ will be applied to the
 #> 5                                 Isometric Feature Mapping        isomap
 #> 6                           Metric Multidimensional Scaling           mds
 #> 7                       Non-metric Multidimensional Scaling          nmds
-#> 8                            Principal Coordinates Analysis          pcoa
-#> 9               t-distributed Stochastic Neighbor Embedding          tsne
-#> 10            Uniform Manifold Approximation and Projection          umap
+#> 8                Pairwise Controlled Manifold Approximation        pacmap
+#> 9                            Principal Coordinates Analysis          pcoa
+#> 10              t-distributed Stochastic Neighbor Embedding          tsne
+#> 11            Uniform Manifold Approximation and Projection          umap
 
     # Find the method for 'MDS'.
     m <- match_dist_ord('MDS')

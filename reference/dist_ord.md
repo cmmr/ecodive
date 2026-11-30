@@ -30,9 +30,9 @@ dist_ord(dm, method, ...)
 - method:
 
   The name of an ordination method: `"capda"`, `"capscale"`, `"dbrda"`,
-  `"diffusion_map"`, `"isomap"`, `"mds"`, `"nmds"`, `"pcoa"`, `"tsne"`,
-  or `"umap"`. Flexible matching is supported (see below). Programmatic
-  access via
+  `"diffusion_map"`, `"isomap"`, `"mds"`, `"nmds"`, `"pacmap"`,
+  `"pcoa"`, `"tsne"`, or `"umap"`. Flexible matching is supported (see
+  below). Programmatic access via
   [`list_dist_ords()`](https://cmmr.github.io/ecodive/reference/dist_ords.md).
 
 - ...:
@@ -50,6 +50,7 @@ dist_ord(dm, method, ...)
   [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
   [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
   [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
+  [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md),
   [`pcoa()`](https://cmmr.github.io/ecodive/reference/pcoa.md),
   [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md), and
   [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md). `seed`
@@ -76,6 +77,7 @@ The method's result, as described in "Ordination result" below.
 | `isomap` | Isometric Feature Mapping (Isomap) |
 | `mds` | Metric Multidimensional Scaling (MDS) |
 | `nmds` | Non-metric Multidimensional Scaling (NMDS) |
+| `pacmap` | Pairwise Controlled Manifold Approximation (PaCMAP) |
 | `pcoa` | Principal Coordinates Analysis (PCoA) |
 | `tsne` | t-distributed Stochastic Neighbor Embedding (t-SNE) |
 | `umap` | Uniform Manifold Approximation and Projection (UMAP) |
@@ -102,7 +104,7 @@ have eigenvalues (`capscale`, `dbrda`, `diffusion_map`, `isomap`,
 and [`rpca()`](https://cmmr.github.io/ecodive/reference/rpca.md);
 `capda` returns up to 3, and at most one fewer than the number of
 groups), and `n_axes = 2` for those that fit a layout in a fixed number
-of dimensions (`mds`, `nmds`, `tsne`, and `umap`).
+of dimensions (`mds`, `nmds`, `pacmap`, `tsne`, and `umap`).
 
 **Flexible name matching**
 
@@ -112,10 +114,10 @@ other names also work: `'PCO'`, `'cmdscale'`, or `'classical MDS'` for
 `pcoa`; `'MDS'` or `'metric MDS'` for `mds`; `'non-metric MDS'`,
 `'metaMDS'`, `'monoMDS'`, or `'isoMDS'` for `nmds`;
 `'isometric mapping'` for `isomap`; `'Rtsne'`, `'bhtsne'`, or
-`'Barnes-Hut t-SNE'` for `tsne`; `'uwot'` for `umap`; and
-`'diffusion map'`, `'diffmap'` (scanpy's name) or `'dmap'` for
-`diffusion_map`. `'dbRDA'` or `'distance-based RDA'` select `dbrda`, and
-`'CAP'` selects `capscale` (but `'CA'` names
+`'Barnes-Hut t-SNE'` for `tsne`; `'uwot'` for `umap`; `'PaCMAP'` for
+`pacmap`; and `'diffusion map'`, `'diffmap'` (scanpy's name) or `'dmap'`
+for `diffusion_map`. `'dbRDA'` or `'distance-based RDA'` select `dbrda`,
+and `'CAP'` selects `capscale` (but `'CA'` names
 [`ca()`](https://cmmr.github.io/ecodive/reference/ca.md), which takes a
 count table). `'CAPdiscrim'` (BiodiversityR's name) or
 `'discriminant CAP'` select `capda`, Anderson & Willis's discriminant
@@ -214,6 +216,7 @@ plain matrix or data frame without the attributes.
 [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
 [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
 [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
+[`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md),
 [`pcoa()`](https://cmmr.github.io/ecodive/reference/pcoa.md),
 [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md),
 [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md),

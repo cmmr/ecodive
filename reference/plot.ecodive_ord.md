@@ -56,6 +56,7 @@ plot(
   [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
   [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md),
   [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md),
+  [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md),
   [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md),
   [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md),
   [`rda()`](https://cmmr.github.io/ecodive/reference/rda.md),
@@ -306,9 +307,10 @@ The plot is made of what `x` holds:
   the `ss` of
   [`procrustes()`](https://cmmr.github.io/ecodive/reference/procrustes.md);
   and for [`pcoa()`](https://cmmr.github.io/ecodive/reference/pcoa.md),
-  [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md) and
-  [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md), their
-  settings.
+  [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md),
+  [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md) and
+  [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md),
+  their settings.
 
 The axes have the same scale (`asp = 1`), so that distances on the plot
 are true to the ordination; give `asp = NA` to let each axis fill the

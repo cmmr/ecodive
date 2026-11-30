@@ -66,6 +66,7 @@ plot(dm, 'Species', iris)
 | [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md) | Isometric Feature Mapping (Isomap) | `dm` | Long gradients that PCoA bends into an arch. |
 | [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md) | t-distributed Stochastic Neighbor Embedding | `dm` | Separating clusters; distances between clusters mean little. |
 | [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md) | Uniform Manifold Approximation and Projection | `dm` | Clusters, with more of the global layout kept than t-SNE. |
+| [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md) | Pairwise Controlled Manifold Approximation (PaCMAP) | `dm` | Clusters, kept in place relative to each other by mid-near pairs. |
 | [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md) | Diffusion Map | `dm` | Gradients and trajectories, by a random walk among near neighbours. |
 | [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md) | Distance-based Redundancy Analysis (db-RDA) | `dm` | Axes that sample metadata explain (a constrained ordination). |
 | [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md) | Constrained Analysis of Principal Coordinates | `dm` | The same, as `vegan::capscale()` computes it. |
@@ -198,9 +199,10 @@ list_dist_ords()
 #> 5                                 Isometric Feature Mapping        isomap
 #> 6                           Metric Multidimensional Scaling           mds
 #> 7                       Non-metric Multidimensional Scaling          nmds
-#> 8                            Principal Coordinates Analysis          pcoa
-#> 9               t-distributed Stochastic Neighbor Embedding          tsne
-#> 10            Uniform Manifold Approximation and Projection          umap
+#> 8                Pairwise Controlled Manifold Approximation        pacmap
+#> 9                            Principal Coordinates Analysis          pcoa
+#> 10              t-distributed Stochastic Neighbor Embedding          tsne
+#> 11            Uniform Manifold Approximation and Projection          umap
 ```
 
 ## Non-Euclidean distances
@@ -876,8 +878,9 @@ fewer. Results are identical for any number of threads. Methods with
 random starts
 ([`mds()`](https://cmmr.github.io/ecodive/reference/mds.md),
 [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md),
-[`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md), and
-[`umap()`](https://cmmr.github.io/ecodive/reference/umap.md)) take a
+[`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md),
+[`umap()`](https://cmmr.github.io/ecodive/reference/umap.md), and
+[`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md)) take a
 `seed`, so a seed always gives the same result.
 
 ``` r
