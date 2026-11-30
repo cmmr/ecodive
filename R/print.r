@@ -272,6 +272,7 @@ print_df_label <- function (x) {
   if (inherits(x, 'ecodive_network_vulnerability')) return (network_vulnerability_label(x))
   if (inherits(x, 'ecodive_network_robustness')) return (network_robustness_label(x))
   if (inherits(x, 'ecodive_cohesion')) return (cohesion_label(x))
+  if (inherits(x, 'ecodive_power')) return (power_label(x))
 
   title <- display_title(x)
   if (!is.null(title)) return (title)

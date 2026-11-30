@@ -1587,6 +1587,31 @@
   metric by group with brackets labelled by the pairs' p-values, a forest
   plot of the pairs' effects, or the values against a numeric variable.
 
+* Power analysis: how many samples does a study need? Three new functions
+  estimate power at each study size from a pilot study (or from an effect
+  size), and `plot()` draws the power curve with its confidence band:
+  * `permanova_power()` draws studies of each size from a pilot distance
+    matrix with known groups, without replacement (as scikit-bio's
+    `subsample_power()`) or with it (as micropower's bootstrap), and runs a
+    PERMANOVA on each with `permanova()`'s own kernel (each study's F and
+    p-value are exactly `permanova()`'s). It reports the pilot's
+    pseudo-F, R-squared and Kelly et al.'s omega-squared.
+  * `alpha_power()` plans for the alpha diversity tests: in closed form for
+    the t-test and the one-way ANOVA, from Cohen's d or f of a pilot (as
+    Evident) or given, solving for the samples per group that reach a
+    target `power`; or by resampling the pilot's values for any of
+    `alpha_ttest()`, `alpha_wilcoxon()`, `alpha_kruskal()` and a one-way
+    `alpha_lm()`, each draw tested by the same C code as those tests.
+  * `composition_power()` ports the HMP package's Monte Carlo power of the
+    generalized Wald-type test of mean compositions (La Rosa et al. 2012):
+    studies simulated from a Dirichlet-multinomial for each group, with the
+    pilot's (or given) mean proportions and overdispersion.
+  Each simulated study has a random number stream of its own, so results
+  are identical for any `cpus`. Results equal `power.t.test()`,
+  `power.anova.test()`, Evident's and HMP's statistics to rounding; the
+  simulated power agrees with scikit-bio's, micropower's and HMP's within
+  Monte Carlo error.
+
 * New `composition_barplot()` draws stacked bars of relative abundance, one
   per sample and never averaged, ordered so they can be read: samples by
   their Aitchison PCoA axis 1 (or a clustering, `clust` as in `beta_div()`),

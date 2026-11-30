@@ -1,0 +1,9 @@
+test,size,power,n
+ttest,3,0x1.22d0e56041893p-4,1000
+ttest,5,0x1.1db22d0e56042p-2,1000
+ttest,7,0x1.a8f5c28f5c28fp-2,1000
+ttest,9,0x1.a4dd2f1a9fbe7p-1,1000
+kruskal,3,0x1.16872b020c49cp-5,1000
+kruskal,5,0x1.b020c49ba5e35p-3,1000
+kruskal,7,0x1.f7ced916872b0p-3,1000
+kruskal,9,0x1.74bc6a7ef9db2p-2,1000

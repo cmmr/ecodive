@@ -196,6 +196,42 @@ plot(res)
 ```
 
 
+## How many samples?
+
+Before a study, the question is the reverse: how many samples would a test
+need to detect the differences seen in a pilot study? `permanova_power()`
+draws studies of several sizes from a pilot distance matrix, runs
+`permanova()` on each, and reports the share that are significant: the
+power at each size (Kelly et al. 2015). Here the pilot is 12 flowers each of
+two species, compared on their sepals alone.
+
+```{r}
+pilot <- iris[c(51:62, 101:112), ]
+pwr   <- permanova_power(bray(pilot[, 1:2]), 'Species', pilot,
+                         n_draws = 100, permutations = 199)
+pwr
+plot(pwr)
+```
+
+`attr(pwr, 'omega_squared')` is the effect size the pilot shows. Plan for a
+size whose power reaches the target, often 0.8, and allow for a pilot's
+optimism: its effect is estimated with error.
+
+`alpha_power()` does the same for tests of alpha diversity values: in
+closed form for the t-test and the one-way ANOVA, from the pilot's Cohen's
+d or f (or one you give), and by resampling the pilot for rank tests.
+`power = 0.8` solves for the samples per group.
+
+```{r}
+alpha_power(pilot$Sepal.Width, 'Species', pilot, power = 0.8)
+alpha_power(pilot$Sepal.Width, 'Species', pilot, test = 'wilcoxon', n_draws = 200)
+```
+
+`composition_power()` estimates the power to show that groups differ in
+their mean taxa composition, by Dirichlet-multinomial simulation (as the HMP
+package does).
+
+
 ## Running tests by name
 
 `dist_test()` runs any test by name, as `dist_ord()` does for ordinations.

@@ -114,14 +114,20 @@ void perm_source_get(const perm_source_t *ps, int k, int *p) {
 // any test's own permutations, whose states are seed
 // values sign-extended to 64 bits.
 //======================================================
-SEXP C_pair_seed(SEXP sexp_seed, SEXP sexp_pair) {
+int pair_seed(int seed, int pair) {
 
   pcg32_random_t rng;
-  uint64_t       state = (uint64_t) asInteger(sexp_seed) ^ 0x9E3779B97F4A7C15ULL;
+  uint64_t       state = (uint64_t) seed ^ 0x9E3779B97F4A7C15ULL;
 
-  pcg32_srandom_r(&rng, state, (uint64_t) asInteger(sexp_pair));
+  pcg32_srandom_r(&rng, state, (uint64_t) pair);
 
-  return ScalarInteger((int) (pcg32_random_r(&rng) >> 1));
+  return (int) (pcg32_random_r(&rng) >> 1);
+}
+
+// Also the seed of each simulated study (1, 2, ...) of
+// permanova_power(): see power.c.
+SEXP C_pair_seed(SEXP sexp_seed, SEXP sexp_pair) {
+  return ScalarInteger(pair_seed(asInteger(sexp_seed), asInteger(sexp_pair)));
 }
 
 

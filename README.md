@@ -45,6 +45,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Comparing ordinations    |                   | `procrustes()`, `procrustes_test()`                                                                                                                       |
 | Model building           |                   | `varpart()`, `forward_select()`, `bioenv()`, `principal_response_curves()`, `mantel_regression()`                                                         |
 | Statistical tests        | `dist_test()`     | `permanova()`, `permdisp()`, `anosim()`, `mrpp()`, `mantel()`, `mantel_partial()`                                                                         |
+| Power analysis           |                   | `permanova_power()`, `alpha_power()`, `composition_power()`                                                                                              |
 | Interpreting differences |                   | `simper()`                                                                                                                                                |
 | Spatial                  |                   | `moran_i()`, `dbmem()`, `mantel_correlogram()`                                                                                                            |
 | Differential abundance   | `da_test()`       | `ancom()`, `ancombc()`, `fastancom()`, `linda()`, `maaslin2()`, `maaslin3()`, `dirmult_ttest()`, `dirmult_lm()`, `lefse()`, `indicator_species()`, `da_wilcoxon()`, `da_sensitivity()` |
