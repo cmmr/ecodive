@@ -21,7 +21,7 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
 - method:
 
   The name of a DA method: `"ancom"`, `"ancombc"`, `"ancombc2"`,
-  `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"dirmult_lm"`,
+  `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`, `"dirmult_lm"`,
   `"dirmult_ttest"`, `"fastancom"`, `"indicator_species"`, `"lefse"`,
   `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is
   supported (see below). Programmatic access via
@@ -61,6 +61,7 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
   [`da_lm()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md),
   [`da_ttest()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md),
   [`da_wilcoxon()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md),
+  [`deseq2()`](https://cmmr.github.io/ecodive/reference/deseq2.md),
   [`dirmult_lm()`](https://cmmr.github.io/ecodive/reference/dirmult_lm.md),
   [`dirmult_ttest()`](https://cmmr.github.io/ecodive/reference/dirmult_ttest.md),
   [`fastancom()`](https://cmmr.github.io/ecodive/reference/fastancom.md),
@@ -97,6 +98,7 @@ methods) and a `method` attribute, the method's id.
 | `da_lm` | Linear model per feature | formula |
 | `da_ttest` | Welch t-test per feature | groups |
 | `da_wilcoxon` | Wilcoxon rank-sum test per feature | groups |
+| `deseq2` | Negative binomial GLMs with shrunk dispersions (DESeq2) | formula |
 | `dirmult_lm` | Dirichlet-multinomial linear model with a scale model (ALDEx3) | formula |
 | `dirmult_ttest` | Dirichlet-multinomial t-test (ALDEx2-style) | groups |
 | `fastancom` | ANCOM from marginal models, with log fold changes (fastANCOM) | formula |
@@ -191,6 +193,7 @@ abundance analysis. *Briefings in Bioinformatics*, 26, bbaf130.
 [`da_lm()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md),
 [`da_ttest()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md),
 [`da_wilcoxon()`](https://cmmr.github.io/ecodive/reference/da_wilcoxon.md),
+[`deseq2()`](https://cmmr.github.io/ecodive/reference/deseq2.md),
 [`dirmult_lm()`](https://cmmr.github.io/ecodive/reference/dirmult_lm.md),
 [`dirmult_ttest()`](https://cmmr.github.io/ecodive/reference/dirmult_ttest.md),
 [`fastancom()`](https://cmmr.github.io/ecodive/reference/fastancom.md),

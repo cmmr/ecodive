@@ -88,6 +88,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/dbrda.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/decontam.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/decontam_frequency_plot.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/deseq2.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/diffusion_map.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/dirmult_lm.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/dirmult_ttest.html</loc></url>
@@ -203,6 +204,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_da_ttest.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_dbmem.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_decontam.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_deseq2.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_dirmult_lm.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_dirmult_ttest.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/plot.ecodive_dist.html</loc></url>
