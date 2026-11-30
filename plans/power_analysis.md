@@ -628,3 +628,54 @@ one-factor worker and `pair_seed()` out of `C_pair_seed()` in
   with the exact discrete expectation for 99 permutations and 5 vs 5
   (mean(pbinom(3, 99, (1:126) / 126)) = 0.036, not 0.05: p < 0.05 needs at
   most 3 of 99 permutations to reach F).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 83, phases 1 and 2, done 2026-11-30.** Commit `74dad98` (work); this
+tick in a second commit. Phase 3 (`da_power()`, Kelly's simulated distance
+matrices) remains in "Later".
+
+- Tests on R 4.3.3, -O2 install: `test-power_analysis.r` 249 tests, plus 4
+  smoke tests. Before merging items 77, 81 and 82: CRAN suite 639 and full
+  suite 46,766 (baseline 635 / 46,517). On the merged tree: 659 / 48,533,
+  all ok. Coverage (covr, the power tests and the smoke tests):
+  `R/power.r`, `R/composition_power.r` and `src/composition_power.c`
+  100%; `src/power.c` 98.8% (gcov counts two lines of the NA branch as
+  missed, though a test checks the NAs it writes). `R CMD check
+  --no-manual --ignore-vignettes`: the installed-size NOTE only.
+- Reference comparisons (largest differences):
+  - exact or to rounding: single studies against `permanova()` (F and p
+    `identical()`) and `adonis2()` (F 6e-16, R² 4e-16, p identical);
+    micropower's `calcOmega2()` 0; `power.t.test()` and
+    `power.anova.test()` 0; Evident's d and f 2e-15, its t-test power
+    6e-13 and ANOVA power 3.5e-10 (scipy's noncentral F against R's
+    `pf()`); statsmodels' continuous solved n 5e-9 (uniroot tolerances);
+    HMP's `DM.MoM()` π and θ 2e-16, `Xmcupo.sevsample()` 2e-16,
+    `Xmcupo.effectsize()`'s modified Cramér's φ 0,
+    `Xmcupo.statistics.Hnull.Ha()` on a given table 2e-16. Resampled alpha
+    tests: each draw's p-value identical to `alpha_wilcoxon()`,
+    `alpha_ttest()`, `alpha_kruskal()` (and `alpha_lm()` to 1e-10).
+  - in distribution: scikit-bio's PERMANOVA power within 0.8 Monte Carlo
+    SEs (largest |difference| 0.022), its Welch t-test and Kruskal-Wallis
+    power within 1.0 and 2.0 SEs; micropower's `bootPower()` within 2.2
+    SEs (0.672 vs 0.712 at 6 per group); HMP's `MC.Xmcupo.statistics()`
+    within 1.3 SEs.
+- Results identical for cpus 1, 2 and 4 (all three functions).
+- Speed (4-core container): `permanova_power()` with 10 sizes × 500 draws
+  × 999 permutations, up to 58 subjects, 2.0 s on 1 thread and 0.7 s on 4;
+  one study of 20 + 20 with 999 permutations, 0.5 ms on 1 thread against
+  28 ms for an `adonis2()` call (about 56×). `alpha_power()` Wilcoxon,
+  100,000 draws, 0.9 s (about 11× a `wilcox.test()` loop).
+  `composition_power()` with 100 taxa, 4 sizes × 1,000 studies, 2.5 s on 1
+  thread and 0.7 s on 4; about 0.6 ms a study against HMP's 12.7 ms (about
+  20× on one thread).
+- Merge conflicts (items 77, 81, 82 landed meanwhile): `DESCRIPTION` (the
+  scikit-bio comment: root_midpoint() and this item's phrase both kept),
+  `R/print.r` (both sets of header hooks), `inst/COPYRIGHTS` (both
+  stanzas), `plans/parameter_names.md` (the `n_draws` row: both items'
+  uses).
+- Open: `da_power()`; Kelly's distance-matrix simulation for planning
+  without a pilot; formulas, strata and covariates in `permanova_power()`;
+  `alpha_cor` and repeated-measures power; skbio's matched draws; HMP's
+  Xdc (likelihood-ratio) power.

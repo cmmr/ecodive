@@ -384,7 +384,7 @@ can't be mistaken for one another:
 | Prediction | ✓ `random_forest` |
 | Summaries and figures | ✓ `core_features` (and `core_abundance`), ✓ `shared_features`, ✓ `abundance_heatmap` (and ✓ ellipses, hulls and spiders on `plot()` of ordinations, item 68) |
 | Nestedness and niche breadth | `nodf`, `weighted_nodf`, `nodf_test`, ✓ `niche_breadth`, ✓ `niche_breadth_test`, ✓ `niche_breadth_community` (item 82) |
-| Power analysis | `permanova_power`, `alpha_power`, `dirmult_power` |
+| Power analysis | ✓ `permanova_power`, ✓ `alpha_power`, ✓ `composition_power` (item 83) |
 | Trees | ✓ `read_tree`, ✓ `root_midpoint` (item 81) |
 
 The names added on 2026-11-28 (the second gap review's items) are proposals: several are
