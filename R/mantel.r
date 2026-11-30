@@ -520,21 +520,18 @@ mantel_coords <- function (data, cols = NULL) {
 #------------------------------------------------------------------------------
 # stats::dist(m) for a finite, numeric matrix `m`: Euclidean distances
 # between its rows, in the same order, with the same labels, and the same
-# bits as x86-64's: R's arithmetic rounds each operation, as stats::dist()'s
-# C does there. Elsewhere a compiler may fuse its `dist += dev * dev` into
-# one multiply-add (clang does on Apple silicon), which moves distances
-# that should tie apart, and so changes ranks (method = 'spearman').
+# bits on every platform: ecodive's C, which rounds each operation, as
+# stats::dist()'s C does on x86-64. Elsewhere a compiler may fuse its
+# `dist += dev * dev` into one multiply-add (clang does on Apple silicon),
+# which moves distances that should tie apart, and so changes ranks
+# (method = 'spearman'). Not in R arithmetic either: R's vectorised sqrt()
+# is not correctly rounded in some Windows builds (R 4.5.3, R 3.6.3).
 #------------------------------------------------------------------------------
 coord_dist <- function (m) {
-  n <- nrow(m)
-  k <- rev(seq_len(n - 1L))
-  j <- rep.int(seq_len(n - 1L), k)   # stats::dist()'s pair order
-  i <- j + sequence(k)
-  s <- 0
-  for (col in seq_len(ncol(m))) s <- s + (m[i, col] - m[j, col])^2
+  storage.mode(m) <- 'double'
   structure(
-    sqrt(s), Size = n, Labels = rownames(m), Diag = FALSE, Upper = FALSE,
-    method = 'euclidean', class = 'dist' )
+    .Call(C_coord_dist, m), Size = nrow(m), Labels = rownames(m),
+    Diag = FALSE, Upper = FALSE, method = 'euclidean', class = 'dist' )
 }
 
 
