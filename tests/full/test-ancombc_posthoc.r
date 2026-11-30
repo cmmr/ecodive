@@ -55,7 +55,10 @@
     e <- s$pairwise
     expect_identical(nrow(r), nrow(e), info = cs)
     expect_true(maxabs(r$log_fc, e$log_fc) < 1e-7, info = cs)
-    expect_true(same_na(r$se, e$se) && maxrel(r$se, e$se) < 1e-8, info = cs)
+    # se to 1e-6, as in test-ancombc.r: the EM's numerical path moves it more
+    # than log_fc (Apple silicon: over 1e-8 on doc3_pc1.0; ATLAS: 1.4e-7).
+    expect_true(same_na(r$se, e$se) && maxrel(r$se, e$se) < 1e-6,
+                info = paste(cs, 'se', signif(maxrel(r$se, e$se), 3)))
     expect_equal(r$w, r$log_fc / r$se, info = cs)
     expect_true(maxrel(r$p_value, e$p) < 1e-6, info = cs)
     expect_true(maxrel(r$p_adjusted, e$q) < 1e-6, info = cs)

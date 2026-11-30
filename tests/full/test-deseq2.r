@@ -237,7 +237,9 @@
   # A contrast is shrunk as the releveled design's coefficient.
   s1 <- rows(fs, 'gc')
   s2 <- run('f', inject = TRUE, shrink = 'apeglm', contrast = c('c', 'a'))$result
-  expect_true(max(abs(s2$log2_fc_shrunk - s1$log2_fc_shrunk), na.rm = TRUE) < 1e-7)
+  # Two optimizations, so to the optimizer's tolerance (Apple silicon: over 1e-7).
+  d <- max(abs(s2$log2_fc_shrunk - s1$log2_fc_shrunk), na.rm = TRUE)
+  expect_true(d < 1e-6, info = paste('contrast vs releveled', signif(d, 3)))
   s3 <- run('f', inject = TRUE, shrink = 'apeglm', contrast = c('c', 'b'))$result
   expect_true(all(is.finite(s3$log2_fc_shrunk[1:190])))
   expect_true(cor(s3$log2_fc_shrunk, s3$log2_fc, use = 'complete') > 0.9)
