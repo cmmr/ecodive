@@ -1,12 +1,13 @@
 # Copyright (c) 2026 ecodive authors
 # Licensed under the MIT License: https://opensource.org/license/mit
 #
-# Interpolated and extrapolated Hill numbers (iNEXT-style), written from the
-# papers in a clean room: Chao et al. (2014, 2023), Chao & Jost (2012), Chao,
-# Wang & Jost (2013) and Hsieh, Ma & Chao (2016). iNEXT (GPL) was run only for
-# its outputs. The computations are in src/hill_extrapolation.c; the
-# bootstrap's multinomial draws in src/rng_binomial.c (ported from NumPy).
-# See plans/hill_extrapolation.md.
+# Interpolated and extrapolated Hill numbers (iNEXT-style), of abundance and
+# incidence data, written from the papers in a clean room: Chao et al. (2014,
+# 2023), Colwell et al. (2012), Chao & Jost (2012), Chao, Wang & Jost (2013)
+# and Hsieh, Ma & Chao (2016). iNEXT (GPL) was run only for its outputs. The
+# computations are in src/hill_extrapolation.c; the bootstrap's binomial and
+# multinomial draws in src/rng_binomial.c (ported from NumPy). See
+# plans/hill_extrapolation.md and plans/hill_incidence.md.
 
 
 
@@ -23,6 +24,11 @@
 #' common depth or, by default, one common coverage (as
 #' `iNEXT::estimateD()`): values that can be compared, and tested with
 #' `alpha_test()`.
+#'
+#' With `incidence = TRUE`, the same is done for **incidence data**: each
+#' group of samples (`groups`) is one assemblage, its samples are the
+#' sampling units, and only which features each sample holds matters (see
+#' "Incidence data").
 #'
 #' @section Rarefaction, extrapolation and coverage:
 #' For a sample of \eqn{n} observations with \eqn{f_k} features seen
@@ -59,6 +65,50 @@
 #' sample's size; Shannon and Simpson diversity, if the data aren't too
 #' sparse, to their asymptotes (Chao et al. 2014). `max_depth` beyond twice
 #' a sample's size is allowed, but read richness there with care.
+#'
+#' @section Incidence data:
+#' With `incidence = TRUE`, each group of samples is one assemblage, and its
+#' samples are **sampling units**, scored only for which features they hold
+#' (iNEXT's `datatype = "incidence_raw"`; Chao et al. 2014, Colwell et al.
+#' 2012). This estimates the **gamma diversity** of a body site, treatment
+#' arm or habitat, and asks whether enough subjects were sampled: how many
+#' features the group's population holds, compared between groups at an
+#' equal number of samples or an equal coverage. Read depth enters only
+#' through detection.
+#'
+#' For a group of \eqn{T} samples in which feature \eqn{i} is found in
+#' \eqn{Y_i} (its incidence frequency), with \eqn{U = \sum_i Y_i}
+#' incidences and \eqn{Q_k} features found in \eqn{k} samples, every
+#' estimate above holds with \eqn{T} for the number of observations
+#' \eqn{n} and the \eqn{Y_i} for the counts, except that diversity is of the
+#' **relative incidences** \eqn{Y_i / U}:
+#'
+#' * Rarefaction to \eqn{t < T} samples: richness \eqn{S_{obs} - \sum_i
+#'   \binom{T - Y_i}{t} / \binom{T}{t}} (as [species_accumulation()]'s exact
+#'   curve), and Shannon and Simpson diversity of the expected incidence
+#'   counts of \eqn{t} samples, whose total is \eqn{tU/T}.
+#' * Extrapolation to \eqn{T + t^*} samples: as above, with Chao2's
+#'   \eqn{\hat Q_0 = \frac{T - 1}{T} Q_1^2 / (2 Q_2)} for Chao1's
+#'   \eqn{\hat f_0}.
+#' * **Sample coverage** is the share of the assemblage's incidences that
+#'   belong to features found in \eqn{t} samples: \eqn{1 - \frac{Q_1}{U}
+#'   \frac{(T - 1) Q_1}{(T - 1) Q_1 + 2 Q_2}} at \eqn{T}.
+#' * Asymptotes: Chao2 (as [species_pool()]'s), the entropy estimator of
+#'   Chao et al. (2014, Appendix H) and \eqn{(1 - 1/T) U^2 / \sum_i Y_i (Y_i -
+#'   1)}.
+#'
+#' The bootstrap draws each feature's incidence frequency independently,
+#' \eqn{Y_i^* \sim \text{Binomial}(T, \hat\pi_i)}, from the observed
+#' features' incidence probabilities, adjusted for coverage, and Chao2's
+#' undetected ones (a replicate with no incidences at all counts as no
+#' diversity and no coverage).
+#'
+#' The depth arguments (`depths`, `max_depth`, `n_depths`, `depth`) count
+#' samples here, and richness can be extrapolated reliably to about twice
+#' the group's number of samples. An empty sample in a group is a sampling
+#' unit with no incidences; a group of one sample gives only its observed
+#' values, and a group with no incidences none (each with a warning).
+#' Samples whose group is `NA` are left out.
 #'
 #' @section Equal depth or equal coverage:
 #' Comparing samples at an equal **depth** says how diverse equally large
@@ -103,9 +153,18 @@
 #' * With `depths`, each sample's own size is added (iNEXT also adds
 #'   \eqn{n - 1} and \eqn{n + 1}). With `n_depths` below 4, iNEXT's grid
 #'   differs.
-#' * Abundance data only, \eqn{q \in \{0, 1, 2\}}, and the results' shapes
-#'   (below). `hill_standardize()` holds coverage equal by default;
-#'   `estimateD()` holds depth equal (`base = "size"`).
+#' * \eqn{q \in \{0, 1, 2\}}, and the results' shapes (below).
+#'   `hill_standardize()` holds coverage equal by default; `estimateD()`
+#'   holds depth equal (`base = "size"`).
+#' * **Incidence data** come as the samples \eqn{\times} features table and
+#'   `groups`, not as iNEXT's `incidence_freq` vectors or `incidence_raw`
+#'   matrices; the tables' columns are named `group` and `units`, where
+#'   iNEXT has `Assemblage` and `t`. iNEXT's Simpson asymptote for incidence
+#'   data comes from a numerical evaluation, up to about \eqn{2 \times
+#'   10^{-7}} off the closed form ecodive uses, and is a large finite number
+#'   where ecodive's is `Inf` (every feature in one sample). iNEXT stops
+#'   with an error for groups of one or two samples; ecodive gives the
+#'   observed values of one sample, and every estimate for two.
 #'
 #' @section Same names in other packages:
 #' None. The same estimates: `iNEXT::iNEXT()`, `iNEXT::estimateD()`,
@@ -116,14 +175,31 @@
 #' @inheritParams rarefaction_curve
 #'
 #' @param counts  A count table (samples \eqn{\times} features) of whole
-#'        numbers; see **Input Types**. Each sample is one assemblage.
+#'        numbers; see **Input Types**. Each sample is one assemblage. With
+#'        `incidence = TRUE`, any non-negative numbers: only whether a value
+#'        is above 0 matters.
+#'
+#' @param incidence  `FALSE` (the default) for abundance data, each
+#'        sample's observations; `TRUE` for incidence data, each group of
+#'        samples one assemblage and its samples the sampling units (see
+#'        "Incidence data").
+#'
+#' @param groups  With `incidence = TRUE`: each sample's group, the
+#'        assemblages. The name of a column of `data`, or a vector with one
+#'        value per sample (matched by name when both are named). Samples
+#'        whose group is `NA` are left out. Default: `NULL`, all samples in
+#'        one group (`"all"`).
+#'
+#' @param data  A data frame of sample metadata (matched to the samples by
+#'        row name, else in order), when `groups` names one of its columns.
 #'
 #' @param q  The orders of the Hill numbers: any of `0` (richness), `1`
 #'        (Shannon diversity) and `2` (Simpson diversity). Default:
 #'        `c(0, 1, 2)`. Shannon diversity costs the most.
 #'
 #' @param depths  The depths to compute the curves at, for every sample:
-#'        whole numbers of at least 1. Each sample's own size is added.
+#'        whole numbers of at least 1 (numbers of samples, with `incidence =
+#'        TRUE`). Each sample's own size is added.
 #'        Default: `NULL`, `n_depths` depths from 1 to `max_depth` (see
 #'        "The depths").
 #'
@@ -144,7 +220,8 @@
 #'
 #' @return
 #' `hill_extrapolation()`: a list of class `ecodive_hill_extrapolation`, of
-#' four data frames, with attributes `conf_level` and `n_boot`:
+#' four data frames, with attributes `conf_level`, `n_boot` and `incidence`
+#' (`TRUE` or `FALSE`):
 #' * `size`: the curves by depth (iNEXT's `size_based`), with columns
 #'   `sample`, `q`, `depth`, `method` (`"rarefaction"`, `"observed"` or
 #'   `"extrapolation"`), `estimate`, `lower`, `upper`, `coverage`,
@@ -165,6 +242,12 @@
 #' Without bootstrap (`n_boot` of 0 or 1), the interval and `se` columns are
 #' `NA`. An empty sample has no rows in `size` and `coverage`, and `NA`s in
 #' `asymptotic` and `info` (with a warning).
+#'
+#' With `incidence = TRUE`, the rows are by group: column `sample` is
+#' `group` and `depth` is `units` (the number of samples), and `info` has
+#' columns `group`, `units` (\eqn{T}), `incidences` (\eqn{U}), `s_obs`,
+#' `coverage` and `Q1` to `Q10`, the numbers of features found in one to
+#' ten samples (iNEXT's `DataInfo` for incidence data).
 #'
 #' @section The depths:
 #' With `depths = NULL`, each sample of size \eqn{n} with endpoint \eqn{M}
@@ -203,8 +286,18 @@
 #' Chao, A. (1984). Nonparametric estimation of the number of classes in a
 #' population. *Scandinavian Journal of Statistics*, 11, 265--270.
 #'
+#' Chao, A. (1987). Estimating the population size for capture-recapture data
+#' with unequal catchability. *Biometrics*, 43, 783--791.
+#' \doi{10.2307/2531532}
+#'
+#' Colwell, R. K., Chao, A., Gotelli, N. J., Lin, S.-Y., Mao, C. X., Chazdon,
+#' R. L., & Longino, J. T. (2012). Models and estimators linking
+#' individual-based and sample-based rarefaction, extrapolation and
+#' comparison of assemblages. *Journal of Plant Ecology*, 5, 3--21.
+#' \doi{10.1093/jpe/rtr044}
+#'
 #' @seealso [plot.ecodive_hill_extrapolation()], [rarefaction_curve()],
-#'   [hill()], [rarefy()]
+#'   [species_accumulation()], [species_pool()], [hill()], [rarefy()]
 #'
 #' @export
 #' @examples
@@ -219,9 +312,21 @@
 #'     hill_standardize(ex_counts, n_boot = 10)
 #'     hill_standardize(ex_counts, depth = 1000, n_boot = 0)
 #'
+#'     # Incidence data: the gamma diversity of two groups of samples.
+#'     set.seed(1)
+#'     x   <- matrix(rpois(30 * 40, rep(rexp(40, 2), each = 30)), 30, 40)
+#'     grp <- rep(c('A', 'B'), each = 15)
+#'     hi  <- hill_extrapolation(x, incidence = TRUE, groups = grp, n_boot = 10)
+#'     hi$info
+#'     plot(hi)
+#'     hill_standardize(x, incidence = TRUE, groups = grp, n_boot = 10)
+#'
 hill_extrapolation <- function (
     counts,
     q          = c(0, 1, 2),
+    incidence  = FALSE,
+    groups     = NULL,
+    data       = NULL,
     depths     = NULL,
     max_depth  = NULL,
     n_depths   = 40L,
@@ -231,7 +336,8 @@ hill_extrapolation <- function (
     seed       = 0L,
     cpus       = n_cpus() ) {
 
-  counts     <- rarefied_counts(environment())
+  asm        <- hx_assemblages(environment())
+  counts     <- asm$counts
   q          <- hx_check_q(q)
   depths     <- rc_check_depths(depths)
   if (!is.null(max_depth))
@@ -240,24 +346,26 @@ hill_extrapolation <- function (
   n_boot     <- hx_check_n_boot(n_boot)
   conf_level <- hx_check_conf(conf_level)
 
-  info   <- count_samples(counts, margin)
-  n      <- info$n
-  labels <- if (is.null(info$labels)) as.character(seq_len(n)) else info$labels
-  totals <- sample_sums(counts, margin)
-  hx_warn_empty(totals, labels)
+  n      <- asm$n
+  labels <- asm$labels
+  totals <- asm$totals
+  one    <- asm$one   # groups of one sample: observed values only
 
-  per_sam <- lapply(totals, function (N) hx_grid(N, depths, max_depth, n_depths))
+  per_sam <- lapply(seq_len(n), function (s)
+    if (asm$use[[s]]) hx_grid(totals[[s]], depths, max_depth, n_depths)
+    else if (one[[s]]) 1 else numeric(0) )
+  cov_sam <- lapply(seq_len(n), function (s) if (asm$use[[s]]) per_sam[[s]] else numeric(0))
 
   res <- hx_run(
     counts, margin, size = per_sam,
-    cov_level = lapply(per_sam, function (d) rep(NA_real_, length(d))),
-    cov_given = per_sam,
-    q = q, n_boot = n_boot, seed = seed, cpus = cpus )
+    cov_level = lapply(cov_sam, function (d) rep(NA_real_, length(d))),
+    cov_given = cov_sam,
+    q = q, n_boot = n_boot, seed = seed, cpus = cpus, grp = asm$grp )
+  res <- hx_mask_one(res, one, per_sam)
 
   z   <- stats::qnorm((1 + conf_level) / 2)
   sam <- rep(seq_len(n), lengths(per_sam))
-  dep <- unlist(per_sam, use.names = FALSE)
-  if (is.null(dep)) dep <- numeric(0)  # nocov: never NULL, as per_sam holds one numeric vector per sample (n >= 1)
+  dep <- as.double(unlist(per_sam, use.names = FALSE))
   N   <- totals[sam]
   met <- hx_method(dep, N)
   qi  <- match(q, 0:2)
@@ -280,17 +388,19 @@ hill_extrapolation <- function (
 
 
   # By coverage: the same rows, with intervals at each fixed coverage.
+  csam <- rep(seq_len(n), lengths(cov_sam))
+  cdep <- as.double(unlist(cov_sam, use.names = FALSE))
   coverage <- do.call(rbind, lapply(seq_along(q), function (j) data.frame(
-    sample   = labels[sam],
-    q        = rep(q[[j]], length(dep)),
+    sample   = labels[csam],
+    q        = rep(q[[j]], length(cdep)),
     coverage = res$cov_level,
     depth    = res$cov_depth,
-    method   = hx_method(res$cov_depth, N),
+    method   = hx_method(res$cov_depth, totals[csam]),
     estimate = res$cov[, qi[[j]]],
     lower    = hx_lower(res$cov[, qi[[j]]], res$cov_sd[, qi[[j]]], z),
     upper    = res$cov[, qi[[j]]] + z * res$cov_sd[, qi[[j]]],
     stringsAsFactors = FALSE )))
-  coverage <- hx_order(coverage, sam, length(q), dep)
+  coverage <- hx_order(coverage, csam, length(q), cdep)
   # Where coverage is flat over a range of depths, one row (the smallest).
   coverage <- coverage[!duplicated(coverage[c('sample', 'q', 'coverage')]), , drop = FALSE]
   rownames(coverage) <- NULL
@@ -321,9 +431,15 @@ hill_extrapolation <- function (
     size       = size,
     coverage   = coverage,
     asymptotic = asymptotic,
-    info       = hx_info(res$info, labels) )
+    info       = hx_info(res$info, labels, incidence) )
+  if (incidence) {
+    out$info$coverage[one] <- NA_real_
+    for (tb in c('size', 'coverage', 'asymptotic'))
+      names(out[[tb]]) <- hx_inc_names(names(out[[tb]]))
+  }
   attr(out, 'conf_level') <- conf_level
   attr(out, 'n_boot')     <- n_boot
+  attr(out, 'incidence')  <- incidence
   class(out) <- 'ecodive_hill_extrapolation'
   out
 }
@@ -338,8 +454,9 @@ hill_extrapolation <- function (
 #'        their size (iNEXT's default for `base = "coverage"`). A coverage of
 #'        1 gives the asymptotes.
 #'
-#' @param depth  The depth (number of observations) to compare the samples
-#'        at instead, a whole number of at least 1.
+#' @param depth  The depth (number of observations; with `incidence = TRUE`,
+#'        of samples) to compare the samples at instead, a whole number of at
+#'        least 1.
 #'
 #' @return
 #' `hill_standardize()`: a numeric matrix with one row per sample and one
@@ -348,18 +465,24 @@ hill_extrapolation <- function (
 #' attributes:
 #' * `lower`, `upper`: matrices of the interval limits (only with
 #'   `n_boot > 1`).
+#' * With `incidence = TRUE`, the rows are groups, and the attribute
+#'   `units` (each group's number of samples there) replaces `depth`, and
+#'   `base` is `"units"` instead of `"depth"`.
 #' * `depth`, `coverage`: each sample's depth and coverage there (one of
 #'   them is the common level; the depth can be fractional at a fixed
 #'   coverage, and `Inf` at coverage 1).
 #' * `method`: each sample's `"rarefaction"`, `"observed"` or
 #'   `"extrapolation"`.
 #' * `level` and `base` (`"coverage"` or `"depth"`): what was held equal.
-#' * `conf_level`.
+#' * `conf_level`, and `incidence` (`TRUE` or `FALSE`).
 #'
 #' @export
 hill_standardize <- function (
     counts,
     q          = c(0, 1, 2),
+    incidence  = FALSE,
+    groups     = NULL,
+    data       = NULL,
     coverage   = NULL,
     depth      = NULL,
     n_boot     = 50L,
@@ -368,7 +491,8 @@ hill_standardize <- function (
     seed       = 0L,
     cpus       = n_cpus() ) {
 
-  counts     <- rarefied_counts(environment())
+  asm        <- hx_assemblages(environment())
+  counts     <- asm$counts
   q          <- hx_check_q(q)
   n_boot     <- hx_check_n_boot(n_boot)
   conf_level <- hx_check_conf(conf_level)
@@ -381,21 +505,20 @@ hill_standardize <- function (
   if (!is.null(depth))
     depth <- rc_check_whole(depth, 'depth', 1, 'NULL or a whole number of at least 1')
 
-  info   <- count_samples(counts, margin)
-  n      <- info$n
-  labels <- if (is.null(info$labels)) as.character(seq_len(n)) else info$labels
-  totals <- sample_sums(counts, margin)
-  hx_warn_empty(totals, labels)
-  some   <- totals >= 1
+  n      <- asm$n
+  labels <- asm$labels
+  totals <- asm$totals
+  some   <- asm$use
+  grp    <- asm$grp
 
   base <- if (is.null(depth)) 'coverage' else 'depth'
   if (base == 'coverage' && is.null(coverage)) {
     # The smallest coverage of the samples extrapolated to twice their size.
     two <- hx_run(
-      counts, margin, size = lapply(totals, function (N) if (N >= 1) 2 * N else numeric(0)),
+      counts, margin, size = lapply(seq_len(n), function (s) if (some[[s]]) 2 * totals[[s]] else numeric(0)),
       cov_level = lapply(totals, function (N) numeric(0)),
       cov_given = lapply(totals, function (N) numeric(0)),
-      q = numeric(0), n_boot = 0L, seed = seed, cpus = cpus )
+      q = numeric(0), n_boot = 0L, seed = seed, cpus = cpus, grp = grp )
     coverage <- if (any(some)) min(two$size[, 4]) else 1
   }
   level <- if (base == 'coverage') as.double(coverage) else as.double(depth)
@@ -403,9 +526,9 @@ hill_standardize <- function (
   empty <- lapply(totals, function (N) numeric(0))
   if (base == 'depth') {
     res <- hx_run(
-      counts, margin, size = lapply(totals, function (N) if (N >= 1) level else numeric(0)),
+      counts, margin, size = lapply(some, function (u) if (u) level else numeric(0)),
       cov_level = empty, cov_given = empty,
-      q = q, n_boot = n_boot, seed = seed, cpus = cpus )
+      q = q, n_boot = n_boot, seed = seed, cpus = cpus, grp = grp )
     est <- res$size[, 1:3, drop = FALSE]
     sd  <- res$size_sd[, 1:3, drop = FALSE]
     dep <- rep(level, sum(some))
@@ -414,9 +537,9 @@ hill_standardize <- function (
   else {
     res <- hx_run(
       counts, margin, size = empty,
-      cov_level = lapply(totals, function (N) if (N >= 1) level else numeric(0)),
-      cov_given = lapply(totals, function (N) if (N >= 1) NA_real_ else numeric(0)),
-      q = q, n_boot = n_boot, seed = seed, cpus = cpus )
+      cov_level = lapply(some, function (u) if (u) level else numeric(0)),
+      cov_given = lapply(some, function (u) if (u) NA_real_ else numeric(0)),
+      q = q, n_boot = n_boot, seed = seed, cpus = cpus, grp = grp )
     est <- res$cov
     sd  <- res$cov_sd
     dep <- res$cov_depth
@@ -446,12 +569,13 @@ hill_standardize <- function (
   mt <- rep(NA_character_, n)
   mt[some] <- hx_method(dep, totals[some])
   names(mt) <- labels
-  attr(out, 'depth')      <- dv
+  attr(out, if (incidence) 'units' else 'depth') <- dv
   attr(out, 'coverage')   <- cv
   attr(out, 'method')     <- mt
   attr(out, 'level')      <- level
-  attr(out, 'base')       <- base
+  attr(out, 'base')       <- if (incidence && base == 'depth') 'units' else base
   attr(out, 'conf_level') <- conf_level
+  attr(out, 'incidence')  <- incidence
   class(out) <- c('ecodive_hill_standardize', 'matrix', 'array')
   out
 }
@@ -470,7 +594,7 @@ hill_standardize <- function (
 # tests). Returns the estimates and their bootstrap standard deviations,
 # one row per size or coverage row.
 hx_run <- function (counts, margin, size, cov_level, cov_given, q, n_boot,
-                    seed, cpus, boot = NULL) {
+                    seed, cpus, boot = NULL, grp = NULL) {
 
   size_pos <- as.integer(c(0L, cumsum(lengths(size))))
   cov_pos  <- as.integer(c(0L, cumsum(lengths(cov_level))))
@@ -482,7 +606,9 @@ hx_run <- function (counts, margin, size, cov_level, cov_given, q, n_boot,
 
   r <- .Call(
     C_hill_ext, counts, margin, size_pos, sd_, cov_pos, cl, cg, need,
-    as.integer(n_boot), as.integer(seed), boot, as.integer(cpus) )
+    as.integer(n_boot), as.integer(seed), boot,
+    if (is.null(grp)) NULL else as.integer(grp),
+    as.integer(length(size)), as.integer(cpus) )
 
   R  <- length(sd_)
   C  <- length(cl)
@@ -525,7 +651,6 @@ hx_run <- function (counts, margin, size, cov_level, cov_given, q, n_boot,
 # Each sample's depths: iNEXT's knots (see "The depths"), or `depths` with
 # the sample's size added, at most `max_depth`.
 hx_grid <- function (N, depths, max_depth, n_depths) {
-  if (N < 1) return (numeric(0))
   if (!is.null(depths)) {
     d <- sort(unique(c(depths, N)))
     if (!is.null(max_depth)) d <- d[d <= max(max_depth, N)]
@@ -578,15 +703,105 @@ hx_observed <- function (res, per_sam, n) {
 }
 
 
-hx_info <- function (info, labels) {
+hx_info <- function (info, labels, incidence = FALSE) {
+  if (incidence) {
+    df <- data.frame(
+      group      = labels,
+      units      = info[, 1],
+      incidences = info[, 2],
+      s_obs      = info[, 3],
+      coverage   = info[, 4],
+      stringsAsFactors = FALSE )
+    for (k in 1:10) df[[paste0('Q', k)]] <- info[, 4 + k]
+    return (df)
+  }
   df <- data.frame(
     sample   = labels,
     n        = info[, 1],
-    s_obs    = info[, 2],
-    coverage = info[, 3],
+    s_obs    = info[, 3],
+    coverage = info[, 4],
     stringsAsFactors = FALSE )
-  for (k in 1:10) df[[paste0('f', k)]] <- info[, 3 + k]
+  for (k in 1:10) df[[paste0('f', k)]] <- info[, 4 + k]
   df
+}
+
+
+# Incidence data's column names: `group` for `sample`, `units` for `depth`.
+hx_inc_names <- function (nms) {
+  nms[nms == 'sample'] <- 'group'
+  nms[nms == 'depth']  <- 'units'
+  nms
+}
+
+
+# The assemblages of the call in `env`: each sample (abundance data), or
+# each group of samples (`incidence = TRUE`). Checks `counts`, `incidence`,
+# `groups`, `data`, `margin`, `seed` and `cpus`, and warns about empty
+# assemblages and groups of one sample. Returns the table, the assemblages'
+# `labels`, `totals` (each sample's size, or each group's number of
+# samples T), `use` (which have estimates), `one` (groups of one sample),
+# and `grp` (NULL, or each sample's 0-based group; -1 to leave out).
+hx_assemblages <- function (env) {
+  incidence <- env$incidence
+  if (!is.logical(incidence) || length(incidence) != 1 || is.na(incidence))
+    stop('`incidence` must be TRUE or FALSE.', call. = FALSE)
+
+  if (!incidence) {
+    if (!is.null(env$groups) || !is.null(env$data))
+      stop('`groups` and `data` are used only with `incidence = TRUE`.', call. = FALSE)
+    counts <- rarefied_counts(env)
+    info   <- count_samples(counts, env$margin)
+    n      <- info$n
+    labels <- if (is.null(info$labels)) as.character(seq_len(n)) else info$labels
+    totals <- sample_sums(counts, env$margin)
+    hx_warn_empty(totals, labels)
+    return (list(
+      counts = counts, n = n, labels = labels, totals = totals,
+      use = totals >= 1, one = rep(FALSE, n), grp = NULL ))
+  }
+
+  inp <- sa_input(env)
+  G   <- inp$G
+  T   <- as.double(inp$n_sites)
+  # Each group's richness, to find those with no incidences.
+  e   <- lapply(seq_len(G), function (g) numeric(0))
+  S   <- hx_run(
+    inp$counts, env$margin, size = e, cov_level = e, cov_given = e,
+    q = numeric(0), n_boot = 0L, seed = 0L, cpus = env$cpus,
+    grp = inp$code )$info[, 3]
+
+  none <- S < 1
+  if (any(none))
+    warning(
+      sprintf('%d group%s with no incidences (%s): no estimates.', sum(none),
+              if (sum(none) == 1) '' else 's', name_list(inp$lev[none])),
+      call. = FALSE )
+  one <- !none & T < 2
+  if (any(one))
+    warning(
+      sprintf('%d group%s of one sample (%s): only the observed values, as one sampling unit can\'t be extrapolated.',
+              sum(one), if (sum(one) == 1) '' else 's', name_list(inp$lev[one])),
+      call. = FALSE )
+
+  list(
+    counts = inp$counts, n = G, labels = inp$lev, totals = T,
+    use = !none & !one, one = one, grp = inp$code )
+}
+
+
+# Groups of one sample (`one`): their one size row (at one unit) keeps the
+# observed Hill numbers, without coverage or intervals; asymptotes are NA.
+hx_mask_one <- function (res, one, per_sam) {
+  if (!any(one)) return (res)
+  pos <- c(0L, cumsum(lengths(per_sam)))
+  for (s in which(one)) {
+    r <- pos[[s]] + seq_len(pos[[s + 1L]] - pos[[s]])
+    res$size[r, 4]    <- NA_real_
+    res$size_sd[r, ]  <- NA_real_
+    res$asy[s, ]      <- NA_real_
+    res$asy_sd[s, ]   <- NA_real_
+  }
+  res
 }
 
 
@@ -632,23 +847,25 @@ hx_check_conf <- function (conf_level) {
 
 #' @export
 print.ecodive_hill_extrapolation <- function (x, ...) {
+  inc  <- isTRUE(attr(x, 'incidence', exact = TRUE))
   info <- x$info
   ns   <- nrow(info)
   q    <- unique(x$asymptotic$q)
   nb   <- attr(x, 'n_boot', exact = TRUE)
   cl   <- attr(x, 'conf_level', exact = TRUE)
-  cat('Interpolated and extrapolated Hill numbers\n')
+  cat(if (inc) 'Interpolated and extrapolated Hill numbers (incidence data)\n'
+      else 'Interpolated and extrapolated Hill numbers\n')
   cat(sprintf(
-    '%d sample%s; q = %s; %d depth%s by size; %s\n\n',
-    ns, if (ns == 1) '' else 's', paste(q, collapse = ', '),
-    nrow(x$size), if (nrow(x$size) == 1) '' else 's',
+    '%d %s%s; q = %s; %d %s%s by size; %s\n\n',
+    ns, if (inc) 'group' else 'sample', if (ns == 1) '' else 's', paste(q, collapse = ', '),
+    nrow(x$size), if (inc) 'row' else 'depth', if (nrow(x$size) == 1) '' else 's',
     if (isTRUE(nb > 1)) sprintf('%g%% intervals from %d bootstrap replicates', 100 * cl, nb)
     else 'no intervals' ))
   a <- x$asymptotic
   k <- min(nrow(a), 3L * length(q))
   if (k) {
     cat('Asymptotic estimates:\n')
-    df <- a[seq_len(k), c('sample', 'q', 'observed', 'estimate', 'lower', 'upper')]
+    df <- a[seq_len(k), c(if (inc) 'group' else 'sample', 'q', 'observed', 'estimate', 'lower', 'upper')]
     print(format(df, digits = 4), row.names = FALSE)
     if (nrow(a) > k) cat(sprintf('# ... %d more rows\n', nrow(a) - k))
   }
@@ -664,18 +881,22 @@ print.ecodive_hill_standardize <- function (x, n = NULL, width = NULL, digits = 
   sym <- print_sym()
   lv  <- att$level
   head <- c(
-    sprintf('A matrix: %d sample%s %s %d order%s', nrow(x), if (nrow(x) == 1) '' else 's',
+    sprintf('A matrix: %d %s%s %s %d order%s', nrow(x),
+            if (isTRUE(att$incidence)) 'group' else 'sample', if (nrow(x) == 1) '' else 's',
             sym$times, ncol(x), if (ncol(x) == 1) '' else 's'),
     if (identical(att$base, 'coverage'))
       sprintf('Hill numbers at coverage %s', format(signif(lv, 4)))
+    else if (identical(att$base, 'units'))
+      sprintf('Hill numbers at %s sampling unit%s', format(lv, scientific = FALSE), if (lv == 1) '' else 's')
     else sprintf('Hill numbers at depth %s', format(lv, scientific = FALSE)) )
+  rows <- if (isTRUE(att$incidence)) 'groups' else 'samples'
   m <- unclass(x)
   attributes(m) <- att[c('dim', 'dimnames')]
   df <- as.data.frame(m, stringsAsFactors = FALSE, optional = TRUE)
   cat(
     print_table_lines(
       df, head, n = n, width = width, digits = digits, types = FALSE,
-      rows = 'samples', attrs = print_attrs(x, c('dim', 'dimnames', 'class')) ),
+      rows = rows, attrs = print_attrs(x, c('dim', 'dimnames', 'class')) ),
     sep = '\n' )
   invisible(x)
 }
@@ -689,9 +910,9 @@ print.ecodive_hill_standardize <- function (x, n = NULL, width = NULL, digits = 
 
 #' Plot interpolated and extrapolated Hill numbers
 #'
-#' Draws the curves of [hill_extrapolation()]: one per sample, rarefaction
-#' as a solid line, extrapolation dashed, each sample's own size as a point,
-#' with interval bands when `x` has them.
+#' Draws the curves of [hill_extrapolation()]: one per sample (or group, for
+#' incidence data), rarefaction as a solid line, extrapolation dashed, each
+#' sample's own size as a point, with interval bands when `x` has them.
 #'
 #' @param x  The result of [hill_extrapolation()].
 #'
@@ -702,7 +923,8 @@ print.ecodive_hill_standardize <- function (x, n = NULL, width = NULL, digits = 
 #'
 #' @param q  Which order to draw, one of `x`'s. Default: the first.
 #'
-#' @param samples  Which samples to draw, by name or position. Default: all.
+#' @param samples  Which samples (or groups) to draw, by name or position.
+#'        Default: all.
 #'
 #' @param legend  Where to put the legend of samples (drawn for up to 10): a
 #'        keyword for [graphics::legend()], or `NULL` for none. Default:
@@ -719,7 +941,8 @@ print.ecodive_hill_standardize <- function (x, n = NULL, width = NULL, digits = 
 #' Completeness Curves" and "Coverage-based Rarefaction and Extrapolation";
 #' the y axis is "Species richness" (\eqn{q = 0}), "Shannon diversity"
 #' (\eqn{q = 1}) or "Simpson diversity" (\eqn{q = 2}), as in Chao et al.
-#' (2014). The subtitle names the bands' confidence level.
+#' (2014). The x axis is "Depth", or for incidence data "Number of sampling
+#' units". The subtitle names the bands' confidence level.
 #'
 #' @return `x`, invisibly.
 #'
@@ -741,6 +964,18 @@ plot.ecodive_hill_extrapolation <- function (
 
   pos  <- plot_legend_pos(legend)
   type <- hx_plot_type(type)
+  inc  <- isTRUE(attr(x, 'incidence', exact = TRUE))
+  x0   <- x
+  if (inc) {
+    # Incidence data's tables, under the abundance names used below.
+    for (tb in c('size', 'coverage')) {
+      nm <- names(x[[tb]])
+      nm[nm == 'group'] <- 'sample'
+      nm[nm == 'units'] <- 'depth'
+      names(x[[tb]]) <- nm
+    }
+    names(x$info)[names(x$info) == 'group'] <- 'sample'
+  }
 
   have <- unique(x$size$q)
   if (length(have) == 0)
@@ -780,7 +1015,7 @@ plot.ecodive_hill_extrapolation <- function (
   }
   bands <- any(is.finite(lo)) && any(is.finite(hi))
 
-  lab  <- hx_plot_labels(type, q, attr(x, 'conf_level', exact = TRUE), bands)
+  lab  <- hx_plot_labels(type, q, attr(x, 'conf_level', exact = TRUE), bands, inc)
   args <- list(...)
   yr   <- range(c(yv, if (bands) c(lo, hi)), finite = TRUE)
   plot_do(
@@ -813,12 +1048,12 @@ plot.ecodive_hill_extrapolation <- function (
 
   if (k <= 10) plot_legend(pos, keep, cols, NA, lty = 1)
 
-  invisible(x)
+  invisible(x0)
 }
 
 
 # The default title, subtitle and axis labels of plot(x, type, q).
-hx_plot_labels <- function (type, q, conf, bands) {
+hx_plot_labels <- function (type, q, conf, bands, inc = FALSE) {
   list(
     main = switch(
       type,
@@ -826,7 +1061,8 @@ hx_plot_labels <- function (type, q, conf, bands) {
       completeness = 'Sample Completeness Curves',
       coverage     = 'Coverage-based Rarefaction and Extrapolation' ),
     sub  = if (bands) sprintf('Bands: %g%% confidence intervals', 100 * conf),
-    xlab = if (type == 'coverage') 'Sample Coverage' else 'Depth',
+    xlab = if (type == 'coverage') 'Sample Coverage'
+           else if (inc) 'Number of sampling units' else 'Depth',
     ylab = if (type == 'completeness') 'Sample Coverage'
            else c('Species richness', 'Shannon diversity', 'Simpson diversity')[q + 1] )
 }

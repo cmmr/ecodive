@@ -8,6 +8,9 @@
 hill_extrapolation(
   counts,
   q = c(0, 1, 2),
+  incidence = FALSE,
+  groups = NULL,
+  data = NULL,
   depths = NULL,
   max_depth = NULL,
   n_depths = 40L,
@@ -21,6 +24,9 @@ hill_extrapolation(
 hill_standardize(
   counts,
   q = c(0, 1, 2),
+  incidence = FALSE,
+  groups = NULL,
+  data = NULL,
   coverage = NULL,
   depth = NULL,
   n_boot = 50L,
@@ -32,14 +38,30 @@ hill_standardize(
 }
 \arguments{
 \item{counts}{A count table (samples \eqn{\times} features) of whole
-numbers; see \strong{Input Types}. Each sample is one assemblage.}
+numbers; see \strong{Input Types}. Each sample is one assemblage. With
+\code{incidence = TRUE}, any non-negative numbers: only whether a value
+is above 0 matters.}
 
 \item{q}{The orders of the Hill numbers: any of \code{0} (richness), \code{1}
 (Shannon diversity) and \code{2} (Simpson diversity). Default:
 \code{c(0, 1, 2)}. Shannon diversity costs the most.}
 
+\item{incidence}{\code{FALSE} (the default) for abundance data, each
+sample's observations; \code{TRUE} for incidence data, each group of
+samples one assemblage and its samples the sampling units (see
+"Incidence data").}
+
+\item{groups}{With \code{incidence = TRUE}: each sample's group, the
+assemblages. The name of a column of \code{data}, or a vector with one
+value per sample (matched by name when both are named). Samples
+whose group is \code{NA} are left out. Default: \code{NULL}, all samples in
+one group (\code{"all"}).}
+
+\item{data}{A data frame of sample metadata (matched to the samples by
+row name, else in order), when \code{groups} names one of its columns.}
+
 \item{depths}{The depths to compute the curves at, for every sample:
-whole numbers of at least 1. Each sample's own size is added.
+whole numbers of at least 1 (numbers of samples, with \code{incidence = TRUE}). Each sample's own size is added.
 Default: \code{NULL}, \code{n_depths} depths from 1 to \code{max_depth} (see
 "The depths").}
 
@@ -72,12 +94,14 @@ the smallest coverage among the samples extrapolated to twice
 their size (iNEXT's default for \code{base = "coverage"}). A coverage of
 1 gives the asymptotes.}
 
-\item{depth}{The depth (number of observations) to compare the samples
-at instead, a whole number of at least 1.}
+\item{depth}{The depth (number of observations; with \code{incidence = TRUE},
+of samples) to compare the samples at instead, a whole number of at
+least 1.}
 }
 \value{
 \code{hill_extrapolation()}: a list of class \code{ecodive_hill_extrapolation}, of
-four data frames, with attributes \code{conf_level} and \code{n_boot}:
+four data frames, with attributes \code{conf_level}, \code{n_boot} and \code{incidence}
+(\code{TRUE} or \code{FALSE}):
 \itemize{
 \item \code{size}: the curves by depth (iNEXT's \code{size_based}), with columns
 \code{sample}, \code{q}, \code{depth}, \code{method} (\code{"rarefaction"}, \code{"observed"} or
@@ -101,6 +125,12 @@ Without bootstrap (\code{n_boot} of 0 or 1), the interval and \code{se} columns 
 \code{NA}. An empty sample has no rows in \code{size} and \code{coverage}, and \code{NA}s in
 \code{asymptotic} and \code{info} (with a warning).
 
+With \code{incidence = TRUE}, the rows are by group: column \code{sample} is
+\code{group} and \code{depth} is \code{units} (the number of samples), and \code{info} has
+columns \code{group}, \code{units} (\eqn{T}), \code{incidences} (\eqn{U}), \code{s_obs},
+\code{coverage} and \code{Q1} to \code{Q10}, the numbers of features found in one to
+ten samples (iNEXT's \code{DataInfo} for incidence data).
+
 \code{hill_standardize()}: a numeric matrix with one row per sample and one
 column per order (\code{q0}, \code{q1}, \code{q2}), of class \code{ecodive_hill_standardize}
 (it prints a preview; \code{unclass()} gives the plain matrix), with
@@ -108,13 +138,16 @@ attributes:
 \itemize{
 \item \code{lower}, \code{upper}: matrices of the interval limits (only with
 \code{n_boot > 1}).
+\item With \code{incidence = TRUE}, the rows are groups, and the attribute
+\code{units} (each group's number of samples there) replaces \code{depth}, and
+\code{base} is \code{"units"} instead of \code{"depth"}.
 \item \code{depth}, \code{coverage}: each sample's depth and coverage there (one of
 them is the common level; the depth can be fractional at a fixed
 coverage, and \code{Inf} at coverage 1).
 \item \code{method}: each sample's \code{"rarefaction"}, \code{"observed"} or
 \code{"extrapolation"}.
 \item \code{level} and \code{base} (\code{"coverage"} or \code{"depth"}): what was held equal.
-\item \code{conf_level}.
+\item \code{conf_level}, and \code{incidence} (\code{TRUE} or \code{FALSE}).
 }
 }
 \description{
@@ -129,6 +162,12 @@ estimates (Chao et al. 2014), as \code{iNEXT::iNEXT()} does.
 common depth or, by default, one common coverage (as
 \code{iNEXT::estimateD()}): values that can be compared, and tested with
 \code{alpha_test()}.
+}
+\details{
+With \code{incidence = TRUE}, the same is done for \strong{incidence data}: each
+group of samples (\code{groups}) is one assemblage, its samples are the
+sampling units, and only which features each sample holds matters (see
+"Incidence data").
 }
 \section{Rarefaction, extrapolation and coverage}{
 
@@ -167,6 +206,53 @@ in iNEXT.
 sample's size; Shannon and Simpson diversity, if the data aren't too
 sparse, to their asymptotes (Chao et al. 2014). \code{max_depth} beyond twice
 a sample's size is allowed, but read richness there with care.
+}
+
+\section{Incidence data}{
+
+With \code{incidence = TRUE}, each group of samples is one assemblage, and its
+samples are \strong{sampling units}, scored only for which features they hold
+(iNEXT's \code{datatype = "incidence_raw"}; Chao et al. 2014, Colwell et al.
+2012). This estimates the \strong{gamma diversity} of a body site, treatment
+arm or habitat, and asks whether enough subjects were sampled: how many
+features the group's population holds, compared between groups at an
+equal number of samples or an equal coverage. Read depth enters only
+through detection.
+
+For a group of \eqn{T} samples in which feature \eqn{i} is found in
+\eqn{Y_i} (its incidence frequency), with \eqn{U = \sum_i Y_i}
+incidences and \eqn{Q_k} features found in \eqn{k} samples, every
+estimate above holds with \eqn{T} for the number of observations
+\eqn{n} and the \eqn{Y_i} for the counts, except that diversity is of the
+\strong{relative incidences} \eqn{Y_i / U}:
+\itemize{
+\item Rarefaction to \eqn{t < T} samples: richness \eqn{S_{obs} - \sum_i
+  \binom{T - Y_i}{t} / \binom{T}{t}} (as \code{\link[=species_accumulation]{species_accumulation()}}'s exact
+curve), and Shannon and Simpson diversity of the expected incidence
+counts of \eqn{t} samples, whose total is \eqn{tU/T}.
+\item Extrapolation to \eqn{T + t^*} samples: as above, with Chao2's
+\eqn{\hat Q_0 = \frac{T - 1}{T} Q_1^2 / (2 Q_2)} for Chao1's
+\eqn{\hat f_0}.
+\item \strong{Sample coverage} is the share of the assemblage's incidences that
+belong to features found in \eqn{t} samples: \eqn{1 - \frac{Q_1}{U}
+  \frac{(T - 1) Q_1}{(T - 1) Q_1 + 2 Q_2}} at \eqn{T}.
+\item Asymptotes: Chao2 (as \code{\link[=species_pool]{species_pool()}}'s), the entropy estimator of
+Chao et al. (2014, Appendix H) and \eqn{(1 - 1/T) U^2 / \sum_i Y_i (Y_i -
+  1)}.
+}
+
+The bootstrap draws each feature's incidence frequency independently,
+\eqn{Y_i^* \sim \text{Binomial}(T, \hat\pi_i)}, from the observed
+features' incidence probabilities, adjusted for coverage, and Chao2's
+undetected ones (a replicate with no incidences at all counts as no
+diversity and no coverage).
+
+The depth arguments (\code{depths}, \code{max_depth}, \code{n_depths}, \code{depth}) count
+samples here, and richness can be extrapolated reliably to about twice
+the group's number of samples. An empty sample in a group is a sampling
+unit with no incidences; a group of one sample gives only its observed
+values, and a group with no incidences none (each with a warning).
+Samples whose group is \code{NA} are left out.
 }
 
 \section{Equal depth or equal coverage}{
@@ -218,9 +304,18 @@ lands anywhere in the range, and repeats the row.
 \item With \code{depths}, each sample's own size is added (iNEXT also adds
 \eqn{n - 1} and \eqn{n + 1}). With \code{n_depths} below 4, iNEXT's grid
 differs.
-\item Abundance data only, \eqn{q \in \{0, 1, 2\}}, and the results' shapes
-(below). \code{hill_standardize()} holds coverage equal by default;
-\code{estimateD()} holds depth equal (\code{base = "size"}).
+\item \eqn{q \in \{0, 1, 2\}}, and the results' shapes (below).
+\code{hill_standardize()} holds coverage equal by default; \code{estimateD()}
+holds depth equal (\code{base = "size"}).
+\item \strong{Incidence data} come as the samples \eqn{\times} features table and
+\code{groups}, not as iNEXT's \code{incidence_freq} vectors or \code{incidence_raw}
+matrices; the tables' columns are named \code{group} and \code{units}, where
+iNEXT has \code{Assemblage} and \code{t}. iNEXT's Simpson asymptote for incidence
+data comes from a numerical evaluation, up to about \eqn{2 \times
+  10^{-7}} off the closed form ecodive uses, and is a large finite number
+where ecodive's is \code{Inf} (every feature in one sample). iNEXT stops
+with an error for groups of one or two samples; ecodive gives the
+observed values of one sample, and every estimate for two.
 }
 }
 
@@ -253,6 +348,15 @@ duplicates dropped.
     hill_standardize(ex_counts, n_boot = 10)
     hill_standardize(ex_counts, depth = 1000, n_boot = 0)
 
+    # Incidence data: the gamma diversity of two groups of samples.
+    set.seed(1)
+    x   <- matrix(rpois(30 * 40, rep(rexp(40, 2), each = 30)), 30, 40)
+    grp <- rep(c('A', 'B'), each = 15)
+    hi  <- hill_extrapolation(x, incidence = TRUE, groups = grp, n_boot = 10)
+    hi$info
+    plot(hi)
+    hill_standardize(x, incidence = TRUE, groups = grp, n_boot = 10)
+
 }
 \references{
 Chao, A., Gotelli, N. J., Hsieh, T. C., Sander, E. L., Ma, K. H., Colwell,
@@ -282,8 +386,18 @@ under a framework of Hill numbers: the iNEXT.beta3D standardization.
 
 Chao, A. (1984). Nonparametric estimation of the number of classes in a
 population. \emph{Scandinavian Journal of Statistics}, 11, 265--270.
+
+Chao, A. (1987). Estimating the population size for capture-recapture data
+with unequal catchability. \emph{Biometrics}, 43, 783--791.
+\doi{10.2307/2531532}
+
+Colwell, R. K., Chao, A., Gotelli, N. J., Lin, S.-Y., Mao, C. X., Chazdon,
+R. L., & Longino, J. T. (2012). Models and estimators linking
+individual-based and sample-based rarefaction, extrapolation and
+comparison of assemblages. \emph{Journal of Plant Ecology}, 5, 3--21.
+\doi{10.1093/jpe/rtr044}
 }
 \seealso{
 \code{\link[=plot.ecodive_hill_extrapolation]{plot.ecodive_hill_extrapolation()}}, \code{\link[=rarefaction_curve]{rarefaction_curve()}},
-\code{\link[=hill]{hill()}}, \code{\link[=rarefy]{rarefy()}}
+\code{\link[=species_accumulation]{species_accumulation()}}, \code{\link[=species_pool]{species_pool()}}, \code{\link[=hill]{hill()}}, \code{\link[=rarefy]{rarefy()}}
 }

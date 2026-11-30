@@ -413,7 +413,7 @@
   expect_identical(rownames(hs), rownames(fx$tables$ex))
   expect_identical(
     names(attributes(hs)),
-    c('dim', 'dimnames', 'lower', 'upper', 'depth', 'coverage', 'method', 'level', 'base', 'conf_level', 'class') )
+    c('dim', 'dimnames', 'lower', 'upper', 'depth', 'coverage', 'method', 'level', 'base', 'conf_level', 'incidence', 'class') )
   expect_true(all(attr(hs, 'lower') <= unclass(hs) & unclass(hs) <= attr(hs, 'upper')))
   expect_true(all(abs(attr(hs, 'coverage') - attr(hs, 'level')) < 1e-12))
   hs <- hill_standardize(fx$tables$ex, depth = 500, n_boot = 0, cpus = cpus)

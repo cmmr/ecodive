@@ -2,8 +2,10 @@
 // Licensed under the MIT License: https://opensource.org/license/mit
 //
 // Interpolated and extrapolated Hill numbers of orders q = 0, 1, 2, with
-// sample coverage, for hill_extrapolation() and hill_standardize().
-// Written from the papers (clean room; see plans/hill_extrapolation.md):
+// sample coverage, for hill_extrapolation() and hill_standardize(), of
+// abundance data (each sample's reads) or incidence data (each group's
+// samples as sampling units). Written from the papers (clean room; see
+// plans/hill_extrapolation.md and plans/hill_incidence.md):
 //
 //   * Rarefaction (m < n) and extrapolation (m > n) of each order, and of
 //     sample coverage: Chao et al. (2014), Table 1 (Eqs. 8, 11b, 11c); for
@@ -24,6 +26,17 @@
 // observation is taken at depth 1; the extrapolated coverage of f2 = 0
 // uses Appendix G's (n - 1)(f1 - 1) / ((n - 1)(f1 - 1) + 2), as the
 // reference coverage does.
+//
+// Incidence data (Chao et al. 2014, Table 2 and Appendices C and H): T
+// sampling units, feature i in Y_i of them, U = sum Y_i incidences. Every
+// estimate is the abundance one computed with T for n and the Y_i for the
+// X_i ("T-form"), rescaled where relative incidences divide by U instead:
+// with rho = T / U, entropy H = rho H_T - log rho (so Shannon diversity at
+// t units is exp of that), coverage C = 1 - rho (1 - C_T), and Simpson
+// diversity 1 / (rho / t + (t - 1) / t rho^2 S2_T). Abundance data is the
+// case T = U (rho = 1, untouched). The bootstrap draws each feature's
+// incidence independently, Binomial(T, pi_i), from the same assemblage.
+// Settled from iNEXT 3.0.2's incidence outputs too.
 //
 // The C entry point C_hill_ext() takes, for each sample, its "size rows"
 // (depths) and its "coverage rows" (coverage levels, and optionally the
@@ -53,7 +66,10 @@ static inline double hx_log (double j) {
 typedef struct {
   int           K;        // Distinct abundances.
   const double *k, *f;    // Abundances (increasing) and their counts.
-  double N, S;            // Total and richness.
+  double N, S;            // Total (incidence data: units T) and richness.
+  int    inc;             // Incidence data.
+  double U;               // Total: N, or the incidences U.
+  double rho, lrho;       // N / U and its log (1 and 0 for abundance).
   double f1, f2;          // Singletons and doubletons.
   double f0;              // Chao1's undetected richness.
   double Chat;            // Coverage of the whole sample.
@@ -66,8 +82,12 @@ typedef struct {
 
 
 static void hx_prepare (hx_t *h, const double *k, const double *f, int K,
-                        double N, double S) {
+                        double N, double S, double U, int inc) {
   h->K = K; h->k = k; h->f = f; h->N = N; h->S = S;
+  h->inc  = inc;
+  h->U    = inc ? U : N;
+  h->rho  = inc ? N / U : 1;
+  h->lrho = inc ? log(h->rho) : 0;
   double f1 = 0, f2 = 0, hs = 0, s2 = 0;
   for (int i = 0; i < K; i++) {
     if (k[i] == 1) f1 = f[i];
@@ -80,6 +100,7 @@ static void hx_prepare (hx_t *h, const double *k, const double *f, int K,
   h->f2   = f2;
   h->Hobs = hs;
   h->S2   = (N > 1) ? s2 / (N * (N - 1)) : 0;
+  if (inc) h->S2 *= h->rho * h->rho;
   h->f0   = (f2 > 0) ? (N - 1) / N * f1 * f1 / (2 * f2)
                      : (N - 1) / N * f1 * (f1 - 1) / 2;
   if (f1 == 0) {
@@ -89,10 +110,26 @@ static void hx_prepare (hx_t *h, const double *k, const double *f, int K,
   else {
     h->Bc   = (f2 > 0) ? (N - 1) * f1 / ((N - 1) * f1 + 2 * f2)
                        : (N - 1) * (f1 - 1) / ((N - 1) * (f1 - 1) + 2);
-    h->Chat = 1 - f1 / N * h->Bc;
+    h->Chat = 1 - f1 / h->U * h->Bc;
   }
   h->Hhat = NAN;
   h->D1m  = NAN;
+}
+
+
+// Shannon diversity from a T-form entropy.
+static inline double hx_d1 (const hx_t *h, double H) {
+  return h->inc ? exp(h->rho * H - h->lrho) : exp(H);
+}
+
+
+// Coverage at a whole depth d < N, from absence probabilities A (as
+// rc_coverage(), and for incidence data rescaled by rho).
+static double hx_coverage (const hx_t *h, double d, const double *A) {
+  if (!h->inc) return rc_coverage(h->N, d, h->K, h->k, h->f, A);
+  double s = 0;
+  for (int i = 0; i < h->K; i++) s += h->f[i] * h->k[i] * A[i];
+  return 1 - h->rho * s / (h->N - d);
 }
 
 
@@ -214,8 +251,8 @@ static void hx_at_int (hx_t *h, double d, const int *need, double *A,
   int    K = h->K;
   if (d >= N) {
     out[0] = h->S;
-    out[1] = need[1] ? exp(h->Hobs) : 0;
-    out[2] = 1 / (1 / N + (N - 1) / N * h->S2);
+    out[1] = need[1] ? hx_d1(h, h->Hobs) : 0;
+    out[2] = 1 / (h->rho / N + (N - 1) / N * h->S2);
     out[3] = h->Chat;
     return;
   }
@@ -223,18 +260,18 @@ static void hx_at_int (hx_t *h, double d, const int *need, double *A,
   if (need[0]) {
     double e = 0;
     for (int i = 0; i < K; i++) e += h->f[i] * A[i];
-    out[0] = (d > 1) ? h->S - e : 1;
+    out[0] = (d > 1) ? h->S - e : h->U / N;  // one unit: U / T
   }
   else out[0] = 0;
   if (need[1]) {
     double hs = 0;
     if (d > 1)
       for (int i = 0; i < K; i++) hs += h->f[i] * hx_hyper_entropy(N, h->k[i], d);
-    out[1] = exp(hs);
+    out[1] = hx_d1(h, hs);
   }
   else out[1] = 0;
-  out[2] = 1 / (1 / d + (d - 1) / d * h->S2);
-  out[3] = rc_coverage(N, d, K, h->k, h->f, A);
+  out[2] = 1 / (h->rho / d + (d - 1) / d * h->S2);
+  out[3] = hx_coverage(h, d, A);
 }
 
 
@@ -246,14 +283,14 @@ static void hx_at_int (hx_t *h, double d, const int *need, double *A,
 // Chao et al. (2014)'s f1 / (N f0 + f1), as the expected loss of richness
 // from dropping one observation is f1 / N. Settled against iNEXT 3.0.2.
 static double hx_q1_extrap (hx_t *h, double ms) {
-  double obs = exp(h->Hobs), asy = exp(hx_hhat(h));
+  double obs = hx_d1(h, h->Hobs), asy = hx_d1(h, hx_hhat(h));
   if (!(asy != obs) || !isfinite(asy)) return obs;
   double N = h->N;
   if (isnan(h->D1m)) {
     double hs = 0;
     if (N > 2)
       for (int i = 0; i < h->K; i++) hs += h->f[i] * hx_hyper_entropy(N, h->k[i], N - 1);
-    h->D1m = (N >= 2) ? exp(hs) : obs;
+    h->D1m = (N >= 2) ? hx_d1(h, hs) : obs;
   }
   double beta = (obs - h->D1m) / (asy - h->D1m);
   if (!(beta > 0)) return obs;
@@ -278,7 +315,7 @@ static void hx_at (hx_t *h, double m, const int *need, double *A, double *out) {
   if (m == N) { hx_at_int(h, N, need, A, out); return; }
   if (isinf(m)) {
     out[0] = h->S + h->f0;
-    out[1] = need[1] ? exp(hx_hhat(h)) : 0;
+    out[1] = need[1] ? hx_d1(h, hx_hhat(h)) : 0;
     out[2] = (h->S2 > 0) ? 1 / h->S2 : R_PosInf;
     out[3] = 1;
     return;
@@ -288,8 +325,8 @@ static void hx_at (hx_t *h, double m, const int *need, double *A, double *out) {
     ? h->S + h->f0 * (1 - exp(ms * log1p(-h->f1 / (N * h->f0 + h->f1))))
     : h->S;
   out[1] = need[1] ? hx_q1_extrap(h, ms) : 0;
-  out[2] = 1 / (1 / m + (m - 1) / m * h->S2);
-  out[3] = (h->f1 > 0 && h->Bc > 0) ? 1 - h->f1 / N * exp((ms + 1) * log(h->Bc)) : 1;
+  out[2] = 1 / (h->rho / m + (m - 1) / m * h->S2);
+  out[3] = (h->f1 > 0 && h->Bc > 0) ? 1 - h->f1 / h->U * exp((ms + 1) * log(h->Bc)) : 1;
 }
 
 
@@ -297,7 +334,7 @@ static void hx_at (hx_t *h, double m, const int *need, double *A, double *out) {
 static double hx_cov_int (hx_t *h, double d, double *A) {
   if (d >= h->N) return h->Chat;
   hx_absence(h->N, d, h->k, h->K, A);
-  return rc_coverage(h->N, d, h->K, h->k, h->f, A);
+  return hx_coverage(h, d, A);
 }
 
 
@@ -310,7 +347,7 @@ static double hx_depth_for (hx_t *h, double L, double *A, double lo, double hi) 
   double N = h->N;
   if (L >= 1) return (h->Chat >= 1) ? N : R_PosInf;
   if (L > h->Chat) {
-    double ms = log(N * (1 - L) / h->f1) / log(h->Bc) - 1;
+    double ms = log(h->U * (1 - L) / h->f1) / log(h->Bc) - 1;
     return (ms > 0) ? N + ms : N;
   }
   double c1 = hx_cov_int(h, 1, A);
@@ -363,9 +400,11 @@ static int     task_off, task_end;   // This batch of bootstrap tasks.
 static int     need[3];
 static uint64_t hx_seed;
 
+static int     inc_mode;         // Incidence data: assemblages are groups.
 static int    *pos_vec;          // ecomatrix offsets
 static double *val_vec;
-static double *frq_k, *frq_f, *frq_N, *frq_S;
+static int    *frq_pos;          // Assemblage s's classes: frq_k[frq_pos[s] ..]
+static double *frq_k, *frq_f, *frq_N, *frq_S, *frq_U;
 static int    *frq_K;
 
 static int    *size_pos;         // Sample s's size rows: size_pos[s] .. size_pos[s+1]-1
@@ -377,7 +416,7 @@ static double *o_size;           // R x 4: q0, q1, q2, coverage
 static double *o_cdepth;         // C: depth of each coverage row
 static double *o_cov;            // C x 4: q0, q1, q2, coverage reached
 static double *o_asy;            // n x 3
-static double *o_info;           // n x 13: N, S, Chat, f1 .. f10
+static double *o_info;           // n x 14: N, U, S, Chat, f1 .. f10
 
 // Bootstrap: one assemblage per sample.
 static int    *asm_pos;          // Sample s's probabilities: asm_p[asm_pos[s] ..]
@@ -403,6 +442,14 @@ static void hx_sample (hx_t *h, int s, int point, double *A, double *vals,
   int    c0 = cov_pos[s],  c1 = cov_pos[s + 1];
   int    nr = r1 - r0;
   double out[4];
+
+  // A bootstrap replicate of incidence data with no incidences at all:
+  // no diversity, and no coverage.
+  if (h->S < 1) {
+    int nv = 4 * nr + 3 * (c1 - c0) + 3;
+    for (int j = 0; j < nv; j++) vals[j] = 0;
+    return;
+  }
 
   for (int r = r0; r < r1; r++) {
     hx_at(h, size_depth[r], need, A, out);
@@ -460,21 +507,21 @@ static void *point_worker (void *arg) {
 
   for (int s = t; s < n_samples; s += n) {
 
-    double N = frq_N[s], S = frq_S[s];
+    double N = frq_N[s], S = frq_S[s], U = frq_U[s];
     int    K = frq_K[s];
-    double *k = frq_k + pos_vec[s], *f = frq_f + pos_vec[s];
+    double *k = frq_k + frq_pos[s], *f = frq_f + frq_pos[s];
 
-    double *info = o_info + (size_t) s * 13;
-    info[0] = N; info[1] = S;
-    for (int j = 3; j < 13; j++) info[j] = 0;
-    for (int i = 0; i < K; i++) if (k[i] <= 10) info[2 + (int) k[i]] = f[i];
+    double *info = o_info + (size_t) s * 14;
+    info[0] = N; info[1] = U; info[2] = S;
+    for (int j = 4; j < 14; j++) info[j] = 0;
+    for (int i = 0; i < K; i++) if (k[i] <= 10) info[3 + (int) k[i]] = f[i];
 
     int nv = val_pos[s + 1] - val_pos[s];
     int nr = size_pos[s + 1] - size_pos[s];
     int nc = cov_pos[s + 1] - cov_pos[s];
 
-    if (N < 1) {
-      info[2] = NA_REAL;
+    if (N < 1 || S < 1) {
+      info[3] = NA_REAL;
       for (int r = 0; r < nr; r++) for (int j = 0; j < 4; j++) o_size[4 * (size_pos[s] + r) + j] = NA_REAL;
       for (int c = 0; c < nc; c++) {
         for (int j = 0; j < 4; j++) o_cov[4 * (cov_pos[s] + c) + j] = NA_REAL;
@@ -485,8 +532,8 @@ static void *point_worker (void *arg) {
     }
 
     hx_t h;
-    hx_prepare(&h, k, f, K, N, S);
-    info[2] = h.Chat;
+    hx_prepare(&h, k, f, K, N, S, U, inc_mode);
+    info[3] = h.Chat;
 
     double *vals = (double *) malloc((size_t) (nv > 0 ? nv : 1) * sizeof(double));
     if (!vals) continue;  // # nocov
@@ -508,9 +555,11 @@ static void *point_worker (void *arg) {
       double *p   = asm_p + asm_pos[s];
       int     d   = asm_pos[s + 1] - asm_pos[s];
       double  lam = 0, den = 0;
+      // The coverage deficit, in T-form for incidence data.
+      double  def = inc_mode ? h.f1 / N * h.Bc : 1 - h.Chat;
       if (h.Chat < 1) {
         for (int i = 0; i < K; i++) den += f[i] * k[i] / N * pow(1 - k[i] / N, N);
-        lam = (den > 0) ? (1 - h.Chat) / den : 0;
+        lam = (den > 0) ? def / den : 0;
       }
       int j = 0;
       for (int i = K - 1; i >= 0; i--) {
@@ -519,7 +568,7 @@ static void *point_worker (void *arg) {
         for (int c = 0; c < (int) f[i]; c++) p[j++] = pi;
       }
       int f0u = d - j;
-      for (; j < d; j++) p[j] = (1 - h.Chat) / f0u;
+      for (; j < d; j++) p[j] = def / f0u;
       qsort(p, (size_t) d, sizeof(double), cmp_desc);
     }
 
@@ -546,7 +595,7 @@ static void *boot_worker (void *arg) {
     double *mean = acc_mean + (size_t) blk * total_v + val_pos[s];
     double *m2   = acc_m2   + (size_t) blk * total_v + val_pos[s];
     for (int j = 0; j < nv; j++) { mean[j] = 0; m2[j] = 0; }
-    if (frq_N[s] < 1 || nv == 0) continue;
+    if (frq_N[s] < 1 || frq_S[s] < 1 || nv == 0) continue;
 
     int b0 = blk * HX_BLOCK, b1 = b0 + HX_BLOCK;
     if (b1 > n_boot) b1 = n_boot;
@@ -566,14 +615,21 @@ static void *boot_worker (void *arg) {
       else {
         rng_t rng;
         rng_seed(&rng, hx_seed, (uint64_t) s * (uint64_t) n_boot + (uint64_t) b);
-        rng_multinom(&rng, (int64_t) frq_N[s], p, d, cnt);
-        for (int i = 0; i < d; i++) yv[i] = (double) cnt[i];
+        if (inc_mode) {
+          // Each feature's incidences, independently (Chao et al. 2014).
+          for (int i = 0; i < d; i++) yv[i] = (double) rng_binom(&rng, (int64_t) frq_N[s], p[i]);
+        }
+        else {
+          rng_multinom(&rng, (int64_t) frq_N[s], p, d, cnt);
+          for (int i = 0; i < d; i++) yv[i] = (double) cnt[i];
+        }
       }
 
       double NN, SS;
       int KK = rc_freq(yv, d, buf, kk, ff, &NN, &SS);
       hx_t h;
-      hx_prepare(&h, kk, ff, KK, NN, SS);
+      if (inc_mode) hx_prepare(&h, kk, ff, KK, frq_N[s], SS, NN, 1);
+      else          hx_prepare(&h, kk, ff, KK, NN, SS, NN, 0);
       hx_sample(&h, s, 0, A, vals, NULL, NULL);
 
       // Welford, in replicate order.
@@ -596,8 +652,50 @@ static void *freq_worker (void *arg) {
   for (int s = i; s < n_samples; s += n) {
     int p = pos_vec[s], nnz = pos_vec[s + 1] - p;
     frq_K[s] = rc_freq(val_vec + p, nnz, frq_f + p, frq_k + p, frq_f + p, frq_N + s, frq_S + s);
+    frq_U[s] = frq_N[s];
   }
   return NULL;
+}
+
+
+// Incidence data: each group's incidence frequencies Y_i (the number of its
+// samples with feature i), as frequency counts; frq_N is the group's number
+// of samples T, frq_U its incidences U. One pass over the stored values.
+static void hx_groups (ecomatrix_t *em, const int *grp, int G) {
+  int n = em->n_samples, D = em->n_otus;
+  int *gpos = (int *) safe_malloc((size_t) (G + 2) * sizeof(int));
+  int *gsam = (int *) safe_malloc((size_t) (n + 1) * sizeof(int));
+  for (int g = 0; g <= G; g++) gpos[g] = 0;
+  for (int s = 0; s < n; s++) if (grp[s] >= 0) gpos[grp[s] + 1]++;
+  for (int g = 0; g < G; g++) gpos[g + 1] += gpos[g];
+  int *fill = (int *) safe_malloc((size_t) (G + 1) * sizeof(int));
+  for (int g = 0; g < G; g++) fill[g] = gpos[g];
+  for (int s = 0; s < n; s++) if (grp[s] >= 0) gsam[fill[grp[s]]++] = s;
+
+  int    *Y    = (int *)    safe_malloc((size_t) (D + 1) * sizeof(int));
+  int    *seen = (int *)    safe_malloc((size_t) (D + 1) * sizeof(int));
+  double *yv   = (double *) safe_malloc((size_t) (D + 1) * sizeof(double));
+  double *buf  = (double *) safe_malloc((size_t) (D + 1) * sizeof(double));
+  for (int o = 0; o < D; o++) Y[o] = 0;
+
+  frq_pos[0] = 0;
+  for (int g = 0; g < G; g++) {
+    int Dg = 0;
+    for (int t = gpos[g]; t < gpos[g + 1]; t++) {
+      int s = gsam[t];
+      for (int i = em->pos_vec[s]; i < em->pos_vec[s + 1]; i++) {
+        if (!(em->val_vec[i] > 0)) continue;
+        int o = em->otu_vec[i];
+        if (Y[o] == 0) seen[Dg++] = o;
+        Y[o]++;
+      }
+    }
+    for (int j = 0; j < Dg; j++) { yv[j] = Y[seen[j]]; Y[seen[j]] = 0; }
+    int p = frq_pos[g];
+    frq_K[g] = rc_freq(yv, Dg, buf, frq_k + p, frq_f + p, frq_U + g, frq_S + g);
+    frq_N[g] = gpos[g + 1] - gpos[g];
+    frq_pos[g + 1] = p + frq_K[g];
+  }
 }
 
 
@@ -616,24 +714,38 @@ SEXP C_hill_ext (SEXP sexp_counts, SEXP sexp_margin,
                  SEXP sexp_size_pos, SEXP sexp_size_depth,
                  SEXP sexp_cov_pos, SEXP sexp_cov_level, SEXP sexp_cov_given,
                  SEXP sexp_need, SEXP sexp_n_boot, SEXP sexp_seed,
-                 SEXP sexp_boot, SEXP sexp_n_threads) {
+                 SEXP sexp_boot, SEXP sexp_groups, SEXP sexp_n_groups,
+                 SEXP sexp_n_threads) {
 
-  init_n_ptrs(30);
+  init_n_ptrs(48);
   int n_threads = asInteger(sexp_n_threads);
   if (n_threads < 1) n_threads = 1;
 
   ecomatrix_t *em = new_ecomatrix(sexp_counts, sexp_margin);
-  n_samples = em->n_samples;
+  inc_mode  = (sexp_groups != R_NilValue);
+  n_samples = inc_mode ? asInteger(sexp_n_groups) : em->n_samples;
   pos_vec   = em->pos_vec;
   val_vec   = em->val_vec;
   int nnz   = em->nnz;
+  if (inc_mode && (LENGTH(sexp_groups) != em->n_samples || n_samples < 1)) {
+    free_all();                                   // # nocov
+    error("Groups don't match the samples.");     // # nocov
+  }
 
-  frq_k = (double *) safe_malloc((size_t) (nnz + 1) * sizeof(double));
-  frq_f = (double *) safe_malloc((size_t) (nnz + 1) * sizeof(double));
-  frq_K = (int *)    safe_malloc((size_t) (n_samples + 1) * sizeof(int));
-  frq_N = (double *) safe_malloc((size_t) (n_samples + 1) * sizeof(double));
-  frq_S = (double *) safe_malloc((size_t) (n_samples + 1) * sizeof(double));
-  run_parallel(freq_worker, n_threads, n_samples);
+  frq_k   = (double *) safe_malloc((size_t) (nnz + 1) * sizeof(double));
+  frq_f   = (double *) safe_malloc((size_t) (nnz + 1) * sizeof(double));
+  frq_K   = (int *)    safe_malloc((size_t) (n_samples + 1) * sizeof(int));
+  frq_N   = (double *) safe_malloc((size_t) (n_samples + 1) * sizeof(double));
+  frq_S   = (double *) safe_malloc((size_t) (n_samples + 1) * sizeof(double));
+  frq_U   = (double *) safe_malloc((size_t) (n_samples + 1) * sizeof(double));
+  if (inc_mode) {
+    frq_pos = (int *) safe_malloc((size_t) (n_samples + 1) * sizeof(int));
+    hx_groups(em, INTEGER(sexp_groups), n_samples);
+  }
+  else {
+    frq_pos = pos_vec;
+    run_parallel(freq_worker, n_threads, n_samples);
+  }
 
   size_pos   = INTEGER(sexp_size_pos);
   size_depth = REAL(sexp_size_depth);
@@ -669,7 +781,7 @@ SEXP C_hill_ext (SEXP sexp_counts, SEXP sexp_margin,
   scr_D = 1;
   for (int s = 0; s < n_samples; s++) {
     int d = 0;
-    if (n_boot > 0 && frq_N[s] >= 1) {
+    if (n_boot > 0 && frq_N[s] >= 1 && frq_S[s] >= 1) {
       if (use_hook) {
         SEXP hm = VECTOR_ELT(sexp_boot, s);
         if (!isReal(hm) || !isMatrix(hm) || ncols(hm) < n_boot) {
@@ -681,7 +793,8 @@ SEXP C_hill_ext (SEXP sexp_counts, SEXP sexp_margin,
       }
       else {
         hx_t h;
-        hx_prepare(&h, frq_k + pos_vec[s], frq_f + pos_vec[s], frq_K[s], frq_N[s], frq_S[s]);
+        hx_prepare(&h, frq_k + frq_pos[s], frq_f + frq_pos[s], frq_K[s], frq_N[s], frq_S[s],
+                   frq_U[s], inc_mode);
         double f0u = (h.f0 > 0 && h.Chat < 1) ? ceil(h.f0) : 0;
         if (h.S + f0u > (double) INT_MAX / 4) {
           free_all();                                                       // # nocov
@@ -712,7 +825,7 @@ SEXP C_hill_ext (SEXP sexp_counts, SEXP sexp_margin,
   SEXP sexp_cdepth = PROTECT(allocVector(REALSXP, n_cov_total));
   SEXP sexp_cov    = PROTECT(allocMatrix(REALSXP, 4, n_cov_total));
   SEXP sexp_asy    = PROTECT(allocMatrix(REALSXP, 3, n_samples));
-  SEXP sexp_info   = PROTECT(allocMatrix(REALSXP, 13, n_samples));
+  SEXP sexp_info   = PROTECT(allocMatrix(REALSXP, 14, n_samples));
   o_size   = REAL(sexp_size);
   o_cdepth = REAL(sexp_cdepth);
   o_cov    = REAL(sexp_cov);
@@ -767,7 +880,7 @@ SEXP C_hill_ext (SEXP sexp_counts, SEXP sexp_margin,
     }
     // Empty samples have no standard deviations.
     for (int s = 0; s < n_samples; s++)
-      if (frq_N[s] < 1)
+      if (frq_N[s] < 1 || frq_S[s] < 1)
         for (int v = val_pos[s]; v < val_pos[s + 1]; v++) sd[v] = NA_REAL;
   }
   else {
