@@ -72,6 +72,8 @@
   expect_identical(m('discriminant CAP'),    'capda')
   expect_identical(m('t-SNE'),               'tsne')
   expect_identical(m('Rtsne'),               'tsne')
+  expect_identical(m('PaCMAP'),              'pacmap')
+  expect_identical(m('Pairwise Controlled Manifold Approximation'), 'pacmap')
   expect_identical(m('Barnes-Hut t-SNE'),    'tsne')
   expect_identical(m('Isomap'),              'isomap')
   expect_identical(m('isometric mapping'),   'isomap')
@@ -87,8 +89,8 @@
   df <- list_dist_ords()
   expect_true(is.data.frame(df))
   expect_identical(names(df), c('name', 'id'))
-  expect_identical(df$id, c('capda', 'capscale', 'dbrda', 'diffusion_map', 'isomap', 'mds', 'nmds', 'pcoa', 'tsne', 'umap'))
-  expect_identical(rownames(list_dist_ords(nm = 'id')), c('capda', 'capscale', 'dbrda', 'diffusion_map', 'isomap', 'mds', 'nmds', 'pcoa', 'tsne', 'umap'))
+  expect_identical(df$id, c('capda', 'capscale', 'dbrda', 'diffusion_map', 'isomap', 'mds', 'nmds', 'pacmap', 'pcoa', 'tsne', 'umap'))
+  expect_identical(rownames(list_dist_ords(nm = 'id')), c('capda', 'capscale', 'dbrda', 'diffusion_map', 'isomap', 'mds', 'nmds', 'pacmap', 'pcoa', 'tsne', 'umap'))
 
   expect_identical(list_dist_ords(val = 'id', nm = 'name'),
     c('Discriminant Canonical Analysis of Principal Coordinates' = 'capda',
@@ -96,10 +98,11 @@
       'Distance-based Redundancy Analysis' = 'dbrda', 'Diffusion Map' = 'diffusion_map',
       'Isometric Feature Mapping' = 'isomap',
       'Metric Multidimensional Scaling' = 'mds',
-      'Non-metric Multidimensional Scaling' = 'nmds', 'Principal Coordinates Analysis' = 'pcoa',
+      'Non-metric Multidimensional Scaling' = 'nmds',
+      'Pairwise Controlled Manifold Approximation' = 'pacmap', 'Principal Coordinates Analysis' = 'pcoa',
       't-distributed Stochastic Neighbor Embedding' = 'tsne',
       'Uniform Manifold Approximation and Projection' = 'umap'))
-  expect_identical(list_dist_ords(val = 'func'), list(capda = capda, capscale = capscale, dbrda = dbrda, diffusion_map = diffusion_map, isomap = isomap, mds = mds, nmds = nmds, pcoa = pcoa, tsne = tsne, umap = umap))
+  expect_identical(list_dist_ords(val = 'func'), list(capda = capda, capscale = capscale, dbrda = dbrda, diffusion_map = diffusion_map, isomap = isomap, mds = mds, nmds = nmds, pacmap = pacmap, pcoa = pcoa, tsne = tsne, umap = umap))
   expect_identical(list_dist_ords(val = 'list')$pcoa, match_dist_ord('pcoa'))
 
   # The same shape as list_count_ords() and match_count_ord().
@@ -109,7 +112,7 @@
 
   # Invalid input. ====
 
-  expect_error(dist_ord(d, 'xyz'),   'does not match any option: capda, capscale, dbrda, diffusion_map, isomap, mds, nmds, pcoa, tsne, umap')
+  expect_error(dist_ord(d, 'xyz'),   'does not match any option: capda, capscale, dbrda, diffusion_map, isomap, mds, nmds, pacmap, pcoa, tsne, umap')
   expect_error(dist_ord(d, 'm'),     'matches multiple options: mds, nmds')
   expect_error(dist_ord(d, 123),     'character')
   expect_error(dist_ord(d, c('pcoa', 'nmds')), 'length 1')

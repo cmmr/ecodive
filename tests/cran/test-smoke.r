@@ -482,6 +482,7 @@
   expect_true(is_ord(nmds(dm, n_starts = 1, max_iters = 50, cpus = cpus), 'NMDS'))
   expect_true(is_ord(tsne(dm, perplexity = 5, max_iters = 50, cpus = cpus), 'TSNE'))
   expect_true(is_ord(umap(dm, n_neighbors = 5, n_epochs = 20, cpus = cpus), 'UMAP'))
+  expect_true(is_ord(pacmap(dm, n_neighbors = 5, n_iters = 20, cpus = cpus), 'PaCMAP'))
   expect_true(is_ord(isomap(dm, cpus = cpus), 'Isomap'))
   expect_true(is_ord(diffusion_map(dm, n_neighbors = 5, cpus = cpus), 'DC'))
   expect_true(is_ord(dbrda(dm, 'grp', meta, cpus = cpus), 'dbRDA'))

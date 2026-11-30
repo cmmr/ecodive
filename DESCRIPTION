@@ -233,6 +233,22 @@ Authors@R: c(
       role    = c("ctb", "cph"),
       comment = "Levins' niche breadth and the community mean (niche_breadth()), following 'EcoNiche'"),
     person(
+      "Yingfan", "Wang",
+      role    = c("ctb", "cph"),
+      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
+    person(
+      "Haiyang", "Huang",
+      role    = c("ctb", "cph"),
+      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
+    person(
+      "Cynthia", "Rudin",
+      role    = c("ctb", "cph"),
+      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
+    person(
+      "Yaron", "Shaposhnik",
+      role    = c("ctb", "cph"),
+      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
+    person(
       "Alkek Center for Metagenomics and Microbiome Research", 
       role = c("cph", "fnd") ))
 Description: Computes alpha and beta diversity metrics in a parallel,
