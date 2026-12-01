@@ -375,6 +375,7 @@ reference:
   - abundance_heatmap
   - ternary_plot
   - tree_plot
+  - coda_dendrogram
 - subtitle: Shared and core features
   desc: Which features most samples, or each group of samples, have in common.
   contents:

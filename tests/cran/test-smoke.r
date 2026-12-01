@@ -774,6 +774,9 @@
   expect_true(length(attr(z, 'hulls')) == 2L && length(attr(z, 'spiders')) == 2L)
   z <- withVisible(tree_plot(ecodive::ex_tree, type = 'circular'))
   expect_true(!z$visible && nrow(z$value) == 11L && all(is.finite(z$value$x)))
+  z <- withVisible(coda_dendrogram(counts, groups = 'grp', data = meta, cpus = cpus))
+  expect_true(!z$visible && nrow(z$value) == 22L && all(is.finite(z$value$var)) &&
+              identical(dim(attr(z$value, 'sbp')), c(11L, 12L)))
   z <- withVisible(plot(zt, type = 'cladogram'))
   expect_true(!z$visible && nrow(z$value) == 15L)
   z <- withVisible(abundance_heatmap(counts, 'grp', meta, n_features = 8, cpus = cpus))
