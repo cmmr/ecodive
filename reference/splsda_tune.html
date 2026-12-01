@@ -291,7 +291,8 @@ held-out samples are assigned to groups with
 (<code>measure</code>) of the repeat is measured over all samples' predictions. The
 number of features with the smallest mean error over repeats is chosen.
 This is <code>mixOmics::tune.splsda()</code>'s procedure: given the same folds, the
-errors are the same for <code>"max"</code> and <code>"centroids"</code>.</p>
+errors are the same, for every <code>prediction</code> and <code>measure</code>. A sample
+predicted as no group (a <code>"mahalanobis"</code> tie) counts as misclassified.</p>
 <p><strong>The number of components</strong></p>
 <p>As <code>mixOmics::tune.splsda()</code> (Rohart et al. 2017): starting from one
 component, each further component \(h\) is compared with the best so

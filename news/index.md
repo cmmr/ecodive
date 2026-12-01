@@ -833,7 +833,9 @@
   where `mixOmics::splsda()` takes 1.4.
   [`predict()`](https://rdrr.io/r/stats/predict.html) assigns new
   samples to the groups by mixOmics’ maximum, centroid or Mahalanobis
-  distance. `count_ord(counts, 'splsda', groups)` runs it too.
+  distance, with the same results as mixOmics’
+  [`predict()`](https://rdrr.io/r/stats/predict.html).
+  `count_ord(counts, 'splsda', groups)` runs it too.
 
 - New
   [`splsda_tune()`](https://cmmr.github.io/ecodive/reference/splsda_tune.md)
@@ -842,11 +844,12 @@
   number of features for each component, and the number of components,
   by repeated stratified cross-validation, as `mixOmics::tune.splsda()`
   does, with the same errors for the same folds (balanced or overall
-  error rate, maximum or centroid distance) and the same rule for the
-  number of components. Folds are drawn reproducibly from `seed`, or
-  given as `folds`, and results are identical for any number of `cpus`:
-  a grid of 3 sizes, 5 folds and 2 components on 1,000 samples and 5,000
-  taxa takes 0.5 seconds, where `tune.splsda()` takes 6.7.
+  error rate; maximum, centroid or Mahalanobis distance) and the same
+  rule for the number of components. Folds are drawn reproducibly from
+  `seed`, or given as `folds`, and results are identical for any number
+  of `cpus`: a grid of 3 sizes, 5 folds and 2 components on 1,000
+  samples and 5,000 taxa takes 0.5 seconds, where `tune.splsda()` takes
+  6.7.
 
 - New [`lda()`](https://cmmr.github.io/ecodive/reference/lda.md) runs a
   linear discriminant analysis (Fisher’s discriminant axes, ported from

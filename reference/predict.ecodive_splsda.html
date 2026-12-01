@@ -116,7 +116,8 @@ matrix). Default: <code>"class"</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>For <code>type = "class"</code>, a factor with the fit's groups as levels,
-one value per new sample (named by sample). For <code>"scores"</code>, a matrix
+one value per new sample (named by sample); <code>NA</code> where two groups tie
+exactly under <code>"mahalanobis"</code>. For <code>"scores"</code>, a matrix
 with one row per new sample and one column per component. For
 <code>"dummy"</code>, a matrix with one row per new sample and one column per
 group.</p>
@@ -132,13 +133,18 @@ samples get their own scores back. Then (Rohart et al. 2017, S1 Text):</p><ul><l
 sample's group is its largest column.</p></li>
 <li><p><code>"centroids"</code>: the group whose centroid (the mean score of its samples
 in the fit) is nearest, in Euclidean distance.</p></li>
-<li><p><code>"mahalanobis"</code>: the same, in the Mahalanobis distance
-\((t - G_k)^T S^{-1} (t - G_k)\), for \(S\) the pooled within-group
-covariance of the fit's scores. <code>mixOmics</code> describes \(S\) only as
-"the variance-covariance matrix of \(x - G_k\)"; its predictions
-differ from these for some samples.</p></li>
-</ul><p><code>"max"</code> and <code>"centroids"</code> give the same groups and predicted values as
-<code>mixOmics</code>' <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> with <code>max.dist</code> and <code>centroids.dist</code>.</p>
+<li><p><code>"mahalanobis"</code>: <code>mixOmics</code>' Mahalanobis rule. With \(S\) the
+pooled within-group covariance of the fit's scores (each sample centred
+on its group's centroid, divided by the number of samples) and
+\(\delta_k = t - G_k\) for centroids \(G_k\): with one component,
+the group with the smallest \(\delta_k^2 / S\); with more, the group
+with the smallest \(\sum_j (\delta_k^T S^{-1} \delta_j)^2\), which is not the usual Mahalanobis
+distance \(\delta_k^T S^{-1} \delta_k\) (though with two groups it
+picks the same group). An exact tie gives no group (<code>NA</code>), and a
+singular \(S\) is an error, as in <code>mixOmics</code>.</p></li>
+</ul><p>All three give the same groups (and <code>"max"</code> the same predicted values) as
+<code>mixOmics</code>' <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> with <code>max.dist</code>, <code>centroids.dist</code> and
+<code>mahalanobis.dist</code>.</p>
 <p><code>norm</code> must be one that treats each sample on its own (<code>"none"</code>,
 <code>"percent"</code>, <code>"chord"</code>, <code>"hellinger"</code>, <code>"binary"</code>, <code>"clr"</code>, <code>"rclr"</code> or
 <code>"log"</code>), so that new samples are normalized as the fit's were.</p>

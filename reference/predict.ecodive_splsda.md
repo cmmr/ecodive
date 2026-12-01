@@ -69,9 +69,10 @@ predict(
 ## Value
 
 For `type = "class"`, a factor with the fit's groups as levels, one
-value per new sample (named by sample). For `"scores"`, a matrix with
-one row per new sample and one column per component. For `"dummy"`, a
-matrix with one row per new sample and one column per group.
+value per new sample (named by sample); `NA` where two groups tie
+exactly under `"mahalanobis"`. For `"scores"`, a matrix with one row per
+new sample and one column per component. For `"dummy"`, a matrix with
+one row per new sample and one column per group.
 
 ## Details
 
@@ -88,15 +89,19 @@ samples get their own scores back. Then (Rohart et al. 2017, S1 Text):
 - `"centroids"`: the group whose centroid (the mean score of its samples
   in the fit) is nearest, in Euclidean distance.
 
-- `"mahalanobis"`: the same, in the Mahalanobis distance \\(t - G_k)^T
-  S^{-1} (t - G_k)\\, for \\S\\ the pooled within-group covariance of
-  the fit's scores. `mixOmics` describes \\S\\ only as "the
-  variance-covariance matrix of \\x - G_k\\"; its predictions differ
-  from these for some samples.
+- `"mahalanobis"`: `mixOmics`' Mahalanobis rule. With \\S\\ the pooled
+  within-group covariance of the fit's scores (each sample centred on
+  its group's centroid, divided by the number of samples) and \\\delta_k
+  = t - G_k\\ for centroids \\G_k\\: with one component, the group with
+  the smallest \\\delta_k^2 / S\\; with more, the group with the
+  smallest \\\sum_j (\delta_k^T S^{-1} \delta_j)^2\\, which is not the
+  usual Mahalanobis distance \\\delta_k^T S^{-1} \delta_k\\ (though with
+  two groups it picks the same group). An exact tie gives no group
+  (`NA`), and a singular \\S\\ is an error, as in `mixOmics`.
 
-`"max"` and `"centroids"` give the same groups and predicted values as
-`mixOmics`' [`predict()`](https://rdrr.io/r/stats/predict.html) with
-`max.dist` and `centroids.dist`.
+All three give the same groups (and `"max"` the same predicted values)
+as `mixOmics`' [`predict()`](https://rdrr.io/r/stats/predict.html) with
+`max.dist`, `centroids.dist` and `mahalanobis.dist`.
 
 `norm` must be one that treats each sample on its own (`"none"`,
 `"percent"`, `"chord"`, `"hellinger"`, `"binary"`, `"clr"`, `"rclr"` or
