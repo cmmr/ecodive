@@ -576,6 +576,37 @@
   folds and 2 components on 1,000 samples and 5,000 taxa takes 0.5
   seconds, where `tune.splsda()` takes 6.7.
 
+* New `diablo()` runs DIABLO (Singh et al. 2019), the multi-block sparse PLS
+  discriminant analysis of `mixOmics::block.splsda()`: several tables
+  measured on the same samples (a microbiome, a metabolome, a host
+  transcriptome, ...) each get sparse components that separate known groups
+  and agree with the other tables' components, selecting a chosen number of
+  features per table (`n_features`) and weighing agreement against
+  discrimination by a `design` (default 0.1). Written from the papers
+  (SGCCA's block relaxation, Tenenhaus et al. 2014), it gives the same
+  components, weights, selected features, explained variance, block weights
+  and iterations as `block.splsda()` (up to each component's sign). Each
+  table takes its own `norm`, `pseudocount` and `scale`, and any table type,
+  and is never made dense: 1,000 samples and three tables of 5,000 taxa
+  (sparse, CLR), 500 metabolites and 2,000 genes, with 3 components of 50
+  features each, take 0.25 seconds, where `block.splsda()` takes 2.8.
+  `predict()` assigns new samples to the groups in each table by the
+  maximum, centroid or Mahalanobis distance and combines the tables by a
+  majority or weighted vote, as mixOmics' `predict()` does; `plot()` draws
+  each table's samples, the tables' components against each other
+  (`plotDiablo()`), correlation circles, loadings and a circos plot of the
+  features linked across tables.
+
+* New `diablo_tune()` chooses `diablo()`'s number of features in each table
+  for each component (every combination of the tables' candidates), and the
+  number of components, by repeated stratified cross-validation, with the
+  same errors as `mixOmics::tune.block.splsda()` for the same folds, and
+  reports the chosen model's errors under every prediction rule and vote,
+  as `mixOmics::perf()` does. The combinations of a fold run in parallel,
+  and results are identical for any number of `cpus`: two tables, 3 × 3
+  combinations, 5 folds and 2 components on 200 samples take 0.24 seconds,
+  where `tune.block.splsda()` takes 2.8.
+
 * New `lda()` runs a linear discriminant analysis (Fisher's discriminant
   axes, ported from scikit-learn's `LinearDiscriminantAnalysis` with its
   `"svd"` solver). It gives the same scores, coefficients (`scaling`),
@@ -1345,6 +1376,23 @@
   page warns that fitZig had badly inflated false discovery rates in
   benchmarks.
 
+* New `mirkat()`: the microbiome regression-based kernel association test
+  (MiRKAT; Zhao et al. 2015), written clean-room from the papers and from a
+  mathematical specification of MiRKAT 1.2.3's p-values. It tests whether
+  community composition is associated with a continuous or binary outcome
+  (inferred from `groups`), adjusting for covariates (`formula`), with one
+  distance matrix or several (an omnibus test by minimum p-value
+  permutation, or the Cauchy combination). P-values: `'davies'`, MiRKAT's
+  exact small-sample test, computed by a new numerical inversion of the
+  moment generating function that is exact to about 12 digits (MiRKAT's
+  `CompQuadForm::davies()` call is accurate to about 1e-6, and reports
+  p = 2 when it fails); `'liu'`; MiRKAT's `'moment'`; and `'permutation'`.
+  They equal `MiRKAT::MiRKAT()` to 1e-6 for `'davies'` (its accuracy), to
+  1e-10 for `'moment'`, and exactly for permutations given the same
+  permutation matrix, with permutations run in parallel C, the same for any
+  `cpus` (500 samples, three distance matrices: 0.5 s; MiRKAT 7 s with
+  `D2K()`). A method of `dist_test()` (`'MiRKAT'`).
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported
@@ -1489,6 +1537,21 @@
   overlays (reported features in their class's colour, sized by abundance,
   shaded and labelled clades) on any tree whose labels are its features,
   in any type.
+
+* New `coda_dendrogram()` draws the CoDa-dendrogram of Egozcue &
+  Pawlowsky-Glahn (2005, 2011): the balances of a sequential binary
+  partition as a dendrogram, with each balance's mean where its axis meets
+  the line to its parent, its variance as that line's length (so the
+  lines decompose the total variance), and box plots of its 5%, 25%, 50%,
+  75% and 95% quantiles on its axis, for all samples or for several groups
+  overlaid on the axes of the most variable one. The partition is a given
+  SBP (`basis`, as `ilr()` takes it), a tree (`tree`, as `philr()` takes
+  it), or else Ward clustering of the features' log-ratio variances. It
+  draws in the paper's orientation, features as rows, or with `horiz =
+  FALSE` in compositions' (features along the bottom); there its balances,
+  means, variances and every line it draws match
+  `compositions::CoDaDendrogram()` to about 1e-15. The balances' summaries
+  are returned invisibly.
 
 * `lefse()` gains `taxonomy`, a table with one column per rank (or lineage
   strings, or `TRUE` for the table in a phyloseq, rbiom or

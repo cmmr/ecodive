@@ -287,6 +287,13 @@ reference:
   - splsda
   - splsda_tune
   - predict.ecodive_splsda
+- subtitle: Multi-omics integration
+  desc: Several tables measured on the same samples (a microbiome, a metabolome, a host transcriptome), analysed together. DIABLO's components separate known groups and agree across tables; validate them by cross-validation with diablo_tune().
+  contents:
+  - diablo
+  - diablo_tune
+  - predict.ecodive_diablo
+  - plot.ecodive_diablo
 
 - title: Hypothesis Tests
   desc: Test whether sample metadata explain beta diversity distances, or alpha diversity values. dist_test() runs any test of a distance matrix by name, and alpha_test() any test of alpha diversity.
@@ -297,6 +304,7 @@ reference:
   - mantel_partial
   - mantel_correlogram
   - mantel_regression
+  - mirkat
   - mrpp
   - anosim
   - permdisp
@@ -375,6 +383,7 @@ reference:
   - abundance_heatmap
   - ternary_plot
   - tree_plot
+  - coda_dendrogram
 - subtitle: Shared and core features
   desc: Which features most samples, or each group of samples, have in common.
   contents:

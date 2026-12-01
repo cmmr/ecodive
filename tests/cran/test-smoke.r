@@ -555,6 +555,12 @@
   sp_tune <- splsda_tune(counts, 'grp', meta, n_features = c(2, 4), n_axes = 2, n_folds = 2, n_repeats = 1, cpus = cpus)
   expect_identical(length(sp_tune$n_features), 2L)
   expect_true(is.factor(predict(splsda(counts, 'grp', meta, n_features = 3, cpus = cpus), counts, cpus = cpus)))
+  dia <- diablo(list(a = counts, b = sqrt(counts)), 'grp', meta, n_features = 2, cpus = cpus)
+  expect_inherits(dia, 'ecodive_diablo')
+  expect_true(is_ord(dia$scores$a, 'DIABLO'))
+  expect_true(is.factor(predict(dia, list(a = counts, b = sqrt(counts)), cpus = cpus)))
+  dia_tune <- diablo_tune(list(a = counts, b = sqrt(counts)), 'grp', meta, n_features = c(1, 2), n_axes = 1, n_folds = 2, n_repeats = 1, cpus = cpus)
+  expect_identical(length(dia_tune$n_features), 2L)
   expect_true(is_ord(dist_ord(dm, 'pcoa', cpus = cpus), 'PCoA'))
   expect_true(all(c('pcoa', 'nmds', 'umap') %in% list_dist_ords('id')))
   expect_identical(match_dist_ord('cmdscale')$id, 'pcoa')
@@ -650,7 +656,9 @@
     mantel_partial = mantel_partial(dm, 'x', rep(1:4, 5), meta, permutations = 9, cpus = cpus),
     moran_i   = moran_i('x', dm, meta, permutations = 9, cpus = cpus),
     procrustes_test = procrustes_test(o, pcoa(dm, n_axes = 2, cpus = cpus), permutations = 9, cpus = cpus),
-    dist_test = dist_test(dm, 'permanova', 'grp', meta, permutations = 9, cpus = cpus) )
+    dist_test = dist_test(dm, 'permanova', 'grp', meta, permutations = 9, cpus = cpus),
+    mirkat    = mirkat(dm, 'x', meta, p_method = 'permutation', permutations = 9, cpus = cpus),
+    mirkat_binary = mirkat(list(bc = dm, euc = dist(counts)), 'grp', meta, permutations = 9, cpus = cpus) )
 
   for (nm in names(tests)) {
     t <- tests[[nm]]
@@ -669,6 +677,9 @@
     expect_identical(tests[[nm]]$p_adjust, 'holm', info = nm)
   expect_true(all(c('permanova', 'mantel') %in% list_dist_tests()$id))
   expect_identical(match_dist_test('adonis2')$id, 'permanova')
+  mk <- mirkat(dm, 'x', meta, formula = ~ grp, cpus = cpus)
+  expect_inherits(mk, 'ecodive_mirkat')
+  expect_true(mk$p_value >= 0 && mk$p_value <= 1 && mk$n_perm == 0L)
 
 
 
@@ -766,6 +777,7 @@
   expect_true(drawn(alpha_ttest(adiv, 'grp', meta, cpus = cpus)))
   expect_true(drawn(alpha_lm(adiv, ~ grp + x, meta, groups = 'grp', pairwise = TRUE, cpus = cpus)))
   expect_true(drawn(alpha_cor(adiv, 'x', meta, cpus = cpus)))
+  expect_true(drawn(mk))
   for (nm in names(tests)) {
     expect_true(drawn(tests[[nm]]), info = nm)
     expect_true(drawn(tests[[nm]], type = 'null'), info = nm)
@@ -782,6 +794,9 @@
   expect_true(length(attr(z, 'hulls')) == 2L && length(attr(z, 'spiders')) == 2L)
   z <- withVisible(tree_plot(ecodive::ex_tree, type = 'circular'))
   expect_true(!z$visible && nrow(z$value) == 11L && all(is.finite(z$value$x)))
+  z <- withVisible(coda_dendrogram(counts, groups = 'grp', data = meta, cpus = cpus))
+  expect_true(!z$visible && nrow(z$value) == 22L && all(is.finite(z$value$var)) &&
+              identical(dim(attr(z$value, 'sbp')), c(11L, 12L)))
   z <- withVisible(plot(zt, type = 'cladogram'))
   expect_true(!z$visible && nrow(z$value) == 15L)
   z <- withVisible(abundance_heatmap(counts, 'grp', meta, n_features = 8, cpus = cpus))

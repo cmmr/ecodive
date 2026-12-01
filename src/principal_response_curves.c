@@ -234,7 +234,7 @@ SEXP C_prc_perm(
   double ss_z = 0;
   if (prc_pz > 0) {
     double *Lz = (double *) R_alloc((size_t) p * prc_pz, sizeof(double));
-    pca_cross(prc_qz, prc_pz, Lz, n_threads);
+    pca_cross(&tbl, prc_qz, prc_pz, Lz, n_threads);
     for (size_t e = 0; e < (size_t) p * prc_pz; e++) ss_z += Lz[e] * Lz[e];
   }
 
@@ -269,7 +269,7 @@ SEXP C_prc_perm(
     int ntb = (nt < prc_nb) ? nt : prc_nb;
 
     run_parallel(design_worker, ntb, (ntb > 1) ? 100 : 1);
-    pca_cross(prc_u, prc_nb * m, prc_l, n_threads);
+    pca_cross(&tbl, prc_u, prc_nb * m, prc_l, n_threads);
     run_parallel(eigen_worker, ntb, (ntb > 1) ? 100 : 1);
 
     if (prc_k0 + prc_nb < total_perms && user_interrupted()) { // # nocov start
