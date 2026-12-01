@@ -3,7 +3,7 @@
 //
 // Special functions without state, so that threads may call them (R's
 // own are not documented as thread-safe). Moved from dmm.c; used by
-// dmm.c and nb_glm.c.
+// dmm.c, nb_glm.c and ebayes.c.
 
 #ifndef ECODIVE_SPECIAL_H
 #define ECODIVE_SPECIAL_H
@@ -34,6 +34,19 @@ static inline double sp_trigamma (double x) {
   double t = f * (1.0 / 6 + f * (-1.0 / 30 + f * (1.0 / 42 + f * (-1.0 / 30 +
              f * (5.0 / 66 + f * (-691.0 / 2730 + f * (7.0 / 6)))))));
   return r + (1 + t) / x + 0.5 * f;
+}
+
+
+// The tetragamma function psi''(x) for x > 0: psi''(x) = psi''(x + 1) -
+// 2/x^3 up to x >= 10, then the derivative of trigamma's series. Used by
+// ebayes.c's inverse trigamma (Newton's method).
+static inline double sp_tetragamma (double x) {
+  double r = 0;
+  while (x < 10) { r -= 2 / (x * x * x); x += 1; }
+  double f = 1 / (x * x);
+  double t = f * (-0.5 + f * (1.0 / 6 + f * (-1.0 / 6 + f * (3.0 / 10 +
+             f * (-5.0 / 6 + f * (691.0 / 210 + f * (-35.0 / 2)))))));
+  return r - f - f / x + f * t;
 }
 
 

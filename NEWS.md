@@ -1204,6 +1204,24 @@
   forest, rank and dispersion plots. Its benchmark record on microbiome
   data is poor (inflated false discoveries); its help page says so.
 
+* New `limma_voom()` and `limma()`: limma's linear models with empirical
+  Bayes moderated t-tests (Smyth 2004), written from the papers, limma's
+  documentation and its outputs. `limma_voom()` turns counts into log2 CPM
+  with TMM library sizes (`norm`: `'tmm'`, `'none'` or another
+  `size_factors()` norm), after edgeR's `filterByExpr()` (`filter = TRUE`),
+  and weights each observation by voom's mean-variance curve (Law et al.
+  2014; limma 4's adaptive `span` by default); `limma()` fits any
+  `normalize()` table (log relative abundances by default) and offers
+  limma-trend (`trend = TRUE`). Both test every covariate or a `contrast`,
+  with confidence intervals and a moderated F-test of the term of interest
+  (the `f_test` attribute). They equal limma 4.0.0 and edgeR 5.0.0 to about
+  1e-10 (filtering, library sizes, voom's weights and curve, the prior,
+  moderated t and F, p-values), and run in threaded C from a sparse table,
+  the same for any `cpus` (200 samples x 20,000 features: 1.1 s on one core,
+  0.5 s on four; limma and edgeR 1.9 s). Methods of `da_test()`
+  (`'limma-voom'` or `'voom'`, `'limma'`), with volcano, MA, forest, rank
+  and voom's mean-variance plots.
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported

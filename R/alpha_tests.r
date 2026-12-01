@@ -703,11 +703,12 @@ alpha_x <- function (X, metrics) {
 
 # The Hodges-Lehmann estimate (the median of the n1 n2 differences) and
 # its interval, as order statistics of the differences. Exact without
-# ties when both sides are under 50 (qwilcox()'s quantile, as
-# wilcox.test()); otherwise the shifts that the normal approximation, with
-# its continuity correction and variance corrected for the ties within
-# each side, doesn't reject. When no interval of differences reaches the
-# level (qwilcox() gives 0), (-Inf, Inf). Returns an m x 3 matrix.
+# ties when both sides are under 50 (as wilcox.test() from R 4.6.2, from
+# ecodive's own distribution: wilcox_ci_rank()); otherwise the shifts that
+# the normal approximation, with its continuity correction and variance
+# corrected for the ties within each side, doesn't reject. When no
+# interval of differences reaches the level (rank 0), (-Inf, Inf).
+# Returns an m x 3 matrix.
 alpha_hodges_lehmann <- function (X, side, m1, m2, exact, conf_level, cpus) {
 
   N  <- m1 * m2
@@ -718,7 +719,7 @@ alpha_hodges_lehmann <- function (X, side, m1, m2, exact, conf_level, cpus) {
     key <- paste(m1, m2)
     for (k in unique(key[exact])) {
       i <- which(key == k & exact)
-      kl[i] <- stats::qwilcox(a2, m1[[i[[1]]]], m2[[i[[1]]]])
+      kl[i] <- wilcox_ci_rank(a2, m1[[i[[1]]]], m2[[i[[1]]]])
     }
   }
   approx <- !exact & N > 0

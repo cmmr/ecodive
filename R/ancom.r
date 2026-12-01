@@ -244,11 +244,14 @@ ancom_fit <- function (env, details) {
 
 
   D   <- info$D
+  # BY's sum(1 / (1:m)) for a family of m, as p.adjust() sums it: R's own
+  # sum(), in long double or not, as R was built (cumsum() adds the same way).
+  by_q <- if (p_adjust == 'BY') cumsum(1 / seq_len(D)) else NULL
   res <- .Call(
     C_ancom, counts, margin, gi - 1L, length(lev),
     switch(sig_test, anova = 1L, kruskal = 2L),
     switch(p_adjust, none = 0L, bonferroni = 1L, holm = 2L, BH = 3L, BY = 4L),
-    alpha, pseudocount, details, cpus )
+    by_q, alpha, pseudocount, details, cpus )
 
   W <- if (details) res$W else res
 

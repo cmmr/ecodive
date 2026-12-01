@@ -324,7 +324,7 @@ static int sf_rle(int n_threads, int poscounts) {
   run_parallel(rle_log_worker, n_threads, n);
 
   // Per feature, the sum of logs over the samples, in order.
-  long double *G = (long double *) R_alloc((size_t) D, sizeof(long double));
+  long double *G = alloc_ldouble((size_t) D);
   for (int o = 0; o < D; o++) { G[o] = 0; rle_cnt[o] = 0; }
   for (int k = 0; k < n; k++)
     for (int e = sf_beg[k]; e < sf_end[k]; e++) {

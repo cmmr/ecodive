@@ -778,3 +778,38 @@ SEXP C_mantel_regression(
   UNPROTECT(1);
   return sexp_u;
 }
+
+
+//======================================================
+// stats::dist(x)'s Euclidean distances between the rows
+// of x (n x p, double, finite), in its order (by column
+// of the lower triangle), with its arithmetic: for each
+// pair, dev = x_i - x_j, s += dev * dev over the columns
+// (no fused multiply-add: see ecodive.h), then sqrt(s).
+// In C rather than R: R's vectorised sqrt() is not
+// correctly rounded in some Windows builds (R 4.5.3 and
+// R 3.6.3 give sqrt(3.9999999999999996) = 2).
+//======================================================
+SEXP C_coord_dist(SEXP sexp_x) {
+
+  int     n = nrows(sexp_x), p = ncols(sexp_x);
+  double *x = REAL(sexp_x);
+  double  N = (double) n * (n - 1) / 2;
+
+  SEXP    sexp_d = PROTECT(allocVector(REALSXP, (R_xlen_t) N));
+  double *d      = REAL(sexp_d);
+
+  size_t k = 0;
+  for (int j = 0; j < n - 1; j++)
+    for (int i = j + 1; i < n; i++) {
+      double s = 0;
+      for (int c = 0; c < p; c++) {
+        double dev = x[i + (size_t) c * n] - x[j + (size_t) c * n];
+        s += dev * dev;
+      }
+      d[k++] = sqrt(s);
+    }
+
+  UNPROTECT(1);
+  return sexp_d;
+}
