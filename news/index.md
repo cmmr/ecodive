@@ -1879,13 +1879,14 @@
   zero-inflated Gaussian mixture model (`fitZig()`: an EM algorithm over
   any `formula`, with limma’s moderated t-tests), with CSS
   normalization, ported from metagenomeSeq 1.56.0 (Artistic-2.0). They
-  equal metagenomeSeq (with limma 3.58.1 and glmnet 5.2) to about 1e-10
-  (CSS factors, exclusions, positive and zero fits, log fold changes,
-  standard errors, p-values; fitZig’s weights after each iteration,
-  coefficients, moderated t), and run in threaded C from a sparse table,
-  the same for any `cpus` (200 samples x 10,000 features: 0.8 s and 1.1
-  s on one core, 0.35 s and 0.7 s on four; metagenomeSeq 32 s and 4.7
-  s). Methods of
+  equal metagenomeSeq 1.56.0 (with limma 4.0.0, whose `squeezeVar()`
+  uses `fitFDistUnequalDF1()` for `fitFeatureModel()`’s unequal df, and
+  glmnet 5.2) to about 1e-10 (CSS factors, exclusions, positive and zero
+  fits, log fold changes, standard errors, p-values; fitZig’s weights
+  after each iteration, coefficients, moderated t), and run in threaded
+  C from a sparse table, the same for any `cpus` (200 samples x 10,000
+  features: 0.8 s and 1.1 s on one core, 0.35 s and 0.7 s on four;
+  metagenomeSeq 32 s and 4.7 s). Methods of
   [`da_test()`](https://cmmr.github.io/ecodive/reference/da_test.md)
   (`'metagenomeSeq'`, `'fitFeatureModel'`; `'fitZIG'`, `'ZIG'`), with
   volcano, MA, forest and rank plots. Their help page warns that fitZig

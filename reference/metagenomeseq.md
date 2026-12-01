@@ -273,10 +273,12 @@ than CSS. The steps metagenomeSeq delegates to limma (`lmFit()`,
 `squeezeVar()`, `eBayes()`), glmnet (the ridge regressions) and R
 ([`glm.fit()`](https://rdrr.io/r/stats/glm.html),
 [`density()`](https://rdrr.io/r/stats/density.html)) are reimplemented:
-the variance shrinkage is limma's original estimator (`fitFDist()`, as
-limma 3.58 and earlier used it everywhere; limma 4's `squeezeVar()`
-estimates the prior of `metagenomeseq()`'s unequal degrees of freedom by
-a newer method, which changes its results slightly); with
+the variance shrinkage follows limma 4 (the prior of `metagenomeseq()`'s
+positive variances, whose degrees of freedom differ, by
+`fitFDistUnequalDF1()`; the original `fitFDist()` when they are all
+equal, and for `metagenomeseq_zig()`), so `metagenomeseq()`'s results
+differ somewhat from metagenomeSeq's with limma 3.58 or earlier
+(Bioconductor 3.18), which used `fitFDist()` throughout; with
 `shrink_zero = TRUE` the penalized logistic regression is solved to
 convergence, where glmnet stops about \\10^{-4}\\ away; the density mode
 `smode`, which only fills in the variances of features refitted by the
@@ -285,20 +287,18 @@ fallback, is evaluated exactly rather than by R's binned approximation.
 permutation p-values (`B`), a user zero model and the mixed model of
 `fitZig()`, and `fitTimeSeries()`.
 
-**Agreement with metagenomeSeq.** Matched to metagenomeSeq 1.43.0 (whose
-code is that of 1.56.0, but for `eBayes(legacy = TRUE)`, which limma
-3.58 applied anyway) with limma 3.58.1 and glmnet 5.2 on the package's
-`lungData` example and simulated tables: the scaling, the exclusions,
-the positive and zero fits, the shrunk variances, the adjustment
-factors, standard errors, log fold changes and p-values of
-`fitFeatureModel()`, and `fitZig()`'s weights \\z\\, coefficients,
-degrees of freedom, moderated t and p-values, agree to about
-\\10^{-10}\\. The exceptions are fits that don't converge in
-metagenomeSeq either: the zero part's logistic regression of a feature
-present in every sample of a group, or in none (whose coefficients
-diverge, and agree to about \\10^{-5}\\; they enter the results only
-through `shrink_zero`'s \\\tau\\), and glmnet's penalized logistic
-regressions with `shrink_zero = TRUE` (above).
+**Agreement with metagenomeSeq.** Matched to metagenomeSeq 1.56.0 with
+limma 4.0.0 and glmnet 5.2 on the package's `lungData` example and
+simulated tables: the scaling, the exclusions, the positive and zero
+fits, the shrunk variances, the adjustment factors, standard errors, log
+fold changes and p-values of `fitFeatureModel()`, and `fitZig()`'s
+weights \\z\\, coefficients, degrees of freedom, moderated t and
+p-values, agree to about \\10^{-10}\\. The exceptions are fits that
+don't converge in metagenomeSeq either: the zero part's logistic
+regression of a feature present in every sample of a group, or in none
+(whose coefficients diverge, and agree to about \\10^{-5}\\; they enter
+the results only through `shrink_zero`'s \\\tau\\), and glmnet's
+penalized logistic regressions with `shrink_zero = TRUE` (above).
 
 **Computation.** Each feature is fitted on its own, in parallel; the
 steps that pool features (the variance shrinkage, \\\tau\\, the EM's
@@ -400,20 +400,20 @@ abundance analysis. *Briefings in Bioinformatics*, 26, bbaf130.
     res
 #> # A data.frame: 60 × 10
 #> # metagenomeSeq (zero-inflated log-normal)
-#>    feature   log_fc    se       z adj_factor p_value p_adjusted reject
-#>    <chr>      <dbl> <dbl>   <dbl>      <dbl>   <dbl>      <dbl>  <lgl>
-#>  1 f1       0.00817 0.737  0.0111      0.618   0.991      0.991  FALSE
-#>  2 f2      -0.895   1.28  -0.701       0       0.483      0.991  FALSE
-#>  3 f3      -2.03    1.29  -1.58        0       0.115      0.991  FALSE
-#>  4 f4      -0.486   1.4   -0.348       0       0.728      0.991  FALSE
-#>  5 f5       0.0398  0.898  0.0443      0.91    0.965      0.991  FALSE
-#>  6 f6      -0.117   1.49  -0.0785      0       0.937      0.991  FALSE
-#>  7 f7       0.0903  1.47   0.0614      0       0.951      0.991  FALSE
-#>  8 f8       0.0405  0.766  0.0529      0.101   0.958      0.991  FALSE
-#>  9 f9      -0.428   0.715 -0.598      -0.47    0.55       0.991  FALSE
-#> 10 f10     -0.681   0.922 -0.739      -0.667   0.46       0.991  FALSE
+#>    feature  log_fc    se       z adj_factor p_value p_adjusted reject n_positive
+#>    <chr>     <dbl> <dbl>   <dbl>      <dbl>   <dbl>      <dbl>  <lgl>      <int>
+#>  1 f1       0.0104 0.742  0.0141      0.618   0.989      0.989  FALSE         15
+#>  2 f2      -0.891  1.29  -0.689       0       0.491      0.989  FALSE         18
+#>  3 f3      -2.03   1.31  -1.55        0       0.121      0.989  FALSE         19
+#>  4 f4      -0.483  1.43  -0.339       0       0.735      0.989  FALSE         19
+#>  5 f5       0.0448 0.906  0.0494      0.91    0.961      0.989  FALSE         12
+#>  6 f6      -0.116  1.53  -0.076       0       0.939      0.989  FALSE         18
+#>  7 f7       0.0897 1.51   0.0595      0       0.953      0.989  FALSE         19
+#>  8 f8       0.041  0.782  0.0524      0.101   0.958      0.989  FALSE         16
+#>  9 f9      -0.428  0.72  -0.595      -0.47    0.552      0.989  FALSE         15
+#> 10 f10     -0.681  0.929 -0.732      -0.667   0.464      0.989  FALSE         11
 #> # … 50 more rows
-#> # … 2 more columns: n_positive <int>, flag <chr>
+#> # … 1 more column: flag <chr>
 #> # Use print(x, n = ...) to see more rows
 #> # Attributes: method, contrast, n, norm, size_factors, norm_factors, tau,
 #> #   df_prior, s2_prior, smode, alpha, p_adjust, log_base, mean

@@ -307,10 +307,12 @@ picks two groups of a larger grouping; <code>norm</code> offers other size facto
 than CSS. The steps metagenomeSeq delegates to limma (<code>lmFit()</code>,
 <code>squeezeVar()</code>, <code>eBayes()</code>), glmnet (the ridge regressions) and R
 (<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm.fit()</a></code>, <code><a href="https://rdrr.io/r/stats/density.html" class="external-link">density()</a></code>) are reimplemented: the variance shrinkage
-is limma's original estimator (<code>fitFDist()</code>, as limma 3.58 and earlier
-used it everywhere; limma 4's <code>squeezeVar()</code> estimates the prior of
-<code>metagenomeseq()</code>'s unequal degrees of freedom by a newer method, which
-changes its results slightly); with <code>shrink_zero = TRUE</code> the penalized
+follows limma 4 (the prior of <code>metagenomeseq()</code>'s positive variances,
+whose degrees of freedom differ, by <code>fitFDistUnequalDF1()</code>; the original
+<code>fitFDist()</code> when they are all equal, and for <code>metagenomeseq_zig()</code>),
+so <code>metagenomeseq()</code>'s results differ somewhat from metagenomeSeq's
+with limma 3.58 or earlier (Bioconductor 3.18), which used <code>fitFDist()</code>
+throughout; with <code>shrink_zero = TRUE</code> the penalized
 logistic regression is solved to convergence, where glmnet stops about
 \(10^{-4}\) away; the density mode <code>smode</code>, which only fills in the
 variances of features refitted by the fallback, is evaluated exactly
@@ -318,10 +320,9 @@ rather than by R's binned approximation. <code>NA</code>s in <code>counts</code>
 error. Not ported: <code>fitFeatureModel()</code>'s permutation p-values (<code>B</code>), a
 user zero model and the mixed model of <code>fitZig()</code>, and
 <code>fitTimeSeries()</code>.</p>
-<p><strong>Agreement with metagenomeSeq.</strong> Matched to metagenomeSeq 1.43.0
-(whose code is that of 1.56.0, but for <code>eBayes(legacy = TRUE)</code>, which
-limma 3.58 applied anyway) with limma 3.58.1 and glmnet 5.2 on the
-package's <code>lungData</code> example and simulated tables: the scaling, the
+<p><strong>Agreement with metagenomeSeq.</strong> Matched to metagenomeSeq 1.56.0 with
+limma 4.0.0 and glmnet 5.2 on the package's <code>lungData</code> example and
+simulated tables: the scaling, the
 exclusions, the positive and zero fits, the shrunk variances, the
 adjustment factors, standard errors, log fold changes and p-values of
 <code>fitFeatureModel()</code>, and <code>fitZig()</code>'s weights \(z\), coefficients,
@@ -409,20 +410,20 @@ abundance analysis. <em>Briefings in Bioinformatics</em>, 26, bbaf130.
 <span class="r-in"><span>    <span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # A data.frame: 60 × 10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # metagenomeSeq (zero-inflated log-normal)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    feature   log_fc    se       z adj_factor p_value p_adjusted reject</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;chr&gt;      &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt;      &lt;dbl&gt;   &lt;dbl&gt;      &lt;dbl&gt;  &lt;lgl&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1 f1       0.00817 0.737  0.0111      0.618   0.991      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2 f2      -0.895   1.28  -0.701       0       0.483      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  3 f3      -2.03    1.29  -1.58        0       0.115      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  4 f4      -0.486   1.4   -0.348       0       0.728      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  5 f5       0.0398  0.898  0.0443      0.91    0.965      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  6 f6      -0.117   1.49  -0.0785      0       0.937      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7 f7       0.0903  1.47   0.0614      0       0.951      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  8 f8       0.0405  0.766  0.0529      0.101   0.958      0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  9 f9      -0.428   0.715 -0.598      -0.47    0.55       0.991  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 f10     -0.681   0.922 -0.739      -0.667   0.46       0.991  FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    feature  log_fc    se       z adj_factor p_value p_adjusted reject n_positive</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;chr&gt;     &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt;      &lt;dbl&gt;   &lt;dbl&gt;      &lt;dbl&gt;  &lt;lgl&gt;      &lt;int&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1 f1       0.0104 0.742  0.0141      0.618   0.989      0.989  FALSE         15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  2 f2      -0.891  1.29  -0.689       0       0.491      0.989  FALSE         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3 f3      -2.03   1.31  -1.55        0       0.121      0.989  FALSE         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4 f4      -0.483  1.43  -0.339       0       0.735      0.989  FALSE         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  5 f5       0.0448 0.906  0.0494      0.91    0.961      0.989  FALSE         12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  6 f6      -0.116  1.53  -0.076       0       0.939      0.989  FALSE         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7 f7       0.0897 1.51   0.0595      0       0.953      0.989  FALSE         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  8 f8       0.041  0.782  0.0524      0.101   0.958      0.989  FALSE         16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  9 f9      -0.428  0.72  -0.595      -0.47    0.552      0.989  FALSE         15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 f10     -0.681  0.929 -0.732      -0.667   0.464      0.989  FALSE         11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # … 50 more rows</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # … 2 more columns: n_positive &lt;int&gt;, flag &lt;chr&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # … 1 more column: flag &lt;chr&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Use print(x, n = ...) to see more rows</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method, contrast, n, norm, size_factors, norm_factors, tau,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> #   df_prior, s2_prior, smode, alpha, p_adjust, log_base, mean</span>
