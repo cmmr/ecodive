@@ -27,7 +27,7 @@
     sep <- f$n_pos[, 1] %in% c(0L, attr(o, 'n')[['reference']]) |
            f$n_pos[, 2] %in% c(0L, attr(o, 'n')[['treatment']])
     ok <- setdiff(which(!sep), c(ex, zx))
-    expect_true(maxrel(f$norm_factors, R$norm_factors) < 1e-15, info = lab)
+    expect_true(maxrel(f$norm_factors, R$norm_factors) < 1e-14, info = lab)   # long double sums
     expect_identical(ex, as.integer(R$exclude), info = lab)
     expect_identical(zx, as.integer(R$zero_exclude), info = lab)
     # The positive fits (the variances of excluded features are the
@@ -68,7 +68,7 @@
     expect_identical(o$reject, as.vector(t(!is.na(R$p_adjusted) & R$p_adjusted <= 0.05)), info = lab)
     if (!is.null(R[['z']])) expect_true(maxrel(f$z, R[['z']]) < 1e-12, info = lab)
     if (!is.null(R$norm_factors) && !is.null(attr(o, 'norm_factors')))
-      expect_identical(unname(attr(o, 'norm_factors')), R$norm_factors, info = lab)
+      expect_true(maxrel(attr(o, 'norm_factors'), R$norm_factors) < 1e-14, info = lab)   # long double sums
   }
 
   `%||%` <- function (a, b) if (is.null(a)) b else a
@@ -155,8 +155,11 @@
     expect_true(any(abs(d$x - mo[1]) <= 1e-12 * max(1, abs(mo[1]))))   # on R's grid
   }
   expect_true(all(is.nan(mode_of(c(1, NaN, Inf)))))
-  d <- stats::density(xx <- stats::rexp(200))
-  expect_identical(mode_of(xx)[1], d$x[which.max(d$y)])
+  d  <- stats::density(xx <- stats::rexp(200))
+  h  <- function (g) sum(stats::dnorm(g, xx, d$bw))
+  mo <- mode_of(xx)[1]
+  expect_true(all(h(mo) >= vapply(d$x, h, 0) * (1 - 1e-12)))
+  expect_true(abs(mo - d$x[which.max(d$y)]) <= 2 * diff(d$x[1:2]))
 
   # Injected positive variances (the tests' handle on squeezeVar()).
   vp <- rb$fit$fitln[, 3]
