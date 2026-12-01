@@ -953,13 +953,48 @@
   similarities: `assoc_network()` and `assoc_pairs()` take their non-zero
   entries as the edges.
 
+* New `secom_pearson()`, `secom_spearman()` and `secom_distance()` estimate
+  correlations between taxa with SECOM (Lin, Eggesbø & Peddada 2022): each
+  sample's sequencing bias (its sampling fraction) is estimated and removed
+  from the log counts first, so that it no longer makes every pair of taxa
+  look correlated, and the corrected values are winsorised. Pearson and
+  Spearman correlations come with t-test p-values and a cross-validated
+  hard threshold, which `assoc_network()` and `assoc_pairs()` use by default
+  (the paper's "Pearson1"; "Pearson2" is `alpha = 0.005, p_adjust =
+  "none"`); distance correlations, which detect any kind of dependence, come
+  with permutation p-values. Zeros are missing values, and each pair is
+  correlated over the samples where both taxa are present. The biases can
+  be estimated from a finer table (`bias_counts`, e.g. ASVs for correlations
+  between genera). A C/R port of ANCOMBC 2.4.0's `secom_linear()` and
+  `secom_dist()` (Artistic-2.0), with clean-room replacements for the GPL
+  helpers it calls (Hmisc's `rcorr()`, DescTools's `Winsorize()`, energy's
+  `dcor()` and `dcor.test()`): the biases, bias-corrected abundances,
+  correlations, p-values, co-occurrence counts, cross-validation errors on
+  ANCOMBC's own splits, thresholds and edges agree with ANCOMBC to 8e-16,
+  and the distance correlations' permutation p-values in distribution. The
+  pairs run in parallel in C, with the splits and permutations from PCG
+  streams, identical for any `cpus`; sparse tables stay sparse. On 199
+  samples of 519 taxa, `secom_pearson()` takes 2.1 s on one core (0.7 s on
+  four) and `secom_spearman()` 4.9 s (1.6 s); `secom_distance()` with 1,000
+  permutations takes 64 s on one core (19 s on four) for 188 samples of 105
+  taxa. On 94 samples of 60 taxa, ANCOMBC takes 1.4 s, 151 s and (30 taxa)
+  3.6 s; ecodive 0.02 s, 0.04 s and 1.3 s. Unlike ANCOMBC, the taxa
+  keep their input order, and the false-positive filter (`max_bias_corr`)
+  flags the right pairs when their names aren't sorted. All three join
+  `feature_assoc()`.
+
+* `assoc_network_diff()` accepts results with a sample count per pair (an
+  `n_pairs` attribute, as `secom_pearson()` gives) of 3 or less: those pairs
+  get no z statistic (`NA`), instead of an error.
+
 * `assoc_pairs()`'s `threshold` now defaults to `NULL`: as for
   `assoc_network()`, the result's own cutoff when its method has one (the
   non-zero entries of a SPIEC-EASI network), otherwise 0.3 as before. For a
   SPIEC-EASI network, the pairs also have each edge's `stability`.
 
 * New `feature_assoc()` runs any association measure (`vlr()`, `rho_p()`,
-  `phi_s()`, `sparcc()`, `spiec_easi_mb()`, `spiec_easi_glasso()`) by name,
+  `phi_s()`, `sparcc()`, `spiec_easi_mb()`, `spiec_easi_glasso()`,
+  `secom_pearson()`, `secom_spearman()`, `secom_distance()`) by name,
   with `list_feature_assocs()` and `match_feature_assoc()`.
 
 * New `qmp_scale()` and `qmp_rarefy()` turn relative abundances into

@@ -27,7 +27,9 @@
 #' @param n_samples  The numbers of samples that `x` and `y` were estimated
 #'        from: one number for both, or two. Needed for matrices; `NULL`
 #'        (the default) takes them from the results' `n_samples`
-#'        attributes.
+#'        attributes. A result with a sample count per pair (an `n_pairs`
+#'        attribute, as [secom_pearson()] gives) uses those instead, and
+#'        its pairs with 3 or fewer samples get no \eqn{z} (`NA`).
 #'
 #' @return A data frame of class `c("ecodive_network_diff", "data.frame")`,
 #'   one row per pair of features, with columns:
@@ -200,10 +202,16 @@ packed_in_order <- function (a, target) {
 }
 
 
-# The sample size(s) of one input to assoc_network_diff().
+# The sample size(s) of one input to assoc_network_diff(). Per-pair sizes
+# (an `n_pairs` attribute, as secom_pearson() gives) of 3 or less are NA,
+# and those pairs get no z.
 diff_n <- function (a, v, n_samples, which, nm) {
-  n <- if (!is.null(v$n_pairs)) v$n_pairs
-       else if (!is.null(n_samples)) n_samples[[min(which, length(n_samples))]]
+  if (!is.null(v$n_pairs)) {
+    n <- v$n_pairs
+    n[n <= 3] <- NA
+    return (n)
+  }
+  n <- if (!is.null(n_samples)) n_samples[[min(which, length(n_samples))]]
        else a$n_samples
   if (is.null(n))
     stop(

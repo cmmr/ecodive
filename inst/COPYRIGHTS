@@ -550,7 +550,7 @@ License:
    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: src/ancombc.c R/ancombc.r R/ancombc_posthoc.r
+Files: src/ancombc.c R/ancombc.r R/ancombc_posthoc.r src/secom.c R/secom.r
 Copyright: 2013-- scikit-bio development team; Huang Lin
 Comment: ancombc() and ancombc2() are a C/R port of ancombc(), ancombc2() and
  _ancombc_core() with their helpers (_transform_data(), _estimate_params_dense(),
@@ -589,6 +589,26 @@ Comment: ancombc() and ancombc2() are a C/R port of ancombc(), ancombc2() and
  differences are listed in the documentation (?ancombc, "Differences from
  scikit-bio and ANCOMBC"). ecodive is a separate package, which doesn't stop
  ANCOMBC from being installed.
+ secom_pearson(), secom_spearman() and secom_distance() (src/secom.c,
+ R/secom.r) are a C/R port, directly from ANCOMBC 2.4.0 (Artistic License
+ 2.0; not through scikit-bio, whose BSD-3 notice doesn't apply to them), of
+ .s_diff_est(), .abn_est(), .sparse_linear(), .sparse_dist(), secom_linear()
+ and secom_dist() (R/secom_prep.R, R/sparse_linear.R, R/sparse_dist.R,
+ R/secom_linear.R, R/secom_dist.R), checked against the devel branch
+ (2.15.1). How they differ from the originals (Artistic License 2.0,
+ section 4): they are a modified version, restructured for ecodive as
+ threaded C over the rows of the packed triangle of feature pairs; the
+ cross-validation splits and the permutations come from ecodive's PCG
+ streams (one per split and one per pair) in place of doRNG and R's
+ sample(); the three GPL helpers ANCOMBC calls (Hmisc's rcorr(), DescTools's
+ Winsorize() and energy's dcor() and dcor.test()) are replaced by code
+ written from their definitions (no code of theirs was read); the features
+ stay in input order, and the false-positive filter flags the right pairs;
+ Spearman's and Pearson's are separate functions; and ANCOMBC's filtering,
+ aggregation, soft thresholding, several ecosystems per call and the
+ thresholded and filtered matrices (made by assoc_network() instead) are not
+ included. The user-visible differences are listed in the documentation
+ (?secom_pearson, "Differences from ANCOMBC").
  The rest of these files is Copyright 2026 ecodive authors, under the MIT
  license above.
 License:
