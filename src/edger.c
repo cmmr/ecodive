@@ -264,12 +264,12 @@ SEXP C_edger(
   if (n_thr < 1) n_thr = 1;
 
   SEXP dims = getAttrib(sexp_X, R_DimSymbol);
-  int p = INTEGER(dims)[1];
+  int n_X = INTEGER(dims)[0], p = INTEGER(dims)[1];
 
   lim_prep_t pp;
   lim_prepare(sexp_counts, sexp_margin, norm, REAL(sexp_X), p, filter, n_thr, &pp);
   int n = pp.n, D = pp.D, G = pp.G;
-  if (INTEGER(dims)[0] != n) error("The design must have one row per sample.");  // # nocov
+  if (n_X != n) error("The design must have one row per sample.");  // # nocov
 
   egl_design_t des;
   egl_design_init(&des, REAL(sexp_X), n, p);

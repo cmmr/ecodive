@@ -488,14 +488,14 @@ SEXP C_limma_voom(
   if (n_thr < 1) n_thr = 1;
 
   SEXP dims = getAttrib(sexp_X, R_DimSymbol);
-  int P = INTEGER(dims)[1];
+  int n_X = INTEGER(dims)[0], P = INTEGER(dims)[1];
 
   lim_prep_t pp;
   lim_prepare(sexp_counts, sexp_margin, norm, REAL(sexp_X), P, filter, n_thr, &pp);
   int n = pp.n, D = pp.D, G = pp.G;
   int *keep = pp.keep;
   da_table_t tab = pp.tab;
-  if (INTEGER(dims)[0] != n) error("The design must have one row per sample.");  // # nocov
+  if (n_X != n) error("The design must have one row per sample.");  // # nocov
   SEXP sexp_L  = PROTECT(allocVector(REALSXP, n));
   SEXP sexp_nf = PROTECT(allocVector(REALSXP, n));
   double *L  = REAL(sexp_L);
