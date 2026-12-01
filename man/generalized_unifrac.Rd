@@ -22,9 +22,10 @@ proportions are also accepted.}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}} and
-the UniFrac variants other than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result
-depends on where the tree is rooted; an unrooted tree (for example
+the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}},
+\code{\link[=hill_phylo]{hill_phylo()}}, \code{\link[=shannon_phylo]{shannon_phylo()}} and the UniFrac variants other
+than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
+rooted; an unrooted tree (for example
 from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
 and gets a warning when its root isn't at the midpoint.}
 
@@ -114,11 +115,14 @@ Chen, J., Bittinger, K., Charlson, E. S., Hoffmann, C., Lewis, J., Wu, G. D., ..
 
 Other Phylogenetic metrics:
 \code{\link[=beta_mpd]{beta_mpd()}},
+\code{\link[=bwpd]{bwpd()}},
 \code{\link[=faith]{faith()}},
+\code{\link[=hill_phylo]{hill_phylo()}},
 \code{\link[=mpd]{mpd()}},
 \code{\link[=mpd_ses]{mpd_ses()}},
 \code{\link[=normalized_unifrac]{normalized_unifrac()}},
 \code{\link[=philr_distance]{philr_distance()}},
+\code{\link[=shannon_phylo]{shannon_phylo()}},
 \code{\link[=unweighted_unifrac]{unweighted_unifrac()}},
 \code{\link[=variance_adjusted_unifrac]{variance_adjusted_unifrac()}},
 \code{\link[=weighted_unifrac]{weighted_unifrac()}}

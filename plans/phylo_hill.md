@@ -429,3 +429,158 @@ sample. No attributes, no class.
   to functional diversity, functional beta diversity, and related
   (dis)similarity measures. *Ecological Monographs*, 89(2), e01343.
   doi:10.1002/ecm.1343
+
+
+## Decisions made while implementing
+
+Asked of the user up front (2026-11-30):
+
+1. **Names: `hill_phylo()` and `shannon_phylo()`** (rule 2, as
+   `rpca_phylo()`). The prefixes `'hil'` and `'shan'` now give the
+   "matches multiple options" error; exact names and aliases are unaffected.
+2. **`hill_phylo()` returns qPD** (branch-length units, `q = 0` exactly
+   `faith()`); the docs give the division by \eqn{\bar{T}} for the
+   effective number of lineages.
+3. **Each sample's \eqn{\bar{T}}** (Chao et al. 2010) on non-ultrametric
+   trees; `reftime` stays under **Later**.
+4. **`bwpd()`'s default `theta = 0.5`** (the user's choice; the plan
+   recommended 1). `alpha_div()`, `alpha_div_rarefied()` and
+   `rarefaction_curve()` default to 0.5 too.
+5. **Rao's Q: aliases of `weighted_mpd()` only** (`raoq`,
+   `raosquadraticentropy`, `quadraticentropy`), with a "Rao's quadratic
+   entropy" section on the `mpd()` page. No `rao_q()`.
+
+Made while implementing:
+
+- **Rooting:** `hill_phylo()` and `shannon_phylo()` call `warn_unrooted()`,
+  as `faith()` does (item 81's rule: the warning for a root with three or
+  more children not at the midpoint); `bwpd()` doesn't, being
+  root-invariant (tested against `root_midpoint()` and the trichotomous
+  tree).
+- **Algorithm** (`src/alpha_div.c`, `pw_*`): per thread, buffers of
+  length `n_edges` for \eqn{c_b}, \eqn{n_b} (present tips below), the
+  number of touched children, the touched list and a queue. Faith's
+  marking walk records the touched branches in first-visit order and
+  counts each node's touched children; the values then go up in Kahn's
+  order (a node is passed up once all its touched children have been), so
+  each sample costs O(m), m the spanning branches, with no sort and no
+  per-tip walk to the root (the plan's two options). Only touched entries
+  are cleared after each sample.
+- **The root path is found by tip counts, not by \eqn{c_b < N}:** a
+  branch with \eqn{n_b} equal to the sample's richness has \eqn{a_b = 1}
+  exactly and is left out of BWPD. This is exact for any input, including
+  proportions, where \eqn{c_b} and \eqn{N}, summed in different orders,
+  could differ in the last bit (and \eqn{\theta = 0} would then count a
+  root-path branch in full). For integer counts it is scikit-bio's
+  `counts_by_node < counts_sum`.
+- **Summation order:** the sums run over the branches in first-visit
+  order (which depends only on the sample's features), not in ascending
+  edge index as the plan suggested: equally deterministic, and the same
+  order as `faith()`'s, so `hill_phylo(q = 0)` is `identical()` to
+  `faith()` (it returns \eqn{\sum L_b} directly, not \eqn{\bar{T}
+  (\sum L_b / \bar{T})}). Dense, sparse (`dgCMatrix`, `simple_triplet_matrix`)
+  and `margin = 2` inputs give `identical()` results.
+- **Edge cases:** `hill_phylo()` is `NA` for \eqn{q > 0} when \eqn{\bar{T}}
+  is not positive (or `NA`); at \eqn{q = 0} it is Faith's value even then
+  (0 when every present tip is at the root). \eqn{q = \infty} takes the
+  largest \eqn{a_b} over branches of positive length. `NA` branch lengths
+  give `NA`, as in `faith()`.
+- **`theta` is the last argument** of `alpha_div()` (after `taxa_dm`),
+  `alpha_div_rarefied()` and `rarefaction_curve()` (after `cpus`), so
+  positional calls are unchanged; `validate_theta()` in `R/validate.r`.
+  `parameter_names.md` notes that `composition_power()`'s `theta`
+  (Dirichlet-multinomial overdispersion) is a different meaning.
+- **The `chaopd` alias was dropped:** it made `alpha_div(x, 'c')` (the
+  `alpha_div()` example, and a test) ambiguous between `chao1` and
+  `hill_phylo`. The display names "Phylogenetic ..." and the Rao aliases
+  also make the one-letter prefixes `'p'` and `'r'` (and `'ra'`)
+  ambiguous; nothing in the package relied on them (NEWS says so). The
+  alias check (README's snippet, over every registry including
+  `FEATURE_ASSOCS`) found no clash with another registry.
+- **Rao's Q for one taxon:** `weighted_mpd()` is `NA` for a sample with
+  fewer than two taxa (picante's `mpd()` convention), while \eqn{Q = 0}
+  (picante's `raoD()` and ade4's `divc()` give 0). The aliases keep
+  `weighted_mpd()`'s `NA`; the docs say so.
+- **Reference versions:** scikit-bio 0.7.4 (Python 3.13 venv); entropart
+  1.6-16, iNEXT.3D 1.0.12, hilldiv 1.5.1 (archived from CRAN; installed from
+  the CRAN archive tarball), picante 1.8.4, ade4 1.7-24 and FD 1.0-12.6, on
+  R 4.3.3. No GPL source was read; only Rd pages and outputs.
+- **How the references treat the trees** (from their outputs):
+  - **entropart:** `ChaoPD(Normalize = FALSE)` and `AllenH(q = 1,
+    Normalize = FALSE)` equal ecodive's on every tree, including the
+    non-ultrametric ones (so entropart uses each sample's \eqn{\bar{T}}),
+    both with `Prune = FALSE` and every tip given (zeros for absent ones)
+    and with only the present species given (entropart's default). The two
+    agree even for the two samples of the ultrametric tree whose features
+    lie on one side of the root (root paths of 0.73), so entropart keeps
+    the full tree's root. `Normalize = TRUE` is qPD / \eqn{\bar{T}}.
+  - **iNEXT.3D:** `PDreftime` defaults to the age of the root of the tree
+    pruned to the pooled species (here the full tree's root: 70 for
+    ex_tree, the height for the ultrametric tree, 1.667152 for the
+    non-ultrametric one). Its qPD lengthens each sample's root path until
+    the sample's deepest feature reaches `PDreftime`: on ex_tree and the
+    ultrametric tree it equals `hill_phylo()` (≤ 1.1e-15); on the
+    non-ultrametric tree, for the 5 samples holding its deepest tip, too,
+    and for the other 2, q = 0 exceeds Faith's PD by exactly `PDreftime`
+    minus the sample's deepest feature (0.054), q = 1, 2 differing by
+    2–8%. `meanPD` is qPD / `PDreftime` (not / \eqn{\bar{T}}). It needs
+    two or more species per assemblage (the one-taxon sample is left out
+    of its fixture).
+  - **hilldiv:** `hill_div(count, q, tree)` is qPD / T (the effective
+    number of lineages) and needs the table's OTUs to be exactly the
+    tree's (absent tips padded with zero rows). Its q = 1 differs from the
+    limit by 2.9e-6 (relative), apparently an approximation; q = 0 and 2
+    match to 8e-16.
+  - **picante `raoD()`:** `Dkk` = Q/2 on the ultrametric tree. **ade4
+    `divc(df, d)`** = \eqn{\sum p_i p_j d_{ij}^2 / 2}, so
+    `divc(df, sqrt(d))` = Q/2; **FD's `RaoQ`** (`dbFD()` on the cophenetic
+    distances, checked interactively, not stored) equals `divc(df, d)`.
+  - **scikit-bio:** `weight = 0.0` is falsy, so it is the unweighted
+    branch (as `theta = 0`); `weight = 1.0` skips the power. An empty
+    sample gives 0 (ecodive: `NA`, documented).
+- **Fixtures:** `data-raw/expected/phylo_hill.r` (inputs, then fold-in)
+  and `phylo_hill.py`; inputs and scikit-bio's hex-float outputs are
+  committed under `data-raw/expected/phylo_hill/`. Four trees: ex_tree
+  (rooted, not ultrametric), a 14-tip `ape::rcoal()` tree (full
+  precision: rounding broke ultrametricity), a 14-tip `ape::rtree()` tree
+  with a 3-way polytomy (away from the root) and a zero-length tip branch,
+  and that tree unrooted (`ape::unroot()`, a basal trichotomy); 8 samples on
+  12 of the 14 tips, including one with a single taxon and one with ties.
+- **Speed:** 500 samples (about 1,000 features each, sparse) on a random
+  20,000-tip tree: `hill_phylo()` 0.11 s, `shannon_phylo()` 0.09 s,
+  `bwpd()` 0.13 s on one thread (`faith()`: 0.06 s), and about half that
+  on four.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `1385e1e1` (the implementation), merged with origin/main
+  (splsda, limma_voom/limma, tree_plot, edger, metagenomeseq and CI fixes)
+  in `67e13978` without conflicts, then this bookkeeping commit.
+- **Exports:** `hill_phylo()`, `shannon_phylo()`, `bwpd()` (METRICS rows;
+  91 metrics, 32 alpha); Rao's Q as `weighted_mpd()`'s aliases `raoq`,
+  `raosquadraticentropy`, `quadraticentropy`; `theta` added to
+  `alpha_div()`, `alpha_div_rarefied()`, `rarefaction_curve()`. Files:
+  `R/alpha_div.r`, `src/alpha_div.c` (the `pw_*` walk),
+  `tests/full/test-phylo_hill.r` (237 results),
+  `data-raw/expected/phylo_hill.r` and `.py`, and a 5 KB `.rds`.
+- **Tests:** 53,953 full / 676 CRAN before the merge (baseline 53,715 /
+  670); 55,801 / 700 on the merged tree, all OK. 100% line coverage of the
+  new R and C code (covr, the new test file). `R CMD check --no-manual
+  --ignore-vignettes` (LANG=C.UTF-8): 1 NOTE (installed size,
+  pre-existing). `alpha_div.c` is clean under gcc 13 `-O2 -Wall -Wextra
+  -pedantic -D_FORTIFY_SOURCE=3`.
+- **References** (largest relative differences): scikit-bio 0.7.4
+  `phydiv(rooted=False)` vs `bwpd()`, 4 trees x 4 theta: 3.8e-16 (tests
+  1e-14); `faith_pd()` vs `faith()`: equal. entropart `ChaoPD()` vs
+  `hill_phylo()`, q = 0, 0.5, 1, 2, 3: 9.9e-16; `AllenH()` vs
+  `shannon_phylo()`: 3.0e-16. iNEXT.3D PD on ex_tree and the ultrametric
+  tree: 1.1e-15 (and its meanPD = qPD / PDreftime); on the non-ultrametric
+  tree it differs for 2 of 7 samples, explained (see Decisions). hilldiv:
+  8e-16 at q = 0, 2; 2.9e-6 at q = 1 (its approximation). picante `raoD()`
+  Dkk and ade4 `divc(sqrt(d))` = Q/2, `divc(d)` = sum p p d^2 / 2 (tests
+  1e-12). Identities: `hill_phylo(q = 0)` identical to `faith()`; q = 1 and
+  q = 2 identities with `shannon_phylo()` and `weighted_mpd()`; star trees;
+  plain-R versions on a 300-tip tree.
+- **Open:** none. Later items (a `reftime`, phylogenetic beta diversity of
+  order q, rooted BWPD) stay under **Later**.

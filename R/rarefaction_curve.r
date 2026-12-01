@@ -208,7 +208,8 @@ rarefaction_curve <- function (
     bias_corrected = TRUE,
     margin    = 1L,
     seed      = 0L,
-    cpus      = n_cpus() ) {
+    cpus      = n_cpus(),
+    theta     = 0.5 ) {
 
   # The metrics first, so that a misspelt metric is the error reported.
   metrics <- rc_match_metrics(metric)
@@ -228,6 +229,7 @@ rarefaction_curve <- function (
   validate_digits()
   validate_q()
   validate_bias_corrected()
+  validate_theta()
 
 
   # The samples, and each one's depths.
@@ -268,7 +270,7 @@ rarefaction_curve <- function (
     mets  <- metrics[match(resampled, ids)]
     args  <- list(
       cutoff = cutoff, digits = digits, tree = tree, margin = margin,
-      q = q, bias_corrected = bias_corrected, cpus = cpus )
+      q = q, bias_corrected = bias_corrected, theta = theta, cpus = cpus )
     margs <- lapply(mets, function (m) args[intersect(names(args), m$params)])
 
     # The grid depths that some sample reaches, and the rows at each; the

@@ -20,7 +20,8 @@ rarefaction_curve(
   bias_corrected = TRUE,
   margin = 1L,
   seed = 0L,
-  cpus = n_cpus()
+  cpus = n_cpus(),
+  theta = 0.5
 )
 }
 \arguments{
@@ -68,16 +69,17 @@ places. E.g. the default \code{digits=3} could return \code{6.392}.}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}} and
-the UniFrac variants other than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result
-depends on where the tree is rooted; an unrooted tree (for example
+the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}},
+\code{\link[=hill_phylo]{hill_phylo()}}, \code{\link[=shannon_phylo]{shannon_phylo()}} and the UniFrac variants other
+than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
+rooted; an unrooted tree (for example
 from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
 and gets a warning when its root isn't at the midpoint.}
 
 \item{q}{The order of a Hill number, or of Rényi's or Tsallis's entropy:
 a single number of at least 0, where \code{Inf} is allowed. Only used
-by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}} and \code{\link[=tsallis]{tsallis()}}. Default: \code{2}, as
-scikit-bio (which calls it \code{order}).}
+by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}}, \code{\link[=tsallis]{tsallis()}} and \code{\link[=hill_phylo]{hill_phylo()}}. Default:
+\code{2}, as scikit-bio (which calls it \code{order}).}
 
 \item{bias_corrected}{For Chao1 only: use the bias-corrected form
 (the default, as scikit-bio and QIIME 2), or the classic form when
@@ -96,6 +98,9 @@ any \code{cpus}. Default: \code{0}.}
 \item{cpus}{How many parallel processing threads should be used. The
 default, \code{n_cpus()}, is the CPU cores this R process may use,
 within any limits set on it. Results are the same for any \code{cpus}.}
+
+\item{theta}{The exponent of \code{\link[=bwpd]{bwpd()}}'s balance weights: a single
+number between 0 and 1. Only used by \code{\link[=bwpd]{bwpd()}}. Default: \code{0.5}.}
 }
 \value{
 A data frame of class \code{c("ecodive_rarefaction_curve", "data.frame")},

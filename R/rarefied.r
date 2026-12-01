@@ -254,7 +254,8 @@ alpha_div_rarefied <- function (
     q       = 2,
     bias_corrected = TRUE,
     seed    = 0L,
-    cpus    = n_cpus() ) {
+    cpus    = n_cpus(),
+    theta   = 0.5 ) {
 
   s <- rarefied_setup('alpha')
 
@@ -262,10 +263,11 @@ alpha_div_rarefied <- function (
   validate_digits()
   validate_q()
   validate_bias_corrected()
+  validate_theta()
 
   args <- list(
     cutoff = cutoff, digits = digits, tree = s$tree, margin = s$margin,
-    q = q, bias_corrected = bias_corrected, cpus = s$cpus )
+    q = q, bias_corrected = bias_corrected, theta = theta, cpus = s$cpus )
   args <- args[intersect(names(args), s$metric$params)]
 
   times <- s$times

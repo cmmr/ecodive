@@ -39,7 +39,8 @@ alpha_div_rarefied(
   q = 2,
   bias_corrected = TRUE,
   seed = 0L,
-  cpus = n_cpus()
+  cpus = n_cpus(),
+  theta = 0.5
 )
 }
 \arguments{
@@ -159,13 +160,16 @@ places. E.g. the default \code{digits=3} could return \code{6.392}.}
 
 \item{q}{The order of a Hill number, or of Rényi's or Tsallis's entropy:
 a single number of at least 0, where \code{Inf} is allowed. Only used
-by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}} and \code{\link[=tsallis]{tsallis()}}. Default: \code{2}, as
-scikit-bio (which calls it \code{order}).}
+by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}}, \code{\link[=tsallis]{tsallis()}} and \code{\link[=hill_phylo]{hill_phylo()}}. Default:
+\code{2}, as scikit-bio (which calls it \code{order}).}
 
 \item{bias_corrected}{For Chao1 only: use the bias-corrected form
 (the default, as scikit-bio and QIIME 2), or the classic form when
 a sample has both singletons and doubletons (\code{FALSE}). See
 \code{\link[=chao1]{chao1()}}.}
+
+\item{theta}{The exponent of \code{\link[=bwpd]{bwpd()}}'s balance weights: a single
+number between 0 and 1. Only used by \code{\link[=bwpd]{bwpd()}}. Default: \code{0.5}.}
 }
 \value{
 \code{beta_div_rarefied()}: a distance matrix of class \code{c("ecodive_dist", "dist")} over the kept samples, as \code{\link[=beta_div]{beta_div()}} returns, with attribute

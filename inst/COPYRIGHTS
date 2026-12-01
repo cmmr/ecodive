@@ -433,8 +433,11 @@ Comment: dominance(), gini(), goods_coverage(), heip(), hill(),
  mcintosh_evenness(), pielou(), renyi(), simpson_evenness(), strong(),
  tsallis() and the bias-corrected chao1() port the formulas and edge cases
  of skbio.diversity.alpha (scikit-bio 0.7.4, skbio/diversity/alpha/_base.py,
- _gini.py and _chao1.py). The rest of these files is Copyright 2026 ecodive
- authors, under the MIT license above.
+ _gini.py and _chao1.py). bwpd() is a modified port of _phydiv() (scikit-bio
+ 0.7.4, skbio/diversity/alpha/_pd.py): the unrooted branch set and the
+ balance weights, restructured as a per-sample tree walk, always unrooted,
+ with `theta` for scikit-bio's `weight`. The rest of these files is
+ Copyright 2026 ecodive authors, under the MIT license above.
 License:
    Copyright (c) 2013--, scikit-bio development team.
    All rights reserved.

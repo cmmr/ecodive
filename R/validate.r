@@ -538,6 +538,14 @@ validate_seed <- function (env = parent.frame()) {
 }
 
 
+validate_theta <- function (env = parent.frame()) {
+  theta <- env$theta
+  if (!is.numeric(theta) || length(theta) != 1 || is.na(theta) || theta < 0 || theta > 1)
+    stop('`theta` must be a single number between 0 and 1.', call. = FALSE)
+  env$theta <- as.double(theta)
+}
+
+
 validate_times <- function (env = parent.frame()) {
   tryCatch(
     with(env, {

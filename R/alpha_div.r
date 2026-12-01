@@ -4,8 +4,10 @@
 # The metrics dominance(), gini(), goods_coverage(), heip(), hill(),
 # mcintosh_evenness(), pielou(), renyi(), simpson_evenness(), strong() and
 # tsallis(), and chao1()'s bias correction, follow skbio.diversity.alpha
-# (scikit-bio 0.7.4), whose formulas and edge cases src/alpha_div.c ports,
-# under this licence:
+# (scikit-bio 0.7.4), whose formulas and edge cases src/alpha_div.c ports;
+# bwpd() is a modified port of scikit-bio 0.7.4's _phydiv()
+# (skbio/diversity/alpha/_pd.py), always unrooted, with `theta` for its
+# `weight` (see plans/phylo_hill.md). Both under this licence:
 #
 # Copyright (c) 2013--, scikit-bio development team.
 # All rights reserved.
@@ -64,6 +66,9 @@ ADIV_RENYI       <- 22L
 ADIV_SIMPSON_E   <- 23L
 ADIV_STRONG      <- 24L
 ADIV_TSALLIS     <- 25L
+ADIV_HILL_PHYLO  <- 26L
+ADIV_SHANNON_PHYLO <- 27L
+ADIV_BWPD        <- 28L
 
 
 #' Alpha Diversity Wrapper Function
@@ -72,15 +77,16 @@ ADIV_TSALLIS     <- 25L
 #' @name alpha_div
 #' 
 #' @param metric   The name of an alpha diversity metric. One of `c('ace',
-#'   'berger', 'brillouin', 'chao1', 'dominance', 'faith', 'fisher', 'gini',
-#'   'goods_coverage', 'heip', 'hill', 'inv_simpson', 'margalef',
-#'   'mcintosh', 'mcintosh_evenness', 'menhinick', 'mntd', 'mpd',
-#'   'observed', 'pielou', 'renyi', 'shannon', 'simpson',
-#'   'simpson_evenness', 'squares', 'strong', 'tsallis', 'weighted_mntd',
-#'   'weighted_mpd')`. Case-insensitive and partial name matching is supported,
-#'   as are scikit-bio's names (such as `'pielou_e'`, `'simpson_d'`,
-#'   `'observed_features'` and `'enspie'`). Programmatic access via
-#'   `list_metrics('alpha')`.
+#'   'berger', 'brillouin', 'bwpd', 'chao1', 'dominance', 'faith', 'fisher',
+#'   'gini', 'goods_coverage', 'heip', 'hill', 'hill_phylo', 'inv_simpson',
+#'   'margalef', 'mcintosh', 'mcintosh_evenness', 'menhinick', 'mntd',
+#'   'mpd', 'observed', 'pielou', 'renyi', 'shannon', 'shannon_phylo',
+#'   'simpson', 'simpson_evenness', 'squares', 'strong', 'tsallis',
+#'   'weighted_mntd', 'weighted_mpd')`. Case-insensitive and partial name
+#'   matching is supported, as are scikit-bio's names (such as
+#'   `'pielou_e'`, `'simpson_d'`, `'observed_features'` and `'enspie'`),
+#'   and aliases such as `'raoq'` (Rao's quadratic entropy, which is
+#'   [weighted_mpd()]). Programmatic access via `list_metrics('alpha')`.
 #' 
 #' @param taxa_dm   For [mpd()], [mntd()], [weighted_mpd()] and
 #'   [weighted_mntd()] only: dissimilarities among the taxa, instead of
@@ -127,7 +133,9 @@ ADIV_TSALLIS     <- 25L
 #' * Simpson's and Strong's Dominance Indices
 #' * Gini Index
 #' * Faith's PD
-#' * MPD and MNTD, and their abundance-weighted forms
+#' * MPD and MNTD, and their abundance-weighted forms (weighted MPD is Rao's
+#'   quadratic entropy)
+#' * Phylogenetic Hill numbers, phylogenetic entropy and BWPD
 #' 
 #' 
 #' ## Differences from scikit-bio
@@ -181,7 +189,8 @@ alpha_div <- function (
     q      = 2,
     bias_corrected = TRUE,
     cpus   = n_cpus(),
-    taxa_dm = NULL ) {
+    taxa_dm = NULL,
+    theta  = 0.5 ) {
   
   metric <- match_metric(metric, div = 'alpha')
   args   <- mget(metric$params, environment())
@@ -1338,4 +1347,260 @@ tsallis <- function (counts, q = 2, margin = 1L, cpus = n_cpus()) {
   validate_args()
   
   .Call(C_alpha_div, ADIV_TSALLIS, counts, margin, norm, cpus, as.double(q))
+}
+
+
+#' Phylogenetic Hill Numbers
+#' 
+#' Phylogenetic diversity of order \eqn{q} (Chao, Chiu & Jost 2010): the
+#' total branch length of a sample, with each branch counted by how much of
+#' the sample's abundance lies below it. Order 0 is Faith's PD; higher
+#' orders discount branches that lead only to rare features.
+#' 
+#' @inherit documentation
+#' @inherit adiv_percent_normalized
+#' 
+#' @param q   The order: a single number of at least 0, where `Inf` is
+#'        allowed. `0` gives [faith()], `1` a transform of
+#'        [shannon_phylo()], and `2` a transform of Rao's quadratic entropy
+#'        ([weighted_mpd()]). Default: `2`, as [hill()].
+#' 
+#' @family Phylogenetic metrics
+#' @seealso `alpha_div()`, [hill()], [shannon_phylo()], [bwpd()],
+#'   [root_midpoint()], `vignette('adiv')`
+#' 
+#' @details
+#' For one sample, let \eqn{L_b} be the length of branch \eqn{b} (the edge
+#' above a node of the tree), and \eqn{a_b} the proportion of the sample's
+#' abundance found in the tips below it. Over the branches \eqn{B} with
+#' \eqn{a_b > 0} (the branches from the sample's features up to the root,
+#' Faith's set), the **mean base change** is
+#' \deqn{\bar{T} = \sum_{b \in B} L_b a_b,}
+#' the abundance-weighted mean distance from a feature to the root, and the
+#' phylogenetic Hill number of order \eqn{q} is
+#' \deqn{{}^qPD(\bar{T}) = \bar{T} \cdot {}^q\bar{D}(\bar{T}), \quad
+#'   {}^q\bar{D}(\bar{T}) = \left(\sum_{b \in B} \frac{L_b}{\bar{T}}
+#'   a_b^q\right)^{1/(1-q)},}
+#' with the limits \eqn{{}^1\bar{D} = \exp(H_p / \bar{T})}, where
+#' \eqn{H_p} is Allen's phylogenetic entropy ([shannon_phylo()]), and
+#' \eqn{{}^\infty\bar{D} = 1 / \max a_b} (over branches of positive
+#' length).
+#' 
+#' \eqn{{}^q\bar{D}} is the **effective number of lineages**: the number of
+#' equally abundant, equally long lineages, each of length \eqn{\bar{T}},
+#' that would have the same diversity. `hill_phylo()` returns
+#' \eqn{{}^qPD}, in branch-length units; divide it by \eqn{\bar{T}} for
+#' \eqn{{}^q\bar{D}}, with \eqn{\bar{T} = \sum_j p_j h_j} (\eqn{p_j} the
+#' features' proportions, \eqn{h_j} their distances to the root, as from
+#' `ape::node.depth.edgelength(tree)[1:Ntip]`).
+#' 
+#' Special values:
+#' * \eqn{q = 0}: \eqn{\sum_{b \in B} L_b}, exactly [faith()].
+#' * \eqn{q = 1}: \eqn{\bar{T} \exp(H_p / \bar{T})}.
+#' * \eqn{q = 2}: \eqn{\bar{T}^2 / (\bar{T} - Q/2)}, where \eqn{Q} is Rao's
+#'   quadratic entropy over patristic distances, [weighted_mpd()]: since
+#'   \eqn{\sum_b L_b a_b^2 = \bar{T} - Q/2}.
+#' * One feature: its distance to the root.
+#' * A star tree whose branches all have length \eqn{L}: \eqn{L} times
+#'   [hill()].
+#' 
+#' Values decrease as \eqn{q} grows. A sample whose features all sit at the
+#' root (\eqn{\bar{T} = 0}) is `NA` for \eqn{q > 0}.
+#' 
+#' 
+#' **The root and the time scale**
+#' 
+#' \eqn{\bar{T}} and the branch proportions are measured from the root, as
+#' for [faith()], so the values depend on where the tree is rooted. Root an
+#' unrooted tree (for example from FastTree) first, e.g. with
+#' [root_midpoint()]; [bwpd()] doesn't depend on the root.
+#' 
+#' On an ultrametric tree, \eqn{\bar{T}} is the root's age, the same for
+#' every sample. On other trees (most microbiome trees) each sample has its
+#' own \eqn{\bar{T}}, as Chao, Chiu & Jost (2010) propose, which keeps
+#' \eqn{q = 0} equal to Faith's PD. iNEXT.3D instead uses one reference
+#' time for every sample (`PDreftime`, by default the age of the root), and
+#' lengthens a sample's root path until its deepest feature reaches it, so
+#' the two agree on ultrametric trees, and otherwise for the samples that
+#' hold a feature as deep as the reference time.
+#' 
+#' 
+#' **Other packages**
+#' 
+#' * entropart's `ChaoPD(Ps, q, PhyloTree, Normalize = FALSE)` is
+#'   \eqn{{}^qPD}, and its default `Normalize = TRUE` is \eqn{{}^q\bar{D}}.
+#' * iNEXT.3D's `ObsAsy3D(diversity = "PD", method = "Observed", PDtype =
+#'   "PD")` is \eqn{{}^qPD} on an ultrametric tree (see above for other
+#'   trees), and `PDtype = "meanPD"` is \eqn{{}^qPD} divided by its
+#'   reference time.
+#' * hilldiv's `hill_div(count, qvalue, tree)` (ultrametric trees only) is
+#'   \eqn{{}^q\bar{D}}, \eqn{{}^qPD / T}. Its \eqn{q = 1} differs from the
+#'   limit by about \eqn{3 \times 10^{-6}} (relative).
+#' 
+#' None of these function names is the same as ecodive's.
+#' 
+#' @references
+#' Chao, A., Chiu, C.-H., & Jost, L. (2010). Phylogenetic diversity measures
+#' based on Hill numbers. *Philosophical Transactions of the Royal Society B*,
+#' 365(1558), 3599-3609. \doi{10.1098/rstb.2010.0272}
+#' 
+#' Chao, A., Chiu, C.-H., & Jost, L. (2014). Unifying species diversity,
+#' phylogenetic diversity, functional diversity, and related similarity and
+#' differentiation measures through Hill numbers. *Annual Review of Ecology,
+#' Evolution, and Systematics*, 45, 297-324.
+#' \doi{10.1146/annurev-ecolsys-120213-091540}
+#' 
+#' Alberdi, A., & Gilbert, M. T. P. (2019). A guide to the application of
+#' Hill numbers to DNA-based diversity analyses. *Molecular Ecology
+#' Resources*, 19(4), 804-817. \doi{10.1111/1755-0998.13014}
+#' 
+#' @export
+#' @examples
+#'     hill_phylo(ex_counts, tree = ex_tree)
+#'     
+#'     # Order 0 is Faith's PD
+#'     hill_phylo(ex_counts, tree = ex_tree, q = 0)
+#'     faith(ex_counts, tree = ex_tree)
+#'     
+#'     # A profile over orders
+#'     sapply(c(0, 1, 2, Inf), function (q) hill_phylo(ex_counts, ex_tree, q = q))
+hill_phylo <- function (counts, tree = NULL, q = 2, margin = 1L, cpus = n_cpus()) {
+  
+  norm <- 'none'
+  validate_args()
+  warn_unrooted(tree)
+  
+  .Call(C_alpha_div, ADIV_HILL_PHYLO, counts, margin, norm, cpus, list(tree, q))
+}
+
+
+#' Phylogenetic Entropy
+#' 
+#' Allen et al.'s (2009) phylogenetic generalisation of Shannon's entropy:
+#' each branch of the tree contributes its length times the Shannon term of
+#' the proportion of the sample's abundance below it.
+#' 
+#' @inherit documentation
+#' @inherit adiv_percent_normalized
+#' 
+#' @family Phylogenetic metrics
+#' @seealso `alpha_div()`, [shannon()], [hill_phylo()], [root_midpoint()],
+#'   `vignette('adiv')`
+#' 
+#' @details
+#' With \eqn{L_b} the length of branch \eqn{b} and \eqn{a_b} the proportion
+#' of the sample's abundance in the tips below it,
+#' \deqn{H_p = -\sum_{b} L_b \, a_b \ln a_b}
+#' (natural logarithms), over the branches with \eqn{a_b > 0}. Branches
+#' between the sample's features and the root (\eqn{a_b = 1}) contribute 0.
+#' 
+#' * One feature: 0.
+#' * A star tree whose branches all have length \eqn{L}: \eqn{L} times
+#'   [shannon()].
+#' * It gives the phylogenetic Hill number of order 1:
+#'   \eqn{{}^1PD = \bar{T} \exp(H_p / \bar{T})}, with \eqn{\bar{T}} the
+#'   abundance-weighted mean distance from the features to the root (see
+#'   [hill_phylo()]).
+#' 
+#' \eqn{a_b} is measured from the root, so the values depend on where the
+#' tree is rooted (as for [faith()]); root an unrooted tree first, e.g. with
+#' [root_midpoint()].
+#' 
+#' entropart's `AllenH(Ps, q = 1, PhyloTree, Normalize = FALSE)` gives the
+#' same values (its default, `Normalize = TRUE`, divides by \eqn{\bar{T}}
+#' on an ultrametric tree). No other package's function has this name.
+#' 
+#' @references
+#' Allen, B., Kon, M., & Bar-Yam, Y. (2009). A new phylogenetic diversity
+#' measure generalizing the Shannon index and its application to
+#' phyllostomid bats. *American Naturalist*, 174(2), 236-243.
+#' \doi{10.1086/600101}
+#' 
+#' @export
+#' @examples
+#'     shannon_phylo(ex_counts, tree = ex_tree)
+shannon_phylo <- function (counts, tree = NULL, margin = 1L, cpus = n_cpus()) {
+  
+  norm <- 'none'
+  validate_args()
+  warn_unrooted(tree)
+  
+  .Call(C_alpha_div, ADIV_SHANNON_PHYLO, counts, margin, norm, cpus, list(tree, 0))
+}
+
+
+#' Balance-Weighted Phylogenetic Diversity (BWPD)
+#' 
+#' McCoy & Matsen's (2013) abundance-weighted, unrooted phylogenetic
+#' diversity: each branch counts by how evenly the sample's abundance is
+#' split across it. It doesn't depend on where (or whether) the tree is
+#' rooted, and depends less on sequencing depth than Faith's PD, because
+#' rare features add little.
+#' 
+#' @inherit documentation
+#' @inherit adiv_percent_normalized
+#' 
+#' @param theta   How strongly the balance weights count: a single number
+#'        between 0 and 1. `0` ignores abundances (the unrooted PD), `1`
+#'        weights each branch by its full balance. Default: `0.5`, among the
+#'        values McCoy & Matsen (2013) found to separate community states
+#'        best.
+#' 
+#' @family Phylogenetic metrics
+#' @seealso `alpha_div()`, [faith()], [hill_phylo()], `vignette('adiv')`
+#' 
+#' @details
+#' With \eqn{L_b} the length of branch \eqn{b}, and \eqn{a_b} the
+#' proportion of the sample's abundance on one side of it,
+#' \deqn{\text{BWPD}_\theta = \sum_{b : 0 < a_b < 1} L_b
+#'   \big(2 \min(a_b, 1 - a_b)\big)^{\theta}.}
+#' A branch with the whole sample on one side (between the sample's
+#' features and the root, or leading only to absent features) contributes
+#' nothing, so the root never matters, and a branch that splits the sample
+#' in half counts fully.
+#' 
+#' * \eqn{\theta = 0}: the **unrooted PD** (Pardi & Goldman 2007), the
+#'   total length of the smallest subtree that connects the sample's
+#'   features, ignoring abundances.
+#' * \eqn{\theta = 1}: the fully balance-weighted PD (guppy `fpd`'s `bwpd`
+#'   column).
+#' * One feature: 0.
+#' 
+#' scikit-bio's `phydiv(counts, taxa, tree, rooted = False, weight =
+#' theta)` computes the same; it names the variants \eqn{\text{uPD}}
+#' (\eqn{\theta = 0}), \eqn{\text{uPD}_w} (\eqn{\theta = 1}) and
+#' \eqn{\text{uPD}_{w\theta}}.
+#' 
+#' 
+#' **Differences from scikit-bio**
+#' 
+#' * `theta` is scikit-bio's `weight`.
+#' * Always unrooted. scikit-bio's `phydiv()` computes the rooted variant
+#'   when the tree's root has two children and `rooted` is not given.
+#' * A sample with no observations is `NA` (scikit-bio gives 0).
+#' 
+#' No other package's function has this name.
+#' 
+#' @references
+#' McCoy, C. O., & Matsen, F. A. (2013). Abundance-weighted phylogenetic
+#' diversity measures distinguish microbial community states and are robust
+#' to sampling depth. *PeerJ*, 1, e157. \doi{10.7717/peerj.157}
+#' 
+#' Pardi, F., & Goldman, N. (2007). Resource-aware taxon selection for
+#' maximizing phylogenetic diversity. *Systematic Biology*, 56(3), 431-444.
+#' \doi{10.1080/10635150701411279}
+#' 
+#' @export
+#' @examples
+#'     bwpd(ex_counts, tree = ex_tree)
+#'     
+#'     # The unrooted PD, and fully weighted
+#'     bwpd(ex_counts, tree = ex_tree, theta = 0)
+#'     bwpd(ex_counts, tree = ex_tree, theta = 1)
+bwpd <- function (counts, tree = NULL, theta = 0.5, margin = 1L, cpus = n_cpus()) {
+  
+  norm <- 'none'
+  validate_args()
+  
+  .Call(C_alpha_div, ADIV_BWPD, counts, margin, norm, cpus, list(tree, theta))
 }
