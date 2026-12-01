@@ -215,3 +215,33 @@ Follows [README.md](README.md) § "Result attributes and plots".
     each kernel's packed lower triangle in C, 16 permutations per pass.
 12. **`groups` with more than two categories** is an error in `mirkat()`,
     and in `dist_test()`'s group-type check (`test_group_type()`).
+
+
+## Outcome
+
+Item 97, done 2026-12-01. Commit `86447ace` (work), then a merge and a
+tick commit.
+
+- **Reference comparisons** (fixtures from MiRKAT 1.2.3 and CompQuadForm
+  1.4.4, `data-raw/expected/mirkat.r`). The cases cover continuous and
+  binary outcomes, with no covariates, one, or two (one binary), and one
+  kernel or three (Bray-Curtis, Jaccard, Euclidean). The largest |Δp|:
+  - `'davies'`: 7e-8 (MiRKAT's `davies()` accuracy, acc = 1e-6);
+  - `'moment'`: 2.5e-15;
+  - `'permutation'` and the permutation omnibus: 0, given MiRKAT's own
+    permutation matrix;
+  - Cauchy omnibus: 7e-8 with `'davies'`, 8e-16 with `'moment'`;
+  - `liu()`: 5e-15 relative;
+  - the exact mixture tail vs `imhof()` at 1e-14: 1.7e-12 relative, on
+    sets where CompQuadForm's `davies()` returns its p = 2 fault value
+    too.
+- **Speed:** 500 samples, three distance matrices, one covariate:
+  - default (Davies + permutation omnibus, 999 permutations): 0.5 s, vs
+    6.0 s for `MiRKAT()` plus 1.0 s for `D2K()`;
+  - `p_method = 'permutation'`: 0.5 s, vs 5.0 s.
+  - Identical for `cpus` 1, 2 and 4.
+- **Tests:** CRAN suite 717 results (baseline 700); full suite 56,085
+  (baseline 55,815), all passing on an -O2 install. `R CMD check
+  --no-manual --ignore-vignettes` gave 0 errors, 0 warnings, and 3
+  environment NOTEs. covr: `src/mirkat.c` 100%, `R/mirkat.r` 99%; the
+  uncovered lines are Liu's noncentral branch, now `# nocov`.
