@@ -141,7 +141,8 @@ COUNT_ORDS <- local({
 #'
 #'     # The same arguments for every method (but lda, plsda, oplsda and
 #'     # splsda, which need groups, and rpca_phylo and dpcoa, which need a tree).
-#'     ids <- setdiff(list_count_ords('id'), c('dpcoa', 'lda', 'oplsda', 'plsda', 'rpca_phylo', 'splsda'))
+#'     no  <- c('dpcoa', 'lda', 'oplsda', 'plsda', 'rpca_phylo', 'splsda')
+#'     ids <- setdiff(list_count_ords('id'), no)
 #'     lapply(ids, function (m) attr(count_ord(ex_counts, m, n_axes = 2), 'prop'))
 #'
 #'     ord <- count_ord(ex_counts, 'rpca_phylo', tree = ex_tree, n_axes = 2)

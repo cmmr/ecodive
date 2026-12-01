@@ -326,7 +326,8 @@
 #'     # and LEfSe's cladogram.
 #'     tax <- data.frame(
 #'       Phylum = rep(c('Firmicutes', 'Bacteroidetes'), each = 6),
-#'       Family = rep(c('Lachnospiraceae', 'Ruminococcaceae', 'Bacteroidaceae', 'Prevotellaceae'), each = 3),
+#'       Family = rep(c('Lachnospiraceae', 'Ruminococcaceae',
+#'                      'Bacteroidaceae',  'Prevotellaceae'), each = 3),
 #'       Genus  = paste0('G', 1:12) )
 #'     res <- lefse(x, grp, taxonomy = tax, cpus = 1)
 #'     res
