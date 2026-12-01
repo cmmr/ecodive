@@ -79,7 +79,7 @@
   # The contrast reversed.
   rv <- edger_exact(ref$a_counts, groups = ref$a_groups, contrast = c('a', 'b'), cpus = 1L)
   expect_identical(rv$log2_fc, -rx$log2_fc)
-  expect_true(maxrel(rv$p_value, rx$p_value, 1e-300) < 1e-12)
+  expect_true(maxrel(rv$p_value, rx$p_value, 1e-15) < 1e-9, info = maxrel(rv$p_value, rx$p_value, 1e-15))   # (Intel's fast math)
   expect_identical(unique(rv$covariate), 'group: a vs b')
 
 
