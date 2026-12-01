@@ -93,6 +93,9 @@ extern SEXP C_linda_mode(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin2_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin3_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin3_median(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_metagenomeseq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_metagenomeseq_zig(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_mgs_density_mode(SEXP);
 extern SEXP C_lda_loo(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_log_ratio(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_log_ratio_coords(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -296,6 +299,9 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_maaslin2_fit",    (DL_FUNC) &C_maaslin2_fit,    10},
   {"C_maaslin3_fit",    (DL_FUNC) &C_maaslin3_fit,    10},
   {"C_maaslin3_median", (DL_FUNC) &C_maaslin3_median,  9},
+  {"C_metagenomeseq",     (DL_FUNC) &C_metagenomeseq,     9},
+  {"C_metagenomeseq_zig", (DL_FUNC) &C_metagenomeseq_zig, 8},
+  {"C_mgs_density_mode",  (DL_FUNC) &C_mgs_density_mode,  1},
   {"C_helmert_basis", (DL_FUNC) &C_helmert_basis, 1},
   {"C_lda_loo",   (DL_FUNC) &C_lda_loo,   5},
   {"C_log_ratio", (DL_FUNC) &C_log_ratio, 5},

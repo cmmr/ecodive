@@ -484,6 +484,17 @@ void   flm_se(const flm_t *q, const double *y, const double *qty, double rss,
               int se_type, double *se, double *resid);
 void   flm_resid(const flm_t *q, const double *qty, double *resid);
 
+/* --- maaslin3.c: glm.fit(family = binomial())'s IRLS for one response
+   (a = 0; maaslin3's augmentation when a > 0), shared with metagenomeseq.c.
+   coef, se: P values (NaN where aliased); w->q.rank the final rank. Returns
+   warnings: 1 not converged, 2 fitted probabilities numerically 0 or 1. --- */
+typedef struct {
+  double *xw, *zw, *qty, *eta, *mu, *b;    // n*P, n, n, 3n, 3n, P
+  flm_t   q;                               // flm_init(n, P)
+} glm_work_t;
+int m3_glm(const double *X, int n, int P, const double *y, double a,
+           glm_work_t *w, double *coef, double *se);
+
 /* --- ebayes.c: limma's empirical Bayes (Smyth 2004), shared by limma(),
    limma_voom(), and later edger() and metagenomeseq(). See the file's
    header for what each does and the rules settled from limma's outputs. --- */

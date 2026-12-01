@@ -520,3 +520,151 @@ are count tables, so no `display`. Read `alpha`, `log_base`, `reject`,
 - Kumar, M. S., et al. (2018). Analysis and correction of compositional
   bias in sparse sequencing count data. *BMC Genomics*, 19, 799.
   doi:10.1186/s12864-018-5160-5 (Wrench)
+
+
+## Decisions made while implementing (item 94)
+
+`metagenomeseq()` and `metagenomeseq_zig()` (2026-12-01).
+
+**The user's answers (one round, at the start):**
+
+- **Names:** `metagenomeseq()` = `fitFeatureModel()`, `metagenomeseq_zig()`
+  = `fitZig()`.
+- **`squeezeVar()`:** match metagenomeSeq on Bioconductor 3.18 (1.43.0,
+  limma 3.58.1), i.e. limma's legacy `fitFDist()` for `fitFeatureModel()`'s
+  unequal df, now; document that limma 4 (`fitFDistUnequalDF1()`, item 93)
+  differs, and leave the switch for later.
+- **`p_adjust = 'BH'`** for both (`MRcoefs()`'s `"fdr"`), `alpha = 0.05`.
+- **One Rd page** for both (`?metagenomeseq`), plus one plot page.
+
+**References.** metagenomeSeq 1.43.0 (Bioconductor 3.18) and 1.56.0
+(Bioconductor 3.24) were both downloaded: their `R/` directories differ
+only in `fitZig.R`'s `eBayes(fit$fit, legacy = TRUE)` (1.56.0), which
+limma 3.58.1 does anyway. The port follows 1.56.0; the fixtures come from
+1.43.0 + limma 3.58.1 + glmnet 5.2 on R 4.3.3. limma, glmnet and R's GPL
+code were never read; everything they do here was settled from their
+documentation and outputs:
+
+- **`lmFit(weights = P)`** (0/1 weights, `-Inf` for log 0): least squares
+  over the positive samples (as `lm.fit()` on them, identical), aliased
+  coefficients `NA`, df = positives minus rank. `calcPosComponent()`'s
+  residuals are `NA` wherever a coefficient is (so an aliased fit, positive
+  in one group only, has s2 = 0: a `zeros2` exclusion), and a df of 0 gives
+  `Inf` or `NaN`.
+- **`density()`** drops non-finite values; its bandwidth is `bw.nrd0()`
+  (0.9 min(sd, IQR / 1.34) n^-1/5, falling back to the sd, then |x[1]|,
+  then 1): ecodive's equals R's in every case tried (3,000 vectors and the
+  fallbacks). The mode is taken from the exact Gaussian kernel estimate on
+  R's 512-point grid (min - 3 bw to max + 3 bw); R bins the data, so in
+  602 of 3,000 random vectors (mostly 2-10 values with two equal peaks) R
+  picks another grid point. ecodive's point always has the highest exact
+  density. **The mode enters no result**: it only fills in the variances
+  of excluded features, which the fallback refits. On the fixtures it is
+  identical except case b's positive mode (0.611 vs 0.622). Reported as the
+  `smode` attribute.
+- **`glmnet(alpha = 0)` (gaussian)** with one predictor and a constant
+  column: b = Sxy / (Sxx (1 + lambda / sd_y)) (sd with divisor n), b0 =
+  mean(y) - b mean(x); 4e-16 from glmnet. `coefficients(ridge)[colnames(
+  positiveMod), ]` picks glmnet's own intercept (the first "(Intercept)"
+  row), as the port does. A constant y gives b = 0.
+- **`glmnet(family = "binomial", alpha = 0, penalty.factor = c(1, 1, 0))`**
+  (`shrink_zero`): the penalty factors are rescaled to sum to 3 (the
+  number of columns, the constant one included), so the group column's
+  penalty is 1.5 lambda / 2 (b sd_x)^2 on the mean log likelihood (sd with
+  divisor n), the scaling column unpenalized, glmnet's own intercept. That
+  form matched glmnet to 1e-8-1e-10 on balanced simulations; 1, 2 and 3 as
+  the factor didn't. ecodive solves it to convergence by Newton's method
+  (gradient < 1e-12); **glmnet stops early** (thresh 1e-7): up to 1e-2 in
+  the coefficients of nearly separated features (1e-5 with thresh 1e-14,
+  whose gradient is still 9e-9). The fixtures store both runs
+  (`ffm_tight()` in the generator runs metagenomeSeq's own functions with
+  a `glmnet` that sets `thresh = 1e-14`); the tests compare with the tight
+  one (log fold changes and se to 1e-6) and check ecodive's gradient.
+- **`glm.fit(binomial())`**: `m3_glm()` (item 49), made non-static and
+  declared in `ecodive.h` with its workspace type `glm_work_t` (the only
+  change to `src/maaslin3.c`). It matches to ~1e-13 except where presence
+  is separated by group (positive in every sample of a group, or in none):
+  there glm.fit's IRLS diverges and stops at its iteration cap, and the
+  huge coefficients differ at ~1e-6 relative (from rounding on a
+  non-converged path). They enter the results only through `tau_zero`
+  (`shrink_zero`); the adjustment factors saturate and still agree to
+  1e-13. The tests compare zero fits only for unseparated features.
+- **fitZig's all-zero features** (sigma 0): residuals 0/0 = `NaN`, so z is
+  `NaN` for their zeros. Ported as metagenomeSeq behaves: the zero M-step's
+  `mean(na.rm = TRUE)` leaves those z out; `rowSums((1 - z) > 0)` is `NA`,
+  so they are never deactivated by it, and their eps is always `Inf` (the
+  old NLL is `NaN`, not finite), so they stay active; lmFit() with `NaN`
+  weights gives `NA` fits (ecodive leaves out samples with a `NaN` weight
+  and gets none left). Their rows are `NaN`, never rejected, and
+  `converged` is `FALSE`.
+- **`eBayes()`**: `src/ebayes.c` as it is (`ebayes_squeeze()` and
+  `C_ebayes_moderate` from R, `eb_squeeze_var(EB_FIT_LEGACY)` from C for
+  the two `squeezeVar()` calls and the fallback's `eBayes()`). **No change
+  to `src/ebayes.c`.** limma's zero-variance warnings are given with the
+  same wording (`mgs_eb_warn()` duplicates `ebayes_squeeze()`'s two
+  messages rather than editing `R/limma.r`, which item 93 is changing).
+
+**Made while implementing:**
+
+- **Ported quirks kept:** p = `2 * (1 - pnorm(|z|))` (0 beyond |z| ~ 8.3);
+  the fallback's hyperparameters from the excluded features alone (one
+  feature: df_prior 0, its own variance); `mu0` in both numerators of the
+  standard error's gradient; with `shrink_positive = FALSE`, a feature
+  both excluded and in `zeroExclude` keeps its least squares fold change
+  with adjustment 0 and se sqrt(s2) (`adjFactor[zeroExclude] = 0` comes
+  after `adjFactor[exclude] = NA`), so it isn't refitted; with
+  `shrink_zero`, excluded and `zeroExclude` features' zero coefficients are
+  `NA` (glmnet isn't run for them); fitZig's sigma isn't recomputed with
+  the modified df.
+- **`metagenomeseq()`'s groups:** `test_group_values()`; levels are the
+  factor's, else radix-sorted; the first is the reference (`model.matrix()`'s);
+  `contrast = c(treatment, reference)` keeps those two groups' samples,
+  dropped before the size factors (`sf_compute(use = )`), no `NA` pooling.
+  At least 4 samples. `norm`: `'css'` (metagenomeSeq's `normFactors` are
+  CSS's own factors), `'tmm'`, `'rle'`, `'rle_poscounts'`, `'gmpr'`,
+  `'percent'` (normFactors = the size factors); `'none'` is refused (a
+  constant scaling column aliases the zero model).
+- **`metagenomeseq_zig()`'s design:** `da_design()` (`formula` / `groups`
+  convention), plus `scalingFactor` = log2(normFactors / 1000 + 1) from
+  `size_factors(norm = 'css')`'s `norm_factors` with `css_offset`; at least
+  one more sample than design columns. Zero model `~ 1 + log(libSize)`,
+  libSize the sample totals; an empty sample is an error naming it.
+  `max_iters` >= 1 (metagenomeSeq with `maxit = 0` fails).
+- **Results:** `metagenomeseq()`: `feature, log_fc, se, z, adj_factor,
+  p_value, p_adjusted, reject, n_positive, flag` (`flag`: `NA`,
+  `"fallback"`, `"zero_exclude"`, `"singular"`); attributes `method`,
+  `contrast`, `n`, `norm`, `size_factors`, `norm_factors`, `tau`
+  (positive, zero), `df_prior`, `s2_prior`, `smode` (positive, zero),
+  `alpha`, `p_adjust`, `log_base`, `mean` (mean log normalized positive
+  value). `metagenomeseq_zig()`: `feature, covariate, log2_fc, se, t,
+  df_total, p_value, p_adjusted, reject, n_effective`; attributes `method`,
+  `formula`, `groups`, `design`, `norm_factors`, `lib_size`, `zero_coef`,
+  `n_iters`, `converged`, `df_prior`, `s2_prior`, `s2_post`,
+  `df_residual`, `mean`, `alpha`, `p_adjust`, `log_base`. Missing values
+  are `NaN`. No `groups` attribute on `metagenomeseq()` (a group method,
+  as `da_ttest()`).
+- **Registry:** `DA_TESTS` rows `metagenomeseq` ("metagenomeSeq
+  (zero-inflated log-normal)", groups, `log_fc`, base e, `zero_free_ok =
+  FALSE`, aliases `fitfeaturemodel zeroinflatedlognormal`) and
+  `metagenomeseq_zig` ("metagenomeSeq (zero-inflated Gaussian)", formula,
+  `log2_fc`, base 2, FALSE, `fitzig zig zeroinflatedgaussian`). No alias
+  is a name in any other registry (checked with README's snippet, and in
+  the tests); `'metagenome'` is ambiguous (an error naming both);
+  `'metagenomeSeq'` and `'metagenomeSeq ZIG'` hit the ids exactly.
+- **Plots:** volcano (default), MA, forest (normal intervals for
+  `metagenomeseq()`, moderated t for the zig; `conf_level`) and rank, via
+  `da_plot()`; titles "Volcano plot of metagenomeSeq (zero-inflated
+  log-normal)". Print headers from `da_method_name()`.
+- **Licensing:** the Artistic-2.0 text and the metagenomeSeq authors'
+  notice (names as in metagenomeSeq's DESCRIPTION, as item 76) head
+  `src/metagenomeseq.c` and `R/metagenomeseq.r`; item 76's
+  `inst/COPYRIGHTS` stanza now lists both files, with how they differ; the
+  seven `Authors@R` entries' comments now name both functions.
+- **Internal for tests:** `metagenomeseq_details(counts, ..., zig, squeeze)`
+  (the C lists; `squeeze` injects the positive variances in place of
+  `squeezeVar()`'s), `C_mgs_density_mode` (mode and bandwidth).
+- **Not ported (later):** `B` permutation p-values, a user zero model,
+  `useMixedModel`, `fitTimeSeries()`; `fitFDistUnequalDF1()` for
+  `metagenomeseq()` once item 93 lands (`eb_squeeze_var(EB_FIT_UNEQUAL_DF1)`
+  in `C_metagenomeseq()`'s positive `squeezeVar()` would be the one-line
+  switch; the fallback's `eBayes()` has equal df, so legacy either way).

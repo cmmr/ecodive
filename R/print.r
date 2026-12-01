@@ -306,6 +306,8 @@ print_df_label <- function (x) {
     ecodive_deseq2        = ,
     ecodive_limma         = ,
     ecodive_limma_voom    = ,
+    ecodive_metagenomeseq = ,
+    ecodive_metagenomeseq_zig = ,
     ecodive_fastancom     = ,
     ecodive_linda         = ,
     ecodive_maaslin2      = ,
@@ -413,6 +415,8 @@ print.ecodive_linda            <- print_table_result
 print.ecodive_deseq2           <- print_table_result
 print.ecodive_limma            <- print_table_result
 print.ecodive_limma_voom       <- print_table_result
+print.ecodive_metagenomeseq    <- print_table_result
+print.ecodive_metagenomeseq_zig <- print_table_result
 #' @export
 print.ecodive_maaslin2         <- print_table_result
 #' @export

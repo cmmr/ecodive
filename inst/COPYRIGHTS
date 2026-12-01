@@ -2419,7 +2419,7 @@ License:
    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: src/norm_css.c
+Files: src/norm_css.c src/metagenomeseq.c R/metagenomeseq.r
 Copyright: Joseph Nathaniel Paulson, Nathan D. Olson, Domenick J. Braccia,
  Justin Wagner, Hisham Talukder, Mihai Pop and Hector Corrada Bravo
 Comment: The cumulative-sum scaling (CSS) of size_factors() and of
@@ -2443,6 +2443,25 @@ Comment: The cumulative-sum scaling (CSS) of size_factors() and of
  user-visible differences are listed in the documentation (?size_factors,
  "Differences from metagenomeSeq"). ecodive is a separate package, which
  doesn't stop metagenomeSeq from being installed.
+ metagenomeseq() and metagenomeseq_zig() (src/metagenomeseq.c,
+ R/metagenomeseq.r) are a port of fitFeatureModel(), fitZeroLogNormal()
+ (calcPosComponent(), calcZeroComponent(), calcShrinkParameters(),
+ calcZeroAdjustment(), calcStandardError()), fitZig() (.do_fitZig(),
+ doCountMStep(), doZeroMStep(), doEStep(), getPi(), getCountDensity(),
+ getNegativeLogLikelihoods(), getEpsilon(), isItStillActive()),
+ calculateEffectiveSamples() and MRcoefs() from metagenomeSeq 1.56.0
+ (Bioconductor 3.24), by the same authors under the same license. How they
+ differ (section 4): a modified version, written in C and restructured for
+ ecodive: each feature is fitted on its own in threads and the steps across
+ features run in a fixed order; the steps metagenomeSeq delegates to GPL
+ code (limma's lmFit(), squeezeVar() and eBayes(), glmnet's ridge
+ regressions, R's density() and glm.fit()) were reimplemented from their
+ documentation and outputs; every feature is reported, with the special
+ cases flagged; metagenomeseq_zig() reports every covariate at once and the
+ effective samples instead of MRcoefs()'s `eff` filter; metagenomeseq()
+ takes a contrast of two groups and other size factors than CSS. The
+ user-visible differences are listed in ?metagenomeseq ("Differences from
+ metagenomeSeq").
  The rest of these files is Copyright 2026 ecodive authors, under the MIT
  license above.
 License:

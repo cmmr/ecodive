@@ -56,6 +56,8 @@ DA_TESTS <- local({
       limma,                                   limma,         formula, estimate,    norm, TRUE,         TRUE,   moderatedttest limmatrend
       LEfSe,                                   lefse,         groups,  lda_score,   ,     TRUE,         FALSE,  lefser
       Indicator Species Analysis,              indicator_species, groups, stat,     ,     FALSE,        FALSE,  indval multipatt indicatorvalue multilevelpatternanalysis
+      metagenomeSeq (zero-inflated log-normal), metagenomeseq, groups, log_fc,    e,    FALSE,        TRUE,   fitfeaturemodel zeroinflatedlognormal
+      metagenomeSeq (zero-inflated Gaussian),  metagenomeseq_zig, formula, log2_fc, 2,  FALSE,        TRUE,   fitzig zig zeroinflatedgaussian
   " )
 
   df$zero_free_ok <- as.logical(df$zero_free_ok)
@@ -82,7 +84,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        `"ancombc2"`, `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`,
 #'        `"dirmult_lm"`, `"dirmult_ttest"`, `"fastancom"`,
 #'        `"indicator_species"`, `"lefse"`, `"limma"`, `"limma_voom"`,
-#'        `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is supported
+#'        `"linda"`, `"maaslin2"`, `"maaslin3"`, `"metagenomeseq"`, or
+#'        `"metagenomeseq_zig"`. Flexible matching is supported
 #'        (see below). Programmatic access via `list_da_tests()`.
 #'
 #' @param groups  The grouping to compare: the name of a column of `data`,
@@ -106,7 +109,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        [ancombc2()], [da_lm()], [da_ttest()], [da_wilcoxon()], [deseq2()],
 #'        [dirmult_lm()], [dirmult_ttest()], [fastancom()],
 #'        [indicator_species()], [lefse()], [limma()], [limma_voom()],
-#'        [linda()], [maaslin2()], and [maaslin3()]. `seed` is ignored by the methods that
+#'        [linda()], [maaslin2()], [maaslin3()], [metagenomeseq()], and
+#'        [metagenomeseq_zig()]. `seed` is ignored by the methods that
 #'        have no random parts (all but [dirmult_lm()], [dirmult_ttest()],
 #'        [indicator_species()], [lefse()] and [maaslin3()]).
 #'
@@ -138,6 +142,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' | `linda`                | Linear models for differential abundance (LinDA) | formula |
 #' | `maaslin2`             | Linear models of log relative abundance (MaAsLin 2) | formula |
 #' | `maaslin3`             | Abundance and prevalence models with a median comparison (MaAsLin 3) | formula |
+#' | `metagenomeseq`        | Zero-inflated log-normal model (metagenomeSeq's `fitFeatureModel()`) | groups |
+#' | `metagenomeseq_zig`    | Zero-inflated Gaussian mixture model (metagenomeSeq's `fitZig()`) | formula |
 #'
 #' **Groups and models.** *Group methods* compare the samples of one
 #' categorical variable: `groups`, a column name of `data` or one value per
@@ -171,7 +177,9 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' `'multipatt'` selects `indicator_species`; `'MaAsLin 2'` selects
 #' `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
 #' ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`, and
-#' `'limma-trend'` or `'moderated t-test'` selects `limma`.
+#' `'limma-trend'` or `'moderated t-test'` selects `limma`; `'metagenomeSeq'`
+#' or `'fitFeatureModel'` selects `metagenomeseq`, and `'fitZIG'` or `'ZIG'`
+#' selects `metagenomeseq_zig`.
 #'
 #' Finished code should always use the full primary option name to avoid
 #' ambiguity with future additions to the list of methods.
@@ -200,7 +208,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' \doi{10.1093/bib/bbaf130}
 #'
 #' @seealso [ancom()], [ancombc()], [da_lm()], [da_ttest()],
-#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [limma()], [limma_voom()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
+#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [limma()], [limma_voom()], [linda()], [maaslin2()], [maaslin3()], [metagenomeseq()], [metagenomeseq_zig()], [list_da_tests()];
 #'   [replace_zeros()] for the zeros; [da_sensitivity()] to rerun a method
 #'   over pseudocounts, zero replacements and scale uncertainties.
 #'

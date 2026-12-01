@@ -230,13 +230,10 @@ static double m3_xsd_of (const double *x, const int *rows, int n, int copies) {
 // (P), returns the warnings: 1 not converged, 2 fitted
 // probabilities numerically 0 or 1.
 //======================================================
-typedef struct {
-  double *xw, *zw, *qty, *eta, *mu, *b;    // n*P, n, n, 3n, 3n, P
-  flm_t   q;
-} glm_work_t;
+// glm_work_t is in ecodive.h (metagenomeseq.c shares m3_glm()).
 
 
-static int m3_glm (
+int m3_glm (
     const double *X, int n, int P, const double *y, double a, glm_work_t *w,
     double *coef, double *se ) {
 
