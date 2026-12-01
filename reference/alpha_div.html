@@ -62,7 +62,8 @@
 <span>  q <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  bias_corrected <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cpus <span class="op">=</span> <span class="fu"><a href="n_cpus.html">n_cpus</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  taxa_dm <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  taxa_dm <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  theta <span class="op">=</span> <span class="fl">0.5</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -77,10 +78,11 @@ proportions are also accepted.</p></dd>
 
 
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
-<dd><p>The name of an alpha diversity metric. One of <code>c('ace', 'berger', 'brillouin', 'chao1', 'dominance', 'faith', 'fisher', 'gini', 'goods_coverage', 'heip', 'hill', 'inv_simpson', 'margalef', 'mcintosh', 'mcintosh_evenness', 'menhinick', 'mntd', 'mpd', 'observed', 'pielou', 'renyi', 'shannon', 'simpson', 'simpson_evenness', 'squares', 'strong', 'tsallis', 'weighted_mntd', 'weighted_mpd')</code>. Case-insensitive and partial name matching is supported,
-as are scikit-bio's names (such as <code>'pielou_e'</code>, <code>'simpson_d'</code>,
-<code>'observed_features'</code> and <code>'enspie'</code>). Programmatic access via
-<code>list_metrics('alpha')</code>.</p></dd>
+<dd><p>The name of an alpha diversity metric. One of <code>c('ace', 'berger', 'brillouin', 'bwpd', 'chao1', 'dominance', 'faith', 'fisher', 'gini', 'goods_coverage', 'heip', 'hill', 'hill_phylo', 'inv_simpson', 'margalef', 'mcintosh', 'mcintosh_evenness', 'menhinick', 'mntd', 'mpd', 'observed', 'pielou', 'renyi', 'shannon', 'shannon_phylo', 'simpson', 'simpson_evenness', 'squares', 'strong', 'tsallis', 'weighted_mntd', 'weighted_mpd')</code>. Case-insensitive and partial name
+matching is supported, as are scikit-bio's names (such as
+<code>'pielou_e'</code>, <code>'simpson_d'</code>, <code>'observed_features'</code> and <code>'enspie'</code>),
+and aliases such as <code>'raoq'</code> (Rao's quadratic entropy, which is
+<code><a href="mpd.html">weighted_mpd()</a></code>). Programmatic access via <code>list_metrics('alpha')</code>.</p></dd>
 
 
 <dt id="arg-norm">norm<a class="anchor" aria-label="anchor" href="#arg-norm"></a></dt>
@@ -117,9 +119,10 @@ places. E.g. the default <code>digits=3</code> could return <code>6.392</code>.<
 <dd><p>A <code>phylo</code>-class object representing the phylogenetic tree for
 the OTUs in <code>counts</code>. The OTU identifiers given by <code>colnames(counts)</code>
 must be present in <code>tree</code>. Can be omitted if a tree is embedded with
-the <code>counts</code> object or as <code>attr(counts, 'tree')</code>. For <code><a href="faith.html">faith()</a></code> and
-the UniFrac variants other than <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code>, the result
-depends on where the tree is rooted; an unrooted tree (for example
+the <code>counts</code> object or as <code>attr(counts, 'tree')</code>. For <code><a href="faith.html">faith()</a></code>,
+<code><a href="hill_phylo.html">hill_phylo()</a></code>, <code><a href="shannon_phylo.html">shannon_phylo()</a></code> and the UniFrac variants other
+than <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code>, the result depends on where the tree is
+rooted; an unrooted tree (for example
 from FastTree) should be rooted first, e.g. with <code><a href="root_midpoint.html">root_midpoint()</a></code>,
 and gets a warning when its root isn't at the midpoint.</p></dd>
 
@@ -133,8 +136,8 @@ class (e.g. <code>phyloseq</code>). Default: <code>1</code></p></dd>
 <dt id="arg-q">q<a class="anchor" aria-label="anchor" href="#arg-q"></a></dt>
 <dd><p>The order of a Hill number, or of Rényi's or Tsallis's entropy:
 a single number of at least 0, where <code>Inf</code> is allowed. Only used
-by <code><a href="hill.html">hill()</a></code>, <code><a href="renyi.html">renyi()</a></code> and <code><a href="tsallis.html">tsallis()</a></code>. Default: <code>2</code>, as
-scikit-bio (which calls it <code>order</code>).</p></dd>
+by <code><a href="hill.html">hill()</a></code>, <code><a href="renyi.html">renyi()</a></code>, <code><a href="tsallis.html">tsallis()</a></code> and <code><a href="hill_phylo.html">hill_phylo()</a></code>. Default:
+<code>2</code>, as scikit-bio (which calls it <code>order</code>).</p></dd>
 
 
 <dt id="arg-bias-corrected">bias_corrected<a class="anchor" aria-label="anchor" href="#arg-bias-corrected"></a></dt>
@@ -154,6 +157,11 @@ within any limits set on it. Results are the same for any <code>cpus</code>.</p>
 <dd><p>For <code><a href="mpd.html">mpd()</a></code>, <code><a href="mpd.html">mntd()</a></code>, <code><a href="mpd.html">weighted_mpd()</a></code> and
 <code><a href="mpd.html">weighted_mntd()</a></code> only: dissimilarities among the taxa, instead of
 <code>tree</code> (see <code><a href="mpd.html">mpd()</a></code>).</p></dd>
+
+
+<dt id="arg-theta">theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
+<dd><p>The exponent of <code><a href="bwpd.html">bwpd()</a></code>'s balance weights: a single
+number between 0 and 1. Only used by <code><a href="bwpd.html">bwpd()</a></code>. Default: <code>0.5</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -203,7 +211,9 @@ integer counts will return an error message.</p><div class="section">
 <li><p>Simpson's and Strong's Dominance Indices</p></li>
 <li><p>Gini Index</p></li>
 <li><p>Faith's PD</p></li>
-<li><p>MPD and MNTD, and their abundance-weighted forms</p></li>
+<li><p>MPD and MNTD, and their abundance-weighted forms (weighted MPD is Rao's
+quadratic entropy)</p></li>
+<li><p>Phylogenetic Hill numbers, phylogenetic entropy and BWPD</p></li>
 </ul></div>
 
 

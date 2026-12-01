@@ -22,8 +22,9 @@ renyi(counts, q = 2, margin = 1L, cpus = n_cpus())
   The order of a Hill number, or of Rényi's or Tsallis's entropy: a
   single number of at least 0, where `Inf` is allowed. Only used by
   [`hill()`](https://cmmr.github.io/ecodive/reference/hill.md),
-  `renyi()` and
-  [`tsallis()`](https://cmmr.github.io/ecodive/reference/tsallis.md).
+  `renyi()`,
+  [`tsallis()`](https://cmmr.github.io/ecodive/reference/tsallis.md) and
+  [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md).
   Default: `2`, as scikit-bio (which calls it `order`).
 
 - margin:

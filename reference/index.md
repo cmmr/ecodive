@@ -86,6 +86,12 @@ Diversity based on phylogenetic branch lengths.
 
 - [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md) :
   Faith's Phylogenetic Diversity (PD)
+- [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md)
+  : Phylogenetic Hill Numbers
+- [`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md)
+  : Phylogenetic Entropy
+- [`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md) :
+  Balance-Weighted Phylogenetic Diversity (BWPD)
 
 ### Depth and coverage
 

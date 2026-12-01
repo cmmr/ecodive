@@ -49,8 +49,10 @@ plot(x, type = c("bar", "scatter"), ...)
   in `counts`. The OTU identifiers given by `colnames(counts)` must be
   present in `tree`. Can be omitted if a tree is embedded with the
   `counts` object or as `attr(counts, 'tree')`. For
-  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md) and the
-  UniFrac variants other than
+  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
+  [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md),
+  [`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md)
+  and the UniFrac variants other than
   [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md),
   the result depends on where the tree is rooted; an unrooted tree (for
   example from FastTree) should be rooted first, e.g. with

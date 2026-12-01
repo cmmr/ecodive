@@ -79,7 +79,8 @@ show which depth to rarefy to, and how many samples that depth keeps.</p>
 <span>  bias_corrected <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  margin <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  cpus <span class="op">=</span> <span class="fu"><a href="n_cpus.html">n_cpus</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  cpus <span class="op">=</span> <span class="fu"><a href="n_cpus.html">n_cpus</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  theta <span class="op">=</span> <span class="fl">0.5</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -152,9 +153,10 @@ places. E.g. the default <code>digits=3</code> could return <code>6.392</code>.<
 <dd><p>A <code>phylo</code>-class object representing the phylogenetic tree for
 the OTUs in <code>counts</code>. The OTU identifiers given by <code>colnames(counts)</code>
 must be present in <code>tree</code>. Can be omitted if a tree is embedded with
-the <code>counts</code> object or as <code>attr(counts, 'tree')</code>. For <code><a href="faith.html">faith()</a></code> and
-the UniFrac variants other than <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code>, the result
-depends on where the tree is rooted; an unrooted tree (for example
+the <code>counts</code> object or as <code>attr(counts, 'tree')</code>. For <code><a href="faith.html">faith()</a></code>,
+<code><a href="hill_phylo.html">hill_phylo()</a></code>, <code><a href="shannon_phylo.html">shannon_phylo()</a></code> and the UniFrac variants other
+than <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code>, the result depends on where the tree is
+rooted; an unrooted tree (for example
 from FastTree) should be rooted first, e.g. with <code><a href="root_midpoint.html">root_midpoint()</a></code>,
 and gets a warning when its root isn't at the midpoint.</p></dd>
 
@@ -162,8 +164,8 @@ and gets a warning when its root isn't at the midpoint.</p></dd>
 <dt id="arg-q">q<a class="anchor" aria-label="anchor" href="#arg-q"></a></dt>
 <dd><p>The order of a Hill number, or of Rényi's or Tsallis's entropy:
 a single number of at least 0, where <code>Inf</code> is allowed. Only used
-by <code><a href="hill.html">hill()</a></code>, <code><a href="renyi.html">renyi()</a></code> and <code><a href="tsallis.html">tsallis()</a></code>. Default: <code>2</code>, as
-scikit-bio (which calls it <code>order</code>).</p></dd>
+by <code><a href="hill.html">hill()</a></code>, <code><a href="renyi.html">renyi()</a></code>, <code><a href="tsallis.html">tsallis()</a></code> and <code><a href="hill_phylo.html">hill_phylo()</a></code>. Default:
+<code>2</code>, as scikit-bio (which calls it <code>order</code>).</p></dd>
 
 
 <dt id="arg-bias-corrected">bias_corrected<a class="anchor" aria-label="anchor" href="#arg-bias-corrected"></a></dt>
@@ -190,6 +192,11 @@ any <code>cpus</code>. Default: <code>0</code>.</p></dd>
 <dd><p>How many parallel processing threads should be used. The
 default, <code><a href="n_cpus.html">n_cpus()</a></code>, is the CPU cores this R process may use,
 within any limits set on it. Results are the same for any <code>cpus</code>.</p></dd>
+
+
+<dt id="arg-theta">theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
+<dd><p>The exponent of <code><a href="bwpd.html">bwpd()</a></code>'s balance weights: a single
+number between 0 and 1. Only used by <code><a href="bwpd.html">bwpd()</a></code>. Default: <code>0.5</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

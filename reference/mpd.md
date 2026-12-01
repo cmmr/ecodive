@@ -101,6 +101,30 @@ These are also alpha diversity metrics:
 `alpha_div(counts, 'mpd', tree = tree)`, and likewise `'weighted_mpd'`,
 `'mntd'` and `'weighted_mntd'`.
 
+**Rao's quadratic entropy**
+
+Weighted MPD is Rao's (1982) quadratic entropy, \\Q = \sum\_{i,j} p_i
+p_j d\_{ij}\\ (Botta-Dukát 2005 with trait distances), so
+[`alpha_div()`](https://cmmr.github.io/ecodive/reference/alpha_div.md)
+also finds it as `'raoq'`, `"Rao's quadratic entropy"` or
+`'quadratic entropy'`, with a `tree` or a `taxa_dm`. One difference: a
+sample with a single taxon is `NA` here (picante's convention for MPD),
+where \\Q\\ is 0.
+
+Other packages scale it differently:
+
+- picante's `raoD()` gives \\Q/2\\ (its `Dkk`, from the tree's distances
+  to the most recent common ancestor), for an ultrametric tree.
+
+- ade4's `divc(df, dis)`, and FD's `RaoQ` (from `dbFD()`, which calls
+  it), give \\\sum\_{i,j} p_i p_j d\_{ij}^2 / 2\\: they square the
+  distances. So `divc(df, sqrt(d))` is \\Q/2\\, and `divc(df, d)` is
+  `weighted_mpd(counts, taxa_dm = d^2) / 2`.
+
+With a tree, \\Q\\ is tied to the phylogenetic Hill number of order 2:
+\\{}^2PD = \bar{T}^2 / (\bar{T} - Q/2)\\ (see
+[`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md)).
+
 **Speed and memory**
 
 With a tree, no taxa \\\times\\ taxa matrix is formed. Each sample's
@@ -158,6 +182,15 @@ Phylogenies and community ecology. *Annual Review of Ecology and
 Systematics*, 33, 475-505.
 [doi:10.1146/annurev.ecolsys.33.010802.150448](https://doi.org/10.1146/annurev.ecolsys.33.010802.150448)
 
+Rao, C. R. (1982). Diversity and dissimilarity coefficients: a unified
+approach. *Theoretical Population Biology*, 21(1), 24-43.
+[doi:10.1016/0040-5809(82)90004-1](https://doi.org/10.1016/0040-5809%2882%2990004-1)
+
+Botta-Dukát, Z. (2005). Rao's quadratic entropy as a measure of
+functional diversity based on multiple traits. *Journal of Vegetation
+Science*, 16(5), 533-540.
+[doi:10.1111/j.1654-1103.2005.tb02393.x](https://doi.org/10.1111/j.1654-1103.2005.tb02393.x)
+
 Kembel, S. W., Cowan, P. D., Helmus, M. R., Cornwell, W. K., Morlon, H.,
 Ackerly, D. D., Blomberg, S. P., & Webb, C. O. (2010). Picante: R tools
 for integrating phylogenies and ecology. *Bioinformatics*, 26(11),
@@ -174,11 +207,14 @@ NRI and NTI;
 
 Other Phylogenetic metrics:
 [`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
+[`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md),
 [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
 [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
+[`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md),
 [`mpd_ses()`](https://cmmr.github.io/ecodive/reference/mpd_ses.md),
 [`normalized_unifrac()`](https://cmmr.github.io/ecodive/reference/normalized_unifrac.md),
 [`philr_distance()`](https://cmmr.github.io/ecodive/reference/philr_distance.md),
+[`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md),
 [`unweighted_unifrac()`](https://cmmr.github.io/ecodive/reference/unweighted_unifrac.md),
 [`variance_adjusted_unifrac()`](https://cmmr.github.io/ecodive/reference/variance_adjusted_unifrac.md),
 [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md)

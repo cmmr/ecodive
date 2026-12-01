@@ -62,6 +62,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/bray.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/bray_balanced.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/brillouin.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/bwpd.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/ca.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/canberra.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/cao.html</loc></url>
@@ -129,6 +130,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/hellinger.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/hill.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/hill_extrapolation.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/hill_phylo.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/horn.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/ilr.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/index.html</loc></url>
@@ -281,6 +283,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/rpca.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/rpca_phylo.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/shannon.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/shannon_phylo.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/shared_features.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/simper.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/simpson.html</loc></url>

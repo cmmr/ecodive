@@ -150,6 +150,21 @@ This is picante's and phylocom's definition.</p></li>
 proportions give the same values. "Weighted" here means weighting by
 abundance; it is not the weighting of <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code>.</p>
 <p>These are also alpha diversity metrics: <code>alpha_div(counts, 'mpd', tree = tree)</code>, and likewise <code>'weighted_mpd'</code>, <code>'mntd'</code> and <code>'weighted_mntd'</code>.</p>
+<p><strong>Rao's quadratic entropy</strong></p>
+<p>Weighted MPD is Rao's (1982) quadratic entropy,
+\(Q = \sum_{i,j} p_i p_j d_{ij}\) (Botta-Dukát 2005 with trait
+distances), so <code><a href="alpha_div.html">alpha_div()</a></code> also finds it as <code>'raoq'</code>, <code>"Rao's quadratic entropy"</code> or <code>'quadratic entropy'</code>, with a <code>tree</code> or a
+<code>taxa_dm</code>. One difference: a sample with a single taxon is <code>NA</code> here
+(picante's convention for MPD), where \(Q\) is 0.</p>
+<p>Other packages scale it differently:</p><ul><li><p>picante's <code>raoD()</code> gives \(Q/2\) (its <code>Dkk</code>, from the tree's
+distances to the most recent common ancestor), for an ultrametric
+tree.</p></li>
+<li><p>ade4's <code>divc(df, dis)</code>, and FD's <code>RaoQ</code> (from <code>dbFD()</code>, which calls
+it), give \(\sum_{i,j} p_i p_j d_{ij}^2 / 2\): they square the
+distances. So <code>divc(df, sqrt(d))</code> is \(Q/2\), and <code>divc(df, d)</code> is
+<code>weighted_mpd(counts, taxa_dm = d^2) / 2</code>.</p></li>
+</ul><p>With a tree, \(Q\) is tied to the phylogenetic Hill number of order 2:
+\({}^2PD = \bar{T}^2 / (\bar{T} - Q/2)\) (see <code><a href="hill_phylo.html">hill_phylo()</a></code>).</p>
 <p><strong>Speed and memory</strong></p>
 <p>With a tree, no taxa \(\times\) taxa matrix is formed. Each sample's
 taxa are sorted into the tree's preorder, and the tree's lowest common
@@ -194,6 +209,12 @@ communities: an example for rain forest trees. <em>American Naturalist</em>,
 Phylogenies and community ecology. <em>Annual Review of Ecology and
 Systematics</em>, 33, 475-505.
 <a href="https://doi.org/10.1146/annurev.ecolsys.33.010802.150448" class="external-link">doi:10.1146/annurev.ecolsys.33.010802.150448</a></p>
+<p>Rao, C. R. (1982). Diversity and dissimilarity coefficients: a unified
+approach. <em>Theoretical Population Biology</em>, 21(1), 24-43.
+<a href="https://doi.org/10.1016/0040-5809%2882%2990004-1" class="external-link">doi:10.1016/0040-5809(82)90004-1</a></p>
+<p>Botta-Dukát, Z. (2005). Rao's quadratic entropy as a measure of
+functional diversity based on multiple traits. <em>Journal of Vegetation
+Science</em>, 16(5), 533-540. <a href="https://doi.org/10.1111/j.1654-1103.2005.tb02393.x" class="external-link">doi:10.1111/j.1654-1103.2005.tb02393.x</a></p>
 <p>Kembel, S. W., Cowan, P. D., Helmus, M. R., Cornwell, W. K., Morlon, H.,
 Ackerly, D. D., Blomberg, S. P., &amp; Webb, C. O. (2010). Picante: R tools
 for integrating phylogenies and ecology. <em>Bioinformatics</em>, 26(11),
@@ -205,11 +226,14 @@ for integrating phylogenies and ecology. <em>Bioinformatics</em>, 26(11),
 <code><a href="read_tree.html">read_tree()</a></code>.</p>
 <p>Other Phylogenetic metrics:
 <code><a href="beta_mpd.html">beta_mpd()</a></code>,
+<code><a href="bwpd.html">bwpd()</a></code>,
 <code><a href="faith.html">faith()</a></code>,
 <code><a href="generalized_unifrac.html">generalized_unifrac()</a></code>,
+<code><a href="hill_phylo.html">hill_phylo()</a></code>,
 <code><a href="mpd_ses.html">mpd_ses()</a></code>,
 <code><a href="normalized_unifrac.html">normalized_unifrac()</a></code>,
 <code><a href="philr_distance.html">philr_distance()</a></code>,
+<code><a href="shannon_phylo.html">shannon_phylo()</a></code>,
 <code><a href="unweighted_unifrac.html">unweighted_unifrac()</a></code>,
 <code><a href="variance_adjusted_unifrac.html">variance_adjusted_unifrac()</a></code>,
 <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code></p></div>

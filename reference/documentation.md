@@ -80,9 +80,18 @@ documentation
   The order of a Hill number, or of Rényi's or Tsallis's entropy: a
   single number of at least 0, where `Inf` is allowed. Only used by
   [`hill()`](https://cmmr.github.io/ecodive/reference/hill.md),
-  [`renyi()`](https://cmmr.github.io/ecodive/reference/renyi.md) and
-  [`tsallis()`](https://cmmr.github.io/ecodive/reference/tsallis.md).
+  [`renyi()`](https://cmmr.github.io/ecodive/reference/renyi.md),
+  [`tsallis()`](https://cmmr.github.io/ecodive/reference/tsallis.md) and
+  [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md).
   Default: `2`, as scikit-bio (which calls it `order`).
+
+- theta:
+
+  The exponent of
+  [`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md)'s balance
+  weights: a single number between 0 and 1. Only used by
+  [`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md). Default:
+  `0.5`.
 
 - pairs:
 
@@ -168,8 +177,10 @@ documentation
   in `counts`. The OTU identifiers given by `colnames(counts)` must be
   present in `tree`. Can be omitted if a tree is embedded with the
   `counts` object or as `attr(counts, 'tree')`. For
-  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md) and the
-  UniFrac variants other than
+  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
+  [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md),
+  [`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md)
+  and the UniFrac variants other than
   [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md),
   the result depends on where the tree is rooted; an unrooted tree (for
   example from FastTree) should be rooted first, e.g. with

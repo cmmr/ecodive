@@ -167,15 +167,16 @@ will be applied to the
     # All alpha diversity function names.
     list_metrics('alpha', val = 'id')
 #>  [1] "ace"               "weighted_mntd"     "weighted_mpd"     
-#>  [4] "berger"            "brillouin"         "chao1"            
-#>  [7] "faith"             "fisher"            "gini"             
-#> [10] "simpson"           "goods_coverage"    "heip"             
-#> [13] "hill"              "inv_simpson"       "margalef"         
-#> [16] "mcintosh"          "mcintosh_evenness" "mntd"             
-#> [19] "mpd"               "menhinick"         "observed"         
-#> [22] "pielou"            "renyi"             "shannon"          
-#> [25] "dominance"         "simpson_evenness"  "squares"          
-#> [28] "strong"            "tsallis"          
+#>  [4] "bwpd"              "berger"            "brillouin"        
+#>  [7] "chao1"             "faith"             "fisher"           
+#> [10] "gini"              "simpson"           "goods_coverage"   
+#> [13] "heip"              "hill"              "inv_simpson"      
+#> [16] "margalef"          "mcintosh"          "mcintosh_evenness"
+#> [19] "mntd"              "mpd"               "menhinick"        
+#> [22] "observed"          "shannon_phylo"     "hill_phylo"       
+#> [25] "pielou"            "renyi"             "shannon"          
+#> [28] "dominance"         "simpson_evenness"  "squares"          
+#> [31] "strong"            "tsallis"          
     
     # Try to find a metric named 'otus'.
     m <- match_metric('otus')

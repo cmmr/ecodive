@@ -44,7 +44,8 @@ alpha_div_rarefied(
   q = 2,
   bias_corrected = TRUE,
   seed = 0L,
-  cpus = n_cpus()
+  cpus = n_cpus(),
+  theta = 0.5
 )
 ```
 
@@ -229,8 +230,9 @@ alpha_div_rarefied(
   The order of a Hill number, or of Rényi's or Tsallis's entropy: a
   single number of at least 0, where `Inf` is allowed. Only used by
   [`hill()`](https://cmmr.github.io/ecodive/reference/hill.md),
-  [`renyi()`](https://cmmr.github.io/ecodive/reference/renyi.md) and
-  [`tsallis()`](https://cmmr.github.io/ecodive/reference/tsallis.md).
+  [`renyi()`](https://cmmr.github.io/ecodive/reference/renyi.md),
+  [`tsallis()`](https://cmmr.github.io/ecodive/reference/tsallis.md) and
+  [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md).
   Default: `2`, as scikit-bio (which calls it `order`).
 
 - bias_corrected:
@@ -239,6 +241,14 @@ alpha_div_rarefied(
   scikit-bio and QIIME 2), or the classic form when a sample has both
   singletons and doubletons (`FALSE`). See
   [`chao1()`](https://cmmr.github.io/ecodive/reference/chao1.md).
+
+- theta:
+
+  The exponent of
+  [`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md)'s balance
+  weights: a single number between 0 and 1. Only used by
+  [`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md). Default:
+  `0.5`.
 
 ## Value
 

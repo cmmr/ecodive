@@ -30,8 +30,10 @@ unweighted_unifrac(
   in `counts`. The OTU identifiers given by `colnames(counts)` must be
   present in `tree`. Can be omitted if a tree is embedded with the
   `counts` object or as `attr(counts, 'tree')`. For
-  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md) and the
-  UniFrac variants other than
+  [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
+  [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md),
+  [`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md)
+  and the UniFrac variants other than
   [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md),
   the result depends on where the tree is rooted; an unrooted tree (for
   example from FastTree) should be rooted first, e.g. with
@@ -134,12 +136,15 @@ Microbiology*, 71(12), 8228-8235.
 
 Other Phylogenetic metrics:
 [`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
+[`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md),
 [`faith()`](https://cmmr.github.io/ecodive/reference/faith.md),
 [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
+[`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md),
 [`mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md),
 [`mpd_ses()`](https://cmmr.github.io/ecodive/reference/mpd_ses.md),
 [`normalized_unifrac()`](https://cmmr.github.io/ecodive/reference/normalized_unifrac.md),
 [`philr_distance()`](https://cmmr.github.io/ecodive/reference/philr_distance.md),
+[`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md),
 [`variance_adjusted_unifrac()`](https://cmmr.github.io/ecodive/reference/variance_adjusted_unifrac.md),
 [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md)
 

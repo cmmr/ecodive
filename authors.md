@@ -23,8 +23,8 @@
   t-tests, the draws of power analyses by subsampling
   (permanova_power(), alpha_power()), and alpha diversity metrics
   (evenness, coverage, Hill numbers, Renyi and Tsallis entropies,
-  dominance, the Gini index, and the bias-corrected Chao1), from
-  scikit-bio
+  dominance, the Gini index, the bias-corrected Chao1, and
+  balance-weighted phylogenetic diversity), from scikit-bio
 
 - **Makoto Matsumoto**. Copyright holder.  
   MT19937, in random_forest()'s parity mode
