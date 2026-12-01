@@ -452,5 +452,32 @@ Made while implementing:
   distance correlation.
 - Tests: CRAN 719, full 56,090 (baselines 700, 55,816), all OK; coverage
   100% of `R/secom.r` and `src/secom.c`.
-- Open: Huo & Székely's O(m log m) distance covariance (the permutations
-  are O(m²) per pair).
+- Huo & Székely's O(m log m) distance covariance was added afterwards at
+  the user's request (see below).
+
+
+## Follow-up: Huo & Székely's fast distance covariance (2026-12-01, the user's request)
+
+- **Algorithm** (written from Huo & Székely 2016; no energy code read), for
+  the V-statistic that energy and ANCOMBC use (the paper's is the
+  U-statistic): Σ A·B = Σ a·b − (2/m) Σ aᵢ bᵢ + a.. b.. / m². The row
+  sums aᵢ come from prefix sums over the sorted values (long double); the
+  cross term Σᵢⱼ |xᵢ − xⱼ||yᵢ − yⱼ| from one pass in x order with a Fenwick
+  tree over y's dense ranks holding the count and the sums of y, x and xy
+  (plus each rank's own sums, for the samples with equal y, which add
+  nothing). Σ A² follows from Σ (x − x̄)² and the row sums. The values are
+  centred first. A permutation permutes y's ranks, values and row sums,
+  so each costs O(m log m), with O(m) memory (no m × m matrices).
+- **Crossover at 60 samples in common**, per pair: below it the direct
+  O(m²) sums are faster (times relative to the fast path: 0.63 at m = 30,
+  0.76 at 50, 1.03 at 60, 1.46 at 100, 2.3 at 200, 7.5 at 500, 14 at
+  1,000). The choice depends only on m, so results stay identical for any
+  `cpus`; the direct path's matrices are capped at 59 × 59.
+- **Agreement:** the two paths' distance correlations within 7.5e-15 on
+  tables of 30 to 1,000 samples (zeros, heavy ties), and every permutation
+  p-value identical. A new fixture case, `large_distance` (79 samples, 14
+  taxa, 63 to 79 samples per pair), checks the fast path against ANCOMBC:
+  2.3e-15. A base-R test checks exact p-values on a table with pairs on
+  both sides of 60.
+- **Timing:** 188 × 105, 1,000 permutations: 28 s on 1 thread, 7.5 s on 4
+  (was 64 s and 19 s); 844 × 40: 22 s and 6.0 s.

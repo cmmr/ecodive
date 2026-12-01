@@ -26,9 +26,11 @@
 //   ?secom_pearson ("Differences from ANCOMBC") for the differences.
 //
 // Distance correlation follows its definition in Szekely, Rizzo & Bakirov
-// (2007), Ann. Statist. 35:2769-2794; no code of the energy package was
-// read.
-//
+// (2007), Ann. Statist. 35:2769-2794, and for pairs with 60 or more samples
+// in common, Huo & Szekely's (2016) O(n log n) algorithm (Technometrics
+// 58:435-447), here for the V-statistic; no code of the energy package
+// was read.
+
 // Steps, as R/secom.r calls them:
 //
 //   C_secom_prep():  the sample biases (from the bias table), the
@@ -79,15 +81,27 @@ static double *sc_acc;          // D x 2 x (T + 1): CV sums per feature
 
 
 // Per-thread workspace.
+typedef struct { double v; int k; } sc_vk_t;
+
+// Pairs with at least this many samples in common use the O(m log m)
+// distance covariance; fewer, the O(m^2) one, which is faster there
+// (measured: 0.6 times the time at m = 30, equal at 60, 1.5 at 100, 14 at
+// 1,000). Results agree to about 1e-14.
+#define SC_DCOR_FAST_M 60
 
 typedef struct {
   double  *x, *y, *x2, *y2;     // n each
   double  *rx, *ry;             // n each: ranks
   double  *rx2, *ry2;           // n each: ranks of the second half
   int     *slot, *sid, *sid2;   // n each (Spearman): sample -> position
-  double  *A, *B;               // n x n each (dCor only)
+  double  *A, *B;               // mc x mc each (dCor; mc < SC_DCOR_FAST_M)
   double  *rm;                  // n: row means (dCor only)
   int     *perm;                // n (dCor only)
+  // Distance correlation in O(m log m) (dCor only):
+  sc_vk_t *srt;                 // n: values to sort
+  int     *ox, *yr, *rp;        // n each: x order, y's ranks, permuted
+  double  *ra, *rb, *yp;        // n each: row sums of |x - x'|, |y - y'|; permuted y
+  double  *fen;                 // 4 (n + 1): Fenwick tree
 } sc_ws_t;
 
 static sc_ws_t *sc_ws;
@@ -122,7 +136,9 @@ static void sc_alloc_ws (int n_thr, int n, int dcor) {
 
   size_t nn  = (size_t) n;
   size_t per = 8 * nn * sizeof(double) + 3 * nn * sizeof(int);
-  if (dcor) per += (2 * nn * nn + nn) * sizeof(double) + nn * sizeof(int);
+  size_t mc = nn < SC_DCOR_FAST_M - 1 ? nn : SC_DCOR_FAST_M - 1;
+  if (dcor) per += (2 * mc * mc + mc) * sizeof(double);
+  if (dcor) per += nn * sizeof(sc_vk_t) + (3 * nn + 8 * nn + 4) * sizeof(double) + 4 * nn * sizeof(int);
   per = (per + 15) & ~(size_t) 15;
 
   char *mem = (char *) safe_malloc(per * (size_t) n_thr);
@@ -141,11 +157,21 @@ static void sc_alloc_ws (int n_thr, int n, int dcor) {
     ws->ry2 = (double *) p;  p += nn * sizeof(double);
     ws->A = ws->B = ws->rm = NULL;
     ws->perm = NULL;
-    if (dcor) {                          // doubles first, then the ints
-      ws->A    = (double *) p; p += nn * nn * sizeof(double);
-      ws->B    = (double *) p; p += nn * nn * sizeof(double);
-      ws->rm   = (double *) p; p += nn * sizeof(double);
-      ws->perm = (int *) p;    p += nn * sizeof(int);
+    if (dcor) {
+      ws->A    = (double *) p; p += mc * mc * sizeof(double);
+      ws->B    = (double *) p; p += mc * mc * sizeof(double);
+      ws->rm   = (double *) p; p += mc * sizeof(double);
+    }
+    if (dcor) {                          // 16-byte items, doubles, then ints
+      ws->srt  = (sc_vk_t *) p; p += nn * sizeof(sc_vk_t);
+      ws->ra   = (double *) p;  p += nn * sizeof(double);
+      ws->rb   = (double *) p;  p += nn * sizeof(double);
+      ws->yp   = (double *) p;  p += nn * sizeof(double);
+      ws->fen  = (double *) p;  p += (8 * nn + 4) * sizeof(double);
+      ws->perm = (int *) p;     p += nn * sizeof(int);
+      ws->ox   = (int *) p;     p += nn * sizeof(int);
+      ws->yr   = (int *) p;     p += nn * sizeof(int);
+      ws->rp   = (int *) p;     p += nn * sizeof(int);
     }
     ws->slot = (int *) p;    p += nn * sizeof(int);
     ws->sid  = (int *) p;    p += nn * sizeof(int);
@@ -198,8 +224,10 @@ static double sc_pearson (const double *x, const double *y, int m) {
 
 //======================================================
 // Distance correlation (Szekely, Rizzo & Bakirov 2007,
-// Definition 1, the V-statistics): the double-centred
-// distance matrices A and B of x and y (m x m, full),
+// Definition 1, the V-statistics), directly, for pairs
+// with fewer than SC_DCOR_FAST_M samples in common: the
+// double-centred distance matrices A and B of x and y
+// (m x m, full),
 // and dCor = sqrt(V2(x,y) / sqrt(V2(x) V2(y))), 0 when
 // V2(x) V2(y) is 0. Sets *den to m^2 sqrt(V2(x) V2(y)).
 //======================================================
@@ -252,6 +280,149 @@ static double sc_dcov_perm (const double *A, const double *B, const int *p, int 
     off += s;
   }
   return diag + 2 * off;
+}
+
+//======================================================
+// Distance covariance in O(m log m) (Huo & Szekely
+// 2016, Technometrics 58:435-447), for the V-statistic.
+// With a_ij = |x_i - x_j|, row sums a_i and total a.., the
+// double-centred A satisfies
+//
+//   sum_ij A_ij B_ij = sum_ij a_ij b_ij
+//                      - (2 / m) sum_i a_i b_i + a.. b.. / m^2,
+//
+// the row sums come from prefix sums over the sorted
+// values, and sum_ij a_ij b_ij from one pass in x order,
+// with a Fenwick tree over y's ranks holding the count
+// and the sums of y, x and x y of the samples passed:
+// for each i, the samples j before it with y_j < y_i add
+// (x_i - x_j)(y_i - y_j), those with y_j > y_i subtract
+// it. A permutation of y permutes its ranks, values and
+// row sums, so each costs O(m log m) too.
+//======================================================
+static int sc_cmp_vk (const void *a, const void *b) {
+  double u = ((const sc_vk_t *) a)->v, v = ((const sc_vk_t *) b)->v;
+  if (u < v) return -1;
+  if (u > v) return  1;
+  int i = ((const sc_vk_t *) a)->k, j = ((const sc_vk_t *) b)->k;
+  return (i > j) - (i < j);
+}
+
+// x (m values) sorted: its order into o (or NULL), its dense ranks into
+// rk (0 .. K - 1, equal values equal ranks; or NULL), its row sums
+// sum_j |x_i - x_j| into a; returns K, and sets *tot to sum_i a_i.
+static int sc_dist_rows (
+    const double *x, int m, sc_vk_t *srt, int *o, int *rk, double *a,
+    long double *tot ) {
+  for (int k = 0; k < m; k++) { srt[k].v = x[k]; srt[k].k = k; }
+  qsort(srt, (size_t) m, sizeof(sc_vk_t), sc_cmp_vk);
+  long double T = 0, P = 0, A = 0;
+  for (int p = 0; p < m; p++) T += srt[p].v;
+  int r = -1;
+  for (int p = 0; p < m; p++) {
+    long double v = srt[p].v;
+    if (p == 0 || srt[p].v != srt[p - 1].v) r++;
+    if (rk) rk[srt[p].k] = r;
+    if (o)  o[p] = srt[p].k;
+    long double ap = (v * p - P) + ((T - P - v) - v * (m - 1 - p));
+    a[srt[p].k] = (double) ap;
+    A += ap;
+    P += v;
+  }
+  *tot = A;
+  return r + 1;
+}
+
+// sum_ij |x_i - x_j| |y_i - y_j|, given x's order ox and y's dense ranks
+// ry (K of them); fen holds 8 K + 4 doubles: the tree, then each rank's
+// own sums.
+static double sc_dcov_cross (
+    const int *ox, const double *x, const double *y, const int *ry, int m,
+    int K, double *fen ) {
+
+  memset(fen, 0, (8 * (size_t) K + 4) * sizeof(double));
+  double *pt = fen + 4 * ((size_t) K + 1);
+  double tc = 0, ty = 0, tx = 0, txy = 0;     // all samples passed
+  long double sum = 0;
+
+  for (int p = 0; p < m; p++) {
+    int    i  = ox[p];
+    double xi = x[i], yi = y[i];
+    int    r  = ry[i];
+
+    // Ranks below r (y_j < y_i), and up to r (y_j <= y_i).
+    double c0 = 0, y0 = 0, x0 = 0, q0 = 0;
+    for (int k = r; k > 0; k -= k & -k) {
+      const double *f = fen + 4 * (size_t) k;
+      c0 += f[0]; y0 += f[1]; x0 += f[2]; q0 += f[3];
+    }
+    const double *e = pt + 4 * (size_t) r;    // y_j == y_i
+    double c1 = c0 + e[0], y1 = y0 + e[1], x1 = x0 + e[2], q1 = q0 + e[3];
+
+    double lo = xi * yi * c0 - xi * y0 - yi * x0 + q0;
+    double cg = tc - c1, yg = ty - y1, xg = tx - x1, qg = txy - q1;
+    double hi = xi * yi * cg - xi * yg - yi * xg + qg;
+    sum += lo - hi;
+
+    for (int k = r + 1; k <= K; k += k & -k) {
+      double *f = fen + 4 * (size_t) k;
+      f[0] += 1; f[1] += yi; f[2] += xi; f[3] += xi * yi;
+    }
+    double *g = pt + 4 * (size_t) r;
+    g[0] += 1; g[1] += yi; g[2] += xi; g[3] += xi * yi;
+    tc += 1; ty += yi; tx += xi; txy += xi * yi;
+  }
+  return (double) (2 * sum);
+}
+
+// The distance correlation of ws->x and ws->y (m values; centred in
+// place), as sc_dcor(). Leaves in ws: x's order (ox), y's ranks (yr),
+// the row sums (ra, rb); sets *den = sqrt(sum A^2 sum B^2), *cst =
+// a.. b.. / m^2 and *Ky = y's number of distinct values, for
+// sc_dcor_fast_perm().
+static double sc_dcor_fast (sc_ws_t *ws, int m, double *den, long double *cst, int *Ky) {
+
+  double *x = ws->x, *y = ws->y;
+  long double mx = 0, my = 0;
+  for (int k = 0; k < m; k++) { mx += x[k]; my += y[k]; }
+  mx /= m; my /= m;
+  for (int k = 0; k < m; k++) { x[k] = (double) (x[k] - mx); y[k] = (double) (y[k] - my); }
+
+  long double Ta, Tb;
+  sc_dist_rows(x, m, ws->srt, ws->ox, NULL, ws->ra, &Ta);
+  *Ky = sc_dist_rows(y, m, ws->srt, NULL, ws->yr, ws->rb, &Tb);
+
+  long double sx = 0, sy = 0, sxx = 0, syy = 0, saa = 0, sbb = 0, sab = 0;
+  for (int k = 0; k < m; k++) {
+    sx  += x[k];  sxx += (long double) x[k] * x[k];
+    sy  += y[k];  syy += (long double) y[k] * y[k];
+    saa += (long double) ws->ra[k] * ws->ra[k];
+    sbb += (long double) ws->rb[k] * ws->rb[k];
+    sab += (long double) ws->ra[k] * ws->rb[k];
+  }
+  long double mm = (long double) m * m;
+  long double AA = 2 * (m * sxx - sx * sx) - 2 * saa / m + Ta * Ta / mm;
+  long double BB = 2 * (m * syy - sy * sy) - 2 * sbb / m + Tb * Tb / mm;
+  *cst = Ta * Tb / mm;
+
+  long double v = AA * BB;
+  if (!(v > 0)) { *den = 0; return 0; }
+  *den = (double) sqrtl(v);
+  long double AB = sc_dcov_cross(ws->ox, x, y, ws->yr, m, *Ky, ws->fen) - 2 * sab / m + *cst;
+  double r2 = (double) (AB / sqrtl(v));
+  return r2 > 0 ? sqrt(r2) : 0;
+}
+
+// sum_kl A_kl B_{p_k p_l} / den, after sc_dcor_fast().
+static double sc_dcor_fast_perm (sc_ws_t *ws, int m, const int *p, double den, long double cst, int Ky) {
+  long double sab = 0;
+  for (int k = 0; k < m; k++) {
+    ws->yp[k] = ws->y[p[k]];
+    ws->rp[k] = ws->yr[p[k]];
+    sab += (long double) ws->ra[k] * ws->rb[p[k]];
+  }
+  long double AB = sc_dcov_cross(ws->ox, ws->x, ws->yp, ws->rp, m, Ky, ws->fen) - 2 * sab / m + cst;
+  return (double) (AB / den);
 }
 
 // Permutation b (1, 2, ...) of pair `pair`'s m samples, from the
@@ -396,7 +567,12 @@ static void *sc_assoc_worker (void *arg) {
         continue;
       }
 
-      double den, r = sc_dcor(ws->x, ws->y, m, ws, &den);
+      double      den, r;
+      long double cst = 0;
+      int         Ky = 0;
+      int fast = m >= SC_DCOR_FAST_M;
+      if (fast) r = sc_dcor_fast(ws, m, &den, &cst, &Ky);
+      else      r = sc_dcor(ws->x, ws->y, m, ws, &den);
       sc_r[pi] = r;
       if (sc_perms == 0) continue;
       if (!(den > 0)) { sc_hits[pi] = sc_perms; continue; }
@@ -406,7 +582,8 @@ static void *sc_assoc_worker (void *arg) {
       int hits = 0;
       for (int b = 0; b < sc_perms; b++) {
         sc_shuffle(&rng, ws->perm, m);
-        double r2 = sc_dcov_perm(ws->A, ws->B, ws->perm, m) / den;
+        double r2 = fast ? sc_dcor_fast_perm(ws, m, ws->perm, den, cst, Ky)
+                         : sc_dcov_perm(ws->A, ws->B, ws->perm, m) / den;
         double rb = r2 > 0 ? sqrt(r2) : 0;
         if (rb >= r - tol) hits++;
       }

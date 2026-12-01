@@ -34,7 +34,7 @@
   # -----------------------------------------------------------------------
 
   cases <- grep('_', names(ref), value = TRUE)
-  expect_identical(length(cases), 7L)
+  expect_identical(length(cases), 8L)
 
   for (nm in cases) {
     cc   <- ref[[nm]]
@@ -107,6 +107,10 @@
   expect_true(any(ref$zeros_pearson$mat_cooccur < 27L))
   expect_true(sum(ref$zeros_filter$corr == 0 & ref$zeros_filter$corr_p == 1) > 0)
   expect_identical(ncol(ref$tables$agg$bias_counts), 100L)
+  # ... and distance correlations with 60 or more samples in common (the
+  # O(n log n) algorithm), and fewer (the direct one).
+  expect_true(all(ref$large_distance$mat_cooccur >= 60L))
+  expect_true(all(ref$zeros_distance$mat_cooccur < 60L) && all(ref$agg_distance$mat_cooccur < 60L))
 
 
   # -----------------------------------------------------------------------
@@ -204,6 +208,30 @@
     expect_true(all(apply(P, 2, function (q) setequal(q, seq_len(sum(ok))))))
   }
   expect_identical(attr(det$result, 'n_pairs')[3], sum(x[, 1] > 0 & x[, 4] > 0))
+
+  # The same with 60 or more samples in common (the O(n log n) algorithm,
+  # Huo & Szekely 2016), with ties (rounded values), and pairs on both
+  # sides of 60.
+  set.seed(6)
+  big <- matrix(rpois(90 * 6, exp(rnorm(90 * 6, 4))), 90, 6)
+  big[, 2] <- round(sqrt(big[, 1]) * 10 + rpois(90, 3))
+  big[1:40, 6] <- 0
+  dbig <- quiet(secom_details(big, 'secom_distance', permutations = 39L, seed = 2L, cpus = 2L))
+  np   <- attr(dbig$result, 'n_pairs')
+  expect_true(any(np >= 60L) && any(np < 60L))
+  prb  <- pairs_of(6)
+  for (k in seq_along(np)) {
+    ok <- !is.na(dbig$w[, prb[k, 1]]) & !is.na(dbig$w[, prb[k, 2]])
+    dr <- dcor_ref(dbig$w[ok, prb[k, 1]], dbig$w[ok, prb[k, 2]])
+    expect_true(abs(dbig$r_raw[k] - dr$r) < 1e-12, info = k)
+    P  <- secom_perms(sum(ok), 39L, 2L, k)
+    rb <- apply(P, 2, function (q) sqrt(max(mean(dr$A * dr$B[q, q]) / dr$den, 0)))
+    expect_identical(attr(dbig$result, 'p_value')[k], (sum(rb >= dr$r - sqrt(.Machine$double.eps)) + 1) / 40, info = k)
+  }
+  # Constant features (winsorised to their medians) on 60 or more samples:
+  # 0 and p 1.
+  dcon <- quiet(secom_distance(big, winsorize = c(0.5, 0.5), permutations = 9L, cpus = 1L))
+  expect_true(all(as.vector(dcon) == 0) && all(attr(dcon, 'p_value') == 1))
   expect_true(attr(det$result, 'n_pairs')[3] < n)
 
 

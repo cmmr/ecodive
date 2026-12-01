@@ -976,8 +976,10 @@
   streams, identical for any `cpus`; sparse tables stay sparse. On 199
   samples of 519 taxa, `secom_pearson()` takes 2.1 s on one core (0.7 s on
   four) and `secom_spearman()` 4.9 s (1.6 s); `secom_distance()` with 1,000
-  permutations takes 64 s on one core (19 s on four) for 188 samples of 105
-  taxa. On 94 samples of 60 taxa, ANCOMBC takes 1.4 s, 151 s and (30 taxa)
+  permutations takes 28 s on one core (7.5 s on four) for 188 samples of
+  105 taxa, using Huo & Székely's (2016) O(n log n) distance covariance for
+  pairs with 60 or more samples in common (14 times faster than the direct
+  O(n^2) sums at 1,000 samples, with O(n) memory). On 94 samples of 60 taxa, ANCOMBC takes 1.4 s, 151 s and (30 taxa)
   3.6 s; ecodive 0.02 s, 0.04 s and 1.3 s. Unlike ANCOMBC, the taxa
   keep their input order, and the false-positive filter (`max_bias_corr`)
   flags the right pairs when their names aren't sorted. All three join

@@ -602,7 +602,9 @@ Comment: ancombc() and ancombc2() are a C/R port of ancombc(), ancombc2() and
  streams (one per split and one per pair) in place of doRNG and R's
  sample(); the three GPL helpers ANCOMBC calls (Hmisc's rcorr(), DescTools's
  Winsorize() and energy's dcor() and dcor.test()) are replaced by code
- written from their definitions (no code of theirs was read); the features
+ written from their definitions (no code of theirs was read), with Huo &
+ Szekely's (2016) O(n log n) distance covariance for pairs with 60 or more
+ samples in common; the features
  stay in input order, and the false-positive filter flags the right pairs;
  Spearman's and Pearson's are separate functions; and ANCOMBC's filtering,
  aggregation, soft thresholding, several ecosystems per call and the

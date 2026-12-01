@@ -223,12 +223,14 @@ all the samples, and twice for each of \code{n_splits} splits: about
 \eqn{(2 \times} \code{n_splits} \eqn{+ 1) D^2 n / 2} operations for
 \eqn{D} features and \eqn{n} samples (Spearman's take about twice
 as long: each feature is sorted once per split, and each pair's ranks
-are read from those orders). \code{secom_distance()} builds two \eqn{n \times n}
-distance matrices per pair and sums over them for each permutation:
-about \eqn{D^2 / 2 \times} \code{permutations} \eqn{\times n^2 / 2}
-operations, minutes for 100 features and 200 samples, and \eqn{2 n^2}
-doubles of memory per thread. The pairs are spread over \code{cpus}
-threads.
+are read from those orders). \code{secom_distance()} computes each
+pair's distance covariance, and again for each permutation, with Huo &
+Székely's (2016) \eqn{O(m \log m)} algorithm, for \eqn{m} samples in
+common (directly, in \eqn{O(m^2)}, when \eqn{m < 60}, where that is
+faster): about \eqn{D^2 / 2 \times} \code{permutations} \eqn{\times}
+\eqn{30 m \log_2 m} operations, half a minute on one thread for 105
+features and 188 samples with 1,000 permutations, and \eqn{O(n)} memory
+per thread. The pairs are spread over \code{cpus} threads.
 }
 
 \section{Differences from ANCOMBC}{
@@ -324,6 +326,10 @@ data. \emph{Nature Communications}, 13, 4946.
 Székely, G. J., Rizzo, M. L., & Bakirov, N. K. (2007). Measuring and
 testing dependence by correlation of distances. \emph{The Annals of
 Statistics}, 35, 2769–2794. \doi{10.1214/009053607000000505}
+
+Huo, X., & Székely, G. J. (2016). Fast computing for distance
+covariance. \emph{Technometrics}, 58, 435–447.
+\doi{10.1080/00401706.2015.1054435}
 }
 \seealso{
 \code{\link[=feature_assoc]{feature_assoc()}}, \code{\link[=assoc_network]{assoc_network()}}, \code{\link[=assoc_pairs]{assoc_pairs()}},

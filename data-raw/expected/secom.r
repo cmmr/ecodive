@@ -174,6 +174,17 @@ out$agg_pearson  <- linear_case(tse, agg, 'pearson', tax_level = 'Genus', table 
 out$agg_distance <- dist_case(tse, agg, R = 99, tax_level = 'Genus', table = 'agg')
 
 
+# 4. Distance correlation with 60 or more samples in every pair (63 to
+#    79), where ecodive uses Huo & Szekely's O(n log n) algorithm (the
+#    other distance cases, with fewer, use the direct one).
+raw <- sim_table(80, 14, mu = 5, sd_mu = 2, sd_c = 0.7)
+tse <- as_tse(raw)
+x   <- prefilter(raw)
+cat('large:', dim(x), ' zero fraction', mean(x == 0), '\n')
+out$tables$large <- list(counts = x)
+out$large_distance <- dist_case(tse, x, R = 99, table = 'large')
+
+
 for (nm in grep('_', names(out), value = TRUE)) {
   o <- out[[nm]]
   x <- out$tables[[o$table]]$counts
