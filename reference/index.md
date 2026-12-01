@@ -890,6 +890,8 @@ read; not compositional analyses themselves.
   : Abundance Heatmap
 - [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md)
   : Ternary Plot
+- [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)
+  : Draw a Phylogenetic or Taxonomic Tree with Values on Its Nodes
 
 ### Shared and core features
 

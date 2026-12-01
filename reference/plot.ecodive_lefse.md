@@ -8,7 +8,13 @@ is enriched in.
 
 ``` r
 # S3 method for class 'ecodive_lefse'
-plot(x, n_features = Inf, ...)
+plot(
+  x,
+  type = c("bar", "phylogram", "cladogram", "slanted", "dendrogram", "circular",
+    "radial", "unrooted"),
+  n_features = Inf,
+  ...
+)
 ```
 
 ## Arguments
@@ -17,6 +23,17 @@ plot(x, n_features = Inf, ...)
 
   The result of
   [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md).
+
+- type:
+
+  `'bar'` (the default) for the bar chart of LDA scores, or any of
+  [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)'s
+  types to draw the clade tree with LEfSe's overlays, which needs a
+  result run with `taxonomy`: `'circular'` is LEfSe's cladogram (`...`
+  goes to
+  [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)).
+  To draw a result on a phylogenetic tree, use
+  `tree_plot(tree, values = x)`.
 
 - n_features:
 
@@ -27,11 +44,14 @@ plot(x, n_features = Inf, ...)
 
   Passed on to
   [`graphics::plot.default()`](https://rdrr.io/r/graphics/plot.default.html),
-  such as `main`, `xlab`, `sub` or `xlim`.
+  such as `main`, `xlab`, `sub` or `xlim`; for a tree, to
+  [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md).
 
 ## Value
 
-`x`, invisibly.
+`x`, invisibly; for a tree, the layout that
+[`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)
+returns, invisibly.
 
 ## Details
 
@@ -40,6 +60,9 @@ As LEfSe draws it: with two classes, the first class's bars point left
 bars are grouped by class, in the classes' order, and sorted by score
 within each. The dashed lines are at `lda_threshold`. The features that
 passed both tests but scored at or below the threshold are not shown.
+
+With `taxonomy`, the bars are labelled with the clades' own names (with
+their full labels if two shown share a name).
 
 ## Examples
 

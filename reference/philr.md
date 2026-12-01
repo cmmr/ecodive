@@ -272,7 +272,9 @@ learning applications. *Microbiome*, 12, 45.
 
 [`philr_distance()`](https://cmmr.github.io/ecodive/reference/philr_distance.md),
 [`ilr()`](https://cmmr.github.io/ecodive/reference/ilr.md),
-[`aitchison()`](https://cmmr.github.io/ecodive/reference/aitchison.md)
+[`aitchison()`](https://cmmr.github.io/ecodive/reference/aitchison.md),
+[`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)
+(the balances on the tree)
 
 ## Examples
 

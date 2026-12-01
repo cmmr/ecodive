@@ -1930,6 +1930,43 @@
   unrooted: its root (node `Ntip + 1`) has three or more children and
   isn’t at the midpoint.
 
+- New
+  [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)
+  draws a rooted tree as a phylogram, cladogram, slanted tree,
+  dendrogram, circular or radial tree, or unrooted (equal-angle)
+  (`type`), with values on its tips and internal nodes: numeric values
+  on a diverging colour scale (the clade loadings of an
+  [`rpca_phylo()`](https://cmmr.github.io/ecodive/reference/rpca_phylo.md)
+  ordination, the mean balances of a
+  [`philr()`](https://cmmr.github.io/ecodive/reference/philr.md) result
+  or their difference between two groups, or any values named by tip and
+  node labels), or categories in colours. Its phylogram and cladogram
+  match ape’s `plot.phylo()` coordinates exactly, and the node
+  coordinates of every type are returned invisibly for overlays; it is
+  written from first principles, with a walk in C that draws 20,000 tips
+  in well under a second. A taxonomy table, or `";"`-separated lineages,
+  can be drawn as the tree of its clades. A
+  [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md) result
+  as `values` draws LEfSe’s overlays (reported features in their class’s
+  colour, sized by abundance, shaded and labelled clades) on any tree
+  whose labels are its features, in any type.
+
+- [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md) gains
+  `taxonomy`, a table with one column per rank (or lineage strings, or
+  `TRUE` for the table in a phyloseq, rbiom or SummarizedExperiment
+  object): every clade at every rank is then tested, as LEfSe does with
+  a hierarchical table, each the sum of its features, with each sample
+  rescaled by its first-rank clades. The clades’ tests and scores match
+  LEfSe 1.1.2’s (the rescaled table bit for bit, the scores to about
+  1e-15 given LEfSe’s draws). `plot(x, type = "circular")` then draws
+  LEfSe’s cladogram with
+  [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md):
+  one ring per rank, the reported clades in the colour of their class
+  and shaded as labelled wedges, as LEfSe’s `lefse_plot_cladogram.py`
+  draws it; `type` takes any of
+  [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)’s
+  layouts. The bar chart labels clades by their own names.
+
 - Stegen et al.’s community-assembly framework (2012, 2013, 2015):
 
   - New

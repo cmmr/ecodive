@@ -68,6 +68,7 @@ them. A port of LEfSe 1.1.2, the program papers cite.</p>
 <span>  <span class="va">groups</span>,</span>
 <span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  subgroups <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  taxonomy <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  margin <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  total <span class="op">=</span> <span class="fl">1e+06</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
@@ -111,6 +112,18 @@ factor's levels give their order; other values are sorted.</p></dd>
 <dd><p>Subclasses within the classes, for the Wilcoxon step:
 the name of a column of <code>data</code>, or one value per sample. <code>NULL</code>
 (the default) makes each class one subgroup.</p></dd>
+
+
+<dt id="arg-taxonomy">taxonomy<a class="anchor" aria-label="anchor" href="#arg-taxonomy"></a></dt>
+<dd><p>To test every clade of a taxonomy instead of the
+features, as LEfSe does with a hierarchical table: a table with one
+row per feature and one column per rank, highest rank first (a
+matrix or data frame, such as phyloseq's <code>tax_table()</code> or rbiom's
+taxonomy; its rows are matched to the features by row name, by an
+<code>.otu</code> column, or else by position); a character vector of
+<code>";"</code>-separated lineages, one per feature; or <code>TRUE</code>, for the table
+held in a phyloseq, rbiom or (Tree)SummarizedExperiment <code>counts</code>.
+See <strong>Clades</strong>. Default <code>NULL</code>: test the features.</p></dd>
 
 
 <dt id="arg-margin">margin<a class="anchor" aria-label="anchor" href="#arg-margin"></a></dt>
@@ -200,8 +213,12 @@ within any limits set on it. Results are the same for any <code>cpus</code>.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with a row per feature, in the order of <code>counts</code>, of
-class <code>c('ecodive_lefse', 'data.frame')</code>, with columns:</p><ul><li><p><code>feature</code>: the feature's name, or its index as text.</p></li>
+    <p>A data frame with a row per feature, in the order of <code>counts</code>
+(with <code>taxonomy</code>, a row per clade: see <strong>Clades</strong>), of class
+<code>c('ecodive_lefse', 'data.frame')</code>, with columns:</p><ul><li><p><code>feature</code>: the feature's name, or its index as text; with
+<code>taxonomy</code>, the clade's names joined by <code>"|"</code>.</p></li>
+<li><p><code>rank</code>, <code>clade</code> (with <code>taxonomy</code> only): the clade's rank (a factor of
+the ranks, in order) and its own name.</p></li>
 <li><p><code>enriched</code>: the class where its mean is largest (LEfSe's output
 names it for the reported features).</p></li>
 <li><p><code>log_max_mean</code>: \(\log_{10}\) of that mean, at least 0 (LEfSe's
@@ -222,8 +239,9 @@ Attributes: <code>method</code> (<code>"lefse"</code>), <code>groups</code> (the
 (<code>NA</code> for none), <code>p_adjust</code>, <code>log_base</code> (<code>NA</code>: the score is a
 \(\log_{10}\) of a difference, not a log fold change), and <code>means</code>
 (the class \(\times\) feature matrix of class means of the rescaled
-table).</p>
-    </div>
+table); with <code>taxonomy</code>, also <code>tree</code> (the clade tree, a <code>phylo</code> whose
+tip and node labels are the <code>feature</code> values, every branch of length</p><ol><li><p>and <code>ranks</code> (the ranks' names).</p></li>
+</ol></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>The steps.</strong> Each sample is first rescaled to sum to <code>total</code>. Then:</p><ol><li><p><strong>Kruskal-Wallis.</strong> Each feature is tested across the classes, as
@@ -259,6 +277,21 @@ subsamples; \(m_j\) is the largest over the pairs of classes, and
 the LDA score is \(\log_{10}(1 + m_j)\).</p></li>
 </ol><p>A feature is reported (<code>reject</code>) when it passed both tests and its score
 is above <code>lda_threshold</code>.</p>
+<p><strong>Clades.</strong> With <code>taxonomy</code>, the clades are tested instead of the
+features. A clade is a lineage prefix, the names from the first rank to
+one rank, so the same name under two parents is two clades; a lineage
+stops at its first missing name (<code>NA</code> or <code>""</code>). A clade's value in a
+sample is the sum of its features' values, and each sample is rescaled
+to <code>total</code> by the sum of its first-rank clades (and of any features with
+no first-rank name), as LEfSe rescales a hierarchical table by its top
+level. Lineage strings are split on <code>";"</code>, each name trimmed of spaces;
+nothing else is parsed (prefixes such as <code>"g__"</code> stay as written). The
+result has a row per clade, in the order of a walk of the clade tree
+(each clade before its children, children sorted by name), and
+<code>plot(x, type = 'circular')</code> draws LEfSe's cladogram with <code><a href="tree_plot.html">tree_plot()</a></code>
+(or any other of its layouts). A result without <code>taxonomy</code> can be drawn
+on a phylogenetic tree of its features with <code>tree_plot(tree, values = x)</code>. The features themselves are not tested; to test each one
+too, add a last column of feature names.</p>
 <p>The LDA score is LEfSe's effect size, not one of <code><a href="lda.html">lda()</a></code>'s discriminant
 axes or eigenvalues: half the difference between class means, in the
 units of <code>total</code>, plus a term of the same size from the discriminant,
@@ -284,10 +317,19 @@ found survive other ways of handling the zeros.</p>
 so the jitter and the subsamples, and with them the scores, differ as
 they would with another seed. Given the same jitter and subsamples, the
 scores agree to rounding.</p></li>
-<li><p>Tables are flat: LEfSe sums the features of a hierarchical table into
-their parent clades, and sums only the top level for the sample totals;
-here every column is a feature, and a sample's total is the sum of all
-of them. To test clades, add their columns to the table.</p></li>
+<li><p>Clades come from <code>taxonomy</code>, never from feature names: LEfSe sums the
+features of a hierarchical table (names joined by <code>|</code>) into their
+parent clades. Here each clade is the sum of every feature in it;
+LEfSe double-counts a table that mixes levels without their parents
+(<code>A|B</code> and <code>A|B|C</code> but no <code>A</code>), and a feature named like a clade (a
+genus missing, so named by its family) replaces that clade's sum
+instead of adding to it. Names are kept as given (LEfSe removes spaces
+and punctuation, and prefixes names that start with a digit with
+<code>f_</code>). LEfSe rescales by the top level only when the names hold more
+<code>|</code> separators than there are features, and by all features otherwise
+(so a two-rank table is rescaled by both levels); here <code>taxonomy</code>
+always rescales by the first rank. Without <code>taxonomy</code>, every column is
+a feature, and a sample's total is the sum of all of them.</p></li>
 <li><p><code>p_adjust</code> is new, and its default (<code>'holm'</code>) adjusts the
 Kruskal-Wallis p-values; LEfSe adjusts nothing (<code>'none'</code>).</p></li>
 <li><p>Not offered: LEfSe's <code>-s</code> (which <em>widens</em> the Wilcoxon level to
@@ -360,7 +402,7 @@ problems. <em>Annals of Eugenics</em>, 7, 179-188.
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="da_test.html">da_test()</a></code>, <code><a href="da_wilcoxon.html">da_wilcoxon()</a></code>, <code><a href="da_wilcoxon.html">da_lm()</a></code>, <code><a href="da_sensitivity.html">da_sensitivity()</a></code>,
 <code><a href="lda.html">lda()</a></code> (a discriminant analysis of the samples, not LEfSe's score),
-<code><a href="plot.ecodive_lefse.html">plot.ecodive_lefse()</a></code>.</p></div>
+<code><a href="plot.ecodive_lefse.html">plot.ecodive_lefse()</a></code>, <code><a href="tree_plot.html">tree_plot()</a></code>.</p></div>
     </div>
 
     <div class="section level2">
@@ -416,6 +458,44 @@ problems. <em>Annals of Eugenics</em>, 7, 179-188.
 <span class="r-out co"><span class="r-pr">#&gt;</span> # … 1 more column: reject &lt;lgl&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method, groups, alpha, wilcoxon_alpha, lda_threshold, n_boots,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> #   boot_fraction, total, p_adjust, log_base, means</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>    <span class="co"># Every clade of a taxonomy (matched to the features by position),</span></span></span>
+<span class="r-in"><span>    <span class="co"># and LEfSe's cladogram.</span></span></span>
+<span class="r-in"><span>    <span class="va">tax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>      Phylum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'Firmicutes'</span>, <span class="st">'Bacteroidetes'</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>      Family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'Lachnospiraceae'</span>, <span class="st">'Ruminococcaceae'</span>, <span class="st">'Bacteroidaceae'</span>, <span class="st">'Prevotellaceae'</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>      Genus  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'G'</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span> <span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">lefse</span><span class="op">(</span><span class="va">x</span>, <span class="va">grp</span>, taxonomy <span class="op">=</span> <span class="va">tax</span>, cpus <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">res</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # A data.frame: 18 × 11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # LEfSe: a vs b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                feature                          rank</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                &lt;chr&gt;                            &lt;fct&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes                  Bacteroidetes                    Phylum</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Bacteroidaceae   Bacteroidetes|Bacteroidaceae     Family</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Bacteroidaceae|… Bacteroidetes|Bacteroidaceae|G7  Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Bacteroidaceae|… Bacteroidetes|Bacteroidaceae|G8  Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Bacteroidaceae|… Bacteroidetes|Bacteroidaceae|G9  Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Prevotellaceae   Bacteroidetes|Prevotellaceae     Family</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Prevotellaceae|… Bacteroidetes|Prevotellaceae|G10 Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Prevotellaceae|… Bacteroidetes|Prevotellaceae|G11 Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bacteroidetes|Prevotellaceae|… Bacteroidetes|Prevotellaceae|G12 Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes                     Firmicutes                       Phylum</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Lachnospiraceae     Firmicutes|Lachnospiraceae       Family</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Lachnospiraceae|G1  Firmicutes|Lachnospiraceae|G1    Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Lachnospiraceae|G2  Firmicutes|Lachnospiraceae|G2    Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Lachnospiraceae|G3  Firmicutes|Lachnospiraceae|G3    Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Ruminococcaceae     Firmicutes|Ruminococcaceae       Family</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Ruminococcaceae|G4  Firmicutes|Ruminococcaceae|G4    Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Ruminococcaceae|G5  Firmicutes|Ruminococcaceae|G5    Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Firmicutes|Ruminococcaceae|G6  Firmicutes|Ruminococcaceae|G6    Genus</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # … 9 more columns: clade &lt;chr&gt;, enriched &lt;chr&gt;, log_max_mean &lt;dbl&gt;,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> #   kw_stat &lt;dbl&gt;, p_value &lt;dbl&gt;, p_adjusted &lt;dbl&gt;, wilcoxon &lt;lgl&gt;,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> #   lda_score &lt;dbl&gt;, reject &lt;lgl&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method, groups, alpha, wilcoxon_alpha, lda_threshold, n_boots,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> #   boot_fraction, total, p_adjust, log_base, means, tree, ranks</span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span>, type <span class="op">=</span> <span class="st">'circular'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="lefse-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

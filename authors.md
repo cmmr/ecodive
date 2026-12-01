@@ -84,10 +84,12 @@
   'decontam'
 
 - **Nicola Segata**. Contributor, copyright holder.  
-  LDA effect size biomarker discovery (lefse()), ported from 'LEfSe'
+  LDA effect size biomarker discovery (lefse()) and its cladogram
+  (tree_plot()), ported from 'LEfSe'
 
 - **Curtis Huttenhower**. Contributor, copyright holder.  
-  LDA effect size biomarker discovery (lefse()), ported from 'LEfSe'
+  LDA effect size biomarker discovery (lefse()) and its cladogram
+  (tree_plot()), ported from 'LEfSe'
 
 - **ravel-lab**. Contributor, copyright holder.  
   vaginal community state types (valencia()) and their reference

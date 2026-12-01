@@ -394,7 +394,9 @@ the UniFrac family
 [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md),
 ...), the phylogenetic distances whose compositional counterpart this
 is;
-[`read_tree()`](https://cmmr.github.io/ecodive/reference/read_tree.md).
+[`read_tree()`](https://cmmr.github.io/ecodive/reference/read_tree.md);
+[`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md),
+to draw the clade loadings on the tree.
 
 ## Examples
 

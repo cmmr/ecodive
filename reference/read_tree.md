@@ -67,7 +67,8 @@ depend on where the tree is rooted: root such a tree first, e.g. with
 
 ## See also
 
-[`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md)
+[`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md),
+[`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)
 
 ## Examples
 
