@@ -374,9 +374,10 @@
   expect_identical(plot(rc), rc)
   grDevices::dev.off()
 
-  # No registry has an alias starting with 'spar'.
+  # No registry has an alias starting with 'sparc' (splsda()'s 'sparse...'
+  # aliases don't match 'sparcc').
   for (reg in c('METRICS', 'ORDINATIONS', 'COUNT_ORDS', 'DIST_TESTS', 'ZERO_REPLACEMENTS', 'DA_TESTS'))
-    if (exists(reg)) expect_identical(grep('^spar', names(exact_names(reg)), value = TRUE), character(0), info = reg)
+    if (exists(reg)) expect_identical(grep('^sparc', names(exact_names(reg)), value = TRUE), character(0), info = reg)
 
   # dist_reorder() reorders the attributes parallel to the triangle.
   d <- stats::dist(matrix(1:12, 4))
