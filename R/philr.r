@@ -173,7 +173,8 @@ PHILR_ILR_WEIGHTS <- c('uniform', 'blw', 'blw.sqrt', 'mean.descendants')
 #' learning applications. *Microbiome*, 12, 45.
 #' \doi{10.1186/s40168-023-01747-z}
 #'
-#' @seealso [philr_distance()], [ilr()], [aitchison()]
+#' @seealso [philr_distance()], [ilr()], [aitchison()], [tree_plot()] (the
+#'   balances on the tree)
 #'
 #' @export
 #' @examples

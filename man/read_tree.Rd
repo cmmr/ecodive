@@ -69,5 +69,5 @@ on where the tree is rooted: root such a tree first, e.g. with
 
 }
 \seealso{
-\code{\link[=root_midpoint]{root_midpoint()}}
+\code{\link[=root_midpoint]{root_midpoint()}}, \code{\link[=tree_plot]{tree_plot()}}
 }

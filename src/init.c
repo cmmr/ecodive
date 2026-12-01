@@ -61,6 +61,7 @@ extern SEXP C_lefse_kw(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_columns(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_wilcoxon(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_lda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_lefse_clades(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lmm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dirmult_ttest(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -165,6 +166,7 @@ extern SEXP C_perm_indices(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_read_tree(SEXP, SEXP);
 extern SEXP C_root_midpoint(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_root_balance(SEXP, SEXP, SEXP);
+extern SEXP C_tree_layout(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_medoid_accum(SEXP, SEXP, SEXP);
 extern SEXP C_row_medians(SEXP, SEXP);
 extern SEXP C_replace_zeros_mult(SEXP, SEXP, SEXP);
@@ -255,6 +257,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_lefse_columns",  (DL_FUNC) &C_lefse_columns,   5},
   {"C_lefse_wilcoxon", (DL_FUNC) &C_lefse_wilcoxon,  9},
   {"C_lefse_lda",      (DL_FUNC) &C_lefse_lda,      13},
+  {"C_lefse_clades",   (DL_FUNC) &C_lefse_clades,    6},
   {"C_feature_lm",    (DL_FUNC) &C_feature_lm,    4},
   {"C_feature_lmm",   (DL_FUNC) &C_feature_lmm,   4},
   {"C_dirmult_ttest", (DL_FUNC) &C_dirmult_ttest, 11},
@@ -333,6 +336,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_read_tree", (DL_FUNC) &C_read_tree, 2},
   {"C_root_midpoint", (DL_FUNC) &C_root_midpoint, 4},
   {"C_root_balance",  (DL_FUNC) &C_root_balance,  3},
+  {"C_tree_layout",   (DL_FUNC) &C_tree_layout,   4},
   {"C_medoid_accum", (DL_FUNC) &C_medoid_accum, 3},
   {"C_row_medians",  (DL_FUNC) &C_row_medians,  2},
   {"C_replace_zeros_mult", (DL_FUNC) &C_replace_zeros_mult, 3},

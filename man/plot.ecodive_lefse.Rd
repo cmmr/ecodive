@@ -4,19 +4,32 @@
 \alias{plot.ecodive_lefse}
 \title{Plot a LEfSe result}
 \usage{
-\method{plot}{ecodive_lefse}(x, n_features = Inf, ...)
+\method{plot}{ecodive_lefse}(
+  x,
+  type = c("bar", "phylogram", "cladogram", "slanted", "dendrogram", "circular",
+    "radial", "unrooted"),
+  n_features = Inf,
+  ...
+)
 }
 \arguments{
 \item{x}{The result of \code{\link[=lefse]{lefse()}}.}
+
+\item{type}{\code{'bar'} (the default) for the bar chart of LDA scores, or
+any of \code{\link[=tree_plot]{tree_plot()}}'s types to draw the clade tree with LEfSe's
+overlays, which needs a result run with \code{taxonomy}: \code{'circular'}
+is LEfSe's cladogram (\code{...} goes to \code{\link[=tree_plot]{tree_plot()}}). To draw a
+result on a phylogenetic tree, use \code{tree_plot(tree, values = x)}.}
 
 \item{n_features}{How many reported features to show, those with the
 largest scores. Default \code{Inf}: all of them.}
 
 \item{...}{Passed on to \code{\link[graphics:plot.default]{graphics::plot.default()}}, such as \code{main},
-\code{xlab}, \code{sub} or \code{xlim}.}
+\code{xlab}, \code{sub} or \code{xlim}; for a tree, to \code{\link[=tree_plot]{tree_plot()}}.}
 }
 \value{
-\code{x}, invisibly.
+\code{x}, invisibly; for a tree, the layout that \code{\link[=tree_plot]{tree_plot()}}
+returns, invisibly.
 }
 \description{
 LEfSe's bar chart of LDA scores: one horizontal bar per reported feature
@@ -29,6 +42,9 @@ As LEfSe draws it: with two classes, the first class's bars point left
 bars are grouped by class, in the classes' order, and sorted by score
 within each. The dashed lines are at \code{lda_threshold}. The features that
 passed both tests but scored at or below the threshold are not shown.
+
+With \code{taxonomy}, the bars are labelled with the clades' own names (with
+their full labels if two shown share a name).
 }
 \examples{
     set.seed(1)
