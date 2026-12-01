@@ -550,3 +550,37 @@ Made while implementing:
   20,000-tip tree: `hill_phylo()` 0.11 s, `shannon_phylo()` 0.09 s,
   `bwpd()` 0.13 s on one thread (`faith()`: 0.06 s), and about half that
   on four.
+
+
+## Outcome (from the implementing session's final report)
+
+- **Commits:** `1385e1e1` (the implementation), merged with origin/main
+  (splsda, limma_voom/limma, tree_plot, edger, metagenomeseq and CI fixes)
+  in `67e13978` without conflicts, then this bookkeeping commit.
+- **Exports:** `hill_phylo()`, `shannon_phylo()`, `bwpd()` (METRICS rows;
+  91 metrics, 32 alpha); Rao's Q as `weighted_mpd()`'s aliases `raoq`,
+  `raosquadraticentropy`, `quadraticentropy`; `theta` added to
+  `alpha_div()`, `alpha_div_rarefied()`, `rarefaction_curve()`. Files:
+  `R/alpha_div.r`, `src/alpha_div.c` (the `pw_*` walk),
+  `tests/full/test-phylo_hill.r` (237 results),
+  `data-raw/expected/phylo_hill.r` and `.py`, and a 5 KB `.rds`.
+- **Tests:** 53,953 full / 676 CRAN before the merge (baseline 53,715 /
+  670); 55,801 / 700 on the merged tree, all OK. 100% line coverage of the
+  new R and C code (covr, the new test file). `R CMD check --no-manual
+  --ignore-vignettes` (LANG=C.UTF-8): 1 NOTE (installed size,
+  pre-existing). `alpha_div.c` is clean under gcc 13 `-O2 -Wall -Wextra
+  -pedantic -D_FORTIFY_SOURCE=3`.
+- **References** (largest relative differences): scikit-bio 0.7.4
+  `phydiv(rooted=False)` vs `bwpd()`, 4 trees x 4 theta: 3.8e-16 (tests
+  1e-14); `faith_pd()` vs `faith()`: equal. entropart `ChaoPD()` vs
+  `hill_phylo()`, q = 0, 0.5, 1, 2, 3: 9.9e-16; `AllenH()` vs
+  `shannon_phylo()`: 3.0e-16. iNEXT.3D PD on ex_tree and the ultrametric
+  tree: 1.1e-15 (and its meanPD = qPD / PDreftime); on the non-ultrametric
+  tree it differs for 2 of 7 samples, explained (see Decisions). hilldiv:
+  8e-16 at q = 0, 2; 2.9e-6 at q = 1 (its approximation). picante `raoD()`
+  Dkk and ade4 `divc(sqrt(d))` = Q/2, `divc(d)` = sum p p d^2 / 2 (tests
+  1e-12). Identities: `hill_phylo(q = 0)` identical to `faith()`; q = 1 and
+  q = 2 identities with `shannon_phylo()` and `weighted_mpd()`; star trees;
+  plain-R versions on a 300-tip tree.
+- **Open:** none. Later items (a `reftime`, phylogenetic beta diversity of
+  order q, rooted BWPD) stay under **Later**.
