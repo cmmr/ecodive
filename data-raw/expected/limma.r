@@ -17,8 +17,8 @@
 #      limma < 3.61), and voom without filtering on the column totals.
 #   c  limma() on b's table: lmFit() + eBayes() of the log relative
 #      abundances (normalize(, 'log'), pseudocount 0.5), with and without
-#      trend = TRUE; and of the rclr (zeros missing: unequal df, eBayes(
-#      legacy = TRUE)).
+#      trend = TRUE; and of the rclr (zeros missing: unequal df, limma 4's
+#      default eBayes(), i.e. fitFDistUnequalDF1(), with and without trend).
 #   d  fitFDist() / squeezeVar() on designed vectors: equal and unequal
 #      df, zeros, a majority of zeros, NA and df 0, one value, spline
 #      trends for 2 to 300 values (with tied covariates); and
@@ -156,7 +156,9 @@ rc <- t(apply(t(b[keep_rc, ]), 1, function (x) {
   v[!z] <- log(x[!z]) - mean(log(x[!z])); v }))
 fr <- suppressWarnings(lmFit(t(rc), Xb))
 ref$c_rclr_keep <- keep_rc
-ref$c_rclr <- tables(fr, eBayes(fr, legacy = TRUE), c('gb', 'x'), full = TRUE)
+# limma 4's eBayes() default: fitFDistUnequalDF1() for the unequal df.
+ref$c_rclr <- tables(fr, eBayes(fr), c('gb', 'x'), full = TRUE)
+ref$c_rclr_trend <- tables(fr, eBayes(fr, trend = TRUE), c('gb', 'x'))
 
 
 #--------------------------------------------------------

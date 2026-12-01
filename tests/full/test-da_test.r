@@ -505,7 +505,7 @@
   expect_identical(names(df), c('name', 'id', 'design', 'effect', 'base', 'zero_free_ok', 'signed'))
   expect_identical(df$id[!df$signed], c('ancom', 'lefse', 'indicator_species'))
   expect_identical(sort(df$id), sort(c('ancom', 'ancombc', 'ancombc2', 'dirmult_ttest', 'dirmult_lm',
-                                       'da_wilcoxon', 'da_ttest', 'da_lm', 'deseq2', 'fastancom', 'linda', 'maaslin2', 'maaslin3', 'limma_voom', 'limma',
+                                       'da_wilcoxon', 'da_ttest', 'da_lm', 'deseq2', 'fastancom', 'linda', 'maaslin2', 'maaslin3', 'limma_voom', 'limma', 'edger',
                                        'lefse', 'indicator_species')))
   expect_true(all(df$design %in% c('groups', 'formula')) && is.logical(df$zero_free_ok))
   expect_identical(rownames(list_da_tests(nm = 'id')), df$id)

@@ -162,6 +162,10 @@
   expect_true(maxrel(rr$fit$stdev_unscaled[, 2], ref$c_rclr$stdev_unscaled[, 2]) < 1e-10)
   expect_true(maxrel(attr(rr$result, 'df_prior'), ref$c_rclr$df_prior) < 1e-10)
   check_top(rr$result, ref$c_rclr$top, rep(TRUE, sum(kr)), 'estimate')
+  rr <- ld(ref$b_counts[, kr], formula = ~ g + x, data = ref$b_meta, norm = 'rclr', trend = TRUE, voom = FALSE, cpus = 1L)
+  expect_true(maxrel(attr(rr$result, 'df_prior'), ref$c_rclr_trend$df_prior) < 1e-8)   # optimize()'s path
+  expect_true(maxrel(attr(rr$result, 's2_prior'), ref$c_rclr_trend$s2_prior) < 1e-10)
+  check_top(rr$result, ref$c_rclr_trend$top, rep(TRUE, sum(kr)), 'estimate', tol = 1e-8)
 
 
   # -----------------------------------------------------------------------

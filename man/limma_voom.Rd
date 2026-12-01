@@ -209,10 +209,12 @@ then computed over the kept features, as the edgeR User's Guide does
 table as it is. Wirbel et al. (2024) ran limma on log relative
 abundances (\code{norm = 'log'}, the default) and found it among the few
 methods that controlled false discoveries. With \code{norm = 'rclr'}, zeros
-are missing, so features have their own residual degrees of freedom;
-limma 4 would then estimate the prior with its newer
-\code{fitFDistUnequalDF1()} (not yet in ecodive), while \code{limma()} uses the
-original estimator (limma's \code{eBayes(legacy = TRUE)}).
+are missing, so features have their own residual degrees of freedom,
+and the prior is then estimated as limma 4's \code{eBayes()} does by default
+for unequal df, by \code{fitFDistUnequalDF1()} (weighted moments for the
+scale, profile maximum likelihood for \eqn{d_0}, a weighted lowess trend
+with \code{trend = TRUE}; see \code{\link[=edger]{edger()}}); with equal df, by the original
+moment estimator (\code{fitFDist()}).
 
 \strong{Benchmarks.} On microbiome data, limma-voom called the most
 significant features of all methods on unfiltered tables and had high

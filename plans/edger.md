@@ -882,3 +882,192 @@ as they are; with unequal df, legacy `fitFDist()` handles them already.
   B-statistic, TMMwsp; `limma()` with unequal df uses the legacy estimator
   until item 93's `fitFDistUnequalDF1()` exists (limma 4 would use the
   new one by default there).
+
+
+## Decisions made while implementing (item 93)
+
+`edger()` (2026-12-01): edgeR's v4 QL pipeline, `fitFDistUnequalDF1()` in
+`src/ebayes.c`, and the shared `src/edger_glm.c`.
+
+**The user's answers (one round, at the start):**
+
+- If the v4 adjustment or `fitFDistUnequalDF1()` can't be matched to about
+  1e-8: ship the closest reconstruction, documented ("approximate,
+  documented").
+- Defaults as proposed: `filter = TRUE`, `p_adjust = 'BH'`; references
+  **edgeR 5.0.0 and limma 4.0.0** (as item 87); `robust` only if it can be
+  matched; `edger_lrt()` / `edger_exact()` not built.
+- `limma()` with unequal df (`norm = 'rclr'`) switches to
+  `fitFDistUnequalDF1()`, as limma 4's default `eBayes()` (done; all other
+  `limma()` / `limma_voom()` results identical).
+- Black-box tracing allowed: edgeR's and limma's calls to base R and to
+  each other were traced (`trace()` on `optimize`, `lowess`, `loessFit`,
+  `pmax`, ... and entry tracers on every function of both namespaces
+  recording arguments), and values read from a captured optimizer
+  closure's environment. Function bodies were never printed; `R/` and
+  `src/` of both packages were never read (only `man/`, `DESCRIPTION`,
+  `inst/NEWS.Rd`, the User's Guide). edgeR 4.10.7 (Bioconductor 3.23) was
+  also installed, output-only, for its `keep.unit.mat = TRUE` (removed in
+  5.0.0); its `deviance.adj`, `df.residual.adj` and `s2.post` equal 5.0.0's
+  exactly on the cases tried.
+- Sources also read: Chen et al. (2025, NAR, Europe PMC full text), Baldoni
+  et al. (2024, NAR Genom Bioinform), statmod's `expectedDeviance.Rd`.
+
+**Settled from outputs (edgeR's v4 QL, all reproduced to 1e-10 or better
+unless stated):**
+
+- **Unit adjustment.** With `a` = `average.ql.dispersion`, each unit's
+  deviance is taken at the working dispersion `phi / a` and its moments
+  `E`, `V` are those of the NB unit deviance at `(mu / a, phi)` (the model
+  `Var = a mu + phi mu^2`): `unit.deviance.adj = d 2E / V`, `unit.df.adj =
+  2E^2 / V (1 - h)`, h the leverage of the weights `mu / (1 + (phi / a)
+  mu)`; units with `mu = 0` give 0 and 0. With statmod's moments this
+  reproduces edgeR's matrices to 4e-16.
+- **The moments.** edgeR's `E`, `V` are statmod's `expectedDeviance()`
+  (its Rd: "Chebyshev polynomial approximations"; equal to edgeR's to the
+  last digit except at a few large-dispersion points, where edgeR's are
+  closer to exact). They differ from the exact moments by up to ~1e-3
+  relative for most means and by up to 3% for means below 0.01 with
+  dispersion 4. **Decision:** ecodive computes the exact moments (rather
+  than fitting statmod's coefficient tables from outputs, which would copy
+  GPL constants): a sum over the NB distribution, exact within 4096 of 0
+  and 2048 of the mode, Gauss-Legendre quadrature with an Euler-Maclaurin
+  correction beyond (or around the mode when its SD exceeds 16384); 1e-12
+  against a brute-force sum. A per-fit Chebyshev table in `log m` (panels
+  of width 0.5, degree 22; direct below 1e-5) gives them to ~4e-13.
+- **`average.ql.dispersion`.** From the GLM fits at `phi` (one fit), twice
+  `a <- max(1, q^4)` from `a = 1`, `q` the type-7 0.9 quantile of the
+  values at each feature of `lowess(AveLogCPM, s2^(1/4), f = 0.5)` (R's
+  defaults: `iter = 3`, `delta` 1% of the range), `s2` the adjusted QL
+  dispersions at `a` (the leverages' weights at `phi / a`). Then all GLMs
+  are refitted at `phi / a` (traced: `glmFit(dispersion = phi / a)`).
+- **The NB dispersion** (`dispersion = NULL`): `estimateGLMCommonDisp()` on
+  the top `min(ceiling(s G), 10000)` features by AveLogCPM (decreasing,
+  ties in input order), `s = chooseLowessSpan(G sqrt(n - p), 20, 0.02)`,
+  keeping rows with at least 5 counts (`min.row.sum`); `dispCoxReid()`'s
+  `optimize(interval = c(0, 4^(1/4)), tol = 1e-5, maximum = TRUE)` over
+  `t`, `phi = t^4`, of the summed Cox-Reid APL (`adjustedProfileLik()`:
+  the NB log likelihood with `lgamma(y + 1)` minus half the log
+  determinant of `X'WX`; a zero pivot (a group without counts) counts as
+  1e-20). Equal to edgeR's to 1e-10 (it is an `optimize()` result:
+  ecodive's Brent minimizer reproduces R's path).
+- **AveLogCPM:** `aveLogCPM(prior.count = 2)` at dispersion 0.05 on the
+  effective library sizes (prior counts `2 L_i / mean(L)`, library sizes
+  `L_i + 2` of them, the one-group NB fit). It is both the trend's
+  covariate and the table's `logCPM`.
+- **`glmQLFTest()`:** the reduced model refitted at `phi / a`; `F =
+  max(LR, 0) / q / s2.post`, LR the ordinary deviances' difference at `phi
+  / a`; `df.total = min(df.prior + df.residual.adj, G (n - p))` (the
+  ordinary residual df summed); `pf()`. A contrast: the reduced design is
+  `X N`, N an orthonormal basis of the contrast's null space.
+- **logFC:** `predFC()` with prior count 0.125 (scaled `L_i / mean(L)`,
+  library sizes augmented by twice it), fitted at `phi / a`.
+- **filterByExpr / TMM:** item 87's, now `lim_prepare()` in `src/limma.c`,
+  shared (limma_voom's results unchanged: its 272 tests pass).
+
+**`fitFDistUnequalDF1()` (limma 4.0.0; `robust = FALSE`, no prior
+weights), all to ~1e-12 on 20 designed vectors:**
+
+- informative: `x` finite and `>= 0`, `df1 >= 0.01` (exactly: 0.01 is
+  informative), finite covariate; `x` raised to `1e-12 *
+  median(informative positive x)`; `e = log(x) + logmdigamma(df1 / 2)`,
+  weights `w = 1 / trigamma(df1 / 2)`.
+- no covariate: location = weighted mean of `e` (informative only).
+- covariate: `loessFit(e, covariate, weights = w / quantile(w, 0.75),
+  span = chooseLowessSpan(n, small.n = 500, min.span = 0.3), iterations =
+  1, min.weight = 1e-8, max.weight = 100)`: non-informative values get
+  weight 0 (then 1e-8) and `e` as for `df1 = 1`, missing `x` as 0; `n`
+  counts every value with a finite covariate; values with a missing `e`
+  get the curve interpolated. When the fitted values' weights are all
+  equal, `loessFit()` calls R's `lowess(iter = 0)` instead.
+- `weightedLowess()` (limma's C, clean room from its Rd): anchors as
+  documented; **`delta` from `npts`** is the fixed point of `delta =
+  sum(gaps <= delta) / (npts - #(gaps > delta))` from `range / npts` (0
+  for `n <= npts`); each anchor's window the nearest points (nearer side
+  first, left on ties) until their weights reach `span` times the total;
+  radius the farthest distance; plain tricube `(1 - u^3)^3` for `u < 1`.
+  Equal to limma's to 4e-15.
+- `df2 = 2 d2`, `d2 = p / (1 - p)`, `p` minimizing `-2 sum(log df(x / s0;
+  df1, 2 d2) - log s0)` over informative values, `s0 = exp(location -
+  logmdigamma(d2))`, by `optimize(c(0.5, 0.9998), tol = 2^-13)`. Fewer
+  than 2 informative values: NaN.
+
+**Made while implementing:**
+
+- **Results:** one row per feature x non-intercept design column (or per
+  feature for a contrast, labelled as `deseq2()`'s); columns `feature,
+  covariate, log2_fc, log_cpm, f, df_total, p_value, p_adjusted, reject`
+  (the plan's `flag` column became the `filtered` attribute, as
+  `limma_voom()`). Attributes: `method, formula, groups, contrast, design,
+  norm, filtered, lib_size` (effective), `norm_factors, dispersion,
+  average_ql, df_prior, s2_prior, s2, s2_post, df_residual, mean`
+  (AveLogCPM), `f_test` (the term of interest's columns together, when it
+  has more than one; edgeR's `glmQLFTest(coef = 2:3)`), `abundance_trend,
+  alpha, p_adjust, log_base = 2`.
+- **Arguments:** as the plan, without `robust` (not attempted: its
+  reverse-engineering was left for later, per the user's "if it can be
+  matched"). Norms `'tmm'`, `'none'`, `'rle'`, `'rle_poscounts'`, `'css'`,
+  `'gmpr'` (as `limma_voom()`). Non-integer counts allowed.
+- **GLM fits:** one-way layouts (exactly `p` distinct design rows) per
+  group by Newton (mu = 0 for a group without counts), else Fisher scoring
+  with Levenberg damping to full convergence. edgeR stops at 1e-10
+  (one-way; fitted values agree to 2e-9) and its Levenberg fits at 1e-6;
+  on a sparse 40-sample `~ g + x` table 4 of 329 features have edgeR fits
+  far from the maximum (one gives a **negative** likelihood ratio);
+  ecodive's equal `optim()`'s maximum. Documented.
+- **Speed:** the fits at `phi` are kept (when `G n <= 2e7`) for both aqd
+  passes; the final table covers 4 times their range (means beyond get
+  exact moments). Fits per feature: 3 + one per test.
+- **Numerics found along the way:** `log(m) - log(m + r)` replaced by
+  `-log1p(r / m)`; for `y, mu >> 1/phi` the unit deviance uses `-r log(y /
+  mu) - (y + r) log1p(r (mu - y) / (y (mu + r)))` (the textbook form loses
+  everything at `m ~ 1e14`).
+- **Errors:** as `limma_voom()`'s, plus "Too few counts to estimate the
+  dispersion" when no top feature has 5 counts.
+- **Registry:** `DA_TESTS` row `edgeR` (`edger`, formula, `log2_fc`, base
+  2, `zero_free_ok = FALSE`, aliases `edgerql edgerquasilikelihood`); no
+  collisions in any registry (README's snippet).
+- **Plots:** volcano, MA (x = AveLogCPM), rank, and `'ql_disp'` (edgeR's
+  `plotQLDisp()`: quarter-root raw and squeezed quasi-dispersions, the
+  prior); no forest plot (edgeR gives no intervals).
+- **Internal for tests:** `edger_details()` (the C list with unit matrices,
+  fitted values and leverages; an injected `dispersion`, capped at 4),
+  `C_edger_moments`, `C_ebayes_wlowess`, `ebayes_squeeze(method =)`.
+
+**`src/edger_glm.c` interface (for item 99, ComBat-seq)**, declared in
+`src/ecodive.h`; all thread-safe given scratch memory except where noted:
+
+```c
+typedef struct { int n, p; const double *X; int oneway, ngrp; int *grp;
+                 double *ginv, *xtx; } egl_design_t;
+void   egl_design_init(egl_design_t *d, const double *X, int n, int p);  // main thread
+size_t egl_work_doubles(int n, int p);
+double egl_unit_dev(double y, double mu, double phi);   // NB unit deviance
+int    egl_fit(const egl_design_t *d, const double *y, const double *off,
+               double phi, double *beta /* or NULL */, double *mu, double *work);
+void   egl_leverage(const egl_design_t *d, const double *mu, double phi,
+                    double *h, double *work);
+double egl_apl(const egl_design_t *d, const double *y, const double *off,
+               double phi, double *work);          // Cox-Reid APL
+double egl_common_disp(const egl_design_t *d, int G, const double *Y /* G x n */,
+                       const double *off, int n_threads);   // main thread
+double egl_ave_log_cpm(const double *y, int n, const double *L, double prior,
+                       double phi);
+void   egl_dev_moments(double m, double phi, double *E, double *V);
+void   egl_mtab_init / egl_mtab_need / egl_mtab_get(...);   // the moments' table
+```
+
+Not there yet for item 99: per-feature (tagwise) dispersions with
+`prior.df = 0` (`estimateGLMTagwiseDisp()`'s 11-point grid and spline
+maximum), observation weights, and `prior.count = 1e-4` fits (`egl_fit()`
+takes counts and offsets; add prior counts as `edger.c`'s coefficient fit
+does).
+
+**`src/ebayes.c` changes (for item 94):** `eb_fit_fdist_unequal_df1()`
+behind `EB_FIT_UNEQUAL_DF1` (dispatched by `eb_squeeze_var()`), Brent's
+`eb_fmin()` (R's `optimize()`) and `eb_wlowess()` (limma's
+`weightedLowess()`, `iterations = 1`), declared in `ecodive.h`.
+`C_ebayes_squeeze` takes a fourth argument (the method); the R wrapper
+`ebayes_squeeze(var, df, covariate = NULL, method = 'legacy')` keeps its
+old default, so item 94's planned `eBayes(legacy = TRUE)` calls are
+unchanged.

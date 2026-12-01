@@ -54,6 +54,7 @@ DA_TESTS <- local({
       DESeq2,                                  deseq2,        formula, log2_fc,     2,    FALSE,        TRUE,   deseq pydeseq
       limma-voom,                              limma_voom,    formula, log2_fc,     2,    FALSE,        TRUE,   voom limmavoom
       limma,                                   limma,         formula, estimate,    norm, TRUE,         TRUE,   moderatedttest limmatrend
+      edgeR,                                   edger,         formula, log2_fc,     2,    FALSE,        TRUE,   edgerql edgerquasilikelihood
       LEfSe,                                   lefse,         groups,  lda_score,   ,     TRUE,         FALSE,  lefser
       Indicator Species Analysis,              indicator_species, groups, stat,     ,     FALSE,        FALSE,  indval multipatt indicatorvalue multilevelpatternanalysis
   " )
@@ -80,7 +81,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'
 #' @param method   The name of a DA method: `"ancom"`, `"ancombc"`,
 #'        `"ancombc2"`, `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`,
-#'        `"dirmult_lm"`, `"dirmult_ttest"`, `"fastancom"`,
+#'        `"dirmult_lm"`, `"dirmult_ttest"`, `"edger"`, `"fastancom"`,
 #'        `"indicator_species"`, `"lefse"`, `"limma"`, `"limma_voom"`,
 #'        `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is supported
 #'        (see below). Programmatic access via `list_da_tests()`.
@@ -104,7 +105,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        [da_wilcoxon()], [dirmult_ttest()]), `norm` and `pseudocount`. Each
 #'        method keeps its own defaults; see [ancom()], [ancombc()],
 #'        [ancombc2()], [da_lm()], [da_ttest()], [da_wilcoxon()], [deseq2()],
-#'        [dirmult_lm()], [dirmult_ttest()], [fastancom()],
+#'        [dirmult_lm()], [dirmult_ttest()], [edger()], [fastancom()],
 #'        [indicator_species()], [lefse()], [limma()], [limma_voom()],
 #'        [linda()], [maaslin2()], and [maaslin3()]. `seed` is ignored by the methods that
 #'        have no random parts (all but [dirmult_lm()], [dirmult_ttest()],
@@ -130,6 +131,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' | `deseq2`               | Negative binomial GLMs with shrunk dispersions (DESeq2) | formula |
 #' | `dirmult_lm`           | Dirichlet-multinomial linear model with a scale model (ALDEx3) | formula |
 #' | `dirmult_ttest`        | Dirichlet-multinomial t-test (ALDEx2-style) | groups |
+#' | `edger`                | Negative binomial GLMs with quasi-likelihood F-tests (edgeR) | formula |
 #' | `fastancom`            | ANCOM from marginal models, with log fold changes (fastANCOM) | formula |
 #' | `indicator_species`    | Indicator species analysis (IndVal, multilevel pattern analysis) | groups |
 #' | `lefse`                | LDA effect size (LEfSe)                | groups  |
@@ -170,8 +172,9 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' selects `dirmult_lm`, a port of ALDEx3's linear models; `'IndVal'` or
 #' `'multipatt'` selects `indicator_species`; `'MaAsLin 2'` selects
 #' `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
-#' ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`, and
-#' `'limma-trend'` or `'moderated t-test'` selects `limma`.
+#' ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`,
+#' `'limma-trend'` or `'moderated t-test'` selects `limma`, and `'edgeR'` or
+#' `'edgeR-QL'` selects `edger`.
 #'
 #' Finished code should always use the full primary option name to avoid
 #' ambiguity with future additions to the list of methods.
@@ -200,7 +203,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' \doi{10.1093/bib/bbaf130}
 #'
 #' @seealso [ancom()], [ancombc()], [da_lm()], [da_ttest()],
-#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [limma()], [limma_voom()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
+#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [edger()], [fastancom()], [indicator_species()], [lefse()], [limma()], [limma_voom()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
 #'   [replace_zeros()] for the zeros; [da_sensitivity()] to rerun a method
 #'   over pseudocounts, zero replacements and scale uncertainties.
 #'

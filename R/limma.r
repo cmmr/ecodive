@@ -143,10 +143,12 @@
 #' table as it is. Wirbel et al. (2024) ran limma on log relative
 #' abundances (`norm = 'log'`, the default) and found it among the few
 #' methods that controlled false discoveries. With `norm = 'rclr'`, zeros
-#' are missing, so features have their own residual degrees of freedom;
-#' limma 4 would then estimate the prior with its newer
-#' `fitFDistUnequalDF1()` (not yet in ecodive), while `limma()` uses the
-#' original estimator (limma's `eBayes(legacy = TRUE)`).
+#' are missing, so features have their own residual degrees of freedom,
+#' and the prior is then estimated as limma 4's `eBayes()` does by default
+#' for unequal df, by `fitFDistUnequalDF1()` (weighted moments for the
+#' scale, profile maximum likelihood for \eqn{d_0}, a weighted lowess trend
+#' with `trend = TRUE`; see [edger()]); with equal df, by the original
+#' moment estimator (`fitFDist()`).
 #'
 #' **Benchmarks.** On microbiome data, limma-voom called the most
 #' significant features of all methods on unfiltered tables and had high
@@ -355,8 +357,11 @@ limma_fit <- function (env, voom, details = FALSE) {
   #--------------------------------------------------------
   # Empirical Bayes.
   #--------------------------------------------------------
+  # limma 4's eBayes(): the original estimator (fitFDist()) when every
+  # feature has the same residual df, else fitFDistUnequalDF1().
   cov <- if (!voom && trend) res$amean
-  eb  <- ebayes_squeeze(res$sigma^2, res$df, cov)
+  dfu <- unique(res$df[is.finite(res$df)])
+  eb  <- ebayes_squeeze(res$sigma^2, res$df, cov, method = if (length(dfu) > 1L) 'unequal' else 'legacy')
 
   # The design's coefficient correlations (unweighted, as limma's
   # cov.coefficients), for contrasts and the F-test.
@@ -533,14 +538,17 @@ limma_details <- function (counts, ..., voom = TRUE) {
 
 #------------------------------------------------------------------------------
 # limma's squeezeVar(var, df, covariate) (src/ebayes.c), with its
-# warnings. For limma(), limma_voom(), and later edger() and
-# metagenomeseq(). Returns list(var_post, var_prior (one, or one per
-# feature with a covariate), df_prior, flags).
+# warnings. For limma(), limma_voom(), edger() and later metagenomeseq().
+# method: 'legacy' (fitFDist(), limma's eBayes(legacy = TRUE)) or
+# 'unequal' (fitFDistUnequalDF1(), limma 4's default for unequal df).
+# Returns list(var_post, var_prior (one, or one per feature with a
+# covariate), df_prior, flags).
 #------------------------------------------------------------------------------
-ebayes_squeeze <- function (var, df, covariate = NULL) {
+ebayes_squeeze <- function (var, df, covariate = NULL, method = 'legacy') {
   r <- .Call(
     C_ebayes_squeeze, as.double(var), as.double(df),
-    if (!is.null(covariate)) as.double(covariate) )
+    if (!is.null(covariate)) as.double(covariate),
+    switch(method, legacy = 0L, unequal = 1L) )
   if (bitwAnd(r$flags, 2L))
     warning(
       'More than half of the residual variances are exactly zero: the ',

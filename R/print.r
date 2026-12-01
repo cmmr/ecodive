@@ -304,6 +304,7 @@ print_df_label <- function (x) {
     ecodive_da_lm         = ,
     ecodive_dirmult_lm    = ,
     ecodive_deseq2        = ,
+    ecodive_edger         = ,
     ecodive_limma         = ,
     ecodive_limma_voom    = ,
     ecodive_fastancom     = ,
@@ -411,6 +412,7 @@ print.ecodive_fastancom        <- print_table_result
 print.ecodive_linda            <- print_table_result
 #' @export
 print.ecodive_deseq2           <- print_table_result
+print.ecodive_edger            <- print_table_result
 print.ecodive_limma            <- print_table_result
 print.ecodive_limma_voom       <- print_table_result
 #' @export

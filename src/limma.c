@@ -293,26 +293,17 @@ static int cmp_double (const void *a, const void *b) {
 
 
 //======================================================
-// limma_voom(): filterByExpr() (filter = 1), the
-// effective library sizes of the kept features (norm: a
-// size-factor code, or NORM_NONE), voom's weights, and
-// the weighted fits of the kept features. span: NA for
-// chooseLowessSpan(G, 50, 0.3, 1/3). Returns C_limma()'s
-// list for the kept features, plus keep (D), lib_size,
-// norm_factors (n), span, voom_x, voom_y (the curve's
-// points: kept features with counts), line_x, line_y,
-// voom_i (those points' features, 1-based among the
-// kept), and with save_w, weights (G x n).
+// filterByExpr() (filter = 1), the kept features' table
+// by feature, and their effective library sizes (norm:
+// a size-factor code, or NORM_NONE): shared by
+// limma_voom() and edger(). Fills pp (R_alloc memory);
+// frees the ecomatrix before returning. Xd: the n x P
+// design (its leverages set filterByExpr()'s sample
+// count).
 //======================================================
-SEXP C_limma_voom(
-    SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_norm, SEXP sexp_X,
-    SEXP sexp_filter, SEXP sexp_span, SEXP sexp_n_threads, SEXP sexp_save_w ) {
-
-  int    norm   = asInteger(sexp_norm);
-  int    filter = asLogical(sexp_filter);
-  double span   = asReal(sexp_span);
-  int    n_thr  = asInteger(sexp_n_threads);
-  if (n_thr < 1) n_thr = 1;
+void lim_prepare (
+    SEXP sexp_counts, SEXP sexp_margin, int norm, const double *Xd, int P,
+    int filter, int n_thr, lim_prep_t *pp ) {
 
   init_n_ptrs(10);
   ecomatrix_t *em = new_ecomatrix(sexp_counts, sexp_margin);
@@ -321,9 +312,6 @@ SEXP C_limma_voom(
   const int    *otu = em->otu_vec;
   const double *val = em->val_vec;
 
-  SEXP dims = getAttrib(sexp_X, R_DimSymbol);
-  if (INTEGER(dims)[0] != n) { free_all(); error("The design must have one row per sample."); }  // # nocov
-  int P = INTEGER(dims)[1];
 
 
   //--------------------------------------------------------
@@ -350,7 +338,7 @@ SEXP C_limma_voom(
     double *hmem  = (double *) R_alloc(flm_doubles(n, P, 1), sizeof(double));
     int    *himem = (int *)    R_alloc((size_t) P + 1, sizeof(int));
     flm_init(&hq, hmem, himem, n, P, 1);
-    flm_decompose(&hq, REAL(sexp_X), n, NULL, n, P, 1e-7);
+    flm_decompose(&hq, Xd, n, NULL, n, P, 1e-7);
     double hmax = 0;
     for (int i = 0; i < n; i++) if (hq.h[i] > hmax) hmax = hq.h[i];
     double k = 1 / hmax;
@@ -418,10 +406,8 @@ SEXP C_limma_voom(
     }
   }
 
-  SEXP sexp_L  = PROTECT(allocVector(REALSXP, n));
-  SEXP sexp_nf = PROTECT(allocVector(REALSXP, n));
-  double *L  = REAL(sexp_L);
-  double *nf = REAL(sexp_nf);
+  double *L  = (double *) R_alloc((size_t) n + 1, sizeof(double));
+  double *nf = (double *) R_alloc((size_t) n + 1, sizeof(double));
 
   if (norm == NORM_NONE) {
     for (int s = 0; s < n; s++) { nf[s] = 1; L[s] = Nk[s]; }
@@ -470,6 +456,51 @@ SEXP C_limma_voom(
   for (int s = 0; s < n; s++) tab.z0[s] = 0;
 
   free_all();
+
+  pp->n = n; pp->D = D; pp->G = G;
+  pp->keep = keep; pp->N = N; pp->Nk = Nk;
+  pp->L = L; pp->nf = nf;
+  pp->tab = tab;
+}
+
+
+
+//======================================================
+// limma_voom(): filterByExpr() (filter = 1), the
+// effective library sizes of the kept features (norm: a
+// size-factor code, or NORM_NONE), voom's weights, and
+// the weighted fits of the kept features. span: NA for
+// chooseLowessSpan(G, 50, 0.3, 1/3). Returns C_limma()'s
+// list for the kept features, plus keep (D), lib_size,
+// norm_factors (n), span, voom_x, voom_y (the curve's
+// points: kept features with counts), line_x, line_y,
+// voom_i (those points' features, 1-based among the
+// kept), and with save_w, weights (G x n).
+//======================================================
+SEXP C_limma_voom(
+    SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_norm, SEXP sexp_X,
+    SEXP sexp_filter, SEXP sexp_span, SEXP sexp_n_threads, SEXP sexp_save_w ) {
+
+  int    norm   = asInteger(sexp_norm);
+  int    filter = asLogical(sexp_filter);
+  double span   = asReal(sexp_span);
+  int    n_thr  = asInteger(sexp_n_threads);
+  if (n_thr < 1) n_thr = 1;
+
+  SEXP dims = getAttrib(sexp_X, R_DimSymbol);
+  int P = INTEGER(dims)[1];
+
+  lim_prep_t pp;
+  lim_prepare(sexp_counts, sexp_margin, norm, REAL(sexp_X), P, filter, n_thr, &pp);
+  int n = pp.n, D = pp.D, G = pp.G;
+  int *keep = pp.keep;
+  da_table_t tab = pp.tab;
+  if (INTEGER(dims)[0] != n) error("The design must have one row per sample.");  // # nocov
+  SEXP sexp_L  = PROTECT(allocVector(REALSXP, n));
+  SEXP sexp_nf = PROTECT(allocVector(REALSXP, n));
+  double *L  = REAL(sexp_L);
+  memcpy(L, pp.L, (size_t) n * sizeof(double));
+  memcpy(REAL(sexp_nf), pp.nf, (size_t) n * sizeof(double));
 
 
   //--------------------------------------------------------

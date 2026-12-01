@@ -55,6 +55,8 @@
 #include "ecodive.h"
 #include "special.h"
 
+#include <Rmath.h>   // Rf_df()
+
 
 //======================================================
 // log(x) - digamma(x) for x > 0, without the
@@ -314,10 +316,9 @@ int eb_squeeze_var (
     int G, const double *var, const double *df, const double *covariate,
     int method, double *var_post, double *var_prior, double *df_prior ) {
 
-  if (method != EB_FIT_LEGACY)
-    error("ebayes: fitFDistUnequalDF1() is not implemented yet.");  // # nocov
-
-  int flags = eb_fit_fdist(G, var, df, covariate, var_prior, df_prior);
+  int flags = (method == EB_FIT_UNEQUAL_DF1) ?
+    eb_fit_fdist_unequal_df1(G, var, df, covariate, var_prior, df_prior) :
+    eb_fit_fdist(G, var, df, covariate, var_prior, df_prior);
   double d0 = *df_prior;
 
   for (int g = 0; g < G; g++) {
@@ -380,12 +381,411 @@ double eb_moderated_f (int q, const double *t, const double *L, double *work) {
 
 
 //======================================================
+// Brent's (1973) minimizer of a function of one
+// variable on [a, b] without derivatives: golden
+// section steps, parabolic interpolation when it is
+// safe, and the stopping rule |x - m| <= 2 tol1 -
+// (b - a) / 2 with tol1 = sqrt(eps) |x| + tol / 3 (as
+// R's optimize(), whose results it reproduces; R's code
+// was not read: the algorithm is Brent's procedure
+// localmin). For a maximum, minimize -f.
+//======================================================
+double eb_fmin (double (*f)(double, void *), void *ctx, double a, double b, double tol) {
+
+  const double c   = (3 - sqrt(5.0)) * 0.5;
+  const double eps = sqrt(DBL_EPSILON);
+
+  double v = a + c * (b - a), w = v, x = v;
+  double d = 0, e = 0;
+  double fx = f(x, ctx), fv = fx, fw = fx;
+  double tol3 = tol / 3;
+
+  for (;;) {
+    double xm   = (a + b) * 0.5;
+    double tol1 = eps * fabs(x) + tol3;
+    double t2   = tol1 * 2;
+    if (fabs(x - xm) <= t2 - (b - a) * 0.5) break;
+
+    double p = 0, q = 0, r = 0;
+    if (fabs(e) > tol1) {
+      r = (x - w) * (fx - fv);
+      q = (x - v) * (fx - fw);
+      p = (x - v) * q - (x - w) * r;
+      q = (q - r) * 2;
+      if (q > 0) p = -p; else q = -q;
+      r = e;
+      e = d;
+    }
+
+    double u;
+    if (fabs(p) >= fabs(q * 0.5 * r) || p <= q * (a - x) || p >= q * (b - x)) {
+      e = (x < xm) ? b - x : a - x;          // golden section
+      d = c * e;
+    }
+    else {
+      d = p / q;                              // parabolic step
+      u = x + d;
+      if (u - a < t2 || b - u < t2) { d = tol1; if (x >= xm) d = -d; }
+    }
+
+    if (fabs(d) >= tol1) u = x + d;
+    else u = (d > 0) ? x + tol1 : x - tol1;
+
+    double fu = f(u, ctx);
+    if (fu <= fx) {
+      if (u < x) b = x; else a = x;
+      v = w; fv = fw;
+      w = x; fw = fx;
+      x = u; fx = fu;
+    }
+    else {
+      if (u < x) a = u; else b = u;
+      if (fu <= fw || w == x) { v = w; fv = fw; w = u; fw = fu; }
+      else if (fu <= fv || v == x || v == w) { v = u; fv = fu; }
+    }
+  }
+  return x;
+}
+
+
+
+//======================================================
+// A lowess with prior weights, as limma's
+// weightedLowess() documents it (iterations = 1: no
+// robustness steps), clean room: limma's code (GPL) was
+// not read; the details its documentation leaves open
+// were settled from its outputs (plans/edger.md, item
+// 93):
+//
+//   - anchors: the smallest x, then each next x more
+//     than delta beyond the last anchor, and the largest
+//     x; other points are interpolated linearly between
+//     anchors (tied x share the anchor's value);
+//   - delta: 0 for n <= npts; else the fixed point of
+//     delta = sum(gaps <= delta) / (npts - #(gaps >
+//     delta)) over the sorted x's gaps, from range /
+//     npts;
+//   - each anchor's window: its nearest neighbours (the
+//     nearer side first, the left on ties) until their
+//     weights reach span times the total; radius h the
+//     farthest distance in it; weights w (1 - (d/h)^3)^3;
+//     a weighted straight-line fit (the weighted mean when
+//     the window's x spread is negligible).
+//
+// x, y, w: n values in any order; fit: n fitted values
+// in the same order. iw: n ints and dw: 3 n doubles of
+// scratch.
+//======================================================
+typedef struct { double x; int i; } eb_pair_t;
+
+static int eb_cmp_pair (const void *a, const void *b) {
+  const eb_pair_t *p = a, *q = b;
+  if (p->x < q->x) return -1;
+  if (p->x > q->x) return  1;
+  return (p->i > q->i) - (p->i < q->i);
+}
+
+static double eb_wl_delta (const double *xs, int n, int npts, double *gap) {
+  if (n <= npts) return 0;
+  long double tot = 0;
+  for (int i = 0; i < n - 1; i++) { gap[i] = xs[i + 1] - xs[i]; tot += gap[i]; }
+  double d = (double) (tot / npts);
+  for (int it = 0; it < 10000; it++) {
+    long double s = 0;
+    int k = 0;
+    for (int i = 0; i < n - 1; i++) { if (gap[i] > d) k++; else s += gap[i]; }
+    double dn = (npts - k > 0) ? (double) (s / (npts - k)) : d;
+    if (dn == d) break;
+    d = dn;
+  }
+  return d;
+}
+
+void eb_wlowess (
+    const double *x, const double *y, const double *w, int n, double span,
+    int npts, double *fit ) {
+
+  if (n < 1) return;
+  eb_pair_t *pr = (eb_pair_t *) R_alloc((size_t) n, sizeof(eb_pair_t));
+  for (int i = 0; i < n; i++) { pr[i].x = x[i]; pr[i].i = i; }
+  qsort(pr, (size_t) n, sizeof(eb_pair_t), eb_cmp_pair);
+
+  double *xs = (double *) R_alloc((size_t) n, sizeof(double));
+  double *ys = (double *) R_alloc((size_t) n, sizeof(double));
+  double *ws = (double *) R_alloc((size_t) n, sizeof(double));
+  double *fs = (double *) R_alloc((size_t) n, sizeof(double));
+  double *gp = (double *) R_alloc((size_t) n, sizeof(double));
+  long double tot = 0;
+  for (int i = 0; i < n; i++) {
+    xs[i] = pr[i].x; ys[i] = y[pr[i].i]; ws[i] = w[pr[i].i];
+    tot += ws[i];
+  }
+  double need  = span * (double) tot;
+  double slack = 1e-12 * (double) tot;
+  double range = xs[n - 1] - xs[0];
+  double delta = eb_wl_delta(xs, n, npts, gp);
+
+  int last = -1;
+  for (int i = 0; i < n; ) {
+
+    // The local fit at anchor i.
+    int lo = i, hi = i;
+    long double sw = ws[i];
+    while (sw < need - slack && (lo > 0 || hi < n - 1)) {
+      double dl = lo > 0     ? xs[i] - xs[lo - 1] : R_PosInf;
+      double dr = hi < n - 1 ? xs[hi + 1] - xs[i] : R_PosInf;
+      if (dl <= dr) sw += ws[--lo]; else sw += ws[++hi];
+    }
+    double h = fmax(xs[i] - xs[lo], xs[hi] - xs[i]);
+
+    long double s0 = 0, sx = 0, sy = 0;
+    for (int j = lo; j <= hi; j++) {
+      double d = fabs(xs[j] - xs[i]);
+      double t = (h > 0) ? d / h : 0;
+      double tw = (h > 0) ? (t < 1 ? (1 - t * t * t) * (1 - t * t * t) * (1 - t * t * t) : 0) : 1;
+      gp[j] = ws[j] * tw;
+      s0 += gp[j]; sx += gp[j] * xs[j]; sy += gp[j] * ys[j];
+    }
+    double mx = (double) (sx / s0), my = (double) (sy / s0);
+    long double sxx = 0, sxy = 0;
+    for (int j = lo; j <= hi; j++) {
+      double dx = xs[j] - mx;
+      sxx += gp[j] * dx * dx;
+      sxy += gp[j] * dx * (ys[j] - my);
+    }
+    double v = my;
+    if (sxx > 0 && sqrt((double) (sxx / s0)) > 1e-7 * range)
+      v = my + (double) (sxy / sxx) * (xs[i] - mx);
+    fs[i] = v;
+
+    // Points tied with the anchor take its value; those between it and
+    // the last anchor are interpolated.
+    int j = i + 1;
+    while (j < n && xs[j] == xs[i]) fs[j++] = v;
+    if (last >= 0)
+      for (int k = last + 1; k < i; k++)
+        fs[k] = fs[last] + (v - fs[last]) * ((xs[k] - xs[last]) / (xs[i] - xs[last]));
+    last = j - 1;
+
+    // The next anchor: the first x beyond delta of this one, or the last.
+    if (j >= n) break;
+    int nx = j;
+    while (nx < n && xs[nx] <= xs[i] + delta) nx++;
+    if (nx >= n) nx = n - 1;
+    // Its tied predecessors are not anchors: start at the first of them.
+    while (nx > j && xs[nx - 1] == xs[nx]) nx--;
+    i = nx;
+  }
+
+  for (int i = 0; i < n; i++) fit[pr[i].i] = fs[i];
+}
+
+
+
+// R's df(x, d1, d2, log = TRUE) (Rmath), on the main thread.
+static double eb_logdf (double x, double d1, double d2) {
+  return Rf_df(x, d1, d2, 1);
+}
+
+
+
+//======================================================
+// limma's fitFDistUnequalDF1() (limma >= 3.61.8, the
+// estimator of eBayes() and squeezeVar() for unequal
+// df), without robustness or prior weights. Clean room:
+// written from fitfdist.Rd's outline and settled from
+// limma 4.0.0's outputs (plans/edger.md, item 93):
+//
+//   - informative: x finite and >= 0, df1 >= 0.01, and
+//     the covariate finite; the others are left out of
+//     the fit (and get the trend's value);
+//   - x is raised to 1e-12 times the median of the
+//     informative positive x;
+//   - e = log(x) + logmdigamma(df1 / 2), each weighted
+//     by w = 1 / trigamma(df1 / 2);
+//   - without a covariate the location is the weighted
+//     mean of e; with one, a weighted lowess of e
+//     (weights w / their 0.75 quantile, clipped to [1e-8,
+//     100]; non-informative ones 0 before clipping, with
+//     e as for df1 = 1 and x as 0 if missing) with span
+//     chooseLowessSpan(n, 500,
+//     0.3) and 200 anchor points, or R's lowess() with no
+//     robustness steps when the fitted values' weights are equal;
+//   - df2 = 2 d2 with d2 = p / (1 - p), p maximizing the
+//     profile likelihood of x ~ s0 F(df1, df2), s0 =
+//     exp(location - logmdigamma(d2)), over [0.5, 0.9998]
+//     (optimize(), tol 2^-13);
+//   - fewer than two informative values: scale and df2
+//     NaN.
+//======================================================
+typedef struct {
+  int           m;
+  const double *x, *d1, *loc;
+} eb_ud1_t;
+
+static double eb_ud1_obj (double p, void *ctx) {
+  const eb_ud1_t *s = ctx;
+  double d2  = p / (1 - p);
+  double lmd = eb_logmdigamma(d2);
+  long double ll = 0;
+  for (int i = 0; i < s->m; i++) {
+    double s0 = exp(s->loc[i] - lmd);
+    ll += eb_logdf(s->x[i] / s0, 2 * s->d1[i], 2 * d2) - log(s0);
+  }
+  return (double) (-2 * ll);
+}
+
+int eb_fit_fdist_unequal_df1 (
+    int G, const double *x, const double *df1, const double *covariate,
+    double *scale, double *df2 ) {
+
+  int ns = covariate ? G : 1;
+  int *inf = (int *) R_alloc((size_t) G + 1, sizeof(int));
+  int m = 0;
+  for (int g = 0; g < G; g++) {
+    double d = df1[g];
+    inf[g] = R_FINITE(x[g]) && x[g] >= 0 && !ISNAN(d) && d >= 0.01 &&
+             (!covariate || R_FINITE(covariate[g]));
+    m += inf[g];
+  }
+  if (m < 2) {
+    for (int s = 0; s < ns; s++) scale[s] = R_NaN;
+    *df2 = R_NaN;
+    return 0;
+  }
+
+  // The floor: 1e-12 times the median of the positive informative x.
+  double *srt = (double *) R_alloc((size_t) m, sizeof(double));
+  int np = 0;
+  for (int g = 0; g < G; g++) if (inf[g] && x[g] > 0) srt[np++] = x[g];
+  double med = 0;
+  if (np) {
+    qsort(srt, (size_t) np, sizeof(double), cmp_dbl);
+    med = (np % 2) ? srt[np / 2] : (srt[np / 2 - 1] + srt[np / 2]) / 2;
+  }
+  double lo = 1e-12 * med;
+
+  double *xi  = (double *) R_alloc((size_t) m, sizeof(double));
+  double *d1  = (double *) R_alloc((size_t) m, sizeof(double));
+  double *loc = (double *) R_alloc((size_t) m, sizeof(double));
+  double *e   = (double *) R_alloc((size_t) G + 1, sizeof(double));
+  double *w   = (double *) R_alloc((size_t) G + 1, sizeof(double));
+  int k = 0;
+  for (int g = 0; g < G; g++) {
+    double d = inf[g] ? df1[g] / 2 : 0.5;
+    double v = R_FINITE(x[g]) ? fmax(x[g], lo) : lo;   // NA: as 0 (weight 0)
+    e[g] = log(v) + eb_logmdigamma(d);
+    w[g] = inf[g] ? 1 / sp_trigamma(d) : 0;
+    if (inf[g]) { xi[k] = fmax(x[g], lo); d1[k] = d; k++; }
+  }
+
+  if (!covariate) {
+    long double sw = 0, swe = 0;
+    for (int g = 0; g < G; g++) if (inf[g]) { sw += w[g]; swe += w[g] * e[g]; }
+    double em = (double) (swe / sw);
+    for (int i = 0; i < m; i++) loc[i] = em;
+  }
+  else {
+    // The trend: over the values with a finite covariate (which set the
+    // span and the weights' scale), fitted to those with a finite e and
+    // interpolated at the others.
+    double *cx  = (double *) R_alloc((size_t) G + 1, sizeof(double));
+    double *cy  = (double *) R_alloc((size_t) G + 1, sizeof(double));
+    double *cw  = (double *) R_alloc((size_t) G + 1, sizeof(double));
+    double *cf  = (double *) R_alloc((size_t) G + 1, sizeof(double));
+    int nt = 0;
+    for (int g = 0; g < G; g++) if (R_FINITE(covariate[g])) cw[nt++] = w[g];
+    double span = (nt <= 500) ? 1 : 0.3 + 0.7 * pow(500.0 / nt, 1.0 / 3);
+
+    // The weights' scale: their 0.75 quantile over the values with a
+    // finite covariate.
+    qsort(cw, (size_t) nt, sizeof(double), cmp_dbl);
+    double q75 = eb_quantile7(cw, nt, 0.75);
+
+    int nc = 0;
+    for (int g = 0; g < G; g++) {
+      if (!R_FINITE(covariate[g]) || !R_FINITE(e[g])) continue;
+      cx[nc] = covariate[g]; cy[nc] = e[g];
+      cw[nc] = fmin(fmax(w[g] / q75, 1e-8), 100);
+      nc++;
+    }
+
+    // Equal weights over the values fitted: R's lowess() instead.
+    int equal = 1;
+    for (int i = 1; i < nc; i++) if (cw[i] != cw[0]) { equal = 0; break; }
+
+    // The fitted curve, sorted by covariate.
+    eb_pair_t *pr = (eb_pair_t *) R_alloc((size_t) nc + 1, sizeof(eb_pair_t));
+    for (int i = 0; i < nc; i++) { pr[i].x = cx[i]; pr[i].i = i; }
+    qsort(pr, (size_t) nc, sizeof(eb_pair_t), eb_cmp_pair);
+    double *sx = (double *) R_alloc((size_t) nc + 1, sizeof(double));
+    double *sf = (double *) R_alloc((size_t) nc + 1, sizeof(double));
+    for (int i = 0; i < nc; i++) sx[i] = pr[i].x;
+
+    if (equal) {
+      // R's lowess(x, y, f = span, iter = 0).
+      double *sy = (double *) R_alloc((size_t) nc, sizeof(double));
+      double *rw = (double *) R_alloc((size_t) nc, sizeof(double));
+      double *rs = (double *) R_alloc((size_t) nc, sizeof(double));
+      double *wk = (double *) R_alloc(2 * (size_t) nc, sizeof(double));
+      for (int i = 0; i < nc; i++) sy[i] = cy[pr[i].i];
+      lowess(sx, sy, nc, span, 0, 0.01 * (sx[nc - 1] - sx[0]), sf, rw, rs, wk);
+    }
+    else {
+      eb_wlowess(cx, cy, cw, nc, span, 200, cf);
+      for (int i = 0; i < nc; i++) sf[i] = cf[pr[i].i];
+    }
+
+    // Ties share the mean of their fits.
+    int nu = 0;
+    for (int i = 0; i < nc; ) {
+      int j = i;
+      long double s = 0;
+      while (j < nc && sx[j] == sx[i]) s += sf[j++];
+      sx[nu] = sx[i]; sf[nu] = (double) (s / (j - i)); nu++;
+      i = j;
+    }
+
+    // Each value's trend: interpolated linearly, constant beyond the ends.
+    double *tr = (double *) R_alloc((size_t) G + 1, sizeof(double));
+    for (int g = 0; g < G; g++) {
+      double v = covariate[g];
+      if (!R_FINITE(v) || nu == 0) { tr[g] = R_NaN; continue; }
+      if (v <= sx[0])      { tr[g] = sf[0];      continue; }
+      if (v >= sx[nu - 1]) { tr[g] = sf[nu - 1]; continue; }
+      int a = 0, b = nu - 1;
+      while (a < b - 1) { int c = (a + b) / 2; if (v < sx[c]) b = c; else a = c; }
+      if (v == sx[b]) tr[g] = sf[b];
+      else if (v == sx[a]) tr[g] = sf[a];
+      else tr[g] = sf[a] + (sf[b] - sf[a]) * ((v - sx[a]) / (sx[b] - sx[a]));
+    }
+
+    // Each informative value's location.
+    k = 0;
+    for (int g = 0; g < G; g++) if (inf[g]) loc[k++] = tr[g];
+    memcpy(e, tr, (size_t) G * sizeof(double));       // e now holds the trend
+  }
+
+  eb_ud1_t ctx = { m, xi, d1, loc };
+  double p  = eb_fmin(eb_ud1_obj, &ctx, 0.5, 0.9998, 1.0 / 8192);
+  double d2 = p / (1 - p);
+  double lmd = eb_logmdigamma(d2);
+  *df2 = 2 * d2;
+  if (!covariate) scale[0] = exp(loc[0] - lmd);
+  else for (int g = 0; g < G; g++) scale[g] = exp(e[g] - lmd);
+  return 0;
+}
+
+
+
+//======================================================
 // R interfaces.
 //======================================================
 
-// squeezeVar(var, df, covariate): list(var_post, var_prior,
-// df_prior, flags). df: length 1 or G; covariate NULL or G.
-SEXP C_ebayes_squeeze(SEXP sexp_var, SEXP sexp_df, SEXP sexp_cov) {
+// squeezeVar(var, df, covariate, method): list(var_post, var_prior,
+// df_prior, flags). df: length 1 or G; covariate NULL or G; method
+// EB_FIT_LEGACY or EB_FIT_UNEQUAL_DF1.
+SEXP C_ebayes_squeeze(SEXP sexp_var, SEXP sexp_df, SEXP sexp_cov, SEXP sexp_method) {
 
   int G = LENGTH(sexp_var);
   const double *df = REAL(sexp_df);
@@ -402,7 +802,7 @@ SEXP C_ebayes_squeeze(SEXP sexp_var, SEXP sexp_df, SEXP sexp_cov) {
   SEXP s_prior = allocVector(REALSXP, cov ? G : 1);   SET_VECTOR_ELT(result, 1, s_prior);
   double d0;
   int flags = eb_squeeze_var(
-    G, REAL(sexp_var), df, cov, EB_FIT_LEGACY, REAL(s_post), REAL(s_prior), &d0 );
+    G, REAL(sexp_var), df, cov, asInteger(sexp_method), REAL(s_post), REAL(s_prior), &d0 );
   SET_VECTOR_ELT(result, 2, ScalarReal(d0));
   SET_VECTOR_ELT(result, 3, ScalarInteger(flags));
 
@@ -474,4 +874,16 @@ SEXP C_ebayes_moderate(
 
   UNPROTECT(1);
   return result;
+}
+
+
+// The weighted lowess eb_wlowess() (limma's weightedLowess(), iterations
+// = 1), for the tests: fitted values at x.
+SEXP C_ebayes_wlowess(SEXP sexp_x, SEXP sexp_y, SEXP sexp_w, SEXP sexp_span, SEXP sexp_npts) {
+  int n = LENGTH(sexp_x);
+  SEXP out = PROTECT(allocVector(REALSXP, n));
+  eb_wlowess(REAL(sexp_x), REAL(sexp_y), REAL(sexp_w), n, asReal(sexp_span),
+             asInteger(sexp_npts), REAL(out));
+  UNPROTECT(1);
+  return out;
 }

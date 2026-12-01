@@ -488,7 +488,7 @@ void   flm_resid(const flm_t *q, const double *qty, double *resid);
    limma_voom(), and later edger() and metagenomeseq(). See the file's
    header for what each does and the rules settled from limma's outputs. --- */
 #define EB_FIT_LEGACY       0   // fitFDist(): moments of log(x) (Smyth 2004)
-#define EB_FIT_UNEQUAL_DF1  1   // fitFDistUnequalDF1(): reserved for item 93
+#define EB_FIT_UNEQUAL_DF1  1   // fitFDistUnequalDF1() (limma >= 3.61.8; item 93)
 #define EB_WARN_ZERO        1   // zero variances were raised to 1e-5 * median
 #define EB_WARN_HALF        2   // more than half of the variances are zero
 
@@ -498,9 +498,14 @@ double eb_trigamma_inverse(double x);
 // scale then has G values, else 1). Returns EB_WARN_* flags.
 int    eb_fit_fdist(int G, const double *x, const double *df1,
                     const double *covariate, double *scale, double *df2);
+// limma's fitFDistUnequalDF1() (no robustness, no prior weights): as
+// eb_fit_fdist(), with a lowess trend for the covariate. Returns 0.
+int    eb_fit_fdist_unequal_df1(int G, const double *x, const double *df1,
+                                const double *covariate, double *scale,
+                                double *df2);
 // Posterior variances (G), the prior variance (G with a covariate, else 1)
-// and df. method: EB_FIT_LEGACY (EB_FIT_UNEQUAL_DF1: an error until item
-// 93 writes eb_fit_fdist_unequal_df1()). Returns EB_WARN_* flags.
+// and df. method: EB_FIT_LEGACY or EB_FIT_UNEQUAL_DF1. Returns EB_WARN_*
+// flags.
 int    eb_squeeze_var(int G, const double *var, const double *df,
                       const double *covariate, int method, double *var_post,
                       double *var_prior, double *df_prior);
@@ -512,6 +517,62 @@ void   eb_moderated_t(int G, int P, const double *coef,
 // |L^-1 t|^2 / q for the q t-statistics t, whose correlation is L L'
 // (L lower triangular, q x q); work: q doubles. NaN if any t is.
 double eb_moderated_f(int q, const double *t, const double *L, double *work);
+// Brent's minimizer of f(x, ctx) on [a, b] (R's optimize()).
+double eb_fmin(double (*f)(double, void *), void *ctx, double a, double b,
+               double tol);
+// A lowess with prior weights (limma's weightedLowess(), iterations = 1):
+// fit (n) at x, any order; npts anchor points.
+void   eb_wlowess(const double *x, const double *y, const double *w, int n,
+                  double span, int npts, double *fit);
+
+/* --- limma.c: filterByExpr(), the kept table and effective library sizes,
+   shared by limma_voom() and edger(). --- */
+typedef struct {
+  int         n, D, G;    // samples, features, kept features
+  int        *keep;       // D: kept?
+  double     *N, *Nk;     // n: column totals, over all and over the kept
+  double     *L, *nf;     // n: effective library sizes, normalization factors
+  da_table_t  tab;        // the kept features (G) by feature
+} lim_prep_t;
+void lim_prepare(SEXP sexp_counts, SEXP sexp_margin, int norm, const double *Xd,
+                 int P, int filter, int n_thr, lim_prep_t *pp);
+
+/* --- edger_glm.c: edgeR's negative binomial GLMs (shared by edger() and
+   batch_combat_seq(); see the file's header). Var(y) = mu + phi mu^2;
+   designs n x p, column-major, full rank. --- */
+typedef struct {
+  int           n, p;
+  const double *X;
+  int           oneway;   // exactly p distinct rows: fitted per group
+  int           ngrp;     // distinct rows
+  int          *grp;      // n: each sample's distinct row (group), 0-based
+  double       *ginv;     // p x p: coefficients = ginv (groups' log means)
+  double       *xtx;      // p x p: X'X
+} egl_design_t;
+
+typedef struct {
+  double  phi;
+  int    *have;           // per panel: computed?
+  double *cf;             // per panel: Chebyshev coefficients of log E, log V
+} egl_mtab_t;
+
+void   egl_design_init(egl_design_t *d, const double *X, int n, int p);
+size_t egl_work_doubles(int n, int p);
+double egl_unit_dev(double y, double mu, double phi);
+int    egl_fit(const egl_design_t *d, const double *y, const double *off,
+               double phi, double *beta, double *mu, double *work);
+void   egl_leverage(const egl_design_t *d, const double *mu, double phi,
+                    double *h, double *work);
+double egl_apl(const egl_design_t *d, const double *y, const double *off,
+               double phi, double *work);
+double egl_common_disp(const egl_design_t *d, int G, const double *Y,
+                       const double *off, int n_threads);
+double egl_ave_log_cpm(const double *y, int n, const double *L, double prior,
+                       double phi);
+void   egl_dev_moments(double m, double phi, double *E, double *V);
+void   egl_mtab_init(egl_mtab_t *t, double phi);
+void   egl_mtab_need(egl_mtab_t *t, double mlo, double mhi, int n_threads);
+void   egl_mtab_get(const egl_mtab_t *t, double m, double *E, double *V);
 
 /* --- feature_lmm.c: REML random-intercept models for many responses --- */
 typedef struct {
