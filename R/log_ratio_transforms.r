@@ -483,14 +483,18 @@ ilr_basis <- function (basis, D, features = NULL) {
     stop('Each row of `basis` must sum to 0: a basis of clr coordinates.', call. = FALSE)
 
 
-  # Non-zero entries by row.
+  list(basis = basis, names = nm, csr = basis_csr(basis), sbp = sbp)
+}
+
+
+# The non-zero entries of a basis by row, 0-based, for C_log_ratio_coords():
+# list(p, i, x).
+basis_csr <- function (basis) {
   bt  <- t(basis)
   nz  <- which(bt != 0)
-  row <- (nz - 1L) %/% D
-  csr <- list(
-    p = c(0L, cumsum(tabulate(row + 1L, nbins = nc))),
-    i = as.integer((nz - 1L) %% D),
+  row <- (nz - 1L) %/% nrow(bt)
+  list(
+    p = c(0L, cumsum(tabulate(row + 1L, nbins = ncol(bt)))),
+    i = as.integer((nz - 1L) %% nrow(bt)),
     x = bt[nz] )
-
-  list(basis = basis, names = nm, csr = csr, sbp = sbp)
 }

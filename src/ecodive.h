@@ -663,28 +663,41 @@ SEXP rpca_core(int n, int m, int *rpos, int *ridx, double *rval,
                double step, int n_threads, const char *no_var);
 SEXP rpca_list_append(SEXP x, const char **names, SEXP *vals, int k);
 
-/* --- pca.c: the centred (scaled) table, shared with rda(), plsda() and oplsda() --- */
+/* --- pca.c: the centred (scaled) table, shared with rda(), plsda(), oplsda(),
+ * splsda() and diablo(). Each pca_table_init() sets up a table of its own (a
+ * handle), so several can be in use at once. --- */
 typedef struct {
   int           n, p, nnz;  // Samples, features, non-zeros.
   const double *w_feat;     // 1 / sd per feature (scale), or NULL.
-  void         *ctx;        // For pca_gram_mult().
+  void         *ctx;        // The table's state (pca.c); pca_gram_mult()'s ctx.
 } pca_table_t;
 
 double pca_table_init(SEXP counts, SEXP margin, int norm, double pseudocount,
                       int scale, int n_threads, pca_table_t *t);
 void   pca_gram_mult(const double *V, double *W, int m, void *ctx);
-void   pca_cross(const double *U, int m, double *L, int n_threads);
-void   pca_mult(const double *V, int m, double *S, int n_threads);
-void   pca_table_stats(double *mu, double *w);
+void   pca_cross(const pca_table_t *t, const double *U, int m, double *L, int n_threads);
+void   pca_mult(const pca_table_t *t, const double *V, int m, double *S, int n_threads);
+size_t pca_scratch_size(const pca_table_t *t);
+void   pca_cross_ws(const pca_table_t *t, const double *U, int m, double *L,
+                    int n_threads, double *scratch);
+void   pca_mult_ws(const pca_table_t *t, const double *V, int m, double *S,
+                   int n_threads, double *scratch);
+void   pca_table_stats(const pca_table_t *t, double *mu, double *w);
+void   pca_table_ss(const pca_table_t *t, double *ss);
 
 /* --- plsda.c: PLS on pca.c's table, for plsda() and oplsda() --- */
-// The deflated table X_a = A - T P', A being pca_table_init()'s.
+// The deflated table X_a = A - T P', A being pca_table_init()'s table `tbl`.
+// With `scratch` (pca_scratch_size() doubles) and n_threads = 1, the
+// products touch nothing shared, so several threads can each use their own
+// pls_x_t on one table.
 typedef struct {
   int     n, p;       // Samples, features.
   int     k, max_k;   // Deflations so far; room in T and P.
   double *T;          // n x max_k scores (column-major).
   double *P;          // p x max_k loadings.
   int     n_threads;
+  const pca_table_t *tbl;
+  double *scratch;    // Or NULL: the table's own.
 } pls_x_t;
 
 void   pls_x_mult(const pls_x_t *x, const double *v, double *out);

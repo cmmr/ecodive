@@ -239,11 +239,15 @@ print.ecodive_test <- function (x, digits = max(3L, getOption('digits') - 3L), .
   if (is.null(title)) title <- class(x)[[1]]
   cat(title, '\n\n', sep = '')
 
+  # A p-value from permutations, or (mirkat()) from a null distribution.
   stat <- paste0(names(x$statistic), ' = ', fmt(x$statistic[[1]]))
+  # format.pval() gives "< 2.2e-16" for the smallest: "p < 2.2e-16".
+  if (x$n_perm > 0 || !is.na(x$p_value)) {
+    pv   <- if (is.na(x$p_value)) 'NA' else format.pval(x$p_value, digits = digits)
+    stat <- paste0(stat, ', p ', if (startsWith(pv, '<')) pv else paste0('= ', pv))
+  }
   if (x$n_perm > 0)
-    stat <- paste0(
-      stat, ', p = ', if (is.na(x$p_value)) 'NA' else format.pval(x$p_value, digits = digits),
-      ', z = ', fmt(x$z) )
+    stat <- paste0(stat, ', z = ', fmt(x$z))
   cat(stat, '\n', sep = '')
 
   perm <- x$permutation

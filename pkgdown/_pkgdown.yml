@@ -118,10 +118,11 @@ reference:
   - variation_array
   - zero_pattern
 - subtitle: Associations and networks
-  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, the networks they make (with Zi-Pi roles), their robustness and vulnerability, and cohesion. feature_assoc() runs any association measure by name.
+  desc: Correlations between features' absolute abundances, estimated from relative abundances (a dist over the features) or after removing the samples' sequencing biases (SECOM), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, the networks they make (with Zi-Pi roles), their robustness and vulnerability, and cohesion. feature_assoc() runs any association measure by name.
   contents:
   - sparcc
   - spiec_easi_mb
+  - secom_pearson
   - feature_assoc
   - list_feature_assocs
   - assoc_pairs
@@ -291,6 +292,13 @@ reference:
   - splsda
   - splsda_tune
   - predict.ecodive_splsda
+- subtitle: Multi-omics integration
+  desc: Several tables measured on the same samples (a microbiome, a metabolome, a host transcriptome), analysed together. DIABLO's components separate known groups and agree across tables; validate them by cross-validation with diablo_tune().
+  contents:
+  - diablo
+  - diablo_tune
+  - predict.ecodive_diablo
+  - plot.ecodive_diablo
 
 - title: Hypothesis Tests
   desc: Test whether sample metadata explain beta diversity distances, or alpha diversity values. dist_test() runs any test of a distance matrix by name, and alpha_test() any test of alpha diversity.
@@ -301,6 +309,7 @@ reference:
   - mantel_partial
   - mantel_correlogram
   - mantel_regression
+  - mirkat
   - mrpp
   - anosim
   - permdisp
@@ -379,6 +388,7 @@ reference:
   - abundance_heatmap
   - ternary_plot
   - tree_plot
+  - coda_dendrogram
 - subtitle: Shared and core features
   desc: Which features most samples, or each group of samples, have in common.
   contents:

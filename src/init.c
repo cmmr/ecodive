@@ -120,6 +120,8 @@ extern SEXP C_mantel_regression(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_coord_dist(SEXP);
 extern SEXP C_moran_perm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_moran_weights(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_mirkat_perm(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_mirkat_qf(SEXP, SEXP);
 extern SEXP C_mrpp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_mult_default_delta(SEXP);
 extern SEXP C_nmds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -141,6 +143,8 @@ extern SEXP C_plsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_splsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_splsda_cv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_splsda_project(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_diablo(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_diablo_cv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_prc_perm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_pcoa(SEXP, SEXP, SEXP, SEXP);
@@ -166,6 +170,10 @@ extern SEXP C_rpca(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, S
 extern SEXP C_rpca_phylo(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_simper(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_size_factors(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_assoc(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_cv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_perms(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_prep(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_sparcc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_spiec_easi_clr(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_spiec_easi_stars(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -341,6 +349,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_coord_dist", (DL_FUNC) &C_coord_dist, 1},
   {"C_moran_perm",    (DL_FUNC) &C_moran_perm,    4},
   {"C_moran_weights", (DL_FUNC) &C_moran_weights, 4},
+  {"C_mirkat_perm", (DL_FUNC) &C_mirkat_perm, 5},
+  {"C_mirkat_qf",   (DL_FUNC) &C_mirkat_qf,   2},
   {"C_mrpp",      (DL_FUNC) &C_mrpp,      7},
   {"C_mult_default_delta", (DL_FUNC) &C_mult_default_delta, 1},
   {"C_nmds",      (DL_FUNC) &C_nmds,      6},
@@ -362,6 +372,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_splsda",         (DL_FUNC) &C_splsda,         10},
   {"C_splsda_cv",      (DL_FUNC) &C_splsda_cv,      11},
   {"C_splsda_project", (DL_FUNC) &C_splsda_project,  8},
+  {"C_diablo",         (DL_FUNC) &C_diablo,         11},
+  {"C_diablo_cv",      (DL_FUNC) &C_diablo_cv,      12},
   {"C_rda",       (DL_FUNC) &C_rda,       9},
   {"C_prc_perm",  (DL_FUNC) &C_prc_perm,  9},
   {"C_pcoa",      (DL_FUNC) &C_pcoa,      4},
@@ -406,6 +418,10 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_rpca_phylo", (DL_FUNC) &C_rpca_phylo, 18},
   {"C_simper",    (DL_FUNC) &C_simper,    7},
   {"C_size_factors", (DL_FUNC) &C_size_factors, 5},
+  {"C_secom_assoc", (DL_FUNC) &C_secom_assoc, 5},
+  {"C_secom_cv",    (DL_FUNC) &C_secom_cv,    8},
+  {"C_secom_perms", (DL_FUNC) &C_secom_perms, 4},
+  {"C_secom_prep",  (DL_FUNC) &C_secom_prep,  6},
   {"C_sparcc",    (DL_FUNC) &C_sparcc,   11},
   {"C_spiec_easi_clr",   (DL_FUNC) &C_spiec_easi_clr,    4},
   {"C_spiec_easi_stars", (DL_FUNC) &C_spiec_easi_stars, 17},
