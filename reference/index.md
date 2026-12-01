@@ -598,14 +598,26 @@ with random_forest()).
 ## Batch Correction
 
 Remove batch effects (study, sequencing run, extraction kit) from a
-table while keeping the effects of named covariates (MMUPHin, ComBat).
+table while keeping the effects of named covariates (MMUPHin, ComBat,
+ComBat-seq, ConQuR).
 
+- [`batch_correct()`](https://cmmr.github.io/ecodive/reference/batch_correct.md)
+  : Batch Correction
 - [`batch_mmuphin()`](https://cmmr.github.io/ecodive/reference/batch_mmuphin.md)
   : MMUPHin Batch Correction
 - [`batch_combat()`](https://cmmr.github.io/ecodive/reference/batch_combat.md)
   : ComBat Batch Correction
+- [`batch_combat_seq()`](https://cmmr.github.io/ecodive/reference/batch_combat_seq.md)
+  : ComBat-seq Batch Correction
+- [`batch_conqur()`](https://cmmr.github.io/ecodive/reference/batch_conqur.md)
+  : ConQuR Batch Correction
+- [`batch_conqur_tune()`](https://cmmr.github.io/ecodive/reference/batch_conqur_tune.md)
+  : Tune ConQuR's Fitting Strategy
 - [`plot(`*`<ecodive_batch>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_batch.md)
   : Plot a batch correction
+- [`list_batch_corrections()`](https://cmmr.github.io/ecodive/reference/batch_corrections.md)
+  [`match_batch_correction()`](https://cmmr.github.io/ecodive/reference/batch_corrections.md)
+  : Find and Browse Batch Correction Methods
 
 ## Prediction
 

@@ -16,9 +16,12 @@ plot(x, type = c("shrinkage", "means"), legend = "topleft", ...)
 - x:
 
   The result of
-  [`batch_mmuphin()`](https://cmmr.github.io/ecodive/reference/batch_mmuphin.md)
+  [`batch_correct()`](https://cmmr.github.io/ecodive/reference/batch_correct.md),
+  [`batch_mmuphin()`](https://cmmr.github.io/ecodive/reference/batch_mmuphin.md),
+  [`batch_combat()`](https://cmmr.github.io/ecodive/reference/batch_combat.md),
+  [`batch_combat_seq()`](https://cmmr.github.io/ecodive/reference/batch_combat_seq.md)
   or
-  [`batch_combat()`](https://cmmr.github.io/ecodive/reference/batch_combat.md).
+  [`batch_conqur()`](https://cmmr.github.io/ecodive/reference/batch_conqur.md).
 
 - type:
 
@@ -26,16 +29,25 @@ plot(x, type = c("shrinkage", "means"), legend = "topleft", ...)
   batch, \\\hat\gamma\\ (x), against its shrunken value \\\gamma^\*\\
   (y), coloured by batch, with the 1:1 line. Points below the line in
   the upper right (and above it in the lower left) were pulled towards
-  the batch's average effect. `"means"`: for each feature (one vertical
-  line of points per feature), its mean in each batch (y) against its
-  mean over all samples (x), before the correction (black) and after
-  (red, just to the right), with the 1:1 line. A batch effect spreads a
-  feature's batch means away from the line; the correction draws them
-  together.
+  the batch's average effect.
+  [`batch_combat_seq()`](https://cmmr.github.io/ecodive/reference/batch_combat_seq.md)'s
+  effects are on the log scale of the mean counts, and are shrunk only
+  with `shrink = TRUE` (the subtitle says when they are not).
+  [`batch_conqur()`](https://cmmr.github.io/ecodive/reference/batch_conqur.md)
+  estimates no batch effects, so its default is `"means"`. `"means"`:
+  for each feature (one vertical line of points per feature), its mean
+  in each batch (y) against its mean over all samples (x), before the
+  correction (black) and after (red, just to the right), with the 1:1
+  line. A batch effect spreads a feature's batch means away from the
+  line; the correction draws them together.
   [`batch_mmuphin()`](https://cmmr.github.io/ecodive/reference/batch_mmuphin.md)'s
   means are of relative abundances;
   [`batch_combat()`](https://cmmr.github.io/ecodive/reference/batch_combat.md)'s
-  are of the values it corrected.
+  are of the values it corrected;
+  [`batch_combat_seq()`](https://cmmr.github.io/ecodive/reference/batch_combat_seq.md)'s
+  and
+  [`batch_conqur()`](https://cmmr.github.io/ecodive/reference/batch_conqur.md)'s
+  are of counts.
 
 - legend:
 
@@ -64,8 +76,11 @@ before and after (see the examples of
 
 ## See also
 
+[`batch_correct()`](https://cmmr.github.io/ecodive/reference/batch_correct.md),
 [`batch_mmuphin()`](https://cmmr.github.io/ecodive/reference/batch_mmuphin.md),
-[`batch_combat()`](https://cmmr.github.io/ecodive/reference/batch_combat.md)
+[`batch_combat()`](https://cmmr.github.io/ecodive/reference/batch_combat.md),
+[`batch_combat_seq()`](https://cmmr.github.io/ecodive/reference/batch_combat_seq.md),
+[`batch_conqur()`](https://cmmr.github.io/ecodive/reference/batch_conqur.md)
 
 ## Examples
 

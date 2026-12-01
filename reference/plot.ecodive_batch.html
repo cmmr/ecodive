@@ -66,7 +66,8 @@ feature's batch means before and after the correction.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>The result of <code><a href="batch_mmuphin.html">batch_mmuphin()</a></code> or <code><a href="batch_combat.html">batch_combat()</a></code>.</p></dd>
+<dd><p>The result of <code><a href="batch_correct.html">batch_correct()</a></code>, <code><a href="batch_mmuphin.html">batch_mmuphin()</a></code>,
+<code><a href="batch_combat.html">batch_combat()</a></code>, <code><a href="batch_combat_seq.html">batch_combat_seq()</a></code> or <code><a href="batch_conqur.html">batch_conqur()</a></code>.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -75,13 +76,18 @@ effect in each batch, \(\hat\gamma\) (x), against its shrunken
 value \(\gamma^*\) (y), coloured by batch, with the 1:1 line.
 Points below the line in the upper right (and above it in the
 lower left) were pulled towards the batch's average effect.
+<code><a href="batch_combat_seq.html">batch_combat_seq()</a></code>'s effects are on the log scale of the mean
+counts, and are shrunk only with <code>shrink = TRUE</code> (the subtitle
+says when they are not). <code><a href="batch_conqur.html">batch_conqur()</a></code> estimates no batch
+effects, so its default is <code>"means"</code>.
 <code>"means"</code>: for each feature (one vertical line of points per
 feature), its mean in each batch (y) against its mean over all
 samples (x), before the correction (black) and after (red, just to
 the right), with the 1:1 line. A batch effect spreads a feature's
 batch means away from the line; the correction draws them
 together. <code><a href="batch_mmuphin.html">batch_mmuphin()</a></code>'s means are of relative abundances;
-<code><a href="batch_combat.html">batch_combat()</a></code>'s are of the values it corrected.</p></dd>
+<code><a href="batch_combat.html">batch_combat()</a></code>'s are of the values it corrected;
+<code><a href="batch_combat_seq.html">batch_combat_seq()</a></code>'s and <code><a href="batch_conqur.html">batch_conqur()</a></code>'s are of counts.</p></dd>
 
 
 <dt id="arg-legend">legend<a class="anchor" aria-label="anchor" href="#arg-legend"></a></dt>
@@ -109,7 +115,8 @@ before and after (see the examples of <code><a href="batch_mmuphin.html">batch_m
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="batch_mmuphin.html">batch_mmuphin()</a></code>, <code><a href="batch_combat.html">batch_combat()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="batch_correct.html">batch_correct()</a></code>, <code><a href="batch_mmuphin.html">batch_mmuphin()</a></code>, <code><a href="batch_combat.html">batch_combat()</a></code>,
+<code><a href="batch_combat_seq.html">batch_combat_seq()</a></code>, <code><a href="batch_conqur.html">batch_conqur()</a></code></p></div>
     </div>
 
     <div class="section level2">

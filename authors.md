@@ -141,7 +141,8 @@
   from 'Maaslin2'
 
 - **sva authors**. Contributor, copyright holder.  
-  ComBat batch correction (batch_combat()), ported from 'sva'
+  ComBat and ComBat-seq batch corrections (batch_combat(),
+  batch_combat_seq()), ported from 'sva'
 
 - **PySAL Developers**. Contributor, copyright holder.  
   Moran's I and its spatial weights (moran_i()), ported from 'esda' and
