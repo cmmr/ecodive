@@ -88,11 +88,12 @@ zero-length branches, the lowest on the climbing side becomes the root.
 
 **A root with three children.** When the midpoint is an existing node,
 that node keeps all its neighbours as children, so the root can have
-three or more (`ape::is.rooted()` then says `FALSE`, as with
-scikit-bio's result). ecodive's functions use it as the root all the
-same, and don't warn about it, because it is at the midpoint.
-`ape::multi2di()` adds a zero-length branch if a two-child root is
-needed.
+three or more
+([`ape::is.rooted()`](https://rdrr.io/pkg/ape/man/root.html) then says
+`FALSE`, as with scikit-bio's result). ecodive's functions use it as the
+root all the same, and don't warn about it, because it is at the
+midpoint. [`ape::multi2di()`](https://rdrr.io/pkg/ape/man/multi2di.html)
+adds a zero-length branch if a two-child root is needed.
 
 **The assumption.** Midpoint rooting assumes that evolution ran at
 roughly equal rates along all lineages. 16S trees only approximate this;
@@ -132,7 +133,8 @@ midpoint of a tree with them may not mean much.
 
 **Same names in other packages.** `phangorn::midpoint()`,
 `phytools::midpoint.root()` and `castor::root_at_midpoint()` do the
-same; `ape::root()` roots on an outgroup or a node. None is masked.
+same; [`ape::root()`](https://rdrr.io/pkg/ape/man/root.html) roots on an
+outgroup or a node. None is masked.
 
 ## References
 

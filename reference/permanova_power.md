@@ -35,10 +35,11 @@ permanova_power(
   [`beta_div()`](https://cmmr.github.io/ecodive/reference/beta_div.md)
   or [`bray()`](https://cmmr.github.io/ecodive/reference/bray.md), or a
   symmetric numeric matrix of distances. Must not contain `NA`s or
-  negative values. Alternatively, as in `vegan::adonis2()`, a formula
-  with the distances on its left-hand side and the terms to test on its
-  right, such as `dm ~ treatment`, in place of `dm` and `formula`; the
-  metadata may then be given second, as in
+  negative values. Alternatively, as in
+  [`vegan::adonis2()`](https://vegandevs.github.io/vegan/reference/adonis.html),
+  a formula with the distances on its left-hand side and the terms to
+  test on its right, such as `dm ~ treatment`, in place of `dm` and
+  `formula`; the metadata may then be given second, as in
   `permanova(dm ~ treatment, meta)`.
 
 - groups:

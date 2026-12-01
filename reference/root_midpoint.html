@@ -119,9 +119,9 @@ climbed through, so when the midpoint falls on several nodes joined by
 zero-length branches, the lowest on the climbing side becomes the root.</p>
 <p><strong>A root with three children.</strong> When the midpoint is an existing node,
 that node keeps all its neighbours as children, so the root can have
-three or more (<code>ape::is.rooted()</code> then says <code>FALSE</code>, as with scikit-bio's
+three or more (<code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::is.rooted()</a></code> then says <code>FALSE</code>, as with scikit-bio's
 result). ecodive's functions use it as the root all the same, and don't
-warn about it, because it is at the midpoint. <code>ape::multi2di()</code> adds a
+warn about it, because it is at the midpoint. <code><a href="https://rdrr.io/pkg/ape/man/multi2di.html" class="external-link">ape::multi2di()</a></code> adds a
 zero-length branch if a two-child root is needed.</p>
 <p><strong>The assumption.</strong> Midpoint rooting assumes that evolution ran at
 roughly equal rates along all lineages. 16S trees only approximate
@@ -152,7 +152,7 @@ tips' labels never move to internal nodes.</p></li>
 midpoint of a tree with them may not mean much.</p>
 <p><strong>Same names in other packages.</strong> <code>phangorn::midpoint()</code>,
 <code>phytools::midpoint.root()</code> and <code>castor::root_at_midpoint()</code> do the
-same; <code>ape::root()</code> roots on an outgroup or a node. None is masked.</p>
+same; <code><a href="https://rdrr.io/pkg/ape/man/root.html" class="external-link">ape::root()</a></code> roots on an outgroup or a node. None is masked.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

@@ -234,7 +234,10 @@ are by the delta method, not the jackknife's.
 
 ## Same names in other packages
 
-None. `vegan::specpool()`, `vegan::poolaccum()`, `vegan::estaccumR()`,
+None.
+[`vegan::specpool()`](https://vegandevs.github.io/vegan/reference/specpool.html),
+[`vegan::poolaccum()`](https://vegandevs.github.io/vegan/reference/specpool.html),
+[`vegan::estaccumR()`](https://vegandevs.github.io/vegan/reference/specpool.html),
 `fossil::spp.est()` and `SpadeR::ChaoSpecies()` give these estimates.
 
 ## References

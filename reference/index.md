@@ -923,6 +923,8 @@ read; not compositional analyses themselves.
   : Ternary Plot
 - [`tree_plot()`](https://cmmr.github.io/ecodive/reference/tree_plot.md)
   : Draw a Phylogenetic or Taxonomic Tree with Values on Its Nodes
+- [`coda_dendrogram()`](https://cmmr.github.io/ecodive/reference/coda_dendrogram.md)
+  : CoDa-Dendrogram
 
 ### Shared and core features
 
