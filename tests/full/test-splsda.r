@@ -169,6 +169,7 @@
     expect_equal(unname(predict(fit, new, n_axes = h, type = 'dummy')), pr$dummy[, , h], tolerance = 1e-10, info = h)
     expect_identical(as.character(predict(fit, new, n_axes = h)), pr$max[, h], info = h)
     expect_identical(as.character(predict(fit, new, n_axes = h, prediction = 'centroids')), pr$centroids[, h], info = h)
+    expect_identical(as.character(predict(fit, new, n_axes = h, prediction = 'mahalanobis')), pr$mahalanobis[, h], info = h)
   }
   cl <- predict(fit, new)
   expect_identical(levels(cl), lev)
@@ -194,29 +195,28 @@
     expect_equal(predict(fit_clr, Matrix::Matrix(cc$counts, sparse = TRUE), type = 'scores'),
                  predict(fit_clr, cc$counts, type = 'scores'), tolerance = 1e-12)
 
-  # More samples: max and centroids as mixOmics; mahalanobis (pooled
-  # within-group covariance) as the formula.
+  # More samples: all three distances as mixOmics'.
   pb  <- ref$predict_big
   fb  <- splsda(pb$counts[1:60, ], pb$groups[1:60], n_features = pb$keep, n_axes = 3, cpus = 1)
   nb  <- pb$counts[61:200, ]
   for (h in 1:3) {
     expect_identical(as.character(predict(fb, nb, n_axes = h)), pb$max[, h], info = h)
     expect_identical(as.character(predict(fb, nb, n_axes = h, prediction = 'cent')), pb$centroids[, h], info = h)
-    tn  <- predict(fb, nb, n_axes = h, type = 'scores')
-    tr  <- plain(fb)[, 1:h, drop = FALSE]
-    g   <- pb$groups[1:60]
-    cen <- rowsum(tr, g) / as.vector(table(g))
-    S   <- crossprod(tr - cen[as.integer(g), , drop = FALSE]) / (60 - 4)
-    d   <- sapply(1:4, function (k) stats::mahalanobis(tn, cen[k, ], S))
-    expect_identical(predict(fb, nb, n_axes = h, prediction = 'mahalanobis'),
-                     stats::setNames(factor(levels(g)[max.col(-d, 'first')], levels(g)), rownames(nb)), info = h)
+    expect_identical(as.character(predict(fb, nb, n_axes = h, prediction = 'maha')), pb$mahalanobis[, h], info = h)
   }
 
-  # A singular within-group scatter (one sample per group): a pseudo-inverse.
+  # Mahalanobis: an exact tie is no group (NA), as mixOmics' "a/b" label.
+  ys <- ecodive:::splsda_dummy(factor(c('a', 'a', 'b', 'b')), TRUE)
+  tie <- ecodive:::splsda_classify(
+    matrix(c(0, 1), 2), matrix(c(-1, -1.5, 1, 1.5), 4), matrix(0, 2, 1),
+    factor(c('a', 'a', 'b', 'b')), ys, 'mahalanobis' )
+  expect_identical(tie, c(NA, 2L))
+
+  # A singular within-group covariance (one sample per group): an error, as
+  # in mixOmics.
   m4 <- matrix(c(1, 5, 2, 8, 3, 1, 4, 0, 2, 7, 6, 5), 4, 3, dimnames = list(LETTERS[1:4], c('x', 'y', 'z')))
   f4 <- splsda(m4, c('a', 'b', 'c', 'd'), n_features = 2, n_axes = 2, cpus = 1)
-  expect_true(all(!is.na(predict(f4, m4, prediction = 'mahalanobis'))))
-  expect_true(is.matrix(ecodive:::MASS_free_pinv(matrix(c(1, 1, 1, 1), 2))))
+  expect_error(predict(f4, m4, prediction = 'mahalanobis'), 'within-group covariance of the scores is singular')
 
   # Invalid input to predict().
   expect_error(predict(fit),                                 'the new samples')
@@ -338,6 +338,9 @@
   t6 <- splsda_tune(cv$counts, cv$groups, n_features = 5, n_axes = 1, prediction = 'centroids',
                     folds = ifelse(cv$groups == 'c', 1, 2), cpus = 1)
   expect_equal(t6$error_class[['c', 1]], 1)
+  t8 <- splsda_tune(cv$counts, cv$groups, n_features = 5, n_axes = 2, prediction = 'mahalanobis',
+                    folds = ifelse(cv$groups == 'c', 1, 2), cpus = 1)
+  expect_equal(unname(t8$error_class['c', ]), c(1, 1))
 
   # Training folds too small for the components: those predictions count as
   # errors.

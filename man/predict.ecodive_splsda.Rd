@@ -44,7 +44,8 @@ matrix). Default: \code{"class"}.}
 }
 \value{
 For \code{type = "class"}, a factor with the fit's groups as levels,
-one value per new sample (named by sample). For \code{"scores"}, a matrix
+one value per new sample (named by sample); \code{NA} where two groups tie
+exactly under \code{"mahalanobis"}. For \code{"scores"}, a matrix
 with one row per new sample and one column per component. For
 \code{"dummy"}, a matrix with one row per new sample and one column per
 group.
@@ -65,15 +66,21 @@ samples get their own scores back. Then (Rohart et al. 2017, S1 Text):
 sample's group is its largest column.
 \item \code{"centroids"}: the group whose centroid (the mean score of its samples
 in the fit) is nearest, in Euclidean distance.
-\item \code{"mahalanobis"}: the same, in the Mahalanobis distance
-\eqn{(t - G_k)^T S^{-1} (t - G_k)}, for \eqn{S} the pooled within-group
-covariance of the fit's scores. \code{mixOmics} describes \eqn{S} only as
-"the variance-covariance matrix of \eqn{x - G_k}"; its predictions
-differ from these for some samples.
+\item \code{"mahalanobis"}: \code{mixOmics}' Mahalanobis rule. With \eqn{S} the
+pooled within-group covariance of the fit's scores (each sample centred
+on its group's centroid, divided by the number of samples) and
+\eqn{\delta_k = t - G_k} for centroids \eqn{G_k}: with one component,
+the group with the smallest \eqn{\delta_k^2 / S}; with more, the group
+with the smallest \eqn{\sum_j (\delta_k^T S^{-1} \delta_j)^2}{sum_j
+  (delta_k' S^-1 delta_j)^2}, which is not the usual Mahalanobis
+distance \eqn{\delta_k^T S^{-1} \delta_k} (though with two groups it
+picks the same group). An exact tie gives no group (\code{NA}), and a
+singular \eqn{S} is an error, as in \code{mixOmics}.
 }
 
-\code{"max"} and \code{"centroids"} give the same groups and predicted values as
-\code{mixOmics}' \code{predict()} with \code{max.dist} and \code{centroids.dist}.
+All three give the same groups (and \code{"max"} the same predicted values) as
+\code{mixOmics}' \code{predict()} with \code{max.dist}, \code{centroids.dist} and
+\code{mahalanobis.dist}.
 
 \code{norm} must be one that treats each sample on its own (\code{"none"},
 \code{"percent"}, \code{"chord"}, \code{"hellinger"}, \code{"binary"}, \code{"clr"}, \code{"rclr"} or

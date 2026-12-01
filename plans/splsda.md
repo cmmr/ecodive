@@ -141,12 +141,19 @@ Made while implementing:
     largest column of TQᵀ unscaled to the dummy matrix's scale;
     `'centroids'` the nearest training-group mean score. Both match
     mixOmics' `predict()` exactly (scores and dummy values ≤ 1e-14).
-    **`'mahalanobis'` does not:** the S1 Text says only "S is the
-    variance-covariance matrix of x − G_k", and no fixed quadratic form
-    reproduces mixOmics' classes (a grid search over all 2 × 2 covariance
-    matrices left at least 4 of 140 test samples different). ecodive uses
-    the pooled within-group covariance of the training scores (divisor
-    n − g; a pseudo-inverse if singular), and documents the difference.
+    **`'mahalanobis'`** (revised 2026-12-01, see decision 21): the S1 Text
+    says only "S is the variance-covariance matrix of x − G_k", and no
+    fixed quadratic form reproduces mixOmics' classes (a grid over all
+    2 × 2 matrices left at least 4 of 140 test samples different). The rule,
+    from the specification of decision 21: S_h = (1/n) Σᵢ rᵢrᵢᵀ, each
+    training score (first h components) centred on its own group's
+    centroid, inverted exactly (`solve()`; singular is an error, as in
+    mixOmics); with δ_k = x − g_k, h = 1 takes the smallest δ_k²/S, and
+    h ≥ 2 the smallest Σⱼ (δ_kᵀS⁻¹δⱼ)², computed as the row sums of the
+    squared entries of (ΔS⁻¹)Δᵀ. An exact tie is no group (`NA`; mixOmics
+    reports "a/b", which CV counts as an error). Groups missing from a
+    training fold are left out. Now identical to mixOmics' classes on every
+    fixture, and in leave-one-out and M-fold tuning.
 11. **New samples' features** are matched by name (extra ones ignored,
     missing ones 0 with a warning), as `predict.ecodive_random_forest()`.
     `predict()` and `splsda_tune()` accept only the per-sample norms
@@ -209,6 +216,16 @@ Made while implementing:
     tuning 3 sizes × 5 folds × 2 components: 0.5 s vs 6.7 s for
     `tune.splsda()`.
 
+21. **Two-session clean room for `mahalanobis.dist`** (the repository
+    owner's decision, 2026-12-01). The rule couldn't be read from outputs
+    or documentation, so a separate session read mixOmics 6.26.0's source
+    (installed from bioconda, since bioconductor.org was blocked) and
+    handed back only a mathematical specification: no code, mixOmics
+    identifiers or comments. This session, which never saw the source,
+    implemented it from that specification. The spec also describes
+    `block.splsda()`'s per-block rule and votes; those parts are in
+    [diablo.md](diablo.md) for item 95. No code was ported, so there is no
+    `inst/COPYRIGHTS` entry.
 
 ## Outcome (from the implementing session's final report)
 
@@ -229,7 +246,8 @@ Item 85, done 2026-12-01. Commit `e8229e22` (work), then a tick commit.
   identical; `tune.splsda()` leave-one-out errors, chosen keepX and
   per-class errors identical (≤ 1.1e-16); repeated M-fold on shared folds
   identical; the n_axes rule reproduces `choice.ncomp` in 14 of 14 runs.
-- **Not matched:** `mahalanobis.dist` (see decision 10).
+- **`mahalanobis.dist`:** not matched at first; matched exactly since
+  2026-12-01 (decisions 10 and 21).
 - **Speed:** 1,000 × 5,000, 3 components of 50: 0.02 s sparse vs 1.4 s;
   tuning 3 sizes × 5 folds × 2 components: 0.5 s vs 6.7 s.
 - **Changed tests of other functions:** `test-count_ord.r` (the listing

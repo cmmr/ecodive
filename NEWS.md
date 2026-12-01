@@ -561,14 +561,16 @@
   makes a sparse table dense: 1,000 samples, 5,000 taxa and three
   components of 50 taxa take 0.02 seconds from a sparse table, where
   `mixOmics::splsda()` takes 1.4. `predict()` assigns new samples to the
-  groups by mixOmics' maximum, centroid or Mahalanobis distance.
+  groups by mixOmics' maximum, centroid or Mahalanobis distance, with
+  the same results as mixOmics' `predict()`.
   `count_ord(counts, 'splsda', groups)` runs it too.
 
 * New `splsda_tune()` chooses `splsda()`'s number of features for each
   component, and the number of components, by repeated stratified
   cross-validation, as `mixOmics::tune.splsda()` does, with the same
-  errors for the same folds (balanced or overall error rate, maximum or
-  centroid distance) and the same rule for the number of components.
+  errors for the same folds (balanced or overall error rate; maximum,
+  centroid or Mahalanobis distance) and the same rule for the number of
+  components.
   Folds are drawn reproducibly from `seed`, or given as `folds`, and
   results are identical for any number of `cpus`: a grid of 3 sizes, 5
   folds and 2 components on 1,000 samples and 5,000 taxa takes 0.5

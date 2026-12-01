@@ -15,8 +15,8 @@
 #   predict   predict(fit, newdata, dist = 'all') of a train / test split:
 #             variates, predict (the dummy matrix per component) and class.
 #   loo       tune.splsda(validation = 'loo'): error.rate, choice.keepX and
-#             error.rate.class, for max.dist and centroids.dist, BER and
-#             overall. Leave-one-out folds need no sharing.
+#             error.rate.class, for max.dist, centroids.dist and
+#             mahalanobis.dist, BER and overall. Leave-one-out folds need no sharing.
 #   mfold     Repeated M-fold cross-validation on shared folds (stored
 #             here; the tests pass them as splsda_tune()'s `folds`):
 #             tune.splsda()'s procedure (Rohart et al. 2017) run with
@@ -103,7 +103,8 @@ predict_dune <- list(
   scores   = unname(pm$variates),
   dummy    = unname(pm$predict),
   max      = unname(pm$class$max.dist),
-  centroids = unname(pm$class$centroids.dist) )
+  centroids = unname(pm$class$centroids.dist),
+  mahalanobis = unname(pm$class$mahalanobis.dist) )
 
 # A larger test set for the class rules.
 set.seed(3)
@@ -134,7 +135,7 @@ cvg <- factor(rep(c('a', 'b', 'c'), c(14, 10, 6)))
 grid <- c(2, 5, 10)
 
 loo <- list()
-for (dist in c('max.dist', 'centroids.dist')) for (meas in c('BER', 'overall')) {
+for (dist in c('max.dist', 'centroids.dist', 'mahalanobis.dist')) for (meas in c('BER', 'overall')) {
   set.seed(1)
   tu <- suppressMessages(tune.splsda(
     cvx, cvg, ncomp = 3, test.keepX = grid, validation = 'loo', dist = dist, measure = meas ))
@@ -186,7 +187,8 @@ mfold_run <- function (dist, measure) {
 }
 mfold <- list(
   max_ber       = mfold_run('max.dist', 'ber'),
-  centroids_all = mfold_run('centroids.dist', 'overall') )
+  centroids_all = mfold_run('centroids.dist', 'overall'),
+  maha_ber      = mfold_run('mahalanobis.dist', 'ber') )
 
 
 # The number of components: mixOmics' choices from its repeats' errors.

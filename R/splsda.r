@@ -309,7 +309,8 @@ splsda <- function (
 #' @param ...   Not used.
 #'
 #' @return For `type = "class"`, a factor with the fit's groups as levels,
-#'   one value per new sample (named by sample). For `"scores"`, a matrix
+#'   one value per new sample (named by sample); `NA` where two groups tie
+#'   exactly under `"mahalanobis"`. For `"scores"`, a matrix
 #'   with one row per new sample and one column per component. For
 #'   `"dummy"`, a matrix with one row per new sample and one column per
 #'   group.
@@ -326,14 +327,20 @@ splsda <- function (
 #'   sample's group is its largest column.
 #' * `"centroids"`: the group whose centroid (the mean score of its samples
 #'   in the fit) is nearest, in Euclidean distance.
-#' * `"mahalanobis"`: the same, in the Mahalanobis distance
-#'   \eqn{(t - G_k)^T S^{-1} (t - G_k)}, for \eqn{S} the pooled within-group
-#'   covariance of the fit's scores. `mixOmics` describes \eqn{S} only as
-#'   "the variance-covariance matrix of \eqn{x - G_k}"; its predictions
-#'   differ from these for some samples.
+#' * `"mahalanobis"`: `mixOmics`' Mahalanobis rule. With \eqn{S} the
+#'   pooled within-group covariance of the fit's scores (each sample centred
+#'   on its group's centroid, divided by the number of samples) and
+#'   \eqn{\delta_k = t - G_k} for centroids \eqn{G_k}: with one component,
+#'   the group with the smallest \eqn{\delta_k^2 / S}; with more, the group
+#'   with the smallest \eqn{\sum_j (\delta_k^T S^{-1} \delta_j)^2}{sum_j
+#'   (delta_k' S^-1 delta_j)^2}, which is not the usual Mahalanobis
+#'   distance \eqn{\delta_k^T S^{-1} \delta_k} (though with two groups it
+#'   picks the same group). An exact tie gives no group (`NA`), and a
+#'   singular \eqn{S} is an error, as in `mixOmics`.
 #'
-#' `"max"` and `"centroids"` give the same groups and predicted values as
-#' `mixOmics`' `predict()` with `max.dist` and `centroids.dist`.
+#' All three give the same groups (and `"max"` the same predicted values) as
+#' `mixOmics`' `predict()` with `max.dist`, `centroids.dist` and
+#' `mahalanobis.dist`.
 #'
 #' `norm` must be one that treats each sample on its own (`"none"`,
 #' `"percent"`, `"chord"`, `"hellinger"`, `"binary"`, `"clr"`, `"rclr"` or
@@ -527,7 +534,8 @@ predict.ecodive_splsda <- function (
 #' (`measure`) of the repeat is measured over all samples' predictions. The
 #' number of features with the smallest mean error over repeats is chosen.
 #' This is `mixOmics::tune.splsda()`'s procedure: given the same folds, the
-#' errors are the same for `"max"` and `"centroids"`.
+#' errors are the same, for every `prediction` and `measure`. A sample
+#' predicted as no group (a `"mahalanobis"` tie) counts as misclassified.
 #'
 #' **The number of components**
 #'
@@ -904,32 +912,36 @@ splsda_classify <- function (tn, tr, q, grp, ys, prediction) {
   if (prediction == 'max')
     return (max.col(splsda_dummy_pred(tn, q, ys), ties.method = 'first'))
 
+  # The groups present (a training fold may lack some), and their centroids.
   cnt <- tabulate(as.integer(grp), nlevels(grp))
-  cen <- rowsum(tr, grp, reorder = TRUE) / cnt[cnt > 0]
-  cen <- cen[match(levels(grp), rownames(cen)), , drop = FALSE]  # NA rows: empty groups
+  pg  <- which(cnt > 0)
+  cen <- rowsum(tr, grp, reorder = TRUE) / cnt[pg]
+  cen <- cen[match(levels(grp)[pg], rownames(cen)), , drop = FALSE]
 
-  if (prediction == 'centroids') Si <- diag(ncol(tr))
-  else {
-    res <- tr - cen[as.integer(grp), , drop = FALSE]
-    S   <- crossprod(res) / max(nrow(tr) - sum(cnt > 0), 1)
-    Si  <- tryCatch(solve(S), error = function (e) NULL)
-    if (is.null(Si)) Si <- MASS_free_pinv(S)
+  if (prediction == 'centroids') {
+    d <- vapply(seq_along(pg), function (k)
+      rowSums(sweep(tn, 2L, cen[k, ])^2), numeric(nrow(tn)))
+    d <- matrix(d, nrow = nrow(tn))
+    return (pg[apply(d, 1L, which.min)])
   }
 
-  d <- vapply(seq_len(nrow(cen)), function (k) {
-    D <- sweep(tn, 2L, cen[k, ])
-    rowSums((D %*% Si) * D)
-  }, numeric(nrow(tn)))
-  d <- matrix(d, nrow = nrow(tn))
-  apply(d, 1L, function (r) { i <- which.min(r); if (length(i)) i else NA_integer_ })
-}
+  # Mahalanobis: S, the pooled within-group covariance of the scores
+  # (divisor n). With one component, d_k = delta_k^2 / S; with h >= 2,
+  # d_k = sum_j (delta_k' S^-1 delta_j)^2, for delta_k = x - g_k.
+  h   <- ncol(tr)
+  res <- tr - cen[match(as.integer(grp), pg), , drop = FALSE]
+  S   <- crossprod(res) / nrow(tr)
+  Si  <- tryCatch(solve(S), error = function (e) stop(
+    'The within-group covariance of the scores is singular, so `prediction = ',
+    '"mahalanobis"` is undefined; use fewer components or another `prediction`.',
+    call. = FALSE ))
 
-# A pseudo-inverse of a symmetric matrix (singular within-group scatter).
-MASS_free_pinv <- function (S) {
-  e <- eigen(S, symmetric = TRUE)
-  v <- e$values
-  keep <- v > max(v) * ncol(S) * .Machine$double.eps
-  e$vectors[, keep, drop = FALSE] %*% (t(e$vectors[, keep, drop = FALSE]) / v[keep])
+  vapply(seq_len(nrow(tn)), function (i) {
+    D <- -sweep(cen, 2L, tn[i, ])          # K x h: x - g_k
+    d <- if (h == 1L) D[, 1]^2 / S[1, 1] else rowSums(((D %*% Si) %*% t(D))^2)
+    k <- which(d == min(d))
+    if (length(k) == 1L) pg[[k]] else NA_integer_  # Ties: no group (an error in CV).
+  }, integer(1))
 }
 
 # Error of predicted group indices `pred` (NA: wrong) against `grp`.
