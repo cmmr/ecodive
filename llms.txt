@@ -50,6 +50,7 @@ especially with large datasets. `ecodive` addresses this by providing:
 | Beta diversity | [`beta_div()`](https://cmmr.github.io/ecodive/reference/beta_div.md) | [`bray()`](https://cmmr.github.io/ecodive/reference/bray.md), [`jaccard()`](https://cmmr.github.io/ecodive/reference/jaccard.md), [`aitchison()`](https://cmmr.github.io/ecodive/reference/aitchison.md), [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md), [`beta_mntd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md), and 54 more |
 | Ordination | [`dist_ord()`](https://cmmr.github.io/ecodive/reference/dist_ord.md) | [`pcoa()`](https://cmmr.github.io/ecodive/reference/pcoa.md), [`mds()`](https://cmmr.github.io/ecodive/reference/mds.md), [`nmds()`](https://cmmr.github.io/ecodive/reference/nmds.md), [`isomap()`](https://cmmr.github.io/ecodive/reference/isomap.md), [`tsne()`](https://cmmr.github.io/ecodive/reference/tsne.md), [`umap()`](https://cmmr.github.io/ecodive/reference/umap.md), [`pacmap()`](https://cmmr.github.io/ecodive/reference/pacmap.md), [`diffusion_map()`](https://cmmr.github.io/ecodive/reference/diffusion_map.md), [`dbrda()`](https://cmmr.github.io/ecodive/reference/dbrda.md), [`capscale()`](https://cmmr.github.io/ecodive/reference/capscale.md), [`capda()`](https://cmmr.github.io/ecodive/reference/capda.md) |
 | Ordination of counts | [`count_ord()`](https://cmmr.github.io/ecodive/reference/count_ord.md) | [`pca()`](https://cmmr.github.io/ecodive/reference/pca.md), [`rpca()`](https://cmmr.github.io/ecodive/reference/rpca.md), [`rpca_phylo()`](https://cmmr.github.io/ecodive/reference/rpca_phylo.md), [`dpcoa()`](https://cmmr.github.io/ecodive/reference/dpcoa.md), [`rda()`](https://cmmr.github.io/ecodive/reference/rda.md), [`cca()`](https://cmmr.github.io/ecodive/reference/cca.md), [`ca()`](https://cmmr.github.io/ecodive/reference/ca.md), [`lda()`](https://cmmr.github.io/ecodive/reference/lda.md), [`plsda()`](https://cmmr.github.io/ecodive/reference/plsda.md), [`oplsda()`](https://cmmr.github.io/ecodive/reference/oplsda.md), [`splsda()`](https://cmmr.github.io/ecodive/reference/splsda.md) |
+| Multi-omics integration |  | [`diablo()`](https://cmmr.github.io/ecodive/reference/diablo.md) (DIABLO: multi-block sparse PLS-DA), [`diablo_tune()`](https://cmmr.github.io/ecodive/reference/diablo_tune.md) |
 | Biplots |  | [`pcoa_biplot()`](https://cmmr.github.io/ecodive/reference/pcoa_biplot.md), [`envfit()`](https://cmmr.github.io/ecodive/reference/envfit.md) |
 | Comparing ordinations |  | [`procrustes()`](https://cmmr.github.io/ecodive/reference/procrustes.md), [`procrustes_test()`](https://cmmr.github.io/ecodive/reference/procrustes_test.md) |
 | Model building |  | [`varpart()`](https://cmmr.github.io/ecodive/reference/varpart.md), [`forward_select()`](https://cmmr.github.io/ecodive/reference/forward_select.md), [`bioenv()`](https://cmmr.github.io/ecodive/reference/bioenv.md), [`principal_response_curves()`](https://cmmr.github.io/ecodive/reference/principal_response_curves.md), [`mantel_regression()`](https://cmmr.github.io/ecodive/reference/mantel_regression.md) |
@@ -1126,6 +1127,27 @@ permanova().
   Cross-Validation
 - [`predict(`*`<ecodive_splsda>`*`)`](https://cmmr.github.io/ecodive/reference/predict.ecodive_splsda.md)
   : Predict the Groups of New Samples from an sPLS-DA
+
+### Multi-omics integration
+
+Several tables measured on the same samples (a microbiome, a metabolome,
+a host transcriptome), analysed together. DIABLO’s components separate
+known groups and agree across tables; validate them by cross-validation
+with diablo_tune().
+
+- [`diablo()`](https://cmmr.github.io/ecodive/reference/diablo.md) :
+  DIABLO: Multi-Block Sparse PLS Discriminant Analysis
+- [`diablo_tune()`](https://cmmr.github.io/ecodive/reference/diablo_tune.md)
+  [`print(`*`<ecodive_diablo_tune>`*`)`](https://cmmr.github.io/ecodive/reference/diablo_tune.md)
+  [`plot(`*`<ecodive_diablo_tune>`*`)`](https://cmmr.github.io/ecodive/reference/diablo_tune.md)
+  : Choose DIABLO's Numbers of Features and Components by
+  Cross-Validation
+- [`predict(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/predict.ecodive_diablo.md)
+  : Predict the Groups of New Samples from a DIABLO Model
+- [`print(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_diablo.md)
+  [`as.data.frame(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_diablo.md)
+  [`plot(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_diablo.md)
+  : Plot a DIABLO Model
 
 ## Hypothesis Tests
 

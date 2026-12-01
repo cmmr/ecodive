@@ -719,6 +719,27 @@ permanova().
 - [`predict(`*`<ecodive_splsda>`*`)`](https://cmmr.github.io/ecodive/reference/predict.ecodive_splsda.md)
   : Predict the Groups of New Samples from an sPLS-DA
 
+### Multi-omics integration
+
+Several tables measured on the same samples (a microbiome, a metabolome,
+a host transcriptome), analysed together. DIABLO’s components separate
+known groups and agree across tables; validate them by cross-validation
+with diablo_tune().
+
+- [`diablo()`](https://cmmr.github.io/ecodive/reference/diablo.md) :
+  DIABLO: Multi-Block Sparse PLS Discriminant Analysis
+- [`diablo_tune()`](https://cmmr.github.io/ecodive/reference/diablo_tune.md)
+  [`print(`*`<ecodive_diablo_tune>`*`)`](https://cmmr.github.io/ecodive/reference/diablo_tune.md)
+  [`plot(`*`<ecodive_diablo_tune>`*`)`](https://cmmr.github.io/ecodive/reference/diablo_tune.md)
+  : Choose DIABLO's Numbers of Features and Components by
+  Cross-Validation
+- [`predict(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/predict.ecodive_diablo.md)
+  : Predict the Groups of New Samples from a DIABLO Model
+- [`print(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_diablo.md)
+  [`as.data.frame(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_diablo.md)
+  [`plot(`*`<ecodive_diablo>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_diablo.md)
+  : Plot a DIABLO Model
+
 ## Hypothesis Tests
 
 Test whether sample metadata explain beta diversity distances, or alpha
