@@ -208,3 +208,43 @@ Made while implementing:
     dense, 0.02 s from a sparse Matrix, vs 1.4 s for `mixOmics::splsda()`;
     tuning 3 sizes × 5 folds × 2 components: 0.5 s vs 6.7 s for
     `tune.splsda()`.
+
+
+## Outcome (from the implementing session's final report)
+
+Item 85, done 2026-12-01. Commit `e8229e22` (work), then a tick commit.
+
+- **Exports:** `splsda()`, `splsda_tune()` (with `print()` / `plot()`),
+  `predict.ecodive_splsda()`; `count_ord(counts, 'splsda', groups)`.
+- **Tests:** CRAN suite 673 (baseline 670), full suite 54,073 (baseline
+  53,715), all passing against an `-O2` install; `R CMD check --no-manual
+  --ignore-vignettes`: only the existing installed-size NOTE. Coverage of
+  `R/splsda.r` and `src/splsda.c` 100% after the last tests (99.2% / 99.3%
+  before them, the rest being an unreachable check, since removed, and
+  error paths since tested).
+- **mixOmics 6.26.0** (newest for R 4.3.3): scores, weights, explained
+  variance ≤ 5e-15 (tests at 1e-10), iteration counts and selected features
+  identical (ties compared as sets), including unconverged fits;
+  `predict()` scores and dummy values ≤ 3e-15, max / centroids classes
+  identical; `tune.splsda()` leave-one-out errors, chosen keepX and
+  per-class errors identical (≤ 1.1e-16); repeated M-fold on shared folds
+  identical; the n_axes rule reproduces `choice.ncomp` in 14 of 14 runs.
+- **Not matched:** `mahalanobis.dist` (see decision 10).
+- **Speed:** 1,000 × 5,000, 3 components of 50: 0.02 s sparse vs 1.4 s;
+  tuning 3 sizes × 5 folds × 2 components: 0.5 s vs 6.7 s.
+- **Changed tests of other functions:** `test-count_ord.r` (the listing
+  and class now include `splsda`) and `test-sparcc.r` (its "no alias
+  starts with `spar`" check, a snapshot from item 26, now checks `sparc`:
+  `sparseplsda` etc. don't match `sparcc`).
+- **For item 95 (`block_splsda()`):** reuse `spls_soft_threshold()` (the
+  sparse step with mixOmics' tie rule), `spls_project()` (scores of new
+  samples from a sparse normalized table), `pca_table_stats()`, plsda.c's
+  `pls_x_t` products, and in R `splsda_dummy()`, `splsda_classify()`
+  (the three distances), `splsda_error()` / `splsda_class_error()` (BER,
+  overall), `splsda_choose_axes()` (the t-test rule), `splsda_triplets()`
+  / `splsda_rows()` (fold subsets of any table type) and `rf_folds()` with
+  `pair_seed(seed, r)`. `spls_component()` in splsda.c is static and
+  takes M = XᵀY precomputed; DIABLO's inner component (Σ c_qj t⁽ʲ⁾) needs
+  a variant that takes X_aᵀz each iteration. Because pca.c holds one table
+  in statics, multi-block fits need pca.c made re-entrant (a table
+  handle) first.
