@@ -8,13 +8,7 @@ observed positive abundances, avoiding the need for pseudo-counts.
 ## Usage
 
 ``` r
-robust_aitchison(
-  counts,
-  margin = 1L,
-  pairs = NULL,
-  clust = NULL,
-  cpus = n_cpus()
-)
+robust_aitchison(counts, margin = 1L, pairs = NULL, cpus = n_cpus())
 ```
 
 ## Arguments
@@ -38,40 +32,11 @@ robust_aitchison(
   logical vector specifying positions in the distance matrix to
   calculate. See examples.
 
-- clust:
-
-  Whether and how to cluster the samples (rows and columns) before
-  returning the distance matrix: `NULL` (the default) or `FALSE` to keep
-  them in their input order, or one of
-  [`stats::hclust()`](https://rdrr.io/r/stats/hclust.html)'s linkage
-  methods, `"average"` (UPGMA), `"complete"`, `"single"`, `"ward.D"`,
-  `"ward.D2"`, `"mcquitty"` (WPGMA), `"median"` or `"centroid"`, or
-  `"pcoa"` to order them along the first axis of
-  [`pcoa()`](https://cmmr.github.io/ecodive/reference/pcoa.md).
-  Clustering **reorders the samples** of the result, with their labels
-  (samples without names are labelled with their positions in the
-  input): its `order` attribute gives each one's position in the input,
-  so that `meta[attr(d, "order"), ]` lines metadata up with them.
-  ecodive's ordinations and tests put the samples back in their input
-  order before analysing them, so give them metadata in its usual order.
-  Other packages see the reordered matrix: give them metadata reordered
-  by `order`, or matched by name. The matrix's `display` list keeps
-  `clust` (`FALSE` as `"none"`; see
-  [ecodive_display](https://cmmr.github.io/ecodive/reference/ecodive_display.md)),
-  which
-  [`plot.ecodive_dist()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_dist.md)
-  follows: with `NULL` it clusters the samples for the heatmap
-  (`"average"`), and with `"none"` it keeps their order. `clust` needs
-  every distance, so it cannot be used with `pairs`.
-  [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md)'s
-  similarities are clustered as \\1 - \rho_p\\.
-
 - cpus:
 
   How many parallel processing threads should be used. The default,
-  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), is
-  the CPU cores this R process may use, within any limits set on it.
-  Results are the same for any `cpus`.
+  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), will
+  use all logical CPU cores.
 
 ## Details
 
@@ -99,16 +64,6 @@ Base R Equivalent:
     y <- ifelse(y > 0, log(y) - mean(log(y[y > 0])), 0)
     sqrt(sum((x-y)^2)) # Euclidean distance
 
-**Sequencing depth.** It uses the same robust clr as
-[`rpca()`](https://cmmr.github.io/ecodive/reference/rpca.md), so the
-caveat about sequencing depth there applies too: an inference, since
-Schloss (2026) benchmarked robust Aitchison PCA, not this distance
-alone. See "Sequencing depth" in
-[`rpca()`](https://cmmr.github.io/ecodive/reference/rpca.md) for a
-check, and
-[`beta_div_rarefied()`](https://cmmr.github.io/ecodive/reference/rarefied_diversity.md)
-for a rarefied alternative.
-
 ## Input Types
 
 The `counts` parameter is designed to accept a simple numeric matrix,
@@ -135,11 +90,6 @@ A., Knight, R., and Zengler, K. (2019). A novel sparse compositional
 technique reveals microbial perturbations. *mSystems*, 4(1), e00016-19.
 [doi:10.1128/mSystems.00016-19](https://doi.org/10.1128/mSystems.00016-19)
 
-Schloss, P. D. (2026). Rarefaction is better than robust Aitchison PCA
-and other compositional data analysis methods at controlling for uneven
-sequencing effort. *mSystems*, 11, e00930-26.
-[doi:10.1128/msystems.00930-26](https://doi.org/10.1128/msystems.00930-26)
-
 ## See also
 
 [`beta_div()`](https://cmmr.github.io/ecodive/reference/beta_div.md),
@@ -150,15 +100,10 @@ sequencing effort. *mSystems*, 11, e00930-26.
 
 Other Abundance metrics:
 [`aitchison()`](https://cmmr.github.io/ecodive/reference/aitchison.md),
-[`alt_gower()`](https://cmmr.github.io/ecodive/reference/alt_gower.md),
 [`bhattacharyya()`](https://cmmr.github.io/ecodive/reference/bhattacharyya.md),
-[`binomial_deviance()`](https://cmmr.github.io/ecodive/reference/binomial_deviance.md),
 [`bray()`](https://cmmr.github.io/ecodive/reference/bray.md),
 [`canberra()`](https://cmmr.github.io/ecodive/reference/canberra.md),
-[`cao()`](https://cmmr.github.io/ecodive/reference/cao.md),
-[`chao_jaccard()`](https://cmmr.github.io/ecodive/reference/chao_jaccard.md),
 [`chebyshev()`](https://cmmr.github.io/ecodive/reference/chebyshev.md),
-[`chisq_distance()`](https://cmmr.github.io/ecodive/reference/chisq_distance.md),
 [`chord()`](https://cmmr.github.io/ecodive/reference/chord.md),
 [`clark()`](https://cmmr.github.io/ecodive/reference/clark.md),
 [`divergence()`](https://cmmr.github.io/ecodive/reference/divergence.md),
@@ -168,9 +113,7 @@ Other Abundance metrics:
 [`horn()`](https://cmmr.github.io/ecodive/reference/horn.md),
 [`jensen()`](https://cmmr.github.io/ecodive/reference/jensen.md),
 [`jsd()`](https://cmmr.github.io/ecodive/reference/jsd.md),
-[`kulczynski()`](https://cmmr.github.io/ecodive/reference/kulczynski.md),
 [`lorentzian()`](https://cmmr.github.io/ecodive/reference/lorentzian.md),
-[`mahalanobis_distance()`](https://cmmr.github.io/ecodive/reference/mahalanobis_distance.md),
 [`manhattan()`](https://cmmr.github.io/ecodive/reference/manhattan.md),
 [`matusita()`](https://cmmr.github.io/ecodive/reference/matusita.md),
 [`minkowski()`](https://cmmr.github.io/ecodive/reference/minkowski.md),
@@ -188,11 +131,8 @@ Other Abundance metrics:
 
 ``` r
     robust_aitchison(ex_counts)
-#> # A dist: 4 samples (lower triangle)
-#> # Robust Aitchison Distance
-#>       Saliva Gums Nose
-#> Gums    3.28
-#> Nose    8.35 9.71
-#> Stool   9.46 9.42 9.83
-#> # Attributes: method
+#>         Saliva     Gums     Nose
+#> Gums  3.282546                  
+#> Nose  8.345744 9.711832         
+#> Stool 9.460092 9.421025 9.830042
 ```

@@ -13,7 +13,7 @@ New Hampshire format."><meta property="og:image" content="https://cmmr.github.io
 
     <a class="navbar-brand me-2" href="../index.html">ecodive</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,10 +29,7 @@ New Hampshire format."><meta property="og:image" content="https://cmmr.github.io
     <li><a class="dropdown-item" href="../articles/bdiv_guide.html">Selecting a Beta Diversity Metric</a></li>
     <li><a class="dropdown-item" href="../articles/bdiv.html">Beta Diversity</a></li>
     <li><a class="dropdown-item" href="../articles/benchmark.html">Benchmarks</a></li>
-    <li><a class="dropdown-item" href="../articles/compositional.html">Compositional Analysis of Microbiome Data</a></li>
-    <li><a class="dropdown-item" href="../articles/ordination.html">Ordination</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Performance Guide</a></li>
-    <li><a class="dropdown-item" href="../articles/stat_tests.html">Statistical Tests</a></li>
     <li><a class="dropdown-item" href="../articles/unifrac.html">UniFrac Calculations</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -104,16 +101,6 @@ lines is rejoined.</p>
 root is accepted but discarded. Malformed input, such as an unclosed
 quote, comment, or parenthesis, raises an error giving the position of
 the problem.</p>
-<p><strong>Rooting.</strong> The tree is kept as written: its outermost node becomes the
-root (node <code>Ntip + 1</code>). Trees from FastTree, IQ-TREE and RAxML are
-unrooted (their outermost node has three children), and the results of
-<code><a href="faith.html">faith()</a></code>, most UniFrac variants, <code><a href="philr.html">philr()</a></code> and <code><a href="rpca_phylo.html">rpca_phylo()</a></code> depend
-on where the tree is rooted: root such a tree first, e.g. with
-<code><a href="root_midpoint.html">root_midpoint()</a></code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="root_midpoint.html">root_midpoint()</a></code>, <code><a href="tree_plot.html">tree_plot()</a></code></p></div>
     </div>
 
     <div class="section level2">

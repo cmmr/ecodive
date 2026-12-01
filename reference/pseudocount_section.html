@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecodive</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,10 +23,7 @@
     <li><a class="dropdown-item" href="../articles/bdiv_guide.html">Selecting a Beta Diversity Metric</a></li>
     <li><a class="dropdown-item" href="../articles/bdiv.html">Beta Diversity</a></li>
     <li><a class="dropdown-item" href="../articles/benchmark.html">Benchmarks</a></li>
-    <li><a class="dropdown-item" href="../articles/compositional.html">Compositional Analysis of Microbiome Data</a></li>
-    <li><a class="dropdown-item" href="../articles/ordination.html">Ordination</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Performance Guide</a></li>
-    <li><a class="dropdown-item" href="../articles/stat_tests.html">Statistical Tests</a></li>
     <li><a class="dropdown-item" href="../articles/unifrac.html">UniFrac Calculations</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -54,16 +51,12 @@
     <h2 id="pseudocount">Pseudocount<a class="anchor" aria-label="anchor" href="#pseudocount"></a></h2>
 
 
-<p>The <code>pseudocount</code> parameter is only relevant when <code>norm = 'clr'</code>
-or <code>norm = 'log'</code>.</p>
-<p>Zeros are undefined in the centered log-ratio (CLR) transformation and
-in the log of proportions. If <code>norm</code> is <code>'clr'</code> or
-<code>'log'</code>, <code>pseudocount</code> is <code>NULL</code> (the default), and
+<p>The <code>pseudocount</code> parameter is only relevant when <code>norm = 'clr'</code>.</p>
+<p>Zeros are undefined in the centered log-ratio (CLR) transformation. If
+<code>norm = 'clr'</code>, <code>pseudocount</code> is <code>NULL</code> (the default), and
 zeros are detected, the function uses half the minimum non-zero value
 (<code>min(x[x&gt;0]) / 2</code>) and issues a warning.</p>
-<p>To suppress the warning, provide an explicit value (e.g., <code>1</code>), or
-replace the zeros first with <code><a href="replace_zeros.html">replace_zeros()</a></code>, whose
-result needs no pseudocount.</p>
+<p>To suppress the warning, provide an explicit value (e.g., <code>1</code>).</p>
 <p><strong>Why this matters:</strong> The choice of pseudocount is not neutral; it acts as
 a weighting factor that can significantly distort downstream results,
 especially for sparse datasets. See Gloor et al. (2017) and Kaul et al.

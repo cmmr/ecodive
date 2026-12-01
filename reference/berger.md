@@ -25,9 +25,8 @@ berger(counts, margin = 1L, cpus = n_cpus())
 - cpus:
 
   How many parallel processing threads should be used. The default,
-  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), is
-  the CPU cores this R process may use, within any limits set on it.
-  Results are the same for any `cpus`.
+  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), will
+  use all logical CPU cores.
 
 ## Details
 
@@ -75,10 +74,7 @@ foraminifera in deep-sea sediments. *Science*, 168(3937), 1345-1347.
 [`vignette('adiv')`](https://cmmr.github.io/ecodive/articles/adiv.md)
 
 Other Dominance metrics:
-[`dominance()`](https://cmmr.github.io/ecodive/reference/dominance.md),
-[`gini()`](https://cmmr.github.io/ecodive/reference/gini.md),
-[`mcintosh()`](https://cmmr.github.io/ecodive/reference/mcintosh.md),
-[`strong()`](https://cmmr.github.io/ecodive/reference/strong.md)
+[`mcintosh()`](https://cmmr.github.io/ecodive/reference/mcintosh.md)
 
 ## Examples
 

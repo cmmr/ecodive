@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Parallel and Memory-Efficient Ecological Diversity Analysis • ecodive</title>
+<title>Parallel and Memory-Efficient Ecological Diversity Metrics • ecodive</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -17,9 +17,9 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
-<meta property="og:title" content="Parallel and Memory-Efficient Ecological Diversity Analysis">
-<meta name="description" content="Computes alpha and beta diversity metrics in a parallel, memory-efficient manner using C and pthreads. Implements 91 classic, compositional, and phylogenetic indices including Shannon, Bray-Curtis, Faith, JSD, Hellinger, Robust Aitchison, and the UniFrac family. Ordinates beta diversity distances by principal coordinates analysis (with optional negative-eigenvalue corrections), metric and non-metric multidimensional scaling, Isomap, t-SNE and UMAP, and constrains them by distance-based redundancy analysis and constrained analysis of principal coordinates; ordinates count tables by principal components analysis and robust Aitchison PCA (including its phylogenetic form); and fits variables onto ordinations. Tests distances with PERMANOVA, PERMDISP, ANOSIM, MRPP and Mantel tests. Several methods are ported from scikit-learn, scikit-bio, gemelli and uwot. Provides random sub-sampling for table rarefaction and parses Newick trees into phylo objects. Integrates with data structures from phyloseq, rbiom, and other common bioinformatics packages. Algorithms are described in Smith et al. (2026) &lt;doi:10.21105/joss.09777&gt;.">
-<meta property="og:description" content="Computes alpha and beta diversity metrics in a parallel, memory-efficient manner using C and pthreads. Implements 91 classic, compositional, and phylogenetic indices including Shannon, Bray-Curtis, Faith, JSD, Hellinger, Robust Aitchison, and the UniFrac family. Ordinates beta diversity distances by principal coordinates analysis (with optional negative-eigenvalue corrections), metric and non-metric multidimensional scaling, Isomap, t-SNE and UMAP, and constrains them by distance-based redundancy analysis and constrained analysis of principal coordinates; ordinates count tables by principal components analysis and robust Aitchison PCA (including its phylogenetic form); and fits variables onto ordinations. Tests distances with PERMANOVA, PERMDISP, ANOSIM, MRPP and Mantel tests. Several methods are ported from scikit-learn, scikit-bio, gemelli and uwot. Provides random sub-sampling for table rarefaction and parses Newick trees into phylo objects. Integrates with data structures from phyloseq, rbiom, and other common bioinformatics packages. Algorithms are described in Smith et al. (2026) &lt;doi:10.21105/joss.09777&gt;.">
+<meta property="og:title" content="Parallel and Memory-Efficient Ecological Diversity Metrics">
+<meta name="description" content="Computes alpha and beta diversity metrics in a parallel, memory-efficient manner using C and pthreads. Implements 51 classic, compositional, and phylogenetic indices including Shannon, Bray-Curtis, Faith, JSD, Hellinger, Robust Aitchison, and the UniFrac family. Provides random sub-sampling for table rarefaction and parses Newick trees into phylo objects. Integrates with data structures from phyloseq, rbiom, and other common bioinformatics packages. Algorithms are described in Smith et al. (2026) &lt;doi:10.21105/joss.09777&gt;.">
+<meta property="og:description" content="Computes alpha and beta diversity metrics in a parallel, memory-efficient manner using C and pthreads. Implements 51 classic, compositional, and phylogenetic indices including Shannon, Bray-Curtis, Faith, JSD, Hellinger, Robust Aitchison, and the UniFrac family. Provides random sub-sampling for table rarefaction and parses Newick trees into phylo objects. Integrates with data structures from phyloseq, rbiom, and other common bioinformatics packages. Algorithms are described in Smith et al. (2026) &lt;doi:10.21105/joss.09777&gt;.">
 <meta property="og:image" content="https://cmmr.github.io/ecodive/logo.png">
 </head>
 <body>
@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ecodive</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,10 +48,7 @@
     <li><a class="dropdown-item" href="articles/bdiv_guide.html">Selecting a Beta Diversity Metric</a></li>
     <li><a class="dropdown-item" href="articles/bdiv.html">Beta Diversity</a></li>
     <li><a class="dropdown-item" href="articles/benchmark.html">Benchmarks</a></li>
-    <li><a class="dropdown-item" href="articles/compositional.html">Compositional Analysis of Microbiome Data</a></li>
-    <li><a class="dropdown-item" href="articles/ordination.html">Ordination</a></li>
     <li><a class="dropdown-item" href="articles/performance.html">Performance Guide</a></li>
-    <li><a class="dropdown-item" href="articles/stat_tests.html">Statistical Tests</a></li>
     <li><a class="dropdown-item" href="articles/unifrac.html">UniFrac Calculations</a></li>
   </ul>
 </li>
@@ -76,7 +73,10 @@
 </div>
 <!-- badges: start -->
 
-<p><code>ecodive</code> is an R package for ecological diversity analysis, from a count table to figures and p-values: alpha and beta diversity, ordination, and permutation tests, all in parallelized and memory-efficient C. It is designed to handle large datasets, such as those common in microbiome research.</p>
+<blockquote>
+<p><strong>ecodive has a successor: <a href="https://github.com/cmmr/mieco" class="external-link">mieco</a>.</strong> <code>mieco</code> contains everything in <code>ecodive</code> and adds ordination, statistical tests, differential abundance, networks and more. <code>ecodive</code> remains available, with its original scope of alpha and beta diversity metrics, and receives bug fixes only. New features go to <code>mieco</code>.</p>
+</blockquote>
+<p><code>ecodive</code> is an R package for calculating ecological diversity metrics in a parallelized and memory-efficient manner. It is designed to handle large datasets, such as those common in microbiome research.</p>
 <div class="section level2">
 <h2 id="why-ecodive">Why ecodive?<a class="anchor" aria-label="anchor" href="#why-ecodive"></a>
 </h2>
@@ -84,210 +84,9 @@
 <ul>
 <li><p><strong>High Performance:</strong> <code>ecodive</code> is written in C and parallelized using pthreads, making it dramatically faster than other R packages. <a href="https://cmmr.github.io/ecodive/articles/benchmark.html">Benchmarks</a> show it can be up to <strong>14,000x faster</strong> and use up to <strong>200,000x less memory</strong>.</p></li>
 <li><p><strong>Zero Dependencies:</strong> The package has no external R dependencies, making it lightweight, stable, and easy to install. This also makes it an ideal and secure backend for other R packages.</p></li>
-<li><p><strong>Comprehensive Metrics:</strong> It implements 29 alpha and 59 beta diversity metrics, including classic and phylogenetic-aware methods like <strong>Faith’s PD</strong>, the <strong>complete UniFrac family</strong> and the compositional <strong>PhILR distance</strong>.</p></li>
-<li><p><strong>Ordination and Statistics:</strong> Ten ordination methods (PCoA, NMDS, UMAP, t-SNE, db-RDA, robust Aitchison PCA, and more), biplots, and five permutation tests (PERMANOVA, PERMDISP, ANOSIM, MRPP, and Mantel), so a whole analysis needs no other package.</p></li>
-<li><p><strong>Trusted Results:</strong> Every method is tested against the established package it replaces, such as <code>vegan</code>, <code>ape</code>, <code>scikit-bio</code>, <code>scikit-learn</code>, <code>uwot</code>, and <code>gemelli</code>. Results are identical for any number of threads, and random methods take a <code>seed</code>.</p></li>
+<li><p><strong>Comprehensive Metrics:</strong> It implements a wide range of common alpha and beta diversity metrics, including classic and phylogenetic-aware methods like <strong>Faith’s PD</strong> and the <strong>complete UniFrac family</strong>.</p></li>
 <li><p><strong>Ease of Use:</strong> The API is simple and integrates seamlessly with popular bioinformatics packages like <a href="http://joey711.github.io/phyloseq/" class="external-link"><code>phyloseq</code></a> and <a href="https://cmmr.github.io/rbiom/" class="external-link"><code>rbiom</code></a>.</p></li>
 </ul>
-</div>
-<div class="section level2">
-<h2 id="whats-included">What’s Included<a class="anchor" aria-label="anchor" href="#whats-included"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="12%">
-<col width="8%">
-<col width="78%">
-</colgroup>
-<thead><tr>
-<th align="left">Task</th>
-<th align="left">Wrapper</th>
-<th align="left">Functions</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left">Alpha diversity</td>
-<td align="left"><code><a href="reference/alpha_div.html">alpha_div()</a></code></td>
-<td align="left">
-<code><a href="reference/shannon.html">shannon()</a></code>, <code><a href="reference/simpson.html">simpson()</a></code>, <code><a href="reference/chao1.html">chao1()</a></code>, <code><a href="reference/faith.html">faith()</a></code>, <code><a href="reference/pielou.html">pielou()</a></code>, <code><a href="reference/hill.html">hill()</a></code>, <code><a href="reference/mpd.html">mpd()</a></code>, <code><a href="reference/mpd.html">mntd()</a></code>, <code><a href="reference/hill_phylo.html">hill_phylo()</a></code>, <code><a href="reference/bwpd.html">bwpd()</a></code>, and 22 more; <code><a href="reference/hill_extrapolation.html">hill_extrapolation()</a></code>, <code><a href="reference/hill_extrapolation.html">hill_standardize()</a></code>, <code><a href="reference/species_accumulation.html">species_accumulation()</a></code>, <code><a href="reference/species_pool.html">species_pool()</a></code>, <code><a href="reference/species_pool.html">species_pool_accumulation()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Alpha diversity tests</td>
-<td align="left"><code><a href="reference/alpha_test.html">alpha_test()</a></code></td>
-<td align="left">
-<code><a href="reference/alpha_wilcoxon.html">alpha_wilcoxon()</a></code>, <code><a href="reference/alpha_wilcoxon.html">alpha_kruskal()</a></code>, <code><a href="reference/alpha_wilcoxon.html">alpha_ttest()</a></code>, <code><a href="reference/alpha_wilcoxon.html">alpha_lm()</a></code>, <code><a href="reference/alpha_wilcoxon.html">alpha_cor()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Beta diversity</td>
-<td align="left"><code><a href="reference/beta_div.html">beta_div()</a></code></td>
-<td align="left">
-<code><a href="reference/bray.html">bray()</a></code>, <code><a href="reference/jaccard.html">jaccard()</a></code>, <code><a href="reference/aitchison.html">aitchison()</a></code>, <code><a href="reference/weighted_unifrac.html">weighted_unifrac()</a></code>, <code><a href="reference/beta_mpd.html">beta_mntd()</a></code>, and 54 more</td>
-</tr>
-<tr>
-<td align="left">Ordination</td>
-<td align="left"><code><a href="reference/dist_ord.html">dist_ord()</a></code></td>
-<td align="left">
-<code><a href="reference/pcoa.html">pcoa()</a></code>, <code><a href="reference/mds.html">mds()</a></code>, <code><a href="reference/nmds.html">nmds()</a></code>, <code><a href="reference/isomap.html">isomap()</a></code>, <code><a href="reference/tsne.html">tsne()</a></code>, <code><a href="reference/umap.html">umap()</a></code>, <code><a href="reference/pacmap.html">pacmap()</a></code>, <code><a href="reference/diffusion_map.html">diffusion_map()</a></code>, <code><a href="reference/dbrda.html">dbrda()</a></code>, <code><a href="reference/capscale.html">capscale()</a></code>, <code><a href="reference/capda.html">capda()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Ordination of counts</td>
-<td align="left"><code><a href="reference/count_ord.html">count_ord()</a></code></td>
-<td align="left">
-<code><a href="reference/pca.html">pca()</a></code>, <code><a href="reference/rpca.html">rpca()</a></code>, <code><a href="reference/rpca_phylo.html">rpca_phylo()</a></code>, <code><a href="reference/dpcoa.html">dpcoa()</a></code>, <code><a href="reference/rda.html">rda()</a></code>, <code><a href="reference/cca.html">cca()</a></code>, <code><a href="reference/ca.html">ca()</a></code>, <code><a href="reference/lda.html">lda()</a></code>, <code><a href="reference/plsda.html">plsda()</a></code>, <code><a href="reference/oplsda.html">oplsda()</a></code>, <code><a href="reference/splsda.html">splsda()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Multi-omics integration</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/diablo.html">diablo()</a></code> (DIABLO: multi-block sparse PLS-DA), <code><a href="reference/diablo_tune.html">diablo_tune()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Biplots</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/pcoa_biplot.html">pcoa_biplot()</a></code>, <code><a href="reference/envfit.html">envfit()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Comparing ordinations</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/procrustes.html">procrustes()</a></code>, <code><a href="reference/procrustes_test.html">procrustes_test()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Model building</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/varpart.html">varpart()</a></code>, <code><a href="reference/forward_select.html">forward_select()</a></code>, <code><a href="reference/bioenv.html">bioenv()</a></code>, <code><a href="reference/principal_response_curves.html">principal_response_curves()</a></code>, <code><a href="reference/mantel_regression.html">mantel_regression()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Statistical tests</td>
-<td align="left"><code><a href="reference/dist_test.html">dist_test()</a></code></td>
-<td align="left">
-<code><a href="reference/permanova.html">permanova()</a></code>, <code><a href="reference/permdisp.html">permdisp()</a></code>, <code><a href="reference/anosim.html">anosim()</a></code>, <code><a href="reference/mrpp.html">mrpp()</a></code>, <code><a href="reference/mantel.html">mantel()</a></code>, <code><a href="reference/mantel_partial.html">mantel_partial()</a></code>, <code><a href="reference/mirkat.html">mirkat()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Power analysis</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/permanova_power.html">permanova_power()</a></code>, <code><a href="reference/alpha_power.html">alpha_power()</a></code>, <code><a href="reference/composition_power.html">composition_power()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Interpreting differences</td>
-<td align="left"></td>
-<td align="left"><code><a href="reference/simper.html">simper()</a></code></td>
-</tr>
-<tr>
-<td align="left">Spatial</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/moran_i.html">moran_i()</a></code>, <code><a href="reference/dbmem.html">dbmem()</a></code>, <code><a href="reference/mantel_correlogram.html">mantel_correlogram()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Differential abundance</td>
-<td align="left"><code><a href="reference/da_test.html">da_test()</a></code></td>
-<td align="left">
-<code><a href="reference/ancom.html">ancom()</a></code>, <code><a href="reference/ancombc.html">ancombc()</a></code>, <code><a href="reference/fastancom.html">fastancom()</a></code>, <code><a href="reference/linda.html">linda()</a></code>, <code><a href="reference/maaslin2.html">maaslin2()</a></code>, <code><a href="reference/maaslin3.html">maaslin3()</a></code>, <code><a href="reference/deseq2.html">deseq2()</a></code>, <code><a href="reference/limma_voom.html">limma_voom()</a></code>, <code><a href="reference/limma_voom.html">limma()</a></code>, <code><a href="reference/edger.html">edger()</a></code>, <code><a href="reference/edger_lrt.html">edger_lrt()</a></code>, <code><a href="reference/edger_lrt.html">edger_exact()</a></code>, <code><a href="reference/metagenomeseq.html">metagenomeseq()</a></code>, <code><a href="reference/metagenomeseq.html">metagenomeseq_zig()</a></code>, <code><a href="reference/dirmult_ttest.html">dirmult_ttest()</a></code>, <code><a href="reference/dirmult_lm.html">dirmult_lm()</a></code>, <code><a href="reference/lefse.html">lefse()</a></code>, <code><a href="reference/indicator_species.html">indicator_species()</a></code>, <code><a href="reference/da_wilcoxon.html">da_wilcoxon()</a></code>, <code><a href="reference/da_sensitivity.html">da_sensitivity()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Compositional data</td>
-<td align="left"><code><a href="reference/replace_zeros.html">replace_zeros()</a></code></td>
-<td align="left">
-<code><a href="reference/replace_zeros_mult.html">replace_zeros_mult()</a></code>, <code><a href="reference/replace_zeros_cmult.html">replace_zeros_gbm()</a></code>, <code><a href="reference/replace_zeros_cmult.html">replace_zeros_sq()</a></code>, <code><a href="reference/replace_zeros_cmult.html">replace_zeros_bl()</a></code>, <code><a href="reference/replace_zeros_cmult.html">replace_zeros_czm()</a></code>, <code><a href="reference/alr.html">alr()</a></code>, <code><a href="reference/ilr.html">ilr()</a></code>, <code><a href="reference/philr.html">philr()</a></code>, <code><a href="reference/log_ratio.html">log_ratio()</a></code>, <code><a href="reference/balance.html">balance()</a></code>, <code><a href="reference/log_ratio_features.html">log_ratio_features()</a></code>, <code><a href="reference/variation_array.html">variation_array()</a></code>, <code><a href="reference/zero_pattern.html">zero_pattern()</a></code>, <code><a href="reference/coda_dendrogram.html">coda_dendrogram()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Feature associations</td>
-<td align="left"><code><a href="reference/feature_assoc.html">feature_assoc()</a></code></td>
-<td align="left">
-<code><a href="reference/vlr.html">vlr()</a></code>, <code><a href="reference/rho_p.html">rho_p()</a></code>, <code><a href="reference/phi_s.html">phi_s()</a></code>, <code><a href="reference/sparcc.html">sparcc()</a></code>, <code><a href="reference/spiec_easi_mb.html">spiec_easi_mb()</a></code>, <code><a href="reference/spiec_easi_mb.html">spiec_easi_glasso()</a></code>, <code><a href="reference/secom_pearson.html">secom_pearson()</a></code>, <code><a href="reference/secom_pearson.html">secom_spearman()</a></code>, <code><a href="reference/secom_pearson.html">secom_distance()</a></code>, <code><a href="reference/assoc_pairs.html">assoc_pairs()</a></code>, <code><a href="reference/assoc_network.html">assoc_network()</a></code>, <code><a href="reference/assoc_network_robustness.html">assoc_network_robustness()</a></code>, <code><a href="reference/assoc_network_vulnerability.html">assoc_network_vulnerability()</a></code>, <code><a href="reference/assoc_cohesion.html">assoc_cohesion()</a></code>, <code><a href="reference/cross_assoc.html">cross_assoc()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Absolute abundance</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/qmp.html">qmp_scale()</a></code>, <code><a href="reference/qmp.html">qmp_rarefy()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Community types</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/enterotype.html">enterotype()</a></code>, <code><a href="reference/valencia.html">valencia()</a></code>, <code><a href="reference/dmm.html">dmm()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Source tracking</td>
-<td align="left"></td>
-<td align="left"><code><a href="reference/sourcetracker.html">sourcetracker()</a></code></td>
-</tr>
-<tr>
-<td align="left">Quality control</td>
-<td align="left"></td>
-<td align="left"><code><a href="reference/decontam.html">decontam()</a></code></td>
-</tr>
-<tr>
-<td align="left">Core and shared features</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/core_features.html">core_features()</a></code>, <code><a href="reference/core_features.html">core_abundance()</a></code>, <code><a href="reference/shared_features.html">shared_features()</a></code> (Venn and UpSet plots)</td>
-</tr>
-<tr>
-<td align="left">Community assembly</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/neutral_model.html">neutral_model()</a></code>, <code><a href="reference/mpd_ses.html">mpd_ses()</a></code> (NRI), <code><a href="reference/mpd_ses.html">mntd_ses()</a></code> (NTI), <code><a href="reference/beta_nti.html">beta_nti()</a></code>, <code><a href="reference/raup_crick_bray.html">raup_crick_bray()</a></code>, <code><a href="reference/raup_crick_bray.html">raup_crick_null()</a></code>, <code><a href="reference/assembly_processes.html">assembly_processes()</a></code> (QPEN), <code><a href="reference/niche_breadth.html">niche_breadth()</a></code>, <code><a href="reference/niche_breadth.html">niche_breadth_test()</a></code>, <code><a href="reference/niche_breadth.html">niche_breadth_community()</a></code>, <code><a href="reference/nodf.html">nodf()</a></code>, <code><a href="reference/nodf.html">weighted_nodf()</a></code>, <code><a href="reference/nodf_test.html">nodf_test()</a></code> (nestedness)</td>
-</tr>
-<tr>
-<td align="left">Longitudinal</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/first_differences.html">first_differences()</a></code>, <code><a href="reference/first_distances.html">first_distances()</a></code>, <code><a href="reference/volatility.html">volatility()</a></code>, <code><a href="reference/nmit.html">nmit()</a></code>, <code><a href="reference/feature_volatility.html">feature_volatility()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Batch correction</td>
-<td align="left"><code><a href="reference/batch_correct.html">batch_correct()</a></code></td>
-<td align="left">
-<code><a href="reference/batch_mmuphin.html">batch_mmuphin()</a></code>, <code><a href="reference/batch_combat.html">batch_combat()</a></code>, <code><a href="reference/batch_combat_seq.html">batch_combat_seq()</a></code>, <code><a href="reference/batch_conqur.html">batch_conqur()</a></code>, <code><a href="reference/batch_conqur_tune.html">batch_conqur_tune()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Prediction</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/random_forest.html">random_forest()</a></code>, <code><a href="reference/coda_lasso.html">coda_lasso()</a></code>, <code><a href="reference/coda_lasso.html">coda_lasso_pairwise()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Plotting</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of distance matrices, ordinations (with ellipses, hulls and spiders), tests, and the other results; <code><a href="reference/composition_barplot.html">composition_barplot()</a></code>, <code><a href="reference/abundance_heatmap.html">abundance_heatmap()</a></code>, <code><a href="reference/ternary_plot.html">ternary_plot()</a></code>, <code><a href="reference/tree_plot.html">tree_plot()</a></code>
-</td>
-</tr>
-<tr>
-<td align="left">Data preparation</td>
-<td align="left"></td>
-<td align="left">
-<code><a href="reference/rarefy.html">rarefy()</a></code>, <code><a href="reference/rarefaction_curve.html">rarefaction_curve()</a></code>, <code><a href="reference/normalize.html">normalize()</a></code> (also CSS, TMM, RLE and GMPR), <code><a href="reference/size_factors.html">size_factors()</a></code>, <code><a href="reference/read_tree.html">read_tree()</a></code>, <code><a href="reference/root_midpoint.html">root_midpoint()</a></code>
-</td>
-</tr>
-</tbody>
-</table>
-<p>Each wrapper runs its functions by name, such as <code>beta_div(counts, 'bray')</code> or <code>dist_ord(dm, 'nmds')</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -311,23 +110,20 @@
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cmmr.github.io/ecodive/">ecodive</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">esophagus</span>, package <span class="op">=</span> <span class="st">'phyloseq'</span><span class="op">)</span></span>
-<span><span class="va">hmp50</span> <span class="op">&lt;-</span> <span class="fu">rbiom</span><span class="fu">::</span><span class="va">hmp50</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">hmp50</span>,     package <span class="op">=</span> <span class="st">'rbiom'</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Calculate weighted UniFrac distance</span></span>
 <span><span class="va">w_unifrac</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/weighted_unifrac.html">weighted_unifrac</a></span><span class="op">(</span><span class="va">esophagus</span><span class="op">)</span></span>
-<span><span class="va">w_unifrac</span></span>
-<span><span class="co">#&gt; # A dist: 3 samples (lower triangle)</span></span>
-<span><span class="co">#&gt; # Weighted UniFrac</span></span>
-<span><span class="co">#&gt;       B     C</span></span>
-<span><span class="co">#&gt; C 0.105</span></span>
-<span><span class="co">#&gt; D 0.14  0.142</span></span>
-<span><span class="co">#&gt; # Attributes: method</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">w_unifrac</span><span class="op">)</span></span>
+<span><span class="co">#&gt;           B         C</span></span>
+<span><span class="co">#&gt; C 0.1050480          </span></span>
+<span><span class="co">#&gt; D 0.1401124 0.1422409</span></span>
 <span></span>
 <span><span class="co"># Calculate Faith's Phylogenetic Diversity</span></span>
 <span><span class="va">faith_pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/faith.html">faith</a></span><span class="op">(</span><span class="va">hmp50</span><span class="op">)</span></span>
-<span><span class="va">faith_pd</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">faith_pd</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   HMP01   HMP02   HMP03   HMP04 </span></span>
-<span><span class="co">#&gt; 6.22296 8.59432 8.93375 9.86597</span></span></code></pre></div>
+<span><span class="co">#&gt; 6.22296 8.59432 8.93375 9.86597 </span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="with-basic-r-objects">With basic R objects<a class="anchor" aria-label="anchor" href="#with-basic-r-objects"></a>
@@ -348,183 +144,58 @@
 <span><span class="co">## Alpha Diversity -------------------</span></span>
 <span><span class="fu"><a href="reference/shannon.html">shannon</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     Saliva       Gums       Nose      Stool </span></span>
-<span><span class="co">#&gt; 0.74119910 0.35692121 1.10615349 0.07927797</span></span>
+<span><span class="co">#&gt; 0.74119910 0.35692121 1.10615349 0.07927797 </span></span>
 <span></span>
 <span><span class="fu"><a href="reference/faith.html">faith</a></span><span class="op">(</span><span class="va">counts</span>, tree <span class="op">=</span> <span class="va">ex_tree</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Saliva   Gums   Nose  Stool </span></span>
-<span><span class="co">#&gt;    180    155    101    202</span></span>
+<span><span class="co">#&gt;    180    155    101    202 </span></span>
 <span></span>
 <span></span>
 <span><span class="co">## Beta Diversity --------------------</span></span>
 <span><span class="fu"><a href="reference/bray.html">bray</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A dist: 4 samples (lower triangle)</span></span>
-<span><span class="co">#&gt; # Bray-Curtis Dissimilarity</span></span>
-<span><span class="co">#&gt;       Saliva  Gums  Nose</span></span>
-<span><span class="co">#&gt; Gums   0.426</span></span>
-<span><span class="co">#&gt; Nose   0.98  0.983</span></span>
-<span><span class="co">#&gt; Stool  0.988 0.988 0.991</span></span>
-<span><span class="co">#&gt; # Attributes: method</span></span>
+<span><span class="co">#&gt;          Saliva      Gums      Nose</span></span>
+<span><span class="co">#&gt; Gums  0.4260870                    </span></span>
+<span><span class="co">#&gt; Nose  0.9797101 0.9826087          </span></span>
+<span><span class="co">#&gt; Stool 0.9884058 0.9884058 0.9913043</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/weighted_unifrac.html">weighted_unifrac</a></span><span class="op">(</span><span class="va">counts</span>, tree <span class="op">=</span> <span class="va">ex_tree</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A dist: 4 samples (lower triangle)</span></span>
-<span><span class="co">#&gt; # Weighted UniFrac</span></span>
-<span><span class="co">#&gt;       Saliva Gums Nose</span></span>
-<span><span class="co">#&gt; Gums    37</span></span>
-<span><span class="co">#&gt; Nose    67.2   56</span></span>
-<span><span class="co">#&gt; Stool  110    109  110</span></span>
-<span><span class="co">#&gt; # Attributes: method</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="ordination">Ordination<a class="anchor" aria-label="anchor" href="#ordination"></a>
-</h3>
-<p>Ordinations place samples on a few axes for plotting. Most start from beta diversity distances; <code><a href="reference/pca.html">pca()</a></code>, <code><a href="reference/rpca.html">rpca()</a></code>, <code><a href="reference/rda.html">rda()</a></code>, <code><a href="reference/cca.html">cca()</a></code>, <code><a href="reference/ca.html">ca()</a></code>, <code><a href="reference/lda.html">lda()</a></code>, <code><a href="reference/plsda.html">plsda()</a></code>, <code><a href="reference/oplsda.html">oplsda()</a></code> and <code><a href="reference/splsda.html">splsda()</a></code> start from the counts. With only four samples, <code>ex_counts</code> is too small to ordinate, so these examples use R’s built-in <code>iris</code> data: 150 flowers from three species.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bray.html">bray</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pcoa.html">pcoa</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span></span>
-<span><span class="va">ord</span></span>
-<span><span class="co">#&gt; # A matrix: 150 samples × 3 axes</span></span>
-<span><span class="co">#&gt; # Principal Coordinates Analysis of Bray-Curtis Dissimilarity</span></span>
-<span><span class="co">#&gt; # % of variance: 89.0, 9.3, 2.9</span></span>
-<span><span class="co">#&gt;    PCoA1   PCoA2    PCoA3</span></span>
-<span><span class="co">#&gt;  1 0.169 -0.0259 -0.00505</span></span>
-<span><span class="co">#&gt;  2 0.171  0.0235  0.0308</span></span>
-<span><span class="co">#&gt;  3 0.187 -0.0032  0.0322</span></span>
-<span><span class="co">#&gt;  4 0.18   0.0113  0.0372</span></span>
-<span><span class="co">#&gt;  5 0.176 -0.03   -0.00613</span></span>
-<span><span class="co">#&gt;  6 0.136 -0.0398 -0.0431</span></span>
-<span><span class="co">#&gt;  7 0.186 -0.0182  0.0156</span></span>
-<span><span class="co">#&gt;  8 0.167 -0.0165  0.00287</span></span>
-<span><span class="co">#&gt;  9 0.194  0.0406  0.0413</span></span>
-<span><span class="co">#&gt; 10 0.171  0.011   0.0286</span></span>
-<span><span class="co">#&gt; # … 140 more samples</span></span>
-<span><span class="co">#&gt; # Use print(x, n = ...) to see more samples</span></span>
-<span><span class="co">#&gt; # Attributes: method, eig, prop, trace, correction, constant</span></span>
-<span></span>
-<span><span class="co"># Any method by name, coloured by a column of metadata.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="reference/dist_ord.html">dist_ord</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'pcoa'</span><span class="op">)</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="reference/dist_ord.html">dist_ord</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'nmds'</span><span class="op">)</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="reference/dist_ord.html">dist_ord</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'umap'</span><span class="op">)</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-ordination.png" alt="PCoA, NMDS and UMAP ordinations of the iris data, colored by species" width="100%"></p>
-</div>
-<div class="section level3">
-<h3 id="statistical-tests">Statistical Tests<a class="anchor" aria-label="anchor" href="#statistical-tests"></a>
-</h3>
-<p>Permutation tests ask whether a variable, such as species or treatment, explains the distances between samples.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/permanova.html">permanova</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Permutational multivariate analysis of variance (PERMANOVA) of Bray-Curtis Dissimilarity</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F = 532.7, p = 0.001, z = 577.6</span></span>
-<span><span class="co">#&gt; Permutations: 999 (free)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Model R2 = 0.8788. Model tested as a whole:</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;           Df SumOfSqs     R2     F Pr(&gt;F)    </span></span>
-<span><span class="co">#&gt; Model      2   2.3173 0.8788 532.7  0.001 ***</span></span>
-<span><span class="co">#&gt; Residual 147   0.3197 0.1212                 </span></span>
-<span><span class="co">#&gt; Total    149   2.6370 1.0000                 </span></span>
-<span><span class="co">#&gt; ---</span></span>
-<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
-<span></span>
-<span><span class="co"># Any test by name.</span></span>
-<span><span class="fu"><a href="reference/dist_test.html">dist_test</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'anosim'</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Analysis of similarities (ANOSIM) of Bray-Curtis Dissimilarity</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; R = 0.8576, p = 0.001, z =  79.4</span></span>
-<span><span class="co">#&gt; Permutations: 999 (free)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Mean rank of the distances, between and within groups:</span></span>
-<span><span class="co">#&gt;            pairs mean_rank</span></span>
-<span><span class="co">#&gt; Between     7500   7163.90</span></span>
-<span><span class="co">#&gt; setosa      1225   2239.66</span></span>
-<span><span class="co">#&gt; versicolor  1225   2457.85</span></span>
-<span><span class="co">#&gt; virginica   1225   2418.15</span></span></code></pre></div>
+<span><span class="co">#&gt;          Saliva      Gums      Nose</span></span>
+<span><span class="co">#&gt; Gums   36.97681                    </span></span>
+<span><span class="co">#&gt; Nose   67.23768  55.97101          </span></span>
+<span><span class="co">#&gt; Stool 109.77971 109.44058 110.00870</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="available-methods">Available Methods<a class="anchor" aria-label="anchor" href="#available-methods"></a>
 </h2>
-<p>Use <code><a href="reference/metrics.html">list_metrics()</a></code> to browse the metrics available for calculating diversity, <code><a href="reference/dist_ords.html">list_dist_ords()</a></code> for ordination methods, and <code><a href="reference/dist_tests.html">list_dist_tests()</a></code> for statistical tests.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>Use <code><a href="reference/metrics.html">list_metrics()</a></code> to browse the metrics available for calculating diversity.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Alpha Diversity</span></span>
 <span><span class="fu"><a href="reference/metrics.html">list_metrics</a></span><span class="op">(</span><span class="st">'alpha'</span>, <span class="st">'id'</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  [1] "ace"               "berger"            "brillouin"        </span></span>
-<span><span class="co">#&gt;  [4] "chao1"             "faith"             "fisher"           </span></span>
-<span><span class="co">#&gt;  [7] "gini"              "simpson"           "goods_coverage"   </span></span>
-<span><span class="co">#&gt; [10] "heip"              "hill"              "inv_simpson"      </span></span>
-<span><span class="co">#&gt; [13] "margalef"          "mcintosh"          "mcintosh_evenness"</span></span>
-<span><span class="co">#&gt; [16] "menhinick"         "observed"          "pielou"           </span></span>
-<span><span class="co">#&gt; [19] "renyi"             "shannon"           "dominance"        </span></span>
-<span><span class="co">#&gt; [22] "simpson_evenness"  "squares"           "strong"           </span></span>
-<span><span class="co">#&gt; [25] "tsallis"          </span></span>
+<span><span class="co">#&gt;  [1] "ace"         "berger"      "brillouin"   "chao1"       "faith"      </span></span>
+<span><span class="co">#&gt;  [6] "fisher"      "simpson"     "inv_simpson" "margalef"    "mcintosh"   </span></span>
+<span><span class="co">#&gt; [11] "menhinick"   "observed"    "shannon"     "squares"    </span></span>
 <span></span>
 <span><span class="co"># Beta Diversity</span></span>
 <span><span class="fu"><a href="reference/metrics.html">list_metrics</a></span><span class="op">(</span><span class="st">'beta'</span>, <span class="st">'id'</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  [1] "aitchison"                 "alt_gower"                </span></span>
-<span><span class="co">#&gt;  [3] "bhattacharyya"             "binomial_deviance"        </span></span>
-<span><span class="co">#&gt;  [5] "bray_gradient"             "bray_balanced"            </span></span>
-<span><span class="co">#&gt;  [7] "bray"                      "canberra"                 </span></span>
-<span><span class="co">#&gt;  [9] "cao"                       "chao_jaccard"             </span></span>
-<span><span class="co">#&gt; [11] "chebyshev"                 "chisq_distance"           </span></span>
-<span><span class="co">#&gt; [13] "chord"                     "clark"                    </span></span>
-<span><span class="co">#&gt; [15] "sorensen"                  "divergence"               </span></span>
-<span><span class="co">#&gt; [17] "euclidean"                 "generalized_unifrac"      </span></span>
-<span><span class="co">#&gt; [19] "gower"                     "hamming"                  </span></span>
-<span><span class="co">#&gt; [21] "hellinger"                 "horn"                     </span></span>
-<span><span class="co">#&gt; [23] "jaccard"                   "jaccard_nestedness"       </span></span>
-<span><span class="co">#&gt; [25] "jaccard_turnover"          "jensen"                   </span></span>
-<span><span class="co">#&gt; [27] "jsd"                       "kulczynski"               </span></span>
-<span><span class="co">#&gt; [29] "lorentzian"                "mahalanobis_distance"     </span></span>
-<span><span class="co">#&gt; [31] "manhattan"                 "matusita"                 </span></span>
-<span><span class="co">#&gt; [33] "minkowski"                 "morisita"                 </span></span>
-<span><span class="co">#&gt; [35] "motyka"                    "mountford"                </span></span>
-<span><span class="co">#&gt; [37] "normalized_unifrac"        "ochiai"                   </span></span>
-<span><span class="co">#&gt; [39] "philr_distance"            "psym_chisq"               </span></span>
-<span><span class="co">#&gt; [41] "raup_crick"                "robust_aitchison"         </span></span>
-<span><span class="co">#&gt; [43] "soergel_gradient"          "soergel_balanced"         </span></span>
-<span><span class="co">#&gt; [45] "sorensen_turnover"         "soergel"                  </span></span>
-<span><span class="co">#&gt; [47] "sorensen_nestedness"       "squared_chisq"            </span></span>
-<span><span class="co">#&gt; [49] "squared_chord"             "squared_euclidean"        </span></span>
-<span><span class="co">#&gt; [51] "topsoe"                    "unweighted_unifrac"       </span></span>
-<span><span class="co">#&gt; [53] "variance_adjusted_unifrac" "wave_hedges"              </span></span>
-<span><span class="co">#&gt; [55] "weighted_unifrac"         </span></span>
-<span></span>
-<span><span class="co"># Ordination methods that take distances</span></span>
-<span><span class="fu"><a href="reference/dist_ords.html">list_dist_ords</a></span><span class="op">(</span><span class="st">'id'</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  [1] "capda"         "capscale"      "dbrda"         "diffusion_map"</span></span>
-<span><span class="co">#&gt;  [5] "isomap"        "mds"           "nmds"          "pacmap"       </span></span>
-<span><span class="co">#&gt;  [9] "pcoa"          "tsne"          "umap"         </span></span>
-<span></span>
-<span><span class="co"># Statistical tests</span></span>
-<span><span class="fu"><a href="reference/dist_tests.html">list_dist_tests</a></span><span class="op">(</span><span class="st">'id'</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "anosim"         "mantel"         "mantel_partial" "mirkat"        </span></span>
-<span><span class="co">#&gt; [5] "mrpp"           "permanova"      "permdisp"      </span></span></code></pre></div>
+<span><span class="co">#&gt;  [1] "aitchison"                 "bhattacharyya"             "bray"                     </span></span>
+<span><span class="co">#&gt;  [4] "canberra"                  "chebyshev"                 "chord"                    </span></span>
+<span><span class="co">#&gt;  [7] "clark"                     "sorensen"                  "divergence"               </span></span>
+<span><span class="co">#&gt; [10] "euclidean"                 "generalized_unifrac"       "gower"                    </span></span>
+<span><span class="co">#&gt; [13] "hamming"                   "hellinger"                 "horn"                     </span></span>
+<span><span class="co">#&gt; [16] "jaccard"                   "jensen"                    "jsd"                      </span></span>
+<span><span class="co">#&gt; [19] "lorentzian"                "manhattan"                 "matusita"                 </span></span>
+<span><span class="co">#&gt; [22] "minkowski"                 "morisita"                  "motyka"                   </span></span>
+<span><span class="co">#&gt; [25] "normalized_unifrac"        "ochiai"                    "psym_chisq"               </span></span>
+<span><span class="co">#&gt; [28] "robust_aitchison"          "soergel"                   "squared_chisq"            </span></span>
+<span><span class="co">#&gt; [31] "squared_chord"             "squared_euclidean"         "topsoe"                   </span></span>
+<span><span class="co">#&gt; [34] "unweighted_unifrac"        "variance_adjusted_unifrac" "wave_hedges"              </span></span>
+<span><span class="co">#&gt; [37] "weighted_unifrac" </span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
-<p>The online manual for ecodive is available at <a href="https://cmmr.github.io/ecodive/" class="uri">https://cmmr.github.io/ecodive/</a>. It includes reference pages for each function and these guides, which are also available offline with <code><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette()</a></code>:</p>
-<ul>
-<li>
-<a href="https://cmmr.github.io/ecodive/articles/ecodive.html">Introduction to ecodive</a> - <code><a href="articles/ecodive.html">vignette('ecodive')</a></code>
-</li>
-<li>
-<a href="https://cmmr.github.io/ecodive/articles/adiv.html">Alpha Diversity</a> - <code><a href="articles/adiv.html">vignette('adiv')</a></code>
-</li>
-<li>
-<a href="https://cmmr.github.io/ecodive/articles/bdiv.html">Beta Diversity</a> - <code><a href="articles/bdiv.html">vignette('bdiv')</a></code>
-</li>
-<li>
-<a href="https://cmmr.github.io/ecodive/articles/ordination.html">Ordination</a> - <code><a href="articles/ordination.html">vignette('ordination')</a></code>
-</li>
-<li>
-<a href="https://cmmr.github.io/ecodive/articles/stat_tests.html">Statistical Tests</a> - <code><a href="articles/stat_tests.html">vignette('stat_tests')</a></code>
-</li>
-<li>
-<a href="https://cmmr.github.io/ecodive/articles/performance.html">Performance</a> - <code><a href="articles/performance.html">vignette('performance')</a></code>
-</li>
-</ul>
+<p>The online manual for ecodive is available at <a href="https://cmmr.github.io/ecodive/" class="uri">https://cmmr.github.io/ecodive/</a>. It includes a getting started guide, articles on alpha/beta diversity, and reference pages for each function.</p>
 </div>
 <div class="section level2">
 <h2 id="community-guidelines">Community guidelines<a class="anchor" aria-label="anchor" href="#community-guidelines"></a>
@@ -556,14 +227,6 @@
 <ul>
 <li>
 <a href="https://www.pcg-random.org" class="external-link"><strong>PCG Random Number Generation for C</strong></a>: Licensed under the <a href="https://opensource.org/license/apache-2.0" class="external-link">Apache License, Version 2.0</a>.</li>
-<li>
-<a href="https://scikit-learn.org" class="external-link"><strong>scikit-learn</strong></a> (SMACOF for MDS and NMDS, t-SNE, and Isomap): Licensed under the <a href="https://opensource.org/license/bsd-3-clause" class="external-link">BSD 3-Clause License</a>.</li>
-<li>
-<a href="https://scikit.bio" class="external-link"><strong>scikit-bio</strong></a> (PCoA biplot scores): Licensed under the <a href="https://opensource.org/license/bsd-3-clause" class="external-link">BSD 3-Clause License</a>.</li>
-<li>
-<a href="https://github.com/biocore/gemelli" class="external-link"><strong>gemelli</strong></a> (robust Aitchison PCA): Licensed under the <a href="https://opensource.org/license/bsd-3-clause" class="external-link">BSD 3-Clause License</a>.</li>
-<li>
-<a href="https://github.com/jlmelville/uwot" class="external-link"><strong>uwot</strong></a> (UMAP): Licensed under the <a href="https://opensource.org/license/bsd-2-clause" class="external-link">BSD 2-Clause License</a>.</li>
 </ul>
 <p>Detailed copyright and licensing information for all components can be found in the <a href="https://github.com/cmmr/ecodive/blob/main/inst/COPYRIGHTS" class="external-link"><code>inst/COPYRIGHTS</code></a> file.</p>
 </div>

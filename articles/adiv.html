@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecodive</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,10 +45,7 @@
     <li><a class="dropdown-item" href="../articles/bdiv_guide.html">Selecting a Beta Diversity Metric</a></li>
     <li><a class="dropdown-item" href="../articles/bdiv.html">Beta Diversity</a></li>
     <li><a class="dropdown-item" href="../articles/benchmark.html">Benchmarks</a></li>
-    <li><a class="dropdown-item" href="../articles/compositional.html">Compositional Analysis of Microbiome Data</a></li>
-    <li><a class="dropdown-item" href="../articles/ordination.html">Ordination</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Performance Guide</a></li>
-    <li><a class="dropdown-item" href="../articles/stat_tests.html">Statistical Tests</a></li>
     <li><a class="dropdown-item" href="../articles/unifrac.html">UniFrac Calculations</a></li>
   </ul>
 </li>
@@ -103,8 +100,8 @@ samples.</p>
 <h2 id="alpha-diversity">Alpha Diversity<a class="anchor" aria-label="anchor" href="#alpha-diversity"></a>
 </h2>
 <p>Alpha diversity measures diversity within a single sample. In
-<code>ecodive</code>, metrics are grouped into categories based on the
-aspect of diversity they quantify.</p>
+<code>ecodive</code>, metrics are grouped into four categories based on
+the aspect of diversity they quantify.</p>
 <div class="section level3">
 <h3 id="richness-metrics">Richness Metrics<a class="anchor" aria-label="anchor" href="#richness-metrics"></a>
 </h3>
@@ -121,21 +118,18 @@ number of unobserved, low-abundance features based on the ratio of
 singletons (<code>counts == 1</code>) to doubletons
 (<code>counts == 2</code>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Infers 3 unobserved genera</span></span>
+<code class="sourceCode R"><span><span class="co"># Infers 8 unobserved genera</span></span>
 <span><span class="fu"><a href="../reference/chao1.html">chao1</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 11</span></span>
+<span><span class="co">#&gt; [1] 16</span></span>
 <span></span>
-<span><span class="co"># Infers no unobserved genera</span></span>
+<span><span class="co"># Infers less than 1 unobserved genera</span></span>
 <span><span class="fu"><a href="../reference/chao1.html">chao1</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 8</span></span>
+<span><span class="co">#&gt; [1] 8.125</span></span>
 <span></span>
+<span><span class="co"># Datasets without 1s and 2s give Inf or NaN</span></span>
 <span><span class="fu"><a href="../reference/chao1.html">chao1</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Saliva   Gums   Nose  Stool </span></span>
-<span><span class="co">#&gt;      4      3      4     11 </span></span></code></pre></div>
-<p>By default, <code><a href="../reference/chao1.html">chao1()</a></code> is the bias-corrected estimator, as
-in scikit-bio and QIIME 2. <code>chao1(bias_corrected = FALSE)</code>
-gives the classic formula, which is larger when there are few
-doubletons.</p>
+<span><span class="co">#&gt;    4.5    3.0    NaN    Inf </span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="diversity-metrics">Diversity Metrics<a class="anchor" aria-label="anchor" href="#diversity-metrics"></a>
@@ -182,186 +176,13 @@ of the single most abundant feature.</p>
 <span><span class="co">#&gt; 0.4956522 0.5217391 0.8956522 0.9884058 </span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="evenness-metrics">Evenness Metrics<a class="anchor" aria-label="anchor" href="#evenness-metrics"></a>
-</h3>
-<p>Evenness metrics measure how equally the observed features share the
-sample, apart from how many there are. <strong>Pielou’s
-evenness</strong> is Shannon’s entropy divided by its largest possible
-value, <span class="math inline">\ln n</span> for <span class="math inline">n</span> observed features; QIIME 2’s
-<code>core-metrics</code> reports it.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Perfectly even (1) vs dominated by one genus (0.13)</span></span>
-<span><span class="fu"><a href="../reference/pielou.html">pielou</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="fu"><a href="../reference/pielou.html">pielou</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.1344212</span></span>
-<span></span>
-<span><span class="co"># Stool &lt; Gums &lt; Saliva &lt; Nose</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/pielou.html">pielou</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      Stool       Gums     Saliva       Nose </span></span>
-<span><span class="co">#&gt; 0.04925817 0.32488369 0.53466213 0.79792108 </span></span></code></pre></div>
-<p><code><a href="../reference/heip.html">heip()</a></code>, <code><a href="../reference/simpson_evenness.html">simpson_evenness()</a></code> and
-<code><a href="../reference/mcintosh_evenness.html">mcintosh_evenness()</a></code> are other evenness indices.</p>
-</div>
-<div class="section level3">
-<h3 id="hill-numbers">Hill Numbers<a class="anchor" aria-label="anchor" href="#hill-numbers"></a>
-</h3>
-<p>The <strong>Hill numbers</strong> <span class="math inline">^qD</span> are the “effective number of species”:
-how many equally abundant features would give the same diversity. The
-order <span class="math inline">q</span> sets how much weight abundant
-features get, and unifies the common indices: <span class="math inline">q = 0</span> is richness, <span class="math inline">q = 1</span> is the exponential of Shannon’s
-entropy, <span class="math inline">q = 2</span> is the inverse Simpson
-index, and <span class="math inline">q = \infty</span> is the inverse
-Berger-Parker index.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># A diversity profile: q = 0, 1, 2 and Inf</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="cn">Inf</span><span class="op">)</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">q</span><span class="op">)</span> <span class="fu"><a href="../reference/hill.html">hill</a></span><span class="op">(</span><span class="va">counts</span>, q <span class="op">=</span> <span class="va">q</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        [,1]     [,2]     [,3]     [,4]</span></span>
-<span><span class="co">#&gt; Saliva    4 2.098450 2.029446 1.916667</span></span>
-<span><span class="co">#&gt; Gums      3 1.428923 1.231620 1.116505</span></span>
-<span><span class="co">#&gt; Nose      4 3.022709 2.742701 2.017544</span></span>
-<span><span class="co">#&gt; Stool     5 1.082505 1.023563 1.011730</span></span></code></pre></div>
-<p><code><a href="../reference/renyi.html">renyi()</a></code> and <code><a href="../reference/tsallis.html">tsallis()</a></code> are the entropies of
-the same orders.</p>
-</div>
-<div class="section level3">
-<h3 id="coverage">Coverage<a class="anchor" aria-label="anchor" href="#coverage"></a>
-</h3>
-<p><strong>Good’s coverage</strong>, <span class="math inline">1 - F_1 /
-X_T</span>, estimates the fraction of the community’s individuals that
-belong to features seen in the sample: values near 1 mean that deeper
-sequencing would find few new features.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/goods_coverage.html">goods_coverage</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    Saliva      Gums      Nose     Stool </span></span>
-<span><span class="co">#&gt; 0.9971014 1.0000000 1.0000000 0.9884058 </span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="equal-depth-or-equal-coverage">Equal Depth or Equal Coverage<a class="anchor" aria-label="anchor" href="#equal-depth-or-equal-coverage"></a>
-</h3>
-<p>Rarefying throws reads away to make samples equally deep. Instead,
-<code><a href="../reference/hill_extrapolation.html">hill_extrapolation()</a></code> estimates each sample’s Hill numbers
-(<span class="math inline">q = 0, 1, 2</span>) at any depth, by
-rarefaction below its size and extrapolation above it, with its sample
-coverage there and its asymptotic estimates (Chao et al. 2014, as iNEXT
-does), and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the curves.
-<code><a href="../reference/hill_extrapolation.html">hill_standardize()</a></code> then gives every sample’s Hill numbers
-at one common <strong>coverage</strong> (the default: equally complete
-samples, as Chao &amp; Jost 2012 recommend) or one common depth, ready
-to compare or test. Bootstrap intervals come with
-<code>n_boot</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hill_extrapolation.html">hill_standardize</a></span><span class="op">(</span><span class="va">ex_counts</span>, n_boot <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A matrix: 4 samples x 3 orders</span></span>
-<span><span class="co">#&gt; # Hill numbers at coverage 0.9967</span></span>
-<span><span class="co">#&gt;          q0   q1   q2</span></span>
-<span><span class="co">#&gt; Saliva 3.92 2.1  2.03</span></span>
-<span><span class="co">#&gt; Gums   3.61 1.44 1.23</span></span>
-<span><span class="co">#&gt; Nose   4.72 3.1  2.76</span></span>
-<span><span class="co">#&gt; Stool  7.92 1.05 1.01</span></span>
-<span><span class="co">#&gt; # Attributes: depth, coverage, method, level, base, conf_level</span></span>
-<span></span>
-<span><span class="co"># The depth each sample needs to reach that coverage</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="../reference/hill_extrapolation.html">hill_standardize</a></span><span class="op">(</span><span class="va">ex_counts</span>, n_boot <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="st">'depth'</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Saliva   Gums   Nose  Stool </span></span>
-<span><span class="co">#&gt;    318    336    205   1230 </span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="several-metrics-at-once">Several Metrics at Once<a class="anchor" aria-label="anchor" href="#several-metrics-at-once"></a>
-</h3>
-<p><code><a href="../reference/alpha_div.html">alpha_div()</a></code> computes one metric per call, and always
-returns one value per sample. To collect several metrics in a matrix,
-call it for each:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'observed'</span>, <span class="st">'shannon'</span>, <span class="st">'pielou'</span>, <span class="st">'goods_coverage'</span><span class="op">)</span>, <span class="va">alpha_div</span>, counts <span class="op">=</span> <span class="va">counts</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        observed    shannon     pielou goods_coverage</span></span>
-<span><span class="co">#&gt; Saliva        4 0.74119910 0.53466213      0.9971014</span></span>
-<span><span class="co">#&gt; Gums          3 0.35692121 0.32488369      1.0000000</span></span>
-<span><span class="co">#&gt; Nose          4 1.10615349 0.79792108      1.0000000</span></span>
-<span><span class="co">#&gt; Stool         5 0.07927797 0.04925817      0.9884058</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="testing-alpha-diversity">Testing Alpha Diversity<a class="anchor" aria-label="anchor" href="#testing-alpha-diversity"></a>
-</h3>
-<p><code><a href="../reference/alpha_test.html">alpha_test()</a></code> tests whether a grouping, or a numeric
-variable, explains differences in alpha diversity, testing each metric
-(column) separately: Wilcoxon’s rank-sum test
-(<code><a href="../reference/alpha_wilcoxon.html">alpha_wilcoxon()</a></code>), Welch’s t-test
-(<code><a href="../reference/alpha_wilcoxon.html">alpha_ttest()</a></code>), the Kruskal-Wallis test with Dunn’s
-post-hoc tests (<code><a href="../reference/alpha_wilcoxon.html">alpha_kruskal()</a></code>), linear and mixed models
-(<code><a href="../reference/alpha_wilcoxon.html">alpha_lm()</a></code>), and Spearman’s or Pearson’s correlation
-(<code><a href="../reference/alpha_wilcoxon.html">alpha_cor()</a></code>). Test values that are comparable across
-samples: rarefied (<code><a href="../reference/rarefied_diversity.html">alpha_div_rarefied()</a></code>), standardized to
-one coverage (<code><a href="../reference/hill_extrapolation.html">hill_standardize()</a></code>), or with log depth in the
-model.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">24</span> <span class="op">*</span> <span class="fl">30</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">24</span>, <span class="fl">30</span><span class="op">)</span></span>
-<span><span class="va">counts</span><span class="op">[</span><span class="fl">17</span><span class="op">:</span><span class="fl">24</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
-<span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  diet    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'A'</span>, <span class="st">'B'</span>, <span class="st">'C'</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
-<span>  subject <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'P'</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span> <span class="op">)</span></span>
-<span><span class="va">adiv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'shannon'</span>, <span class="st">'observed'</span><span class="op">)</span>, <span class="va">alpha_div</span>, counts <span class="op">=</span> <span class="va">counts</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/alpha_test.html">alpha_test</a></span><span class="op">(</span><span class="va">adiv</span>, <span class="st">'kruskal'</span>, <span class="st">'diet'</span>, <span class="va">meta</span>, pairwise <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A data.frame: 2 x 7</span></span>
-<span><span class="co">#&gt; # Kruskal-Wallis Test</span></span>
-<span><span class="co">#&gt;   metric       n n_groups     h   dof epsilon_squared  p_value</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;    &lt;int&gt;    &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;           &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 shannon     24        3  18.2     2           0.793 0.000109</span></span>
-<span><span class="co">#&gt; 2 observed    24        3  16.6     2           0.723 0.000245</span></span>
-<span><span class="co">#&gt; # Attributes: method, posthoc, p_adjust, pairwise, values</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; # A data.frame: 6 x 10</span></span>
-<span><span class="co">#&gt; # Dunn's tests (p-values adjusted by Holm's method)</span></span>
-<span><span class="co">#&gt;   metric   group1 group2    n1    n2 mean_rank1 mean_rank2      z  p_value</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;  &lt;chr&gt;  &lt;int&gt; &lt;int&gt;      &lt;dbl&gt;      &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 shannon  A      B          8     8       13.5       19.5 -1.7     0.0897</span></span>
-<span><span class="co">#&gt; 2 shannon  A      C          8     8       13.5        4.5  2.55    0.0109</span></span>
-<span><span class="co">#&gt; 3 shannon  B      C          8     8       19.5        4.5  4.24  2.21e-05</span></span>
-<span><span class="co">#&gt; 4 observed A      B          8     8       15.3       17.7 -0.689    0.491</span></span>
-<span><span class="co">#&gt; 5 observed A      C          8     8       15.3        4.5  3.14   0.00171</span></span>
-<span><span class="co">#&gt; 6 observed B      C          8     8       17.7        4.5  3.83  0.000131</span></span>
-<span><span class="co">#&gt; # ... 1 more column: p_adjusted &lt;dbl&gt;</span></span></code></pre></div>
-<p>Each subject here was sampled on every diet. Repeated samples of a
-subject aren’t independent, so give the subject a random intercept, as
-<code>lme4::lmer()</code> does; <code>pairwise = TRUE</code> compares
-the diets within the one model, as emmeans’ <code><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs()</a></code>, with
-Satterthwaite’s degrees of freedom:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_wilcoxon.html">alpha_lm</a></span><span class="op">(</span><span class="va">adiv</span>, <span class="op">~</span> <span class="va">diet</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span>, <span class="va">meta</span>, groups <span class="op">=</span> <span class="st">'diet'</span>, pairwise <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A data.frame: 2 x 8</span></span>
-<span><span class="co">#&gt; # Linear Mixed Model: F-tests of each term (marginal)</span></span>
-<span><span class="co">#&gt;   metric   term     df  sum_sq mean_sq     f den_df  p_value</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt; &lt;int&gt;   &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 shannon  diet      2   0.514   0.257   203     21 1.87e-14</span></span>
-<span><span class="co">#&gt; 2 observed diet      2 321     161       241     14 1.43e-11</span></span>
-<span><span class="co">#&gt; # Attributes: method, formula, groups, by, conf_level, p_adjust, pairwise,</span></span>
-<span><span class="co">#&gt; #   random, random_sd, resid_sd, values</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; # A data.frame: 6 x 11</span></span>
-<span><span class="co">#&gt; # Pairwise contrasts (p-values adjusted by Holm's method)</span></span>
-<span><span class="co">#&gt;   metric   group1 group2 estimate     se   dof     t ci_lower ci_upper  p_value</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;  &lt;chr&gt;     &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 shannon  A      B        -0.04  0.0178    21 -2.24   -0.077 -0.00292   0.0358</span></span>
-<span><span class="co">#&gt; 2 shannon  A      C         0.289 0.0178    21 16.2     0.252  0.326   2.41e-13</span></span>
-<span><span class="co">#&gt; 3 shannon  B      C         0.329 0.0178    21 18.4     0.292  0.366   1.88e-14</span></span>
-<span><span class="co">#&gt; 4 observed A      B        -0.5   0.408     14 -1.22   -1.38   0.376      0.241</span></span>
-<span><span class="co">#&gt; 5 observed A      C         7.5   0.408     14 18.4     6.62   8.38    3.39e-11</span></span>
-<span><span class="co">#&gt; 6 observed B      C         8     0.408     14 19.6     7.12   8.88    1.42e-11</span></span>
-<span><span class="co">#&gt; # ... 1 more column: p_adjusted &lt;dbl&gt;</span></span></code></pre></div>
-<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws a metric’s values by group, with brackets
-labelled by the pairs’ p-values (<code>type = "forest"</code> for the
-pairs’ effects and intervals).</p>
-</div>
-<div class="section level3">
 <h3 id="phylogenetic-metrics">Phylogenetic Metrics<a class="anchor" aria-label="anchor" href="#phylogenetic-metrics"></a>
 </h3>
 <p>Phylogenetic metrics use a phylogenetic tree to incorporate
 evolutionary distance. <strong>Faith’s Phylogenetic Diversity
 (PD)</strong> calculates the total branch length spanned by the features
 present in a sample.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ex_tree:</span></span>
 <span><span class="co">#</span></span>
 <span><span class="co">#       +----------44---------- Haemophilus</span></span>
@@ -388,52 +209,6 @@ present in a sample.</p>
 <span><span class="co">#&gt;   Nose   Gums Saliva  Stool </span></span>
 <span><span class="co">#&gt;    101    155    180    202 </span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="rarefaction-curves">Rarefaction Curves<a class="anchor" aria-label="anchor" href="#rarefaction-curves"></a>
-</h3>
-<p>A <strong>rarefaction curve</strong> shows a sample’s diversity as it
-is subsampled to ever smaller depths. A curve that levels off says the
-sample was sequenced deeply enough; the curves also help choose a depth
-to rarefy to. <code><a href="../reference/rarefaction_curve.html">rarefaction_curve()</a></code> computes richness exactly
-(the expected number of features in a random subsample, with its
-standard deviation), and any other metric by rarefying
-<code>times</code> times at each depth. Every row also has the expected
-sample coverage at that depth. Use the unrarefied counts:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/rarefaction_curve.html">rarefaction_curve</a></span><span class="op">(</span><span class="va">ex_counts</span>, n_depths <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A data.frame: 17 × 6</span></span>
-<span><span class="co">#&gt; # Rarefaction curves</span></span>
-<span><span class="co">#&gt;    sample metric   depth value    sd coverage</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt;  &lt;chr&gt;    &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1 Saliva observed     1  1    0        0.491</span></span>
-<span><span class="co">#&gt;  2 Saliva observed   253  3.66 0.51     0.996</span></span>
-<span><span class="co">#&gt;  3 Saliva observed   345  4    0        0.997</span></span>
-<span><span class="co">#&gt;  4 Gums   observed     1  1    0        0.811</span></span>
-<span><span class="co">#&gt;  5 Gums   observed   253  3.31 0.774    0.996</span></span>
-<span><span class="co">#&gt;  6 Gums   observed   506  4.11 0.722    0.997</span></span>
-<span><span class="co">#&gt;  7 Gums   observed   758  4.71 0.497    0.998</span></span>
-<span><span class="co">#&gt;  8 Gums   observed   886  5    0        0.998</span></span>
-<span><span class="co">#&gt;  9 Nose   observed     1  1    0        0.359</span></span>
-<span><span class="co">#&gt; 10 Nose   observed   253  4.87 0.702    0.997</span></span>
-<span><span class="co">#&gt; 11 Nose   observed   506  5.5  0.611    0.998</span></span>
-<span><span class="co">#&gt; 12 Nose   observed   758  5.88 0.342    0.999</span></span>
-<span><span class="co">#&gt; 13 Nose   observed  1011  6    0        1</span></span>
-<span><span class="co">#&gt; 14 Stool  observed     1  1    0        0.987</span></span>
-<span><span class="co">#&gt; 15 Stool  observed   253  2.65 0.982    0.993</span></span>
-<span><span class="co">#&gt; 16 Stool  observed   506  4.29 0.762    0.993</span></span>
-<span><span class="co">#&gt; 17 Stool  observed   615  5    0        0.994</span></span>
-<span><span class="co">#&gt; # Attributes: totals, analytic, times, average</span></span>
-<span></span>
-<span><span class="co"># Shannon diversity by resampling; a line at a planned depth of 345.</span></span>
-<span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rarefaction_curve.html">rarefaction_curve</a></span><span class="op">(</span><span class="va">ex_counts</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'observed'</span>, <span class="st">'shannon'</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">rc</span>, <span class="st">'shannon'</span>, depth <span class="op">=</span> <span class="fl">345</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Rarefy each sample to 99.5% expected coverage instead of one depth.</span></span>
-<span><span class="co"># Stool's estimated coverage (99.4%) falls short, so it is dropped.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="../reference/rarefy.html">rarefy</a></span><span class="op">(</span><span class="va">ex_counts</span>, coverage <span class="op">=</span> <span class="fl">0.995</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Saliva   Gums   Nose </span></span>
-<span><span class="co">#&gt;    220    136    120 </span></span></code></pre></div>
-</div>
 </div>
 <div class="section level2">
 <h2 id="formulas">Formulas<a class="anchor" aria-label="anchor" href="#formulas"></a>
@@ -458,11 +233,6 @@ X_i</span>
 <span class="math inline">F_1</span> : Number of singletons (<span class="math inline">X_i = 1</span>).</li>
 <li>
 <span class="math inline">F_2</span> : Number of doubletons (<span class="math inline">X_i = 2</span>).</li>
-<li>
-<span class="math inline">H</span> : Shannon’s entropy, <span class="math inline">-\sum_{i=1}^{n} P_i \ln P_i</span>.</li>
-<li>
-<span class="math inline">q</span> : The order of a Hill number or
-entropy (<code>q</code>, default 2).</li>
 </ul>
 <table class="table">
 <colgroup>
@@ -491,9 +261,8 @@ entropy (<code>q</code>, default 2).</li>
 </tr>
 <tr class="even">
 <td align="left"><strong>Chao1</strong></td>
-<td align="left">
-<span class="math inline">\displaystyle n + \frac{F_1
-(F_1 - 1)}{2 (F_2 + 1)}</span> <br> (classic: <span class="math inline">\displaystyle n + \frac{(F_1)^2}{2 F_2}</span>)</td>
+<td align="left"><span class="math inline">\displaystyle n +
+\frac{(F_1)^2}{2 F_2}</span></td>
 </tr>
 <tr class="odd">
 <td align="left"><strong>Faith’s Phylogenetic Diversity</strong></td>
@@ -505,29 +274,6 @@ entropy (<code>q</code>, default 2).</li>
 <span class="math inline">\displaystyle
 \frac{n}{\alpha} = \ln{\left(1 + \frac{X_T}{\alpha}\right)}</span> <br>
 (<span class="math inline">\alpha</span> is solved for iteratively)</td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>Gini Index</strong></td>
-<td align="left">
-<span class="math inline">\displaystyle \max\left(0,\ 1
-- \frac{2}{K} \sum_{j = 1}^{K} L_j\right)</span> <br> (<span class="math inline">L_j</span>: share of the <span class="math inline">j</span> least abundant of all <span class="math inline">K</span> features in the table)</td>
-</tr>
-<tr class="even">
-<td align="left"><strong>Good’s Coverage</strong></td>
-<td align="left"><span class="math inline">\displaystyle 1 -
-\frac{F_1}{X_T}</span></td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>Heip’s Evenness</strong></td>
-<td align="left"><span class="math inline">\displaystyle \frac{e^H -
-1}{n - 1}</span></td>
-</tr>
-<tr class="even">
-<td align="left"><strong>Hill Number</strong></td>
-<td align="left">
-<span class="math inline">\displaystyle \left(\sum_{i =
-1}^{n} P_i^q\right)^{1/(1-q)}</span> <br> (<span class="math inline">e^H</span> at <span class="math inline">q =
-1</span>)</td>
 </tr>
 <tr class="odd">
 <td align="left"><strong>Gini-Simpson Index</strong></td>
@@ -550,64 +296,23 @@ P_i^2</span></td>
 \sqrt{\sum_{i = 1}^{n} (X_i)^2}}{X_T - \sqrt{X_T}}</span></td>
 </tr>
 <tr class="odd">
-<td align="left"><strong>McIntosh’s Evenness</strong></td>
-<td align="left"><span class="math inline">\displaystyle
-\frac{\sqrt{\sum_{i = 1}^{n} (X_i)^2}}{\sqrt{(X_T - n + 1)^2 + n -
-1}}</span></td>
-</tr>
-<tr class="even">
 <td align="left"><strong>Menhinick’s Richness Index</strong></td>
 <td align="left"><span class="math inline">\displaystyle
 \frac{n}{\sqrt{X_T}}</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><strong>Observed Features</strong></td>
 <td align="left"><span class="math inline">n</span></td>
 </tr>
-<tr class="even">
-<td align="left"><strong>Pielou’s Evenness</strong></td>
-<td align="left"><span class="math inline">\displaystyle \frac{H}{\ln
-n}</span></td>
-</tr>
 <tr class="odd">
-<td align="left"><strong>Rényi Entropy</strong></td>
-<td align="left">
-<span class="math inline">\displaystyle \frac{1}{1 - q}
-\ln \sum_{i = 1}^{n} P_i^q</span> <br> (<span class="math inline">H</span> at <span class="math inline">q =
-1</span>)</td>
-</tr>
-<tr class="even">
 <td align="left"><strong>Shannon Diversity Index</strong></td>
 <td align="left"><span class="math inline">-\sum_{i = 1}^{n} P_i \times
 \ln(P_i)</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><strong>Simpson’s Dominance Index</strong></td>
-<td align="left"><span class="math inline">\sum_{i = 1}^{n}
-P_i^2</span></td>
-</tr>
 <tr class="even">
-<td align="left"><strong>Simpson’s Evenness</strong></td>
-<td align="left"><span class="math inline">\displaystyle \frac{1}{n
-\sum_{i = 1}^{n} P_i^2}</span></td>
-</tr>
-<tr class="odd">
 <td align="left"><strong>Squares Richness Estimator</strong></td>
 <td align="left"><span class="math inline">\displaystyle n +
 \frac{(F_1)^2 \sum_{i=1}^{n} (X_i)^2}{X_T^2 - nF_1}</span></td>
-</tr>
-<tr class="even">
-<td align="left"><strong>Strong’s Dominance Index</strong></td>
-<td align="left">
-<span class="math inline">\displaystyle \max_i
-\left(\frac{c_i}{X_T} - \frac{i}{n}\right)</span> <br> (<span class="math inline">c_i</span>: sum of the <span class="math inline">i</span> largest counts)</td>
-</tr>
-<tr class="odd">
-<td align="left"><strong>Tsallis Entropy</strong></td>
-<td align="left">
-<span class="math inline">\displaystyle \frac{1}{q - 1}
-\left(1 - \sum_{i = 1}^{n} P_i^q\right)</span> <br> (<span class="math inline">H</span> at <span class="math inline">q =
-1</span>)</td>
 </tr>
 </tbody>
 </table>

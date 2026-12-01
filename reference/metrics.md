@@ -149,34 +149,26 @@ will be applied to the
 
     # A data.frame of all available metrics.
     head(list_metrics())
-#>                                                  name                 id phylo
-#> 1            Abundance-based Coverage Estimator (ACE)                ace FALSE
-#> 2 Abundance-Weighted Beta Mean Nearest Taxon Distance weighted_beta_mntd  TRUE
-#> 3      Abundance-Weighted Beta Mean Pairwise Distance  weighted_beta_mpd  TRUE
-#> 4      Abundance-Weighted Mean Nearest Taxon Distance      weighted_mntd  TRUE
-#> 5           Abundance-Weighted Mean Pairwise Distance       weighted_mpd  TRUE
-#> 6                                  Aitchison Distance          aitchison FALSE
-#>   weighted int_only true_metric   div
-#> 1     TRUE     TRUE          NA alpha
-#> 2     TRUE    FALSE       FALSE  beta
-#> 3     TRUE    FALSE       FALSE  beta
-#> 4     TRUE    FALSE          NA alpha
-#> 5     TRUE    FALSE          NA alpha
-#> 6     TRUE    FALSE        TRUE  beta
+#>                                       name            id phylo weighted
+#> 1 Abundance-based Coverage Estimator (ACE)           ace FALSE     TRUE
+#> 2                       Aitchison Distance     aitchison FALSE     TRUE
+#> 3                      Berger-Parker Index        berger FALSE     TRUE
+#> 4                   Bhattacharyya Distance bhattacharyya FALSE     TRUE
+#> 5                Bray-Curtis Dissimilarity          bray FALSE     TRUE
+#> 6                          Brillouin Index     brillouin FALSE     TRUE
+#>   int_only true_metric   div
+#> 1     TRUE          NA alpha
+#> 2    FALSE        TRUE  beta
+#> 3    FALSE          NA alpha
+#> 4    FALSE        TRUE  beta
+#> 5    FALSE       FALSE  beta
+#> 6     TRUE          NA alpha
     
     # All alpha diversity function names.
     list_metrics('alpha', val = 'id')
-#>  [1] "ace"               "weighted_mntd"     "weighted_mpd"     
-#>  [4] "bwpd"              "berger"            "brillouin"        
-#>  [7] "chao1"             "faith"             "fisher"           
-#> [10] "gini"              "simpson"           "goods_coverage"   
-#> [13] "heip"              "hill"              "inv_simpson"      
-#> [16] "margalef"          "mcintosh"          "mcintosh_evenness"
-#> [19] "mntd"              "mpd"               "menhinick"        
-#> [22] "observed"          "shannon_phylo"     "hill_phylo"       
-#> [25] "pielou"            "renyi"             "shannon"          
-#> [28] "dominance"         "simpson_evenness"  "squares"          
-#> [31] "strong"            "tsallis"          
+#>  [1] "ace"         "berger"      "brillouin"   "chao1"       "faith"      
+#>  [6] "fisher"      "simpson"     "inv_simpson" "margalef"    "mcintosh"   
+#> [11] "menhinick"   "observed"    "shannon"     "squares"    
     
     # Try to find a metric named 'otus'.
     m <- match_metric('otus')

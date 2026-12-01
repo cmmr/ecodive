@@ -6,13 +6,10 @@ articles:
   articles/bdiv_guide: bdiv_guide.html
   bdiv: bdiv.html
   articles/benchmark: benchmark.html
-  articles/compositional: compositional.html
   ecodive: ecodive.html
-  ordination: ordination.html
   performance: performance.html
-  stat_tests: stat_tests.html
   articles/unifrac: unifrac.html
-last_built: 2026-12-01T21:37Z
+last_built: 2026-12-01T23:26Z
 urls:
   reference: https://cmmr.github.io/ecodive/reference
   article: https://cmmr.github.io/ecodive/articles

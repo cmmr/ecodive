@@ -25,9 +25,8 @@ mcintosh(counts, margin = 1L, cpus = n_cpus())
 - cpus:
 
   How many parallel processing threads should be used. The default,
-  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), is
-  the CPU cores this R process may use, within any limits set on it.
-  Results are the same for any `cpus`.
+  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), will
+  use all logical CPU cores.
 
 ## Details
 
@@ -78,10 +77,7 @@ certain concepts to diversity. *Ecology*, 48(3), 392-404.
 [`vignette('adiv')`](https://cmmr.github.io/ecodive/articles/adiv.md)
 
 Other Dominance metrics:
-[`berger()`](https://cmmr.github.io/ecodive/reference/berger.md),
-[`dominance()`](https://cmmr.github.io/ecodive/reference/dominance.md),
-[`gini()`](https://cmmr.github.io/ecodive/reference/gini.md),
-[`strong()`](https://cmmr.github.io/ecodive/reference/strong.md)
+[`berger()`](https://cmmr.github.io/ecodive/reference/berger.md)
 
 ## Examples
 

@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecodive</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,10 +45,7 @@
     <li><a class="dropdown-item" href="../articles/bdiv_guide.html">Selecting a Beta Diversity Metric</a></li>
     <li><a class="dropdown-item" href="../articles/bdiv.html">Beta Diversity</a></li>
     <li><a class="dropdown-item" href="../articles/benchmark.html">Benchmarks</a></li>
-    <li><a class="dropdown-item" href="../articles/compositional.html">Compositional Analysis of Microbiome Data</a></li>
-    <li><a class="dropdown-item" href="../articles/ordination.html">Ordination</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Performance Guide</a></li>
-    <li><a class="dropdown-item" href="../articles/stat_tests.html">Statistical Tests</a></li>
     <li><a class="dropdown-item" href="../articles/unifrac.html">UniFrac Calculations</a></li>
   </ul>
 </li>
@@ -83,22 +80,10 @@
 <div class="section level2">
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>Ecodive covers an ecological diversity analysis from start to
-finish:</p>
-<ul>
-<li>
-<strong>Alpha diversity</strong> metrics describe a single sample’s
-diversity.</li>
-<li>
-<strong>Beta diversity</strong> metrics indicate how different a
-pair of samples are from each other.</li>
-<li>
-<strong>Ordinations</strong> place samples on a few axes, so that
-similar samples plot near each other.</li>
-<li>
-<strong>Statistical tests</strong> check whether a variable, such as
-treatment or body site, explains the differences between samples.</li>
-</ul>
+<p>Ecodive calculates ecological diversity metrics. Alpha diversity
+metrics provide insight about a single sample’s diversity, whereas beta
+diversity metrics indicate how different a pair of samples are from each
+other.</p>
 <p>In this guide, we’ll use the <code>ex_counts</code> dataset included
 with ecodive. <code>ex_counts</code> is a feature table that enumerates
 how many times each bacterial genera was observed on different body
@@ -131,32 +116,21 @@ split among genera (evenness), or how distantly related the genera are
 <code><a href="../reference/metrics.html">list_metrics()</a></code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/metrics.html">list_metrics</a></span><span class="op">(</span><span class="st">'alpha'</span><span class="op">)</span><span class="op">[</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                                        name                id phylo weighted int_only</span></span>
-<span><span class="co">#&gt; 1  Abundance-based Coverage Estimator (ACE)               ace FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 3                       Berger-Parker Index            berger FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 6                           Brillouin Index         brillouin FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 8                                     Chao1             chao1 FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 15           Faith's Phylogenetic Diversity             faith  TRUE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; 16                           Fisher's Alpha            fisher FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 18                               Gini Index              gini FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 19                       Gini-Simpson Index           simpson FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 20                          Good's Coverage    goods_coverage FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 23                          Heip's Evenness              heip FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 25                              Hill Number              hill FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 27                    Inverse Simpson Index       inv_simpson FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 33                Margalef's Richness Index          margalef FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 35                           McIntosh Index          mcintosh FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 36                      McIntosh's Evenness mcintosh_evenness FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 37               Menhinick's Richness Index         menhinick FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 42                        Observed Features          observed FALSE    FALSE    FALSE</span></span>
-<span><span class="co">#&gt; 45                        Pielou's Evenness            pielou FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 48                            Renyi Entropy             renyi FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 49                  Shannon Diversity Index           shannon FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 50                Simpson's Dominance Index         dominance FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 51                       Simpson's Evenness  simpson_evenness FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 56               Squares Richness Estimator           squares FALSE     TRUE     TRUE</span></span>
-<span><span class="co">#&gt; 57                 Strong's Dominance Index            strong FALSE     TRUE    FALSE</span></span>
-<span><span class="co">#&gt; 59                          Tsallis Entropy           tsallis FALSE     TRUE    FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt;                                        name          id phylo weighted int_only</span></span>
+<span><span class="co">#&gt; 1  Abundance-based Coverage Estimator (ACE)         ace FALSE     TRUE     TRUE</span></span>
+<span><span class="co">#&gt; 3                       Berger-Parker Index      berger FALSE     TRUE    FALSE</span></span>
+<span><span class="co">#&gt; 6                           Brillouin Index   brillouin FALSE     TRUE     TRUE</span></span>
+<span><span class="co">#&gt; 8                                     Chao1       chao1 FALSE     TRUE     TRUE</span></span>
+<span><span class="co">#&gt; 15           Faith's Phylogenetic Diversity       faith  TRUE    FALSE    FALSE</span></span>
+<span><span class="co">#&gt; 16                           Fisher's Alpha      fisher FALSE     TRUE     TRUE</span></span>
+<span><span class="co">#&gt; 18                       Gini-Simpson Index     simpson FALSE     TRUE    FALSE</span></span>
+<span><span class="co">#&gt; 23                    Inverse Simpson Index inv_simpson FALSE     TRUE    FALSE</span></span>
+<span><span class="co">#&gt; 29                Margalef's Richness Index    margalef FALSE     TRUE     TRUE</span></span>
+<span><span class="co">#&gt; 31                           McIntosh Index    mcintosh FALSE     TRUE     TRUE</span></span>
+<span><span class="co">#&gt; 32               Menhinick's Richness Index   menhinick FALSE     TRUE     TRUE</span></span>
+<span><span class="co">#&gt; 37                        Observed Features    observed FALSE    FALSE    FALSE</span></span>
+<span><span class="co">#&gt; 40                  Shannon Diversity Index     shannon FALSE     TRUE    FALSE</span></span>
+<span><span class="co">#&gt; 45               Squares Richness Estimator     squares FALSE     TRUE     TRUE</span></span></code></pre></div>
 <ul>
 <li>Further reading: <code><a href="../articles/adiv.html">vignette('adiv')</a></code>
 </li>
@@ -166,68 +140,50 @@ split among genera (evenness), or how distantly related the genera are
 <h2 id="beta-diversity">Beta Diversity<a class="anchor" aria-label="anchor" href="#beta-diversity"></a>
 </h2>
 <p>Beta diversity metrics describe how different two samples are, based
-on the genera observed in each. UniFrac metrics incorporate a
+on the genera observed in each.UniFrac metrics incorporate a
 phylogenetic tree into this calculation.</p>
-<p>The available beta diversity metrics can be listed using
+<p>The available alpha diversity metrics can be listed using
 <code><a href="../reference/metrics.html">list_metrics()</a></code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/metrics.html">list_metrics</a></span><span class="op">(</span><span class="st">'beta'</span><span class="op">)</span><span class="op">[</span>,<span class="fl">2</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                           id phylo weighted int_only true_metric</span></span>
 <span><span class="co">#&gt; 2                  aitchison FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 3                  alt_gower FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 5              bhattacharyya FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 6          binomial_deviance FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 7              bray_gradient FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 8              bray_balanced FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 9                       bray FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 11                  canberra FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 12                       cao FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 13              chao_jaccard FALSE     TRUE     TRUE       FALSE</span></span>
-<span><span class="co">#&gt; 15                 chebyshev FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 16            chisq_distance FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 17                     chord FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 18                     clark FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 19                  sorensen FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 20                divergence FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 21                 euclidean FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 24       generalized_unifrac  TRUE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 28                     gower FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 29                   hamming FALSE    FALSE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 31                 hellinger FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 33                      horn FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 35                   jaccard FALSE    FALSE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 36        jaccard_nestedness FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 37          jaccard_turnover FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 38                    jensen FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 39                       jsd FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 40                kulczynski FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 41                lorentzian FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 42      mahalanobis_distance FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 43                 manhattan FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 45                  matusita FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 49                 minkowski FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 50                  morisita FALSE     TRUE     TRUE       FALSE</span></span>
-<span><span class="co">#&gt; 51                    motyka FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 52                 mountford FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 53        normalized_unifrac  TRUE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 55                    ochiai FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 56            philr_distance  TRUE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 58                psym_chisq FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 59                raup_crick FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 60          robust_aitchison FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 62          soergel_gradient FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 63          soergel_balanced FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 65         sorensen_turnover FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 68                   soergel FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 69       sorensen_nestedness FALSE    FALSE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 70             squared_chisq FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 71             squared_chord FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 72         squared_euclidean FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 75                    topsoe FALSE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 77        unweighted_unifrac  TRUE    FALSE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 78 variance_adjusted_unifrac  TRUE     TRUE    FALSE        TRUE</span></span>
-<span><span class="co">#&gt; 79               wave_hedges FALSE     TRUE    FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 80          weighted_unifrac  TRUE     TRUE    FALSE        TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; 4              bhattacharyya FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 5                       bray FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 7                   canberra FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 9                  chebyshev FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 10                     chord FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 11                     clark FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 12                  sorensen FALSE    FALSE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 13                divergence FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 14                 euclidean FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 17       generalized_unifrac  TRUE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 19                     gower FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 20                   hamming FALSE    FALSE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 21                 hellinger FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 22                      horn FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 24                   jaccard FALSE    FALSE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 25                    jensen FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 26                       jsd FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 27                lorentzian FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 28                 manhattan FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 30                  matusita FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 33                 minkowski FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 34                  morisita FALSE     TRUE     TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 35                    motyka FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 36        normalized_unifrac  TRUE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 38                    ochiai FALSE    FALSE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 39                psym_chisq FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 40          robust_aitchison FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 42                   soergel FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 43             squared_chisq FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 44             squared_chord FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 45         squared_euclidean FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 47                    topsoe FALSE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 48        unweighted_unifrac  TRUE    FALSE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 49 variance_adjusted_unifrac  TRUE     TRUE    FALSE        TRUE</span></span>
+<span><span class="co">#&gt; 50               wave_hedges FALSE     TRUE    FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 51          weighted_unifrac  TRUE     TRUE    FALSE        TRUE</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
@@ -297,11 +253,7 @@ diversity) are examples of phylogenetic metrics.</p>
 <p>The <code>ex_tree</code> object included with ecodive provides the
 phylogenetic tree for the genera in <code>ex_counts</code>. For your own
 datasets, you can use ecodive’s <code><a href="../reference/read_tree.html">read_tree()</a></code> function to
-import a phylogenetic tree from a newick formatted string or file. Trees
-from FastTree, IQ-TREE and RAxML are unrooted, and Faith’s PD and most
-UniFrac variants depend on where the root is, so root such a tree first,
-as QIIME 2 does:
-<code>tree &lt;- root_midpoint(read_tree("tree.nwk"))</code>.</p>
+import a phylogenetic tree from a newick formatted string or file.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Alpha Diversity -------------------</span></span>
 <span></span>
@@ -343,204 +295,6 @@ function.</p>
 <span><span class="va">mtx</span><span class="op">[</span><span class="st">'Saliva'</span>, <span class="st">'Nose'</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] 0.5</span></span></code></pre></div>
 </div>
-</div>
-<div class="section level2">
-<h2 id="ordination">Ordination<a class="anchor" aria-label="anchor" href="#ordination"></a>
-</h2>
-<p>An ordination turns a distance matrix into coordinates for a plot.
-ecodive has nine methods that take distances, run by name with
-<code><a href="../reference/dist_ord.html">dist_ord()</a></code> or directly by their own functions, and nine
-(<code><a href="../reference/pca.html">pca()</a></code>, <code><a href="../reference/rpca.html">rpca()</a></code>, <code><a href="../reference/rda.html">rda()</a></code>,
-<code><a href="../reference/cca.html">cca()</a></code>, <code><a href="../reference/ca.html">ca()</a></code>, <code><a href="../reference/lda.html">lda()</a></code>,
-<code><a href="../reference/plsda.html">plsda()</a></code>, <code><a href="../reference/oplsda.html">oplsda()</a></code> and <code><a href="../reference/splsda.html">splsda()</a></code>)
-that take the count table itself, run by name with
-<code><a href="../reference/count_ord.html">count_ord()</a></code>.</p>
-<table class="table">
-<colgroup>
-<col width="20%">
-<col width="79%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Function</th>
-<th align="left">Method</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code><a href="../reference/pcoa.html">pcoa()</a></code></td>
-<td align="left">Principal Coordinates Analysis (PCoA)</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/mds.html">mds()</a></code></td>
-<td align="left">Metric Multidimensional Scaling</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/nmds.html">nmds()</a></code></td>
-<td align="left">Non-metric Multidimensional Scaling (NMDS)</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/isomap.html">isomap()</a></code></td>
-<td align="left">Isometric Feature Mapping (Isomap)</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/tsne.html">tsne()</a></code></td>
-<td align="left">t-distributed Stochastic Neighbor Embedding</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/umap.html">umap()</a></code></td>
-<td align="left">Uniform Manifold Approximation and Projection</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/pacmap.html">pacmap()</a></code></td>
-<td align="left">Pairwise Controlled Manifold Approximation
-(PaCMAP)</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/dbrda.html">dbrda()</a></code></td>
-<td align="left">Distance-based Redundancy Analysis (db-RDA)</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/capscale.html">capscale()</a></code></td>
-<td align="left">Constrained Analysis of Principal Coordinates</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/capda.html">capda()</a></code></td>
-<td align="left">Discriminant Canonical Analysis of Principal
-Coordinates (CAP)</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/pca.html">pca()</a></code></td>
-<td align="left">Principal Component Analysis (PCA)</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/rpca.html">rpca()</a></code></td>
-<td align="left">Robust Aitchison PCA</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/rda.html">rda()</a></code></td>
-<td align="left">Redundancy Analysis (RDA)</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/cca.html">cca()</a></code></td>
-<td align="left">Canonical Correspondence Analysis (CCA)</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/ca.html">ca()</a></code></td>
-<td align="left">Correspondence Analysis (CA)</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/lda.html">lda()</a></code></td>
-<td align="left">Linear Discriminant Analysis (LDA)</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/plsda.html">plsda()</a></code></td>
-<td align="left">Partial Least Squares Discriminant Analysis</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/oplsda.html">oplsda()</a></code></td>
-<td align="left">Orthogonal PLS Discriminant Analysis (OPLS-DA)</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/splsda.html">splsda()</a></code></td>
-<td align="left">Sparse PLS Discriminant Analysis (sPLS-DA)</td>
-</tr>
-</tbody>
-</table>
-<p><code><a href="../reference/pcoa_biplot.html">pcoa_biplot()</a></code> and <code><a href="../reference/envfit.html">envfit()</a></code> add arrows for
-the features or metadata that drive the axes. <code><a href="../reference/procrustes.html">procrustes()</a></code>
-and <code><a href="../reference/procrustes_test.html">procrustes_test()</a></code> compare two ordinations of the same
-samples. <code><a href="../reference/varpart.html">varpart()</a></code> splits the variation that two to four
-sets of metadata explain into the parts each explains alone and the
-parts they share, and <code><a href="../reference/forward_select.html">forward_select()</a></code> picks the variables
-worth keeping first.</p>
-<p>Four samples are too few to ordinate, so this example uses R’s
-built-in <code>iris</code> data: 150 flowers, four measurements each,
-and three species. Every ordination returns a matrix with one row per
-sample and one column per axis.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dm</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bray.html">bray</a></span><span class="op">(</span><span class="va">iris</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pcoa.html">pcoa</a></span><span class="op">(</span><span class="va">dm</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ord</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          PCoA1       PCoA2        PCoA3</span></span>
-<span><span class="co">#&gt; [1,] 0.1692812 -0.02591990 -0.005053611</span></span>
-<span><span class="co">#&gt; [2,] 0.1706354  0.02346821  0.030848760</span></span>
-<span><span class="co">#&gt; [3,] 0.1870090 -0.00320247  0.032221661</span></span>
-<span></span>
-<span><span class="co"># Percent of variance on each axis.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ord</span>, <span class="st">'prop'</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 89.0  9.3  2.9</span></span>
-<span></span>
-<span><span class="co"># Colored by a column of metadata, with a legend; the title and axis</span></span>
-<span><span class="co"># labels come from the result.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ord</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws any of ecodive’s results from what it
-already holds: ordinations with their loadings, constraints and
-centroids, the permutation distributions of tests, and the results of
-<code><a href="../reference/envfit.html">envfit()</a></code>, <code><a href="../reference/simper.html">simper()</a></code>, <code><a href="../reference/varpart.html">varpart()</a></code>,
-<code><a href="../reference/dirmult_ttest.html">dirmult_ttest()</a></code> and the rest.</p>
-<ul>
-<li>Further reading: <code><a href="../articles/ordination.html">vignette('ordination')</a></code>
-</li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="statistical-tests">Statistical Tests<a class="anchor" aria-label="anchor" href="#statistical-tests"></a>
-</h2>
-<p>ecodive’s permutation tests take the same distance matrix, and a
-variable to test: a vector with one value per sample, or a column of a
-data frame.</p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Function</th>
-<th align="left">Test</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code><a href="../reference/permanova.html">permanova()</a></code></td>
-<td align="left">Permutational Multivariate Analysis of Variance</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/permdisp.html">permdisp()</a></code></td>
-<td align="left">Homogeneity of Multivariate Dispersions</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/anosim.html">anosim()</a></code></td>
-<td align="left">Analysis of Similarities</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/mrpp.html">mrpp()</a></code></td>
-<td align="left">Multi-Response Permutation Procedure</td>
-</tr>
-<tr class="odd">
-<td align="left"><code><a href="../reference/mantel.html">mantel()</a></code></td>
-<td align="left">Mantel Test</td>
-</tr>
-<tr class="even">
-<td align="left"><code><a href="../reference/mantel_partial.html">mantel_partial()</a></code></td>
-<td align="left">Partial Mantel Test</td>
-</tr>
-</tbody>
-</table>
-<p><code><a href="../reference/dist_test.html">dist_test()</a></code> runs any of them by name.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/permanova.html">permanova</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Permutational multivariate analysis of variance (PERMANOVA)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; F = 532.7, p = 0.001, z = 577.6</span></span>
-<span><span class="co">#&gt; Permutations: 999 (free)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Model R2 = 0.8788. Model tested as a whole:</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;           Df SumOfSqs     R2     F Pr(&gt;F)    </span></span>
-<span><span class="co">#&gt; Model      2   2.3173 0.8788 532.7  0.001 ***</span></span>
-<span><span class="co">#&gt; Residual 147   0.3197 0.1212                 </span></span>
-<span><span class="co">#&gt; Total    149   2.6370 1.0000                 </span></span>
-<span><span class="co">#&gt; ---</span></span>
-<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
-<ul>
-<li>Further reading: <code><a href="../articles/stat_tests.html">vignette('stat_tests')</a></code>
-</li>
-</ul>
 </div>
 <div class="section level2">
 <h2 id="performance-with-large-datasets">Performance with Large Datasets<a class="anchor" aria-label="anchor" href="#performance-with-large-datasets"></a>

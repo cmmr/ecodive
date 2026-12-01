@@ -5,7 +5,7 @@ A statistic used for comparing the similarity of two samples.
 ## Usage
 
 ``` r
-sorensen(counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus())
+sorensen(counts, margin = 1L, pairs = NULL, cpus = n_cpus())
 ```
 
 ## Arguments
@@ -29,44 +29,15 @@ sorensen(counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus())
   logical vector specifying positions in the distance matrix to
   calculate. See examples.
 
-- clust:
-
-  Whether and how to cluster the samples (rows and columns) before
-  returning the distance matrix: `NULL` (the default) or `FALSE` to keep
-  them in their input order, or one of
-  [`stats::hclust()`](https://rdrr.io/r/stats/hclust.html)'s linkage
-  methods, `"average"` (UPGMA), `"complete"`, `"single"`, `"ward.D"`,
-  `"ward.D2"`, `"mcquitty"` (WPGMA), `"median"` or `"centroid"`, or
-  `"pcoa"` to order them along the first axis of
-  [`pcoa()`](https://cmmr.github.io/ecodive/reference/pcoa.md).
-  Clustering **reorders the samples** of the result, with their labels
-  (samples without names are labelled with their positions in the
-  input): its `order` attribute gives each one's position in the input,
-  so that `meta[attr(d, "order"), ]` lines metadata up with them.
-  ecodive's ordinations and tests put the samples back in their input
-  order before analysing them, so give them metadata in its usual order.
-  Other packages see the reordered matrix: give them metadata reordered
-  by `order`, or matched by name. The matrix's `display` list keeps
-  `clust` (`FALSE` as `"none"`; see
-  [ecodive_display](https://cmmr.github.io/ecodive/reference/ecodive_display.md)),
-  which
-  [`plot.ecodive_dist()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_dist.md)
-  follows: with `NULL` it clusters the samples for the heatmap
-  (`"average"`), and with `"none"` it keeps their order. `clust` needs
-  every distance, so it cannot be used with `pairs`.
-  [`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md)'s
-  similarities are clustered as \\1 - \rho_p\\.
-
 - cpus:
 
   How many parallel processing threads should be used. The default,
-  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), is
-  the CPU cores this R process may use, within any limits set on it.
-  Results are the same for any `cpus`.
+  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), will
+  use all logical CPU cores.
 
 ## Details
 
-The Dice-Sorensen dissimilarity is defined as: \$\$1 - \frac{2J}{(A +
+The Dice-Sorensen dissimilarity is defined as: \$\$\frac{2J}{(A +
 B)}\$\$
 
 Where:
@@ -79,7 +50,7 @@ Base R Equivalent:
 
     x <- ex_counts[1,]
     y <- ex_counts[2,]
-    1 - 2 * sum(x & y) / sum(x>0, y>0)
+    2 * sum(x & y) / sum(x>0, y>0)
 
 ## Input Types
 
@@ -119,19 +90,14 @@ between species. *Ecology*, 26(3), 297–302.
 Other Presence/Absence metrics:
 [`hamming()`](https://cmmr.github.io/ecodive/reference/hamming.md),
 [`jaccard()`](https://cmmr.github.io/ecodive/reference/jaccard.md),
-[`mountford()`](https://cmmr.github.io/ecodive/reference/mountford.md),
-[`ochiai()`](https://cmmr.github.io/ecodive/reference/ochiai.md),
-[`raup_crick()`](https://cmmr.github.io/ecodive/reference/raup_crick.md)
+[`ochiai()`](https://cmmr.github.io/ecodive/reference/ochiai.md)
 
 ## Examples
 
 ``` r
     sorensen(ex_counts)
-#> # A dist: 4 samples (lower triangle)
-#> # Dice-Sorensen Dissimilarity
-#>       Saliva   Gums   Nose
-#> Gums   0.111
-#> Nose   0.2   0.0909
-#> Stool  0.333 0.2    0.0909
-#> # Attributes: method
+#>           Saliva       Gums       Nose
+#> Gums  0.11111111                      
+#> Nose  0.20000000 0.09090909           
+#> Stool 0.33333333 0.20000000 0.09090909
 ```

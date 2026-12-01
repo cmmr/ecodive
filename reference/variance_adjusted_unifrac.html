@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecodive</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,10 +23,7 @@
     <li><a class="dropdown-item" href="../articles/bdiv_guide.html">Selecting a Beta Diversity Metric</a></li>
     <li><a class="dropdown-item" href="../articles/bdiv.html">Beta Diversity</a></li>
     <li><a class="dropdown-item" href="../articles/benchmark.html">Benchmarks</a></li>
-    <li><a class="dropdown-item" href="../articles/compositional.html">Compositional Analysis of Microbiome Data</a></li>
-    <li><a class="dropdown-item" href="../articles/ordination.html">Ordination</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Performance Guide</a></li>
-    <li><a class="dropdown-item" href="../articles/stat_tests.html">Statistical Tests</a></li>
     <li><a class="dropdown-item" href="../articles/unifrac.html">UniFrac Calculations</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -56,7 +53,6 @@
 <span>  tree <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  margin <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  pairs <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  clust <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cpus <span class="op">=</span> <span class="fu"><a href="n_cpus.html">n_cpus</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -75,12 +71,7 @@ proportions are also accepted.</p></dd>
 <dd><p>A <code>phylo</code>-class object representing the phylogenetic tree for
 the OTUs in <code>counts</code>. The OTU identifiers given by <code>colnames(counts)</code>
 must be present in <code>tree</code>. Can be omitted if a tree is embedded with
-the <code>counts</code> object or as <code>attr(counts, 'tree')</code>. For <code><a href="faith.html">faith()</a></code>,
-<code><a href="hill_phylo.html">hill_phylo()</a></code>, <code><a href="shannon_phylo.html">shannon_phylo()</a></code> and the UniFrac variants other
-than <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code>, the result depends on where the tree is
-rooted; an unrooted tree (for example
-from FastTree) should be rooted first, e.g. with <code><a href="root_midpoint.html">root_midpoint()</a></code>,
-and gets a warning when its root isn't at the midpoint.</p></dd>
+the <code>counts</code> object or as <code>attr(counts, 'tree')</code>.</p></dd>
 
 
 <dt id="arg-margin">margin<a class="anchor" aria-label="anchor" href="#arg-margin"></a></dt>
@@ -96,34 +87,9 @@ Provide a numeric or logical vector specifying positions in the
 distance matrix to calculate. See examples.</p></dd>
 
 
-<dt id="arg-clust">clust<a class="anchor" aria-label="anchor" href="#arg-clust"></a></dt>
-<dd><p>Whether and how to cluster the samples (rows and columns)
-before returning the distance matrix: <code>NULL</code> (the default) or
-<code>FALSE</code> to keep them in their input order, or one of
-<code><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">stats::hclust()</a></code>'s linkage methods, <code>"average"</code> (UPGMA),
-<code>"complete"</code>, <code>"single"</code>, <code>"ward.D"</code>, <code>"ward.D2"</code>, <code>"mcquitty"</code>
-(WPGMA), <code>"median"</code> or <code>"centroid"</code>, or <code>"pcoa"</code> to order them
-along the first axis of <code><a href="pcoa.html">pcoa()</a></code>. Clustering <strong>reorders the
-samples</strong> of the result, with their labels (samples without names
-are labelled with their positions in the input): its <code>order</code>
-attribute gives each one's position in the input, so that
-<code>meta[attr(d, "order"), ]</code> lines metadata up with them. ecodive's
-ordinations and tests put the samples back in their input order
-before analysing them, so give them metadata in its usual order.
-Other packages see the reordered matrix: give them metadata
-reordered by <code>order</code>, or matched by name. The matrix's <code>display</code>
-list keeps <code>clust</code> (<code>FALSE</code> as <code>"none"</code>; see <a href="ecodive_display.html">ecodive_display</a>),
-which <code><a href="plot.ecodive_dist.html">plot.ecodive_dist()</a></code> follows: with <code>NULL</code> it clusters the samples
-for the heatmap (<code>"average"</code>), and with <code>"none"</code> it keeps their
-order. <code>clust</code> needs every distance, so it cannot be used with
-<code>pairs</code>. <code><a href="rho_p.html">rho_p()</a></code>'s similarities are clustered as \(1 -
-\rho_p\).</p></dd>
-
-
 <dt id="arg-cpus">cpus<a class="anchor" aria-label="anchor" href="#arg-cpus"></a></dt>
 <dd><p>How many parallel processing threads should be used. The
-default, <code><a href="n_cpus.html">n_cpus()</a></code>, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any <code>cpus</code>.</p></dd>
+default, <code><a href="n_cpus.html">n_cpus()</a></code>, will use all logical CPU cores.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -156,16 +122,9 @@ seamlessly supports objects from the following biological data packages:</p><ul>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="beta_div.html">beta_div()</a></code>, <code><a href="../articles/bdiv.html">vignette('bdiv')</a></code>, <code>vignette('bdiv_guide')</code></p>
 <p>Other Phylogenetic metrics:
-<code><a href="beta_mpd.html">beta_mpd()</a></code>,
-<code><a href="bwpd.html">bwpd()</a></code>,
 <code><a href="faith.html">faith()</a></code>,
 <code><a href="generalized_unifrac.html">generalized_unifrac()</a></code>,
-<code><a href="hill_phylo.html">hill_phylo()</a></code>,
-<code><a href="mpd.html">mpd()</a></code>,
-<code><a href="mpd_ses.html">mpd_ses()</a></code>,
 <code><a href="normalized_unifrac.html">normalized_unifrac()</a></code>,
-<code><a href="philr_distance.html">philr_distance()</a></code>,
-<code><a href="shannon_phylo.html">shannon_phylo()</a></code>,
 <code><a href="unweighted_unifrac.html">unweighted_unifrac()</a></code>,
 <code><a href="weighted_unifrac.html">weighted_unifrac()</a></code></p></div>
     </div>
@@ -173,13 +132,10 @@ seamlessly supports objects from the following biological data packages:</p><ul>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span>    <span class="fu">variance_adjusted_unifrac</span><span class="op">(</span><span class="va">ex_counts</span>, tree <span class="op">=</span> <span class="va">ex_tree</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # A dist: 4 samples (lower triangle)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Variance-Adjusted Weighted UniFrac</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Saliva  Gums  Nose</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Gums   0.424</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nose   0.775 0.557</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Stool  0.966 0.981 0.979</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Attributes: method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          Saliva      Gums      Nose</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Gums  0.4242631                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Nose  0.7753369 0.5565010          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Stool 0.9655749 0.9807634 0.9785147</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

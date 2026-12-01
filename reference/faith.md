@@ -22,15 +22,7 @@ faith(counts, tree = NULL, margin = 1L, cpus = n_cpus())
   A `phylo`-class object representing the phylogenetic tree for the OTUs
   in `counts`. The OTU identifiers given by `colnames(counts)` must be
   present in `tree`. Can be omitted if a tree is embedded with the
-  `counts` object or as `attr(counts, 'tree')`. For `faith()`,
-  [`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md),
-  [`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md)
-  and the UniFrac variants other than
-  [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md),
-  the result depends on where the tree is rooted; an unrooted tree (for
-  example from FastTree) should be rooted first, e.g. with
-  [`root_midpoint()`](https://cmmr.github.io/ecodive/reference/root_midpoint.md),
-  and gets a warning when its root isn't at the midpoint.
+  `counts` object or as `attr(counts, 'tree')`.
 
 - margin:
 
@@ -41,9 +33,8 @@ faith(counts, tree = NULL, margin = 1L, cpus = n_cpus())
 - cpus:
 
   How many parallel processing threads should be used. The default,
-  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), is
-  the CPU cores this R process may use, within any limits set on it.
-  Results are the same for any `cpus`.
+  [`n_cpus()`](https://cmmr.github.io/ecodive/reference/n_cpus.md), will
+  use all logical CPU cores.
 
 ## Details
 
@@ -89,15 +80,8 @@ Faith, D. P. (1992). Conservation evaluation and phylogenetic diversity.
 [`vignette('adiv')`](https://cmmr.github.io/ecodive/articles/adiv.md)
 
 Other Phylogenetic metrics:
-[`beta_mpd()`](https://cmmr.github.io/ecodive/reference/beta_mpd.md),
-[`bwpd()`](https://cmmr.github.io/ecodive/reference/bwpd.md),
 [`generalized_unifrac()`](https://cmmr.github.io/ecodive/reference/generalized_unifrac.md),
-[`hill_phylo()`](https://cmmr.github.io/ecodive/reference/hill_phylo.md),
-[`mpd()`](https://cmmr.github.io/ecodive/reference/mpd.md),
-[`mpd_ses()`](https://cmmr.github.io/ecodive/reference/mpd_ses.md),
 [`normalized_unifrac()`](https://cmmr.github.io/ecodive/reference/normalized_unifrac.md),
-[`philr_distance()`](https://cmmr.github.io/ecodive/reference/philr_distance.md),
-[`shannon_phylo()`](https://cmmr.github.io/ecodive/reference/shannon_phylo.md),
 [`unweighted_unifrac()`](https://cmmr.github.io/ecodive/reference/unweighted_unifrac.md),
 [`variance_adjusted_unifrac()`](https://cmmr.github.io/ecodive/reference/variance_adjusted_unifrac.md),
 [`weighted_unifrac()`](https://cmmr.github.io/ecodive/reference/weighted_unifrac.md)

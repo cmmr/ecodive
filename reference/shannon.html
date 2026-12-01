@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecodive</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,10 +23,7 @@
     <li><a class="dropdown-item" href="../articles/bdiv_guide.html">Selecting a Beta Diversity Metric</a></li>
     <li><a class="dropdown-item" href="../articles/bdiv.html">Beta Diversity</a></li>
     <li><a class="dropdown-item" href="../articles/benchmark.html">Benchmarks</a></li>
-    <li><a class="dropdown-item" href="../articles/compositional.html">Compositional Analysis of Microbiome Data</a></li>
-    <li><a class="dropdown-item" href="../articles/ordination.html">Ordination</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Performance Guide</a></li>
-    <li><a class="dropdown-item" href="../articles/stat_tests.html">Statistical Tests</a></li>
     <li><a class="dropdown-item" href="../articles/unifrac.html">UniFrac Calculations</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -72,8 +69,7 @@ class (e.g. <code>phyloseq</code>). Default: <code>1</code></p></dd>
 
 <dt id="arg-cpus">cpus<a class="anchor" aria-label="anchor" href="#arg-cpus"></a></dt>
 <dd><p>How many parallel processing threads should be used. The
-default, <code><a href="n_cpus.html">n_cpus()</a></code>, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any <code>cpus</code>.</p></dd>
+default, <code><a href="n_cpus.html">n_cpus()</a></code>, will use all logical CPU cores.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -112,11 +108,8 @@ seamlessly supports objects from the following biological data packages:</p><ul>
 <p>Other Diversity metrics:
 <code><a href="brillouin.html">brillouin()</a></code>,
 <code><a href="fisher.html">fisher()</a></code>,
-<code><a href="hill.html">hill()</a></code>,
 <code><a href="inv_simpson.html">inv_simpson()</a></code>,
-<code><a href="renyi.html">renyi()</a></code>,
-<code><a href="simpson.html">simpson()</a></code>,
-<code><a href="tsallis.html">tsallis()</a></code></p></div>
+<code><a href="simpson.html">simpson()</a></code></p></div>
     </div>
 
     <div class="section level2">
