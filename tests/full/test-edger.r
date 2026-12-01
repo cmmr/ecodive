@@ -131,11 +131,14 @@
     p <- stats::dnbinom(y, mu = m, size = 1 / phi); d <- ud(y, m, phi)
     E <- sum(p * d) / sum(p); c(E, sum(p * (d - E)^2) / sum(p)) }
   mom <- function (m, phi, table = FALSE) .Call(ecodive:::C_edger_moments, as.double(m), phi, table)
+  # R's own dnbinom() is accurate to about 1e-12 here only since R 4.2 (R
+  # 3.6 on Windows differs by more).
+  tol_br <- if (getRversion() >= '4.2.0') 1e-10 else 1e-6
   for (phi in c(1e-4, 0.05, 0.5, 2)) {
     ms <- 10^seq(-4, 5, length.out = 12)
     ex <- mom(ms, phi)
     br <- t(vapply(ms, brute, numeric(2), phi = phi))
-    expect_true(maxrel(ex, br) < 1e-10, info = phi)
+    expect_true(maxrel(ex, br) < tol_br, info = paste(phi, maxrel(ex, br)))
     expect_true(maxrel(mom(ms, phi, TRUE), ex) < 1e-11, info = phi)
   }
   expect_identical(mom(0, 1)[1, ], c(0, 0))
