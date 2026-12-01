@@ -53,8 +53,11 @@
 #' 
 #' @param q   The order of a Hill number, or of Rényi's or Tsallis's entropy:
 #'        a single number of at least 0, where `Inf` is allowed. Only used
-#'        by [hill()], [renyi()] and [tsallis()]. Default: `2`, as
-#'        scikit-bio (which calls it `order`).
+#'        by [hill()], [renyi()], [tsallis()] and [hill_phylo()]. Default:
+#'        `2`, as scikit-bio (which calls it `order`).
+#' 
+#' @param theta   The exponent of [bwpd()]'s balance weights: a single
+#'        number between 0 and 1. Only used by [bwpd()]. Default: `0.5`.
 #' 
 #' @param pairs   Which combinations of samples should distances be 
 #'        calculated for? The default value (`NULL`) calculates all-vs-all. 
@@ -116,9 +119,10 @@
 #' @param tree   A `phylo`-class object representing the phylogenetic tree for 
 #'        the OTUs in `counts`. The OTU identifiers given by `colnames(counts)` 
 #'        must be present in `tree`. Can be omitted if a tree is embedded with
-#'        the `counts` object or as `attr(counts, 'tree')`. For [faith()] and
-#'        the UniFrac variants other than [weighted_unifrac()], the result
-#'        depends on where the tree is rooted; an unrooted tree (for example
+#'        the `counts` object or as `attr(counts, 'tree')`. For [faith()],
+#'        [hill_phylo()], [shannon_phylo()] and the UniFrac variants other
+#'        than [weighted_unifrac()], the result depends on where the tree is
+#'        rooted; an unrooted tree (for example
 #'        from FastTree) should be rooted first, e.g. with [root_midpoint()],
 #'        and gets a warning when its root isn't at the midpoint.
 #' 

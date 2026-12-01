@@ -293,11 +293,14 @@ Bioinformatics} (WABI 2012), LNCS 7534, 30-43.
 
 Other Phylogenetic metrics:
 \code{\link[=beta_mpd]{beta_mpd()}},
+\code{\link[=bwpd]{bwpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
+\code{\link[=hill_phylo]{hill_phylo()}},
 \code{\link[=mpd]{mpd()}},
 \code{\link[=normalized_unifrac]{normalized_unifrac()}},
 \code{\link[=philr_distance]{philr_distance()}},
+\code{\link[=shannon_phylo]{shannon_phylo()}},
 \code{\link[=unweighted_unifrac]{unweighted_unifrac()}},
 \code{\link[=variance_adjusted_unifrac]{variance_adjusted_unifrac()}},
 \code{\link[=weighted_unifrac]{weighted_unifrac()}}

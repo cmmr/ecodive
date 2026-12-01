@@ -15,7 +15,8 @@ alpha_div(
   q = 2,
   bias_corrected = TRUE,
   cpus = n_cpus(),
-  taxa_dm = NULL
+  taxa_dm = NULL,
+  theta = 0.5
 )
 }
 \arguments{
@@ -23,10 +24,11 @@ alpha_div(
 Typically contains absolute abundances (integer counts), though
 proportions are also accepted.}
 
-\item{metric}{The name of an alpha diversity metric. One of \code{c('ace', 'berger', 'brillouin', 'chao1', 'dominance', 'faith', 'fisher', 'gini', 'goods_coverage', 'heip', 'hill', 'inv_simpson', 'margalef', 'mcintosh', 'mcintosh_evenness', 'menhinick', 'mntd', 'mpd', 'observed', 'pielou', 'renyi', 'shannon', 'simpson', 'simpson_evenness', 'squares', 'strong', 'tsallis', 'weighted_mntd', 'weighted_mpd')}. Case-insensitive and partial name matching is supported,
-as are scikit-bio's names (such as \code{'pielou_e'}, \code{'simpson_d'},
-\code{'observed_features'} and \code{'enspie'}). Programmatic access via
-\code{list_metrics('alpha')}.}
+\item{metric}{The name of an alpha diversity metric. One of \code{c('ace', 'berger', 'brillouin', 'bwpd', 'chao1', 'dominance', 'faith', 'fisher', 'gini', 'goods_coverage', 'heip', 'hill', 'hill_phylo', 'inv_simpson', 'margalef', 'mcintosh', 'mcintosh_evenness', 'menhinick', 'mntd', 'mpd', 'observed', 'pielou', 'renyi', 'shannon', 'shannon_phylo', 'simpson', 'simpson_evenness', 'squares', 'strong', 'tsallis', 'weighted_mntd', 'weighted_mpd')}. Case-insensitive and partial name
+matching is supported, as are scikit-bio's names (such as
+\code{'pielou_e'}, \code{'simpson_d'}, \code{'observed_features'} and \code{'enspie'}),
+and aliases such as \code{'raoq'} (Rao's quadratic entropy, which is
+\code{\link[=weighted_mpd]{weighted_mpd()}}). Programmatic access via \code{list_metrics('alpha')}.}
 
 \item{norm}{Normalize the incoming counts. Options are:
 \itemize{
@@ -59,9 +61,10 @@ places. E.g. the default \code{digits=3} could return \code{6.392}.}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}} and
-the UniFrac variants other than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result
-depends on where the tree is rooted; an unrooted tree (for example
+the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}},
+\code{\link[=hill_phylo]{hill_phylo()}}, \code{\link[=shannon_phylo]{shannon_phylo()}} and the UniFrac variants other
+than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
+rooted; an unrooted tree (for example
 from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
 and gets a warning when its root isn't at the midpoint.}
 
@@ -71,8 +74,8 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{q}{The order of a Hill number, or of Rényi's or Tsallis's entropy:
 a single number of at least 0, where \code{Inf} is allowed. Only used
-by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}} and \code{\link[=tsallis]{tsallis()}}. Default: \code{2}, as
-scikit-bio (which calls it \code{order}).}
+by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}}, \code{\link[=tsallis]{tsallis()}} and \code{\link[=hill_phylo]{hill_phylo()}}. Default:
+\code{2}, as scikit-bio (which calls it \code{order}).}
 
 \item{bias_corrected}{For Chao1 only: use the bias-corrected form
 (the default, as scikit-bio and QIIME 2), or the classic form when
@@ -86,6 +89,9 @@ within any limits set on it. Results are the same for any \code{cpus}.}
 \item{taxa_dm}{For \code{\link[=mpd]{mpd()}}, \code{\link[=mntd]{mntd()}}, \code{\link[=weighted_mpd]{weighted_mpd()}} and
 \code{\link[=weighted_mntd]{weighted_mntd()}} only: dissimilarities among the taxa, instead of
 \code{tree} (see \code{\link[=mpd]{mpd()}}).}
+
+\item{theta}{The exponent of \code{\link[=bwpd]{bwpd()}}'s balance weights: a single
+number between 0 and 1. Only used by \code{\link[=bwpd]{bwpd()}}. Default: \code{0.5}.}
 }
 \value{
 A numeric vector, one value per sample, named by the samples.
@@ -132,7 +138,9 @@ integer counts will return an error message.
 \item Simpson's and Strong's Dominance Indices
 \item Gini Index
 \item Faith's PD
-\item MPD and MNTD, and their abundance-weighted forms
+\item MPD and MNTD, and their abundance-weighted forms (weighted MPD is Rao's
+quadratic entropy)
+\item Phylogenetic Hill numbers, phylogenetic entropy and BWPD
 }
 }
 

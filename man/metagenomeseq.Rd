@@ -236,10 +236,12 @@ picks two groups of a larger grouping; \code{norm} offers other size factors
 than CSS. The steps metagenomeSeq delegates to limma (\code{lmFit()},
 \code{squeezeVar()}, \code{eBayes()}), glmnet (the ridge regressions) and R
 (\code{glm.fit()}, \code{density()}) are reimplemented: the variance shrinkage
-is limma's original estimator (\code{fitFDist()}, as limma 3.58 and earlier
-used it everywhere; limma 4's \code{squeezeVar()} estimates the prior of
-\code{metagenomeseq()}'s unequal degrees of freedom by a newer method, which
-changes its results slightly); with \code{shrink_zero = TRUE} the penalized
+follows limma 4 (the prior of \code{metagenomeseq()}'s positive variances,
+whose degrees of freedom differ, by \code{fitFDistUnequalDF1()}; the original
+\code{fitFDist()} when they are all equal, and for \code{metagenomeseq_zig()}),
+so \code{metagenomeseq()}'s results differ somewhat from metagenomeSeq's
+with limma 3.58 or earlier (Bioconductor 3.18), which used \code{fitFDist()}
+throughout; with \code{shrink_zero = TRUE} the penalized
 logistic regression is solved to convergence, where glmnet stops about
 \eqn{10^{-4}} away; the density mode \code{smode}, which only fills in the
 variances of features refitted by the fallback, is evaluated exactly
@@ -248,10 +250,9 @@ error. Not ported: \code{fitFeatureModel()}'s permutation p-values (\code{B}), a
 user zero model and the mixed model of \code{fitZig()}, and
 \code{fitTimeSeries()}.
 
-\strong{Agreement with metagenomeSeq.} Matched to metagenomeSeq 1.43.0
-(whose code is that of 1.56.0, but for \code{eBayes(legacy = TRUE)}, which
-limma 3.58 applied anyway) with limma 3.58.1 and glmnet 5.2 on the
-package's \code{lungData} example and simulated tables: the scaling, the
+\strong{Agreement with metagenomeSeq.} Matched to metagenomeSeq 1.56.0 with
+limma 4.0.0 and glmnet 5.2 on the package's \code{lungData} example and
+simulated tables: the scaling, the
 exclusions, the positive and zero fits, the shrunk variances, the
 adjustment factors, standard errors, log fold changes and p-values of
 \code{fitFeatureModel()}, and \code{fitZig()}'s weights \eqn{z}, coefficients,

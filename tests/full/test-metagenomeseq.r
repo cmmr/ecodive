@@ -1,7 +1,7 @@
 #test_that("metagenomeseq", {
 
-  # metagenomeseq() and metagenomeseq_zig(): metagenomeSeq 1.43.0 (code of
-  # 1.56.0) with limma 3.58.1 and glmnet 5.2 (data-raw/expected/
+  # metagenomeseq() and metagenomeseq_zig(): metagenomeSeq 1.56.0 with
+  # limma 4.0.0 (fitFDistUnequalDF1() for unequal df) and glmnet 5.2 (data-raw/expected/
   # metagenomeseq.r) on the cases described there.
 
   ref <- readRDS(file.path('expected', 'metagenomeseq.rds'))
@@ -27,7 +27,7 @@
     sep <- f$n_pos[, 1] %in% c(0L, attr(o, 'n')[['reference']]) |
            f$n_pos[, 2] %in% c(0L, attr(o, 'n')[['treatment']])
     ok <- setdiff(which(!sep), c(ex, zx))
-    expect_true(maxrel(f$norm_factors, R$norm_factors) < 1e-15, info = lab)
+    expect_true(maxrel(f$norm_factors, R$norm_factors) < 1e-14, info = lab)   # long double sums
     expect_identical(ex, as.integer(R$exclude), info = lab)
     expect_identical(zx, as.integer(R$zero_exclude), info = lab)
     # The positive fits (the variances of excluded features are the
@@ -68,7 +68,7 @@
     expect_identical(o$reject, as.vector(t(!is.na(R$p_adjusted) & R$p_adjusted <= 0.05)), info = lab)
     if (!is.null(R[['z']])) expect_true(maxrel(f$z, R[['z']]) < 1e-12, info = lab)
     if (!is.null(R$norm_factors) && !is.null(attr(o, 'norm_factors')))
-      expect_identical(unname(attr(o, 'norm_factors')), R$norm_factors, info = lab)
+      expect_true(maxrel(attr(o, 'norm_factors'), R$norm_factors) < 1e-14, info = lab)   # long double sums
   }
 
   `%||%` <- function (a, b) if (is.null(a)) b else a
@@ -89,6 +89,9 @@
   check_ffm(md(ref$d1$x, groups = ref$d$groups, cpus = 1L), ref$d1$ffm, lab = 'd1')
   check_ffm(md(ref$f$x, groups = ref$f$groups, contrast = c('z', 'x'), cpus = 1L), ref$f$ffm, lab = 'f contrast')
   check_ffm(suppressWarnings(md(B$x, groups = B$groups, norm = 'percent', cpus = 1L)), ref$g$ffm, lab = 'g percent')
+  # Equal df (every feature positive everywhere): limma 4's squeezeVar()
+  # then uses the original fitFDist().
+  check_ffm(md(ref$h$x, groups = ref$h$groups, cpus = 1L), ref$h$ffm, lab = 'h equal df')
 
   # shrink_zero: glmnet stops early on nearly separated features; ecodive
   # solves the penalized logistic regressions to convergence (a zero
@@ -152,8 +155,11 @@
     expect_true(any(abs(d$x - mo[1]) <= 1e-12 * max(1, abs(mo[1]))))   # on R's grid
   }
   expect_true(all(is.nan(mode_of(c(1, NaN, Inf)))))
-  d <- stats::density(xx <- stats::rexp(200))
-  expect_identical(mode_of(xx)[1], d$x[which.max(d$y)])
+  d  <- stats::density(xx <- stats::rexp(200))
+  h  <- function (g) sum(stats::dnorm(g, xx, d$bw))
+  mo <- mode_of(xx)[1]
+  expect_true(all(h(mo) >= vapply(d$x, h, 0) * (1 - 1e-12)))
+  expect_true(abs(mo - d$x[which.max(d$y)]) <= 2 * diff(d$x[1:2]))
 
   # Injected positive variances (the tests' handle on squeezeVar()).
   vp <- rb$fit$fitln[, 3]

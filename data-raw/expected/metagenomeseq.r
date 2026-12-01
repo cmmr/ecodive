@@ -1,12 +1,18 @@
 # Writes tests/full/expected/metagenomeseq.rds: inputs and reference results
 # for test-metagenomeseq.r, so that the tests need no reference package.
 #
-# Run from the package root, with metagenomeSeq 1.43.0 (Bioconductor 3.18,
-# Artistic-2.0; its R code is that of 1.56.0 but for fitZig()'s
-# eBayes(legacy = TRUE), which limma 3.58 applies anyway), limma 3.58.1
-# and glmnet 5.2 in the library set by MGS_LIB:
+# Run from the package root, with metagenomeSeq 1.56.0 (Bioconductor 3.24,
+# Artistic-2.0), limma 4.0.0 (GPL; run for its outputs only) and glmnet 5.2
+# in the libraries set by MGS_LIB (both install from source on R >= 4.3;
+# limma 4 needs statmod):
 #
 #     MGS_LIB=<lib> Rscript data-raw/expected/metagenomeseq.r
+#
+# limma 4's squeezeVar() estimates the prior of fitFeatureModel()'s positive
+# variances, whose df differ, by fitFDistUnequalDF1(); limma 3.58 (with
+# metagenomeSeq 1.43.0, Bioconductor 3.18, whose R code is 1.56.0's but for
+# fitZig()'s eBayes(legacy = TRUE)) used the original fitFDist(). fitZig()'s
+# results are the same with either.
 #
 # Cases (written samples x features):
 #   a  lungData (the vignette's example): the samples with a smoking
@@ -26,15 +32,17 @@
 #   f  three groups: fitFeatureModel() on two of them (the MRexperiment
 #      subset before cumNorm(), as metagenomeseq(contrast = )).
 #   g  b with libSize() as the normalization factors (norm = 'percent').
+#   h  every feature positive in every sample: equal df, so limma 4's
+#      squeezeVar() uses fitFDist().
 
 lib <- Sys.getenv('MGS_LIB')
-if (nzchar(lib)) .libPaths(c(lib, .libPaths()))
+if (nzchar(lib)) .libPaths(c(strsplit(lib, ':', fixed = TRUE)[[1]], .libPaths()))
 suppressMessages({ library(metagenomeSeq); library(limma); library(glmnet) })
 stopifnot(
-  packageVersion('metagenomeSeq') == '1.43.0', packageVersion('limma') == '3.58.1',
+  packageVersion('metagenomeSeq') == '1.56.0', packageVersion('limma') == '4.0.0',
   packageVersion('glmnet') == '5.2' )
 
-ref <- list(versions = c(metagenomeSeq = '1.43.0', limma = '3.58.1', glmnet = '5.2'))
+ref <- list(versions = c(metagenomeSeq = '1.56.0', limma = '4.0.0', glmnet = '5.2'))
 
 # x: samples x features.
 mr <- function (x, nf = NULL) {
@@ -189,6 +197,16 @@ xf[gf == 'z', 1:10] <- xf[gf == 'z', 1:10] * 3L
 colnames(xf) <- sprintf('g%03d', 1:120)
 keep <- gf != 'y'
 ref$f <- list(x = xf, groups = gf, ffm = ffm(xf[keep, ], factor(gf[keep], c('x', 'z'))))
+
+
+#--------------------------------------------------------
+# h: equal df.
+#--------------------------------------------------------
+set.seed(21)
+xh <- matrix(rnbinom(12 * 50, mu = rep(exp(runif(50, 2, 5)), each = 12), size = 2) + 1L, 12, 50)
+colnames(xh) <- sprintf('h%02d', 1:50)
+gh <- rep(c('a', 'b'), each = 6)
+ref$h <- list(x = xh, groups = gh, ffm = ffm(xh, gh))
 
 
 saveRDS(ref, 'tests/full/expected/metagenomeseq.rds', version = 2, compress = 'xz')

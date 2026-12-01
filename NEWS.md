@@ -1298,8 +1298,9 @@
   and a ridge-shrunk group effect) and zero-inflated Gaussian mixture model
   (`fitZig()`: an EM algorithm over any `formula`, with limma's moderated
   t-tests), with CSS normalization, ported from metagenomeSeq 1.56.0
-  (Artistic-2.0). They equal metagenomeSeq (with limma 3.58.1 and glmnet
-  5.2) to about 1e-10 (CSS factors, exclusions, positive and zero fits, log
+  (Artistic-2.0). They equal metagenomeSeq 1.56.0 (with limma 4.0.0, whose
+  `squeezeVar()` uses `fitFDistUnequalDF1()` for `fitFeatureModel()`'s
+  unequal df, and glmnet 5.2) to about 1e-10 (CSS factors, exclusions, positive and zero fits, log
   fold changes, standard errors, p-values; fitZig's weights after each
   iteration, coefficients, moderated t), and run in threaded C from a sparse
   table, the same for any `cpus` (200 samples x 10,000 features: 0.8 s and
@@ -1402,6 +1403,29 @@
   a 5,000-tip tree take about 4 s on one thread (picante: about 17 min).
   Draws run in threaded C, each with its own random stream, the same for
   any `cpus`. `plot()` draws a dot chart of NRI (NTI) per sample.
+
+* New abundance-weighted phylogenetic alpha metrics, also in `alpha_div()`,
+  `alpha_div_rarefied()` and `rarefaction_curve()`:
+  * `hill_phylo()`: phylogenetic Hill numbers of order `q`, qPD (Chao, Chiu
+    & Jost 2010), in branch-length units, with each sample's mean base
+    change as its time scale; `q = 0` is exactly `faith()`. Matches
+    entropart's `ChaoPD(Normalize = FALSE)` to about 1e-15, and iNEXT.3D
+    and hilldiv on ultrametric trees.
+  * `shannon_phylo()`: Allen et al.'s (2009) phylogenetic entropy, as
+    entropart's `AllenH(q = 1, Normalize = FALSE)`.
+  * `bwpd()`: McCoy & Matsen's (2013) balance-weighted phylogenetic
+    diversity, which doesn't depend on the root, with exponent `theta`
+    (default 0.5; `theta = 0` is the unrooted PD). Ported from scikit-bio's
+    `phydiv(rooted = False)` (BSD-3), which it matches to about 1e-16.
+    `alpha_div()`, `alpha_div_rarefied()` and `rarefaction_curve()` gain
+    `theta`.
+  * Rao's quadratic entropy is `weighted_mpd()`, now also found as
+    `alpha_div(counts, "raoq")` or `"Rao's quadratic entropy"`; its docs give
+    the conversions from picante's `raoD()` and ade4's `divc()`.
+  Each sample's branch shares come from one pass up the tree from its
+  features, in threaded C, the same for any `cpus`. The prefixes `"hil"`,
+  `"shan"`, `"p"` and `"r"` now match two or more alpha metrics each, and
+  give an error; exact names and aliases are unaffected.
 
 * New `root_midpoint()` roots a tree at its midpoint, halfway along the
   longest path between two tips, as QIIME 2 roots the unrooted trees that

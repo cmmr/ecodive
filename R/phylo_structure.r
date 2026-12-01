@@ -63,6 +63,29 @@
 #' tree)`, and likewise `'weighted_mpd'`, `'mntd'` and `'weighted_mntd'`.
 #'
 #'
+#' **Rao's quadratic entropy**
+#'
+#' Weighted MPD is Rao's (1982) quadratic entropy,
+#' \eqn{Q = \sum_{i,j} p_i p_j d_{ij}} (Botta-Dukát 2005 with trait
+#' distances), so `alpha_div()` also finds it as `'raoq'`, `"Rao's
+#' quadratic entropy"` or `'quadratic entropy'`, with a `tree` or a
+#' `taxa_dm`. One difference: a sample with a single taxon is `NA` here
+#' (picante's convention for MPD), where \eqn{Q} is 0.
+#'
+#' Other packages scale it differently:
+#'
+#' * picante's `raoD()` gives \eqn{Q/2} (its `Dkk`, from the tree's
+#'   distances to the most recent common ancestor), for an ultrametric
+#'   tree.
+#' * ade4's `divc(df, dis)`, and FD's `RaoQ` (from `dbFD()`, which calls
+#'   it), give \eqn{\sum_{i,j} p_i p_j d_{ij}^2 / 2}: they square the
+#'   distances. So `divc(df, sqrt(d))` is \eqn{Q/2}, and `divc(df, d)` is
+#'   `weighted_mpd(counts, taxa_dm = d^2) / 2`.
+#'
+#' With a tree, \eqn{Q} is tied to the phylogenetic Hill number of order 2:
+#' \eqn{{}^2PD = \bar{T}^2 / (\bar{T} - Q/2)} (see [hill_phylo()]).
+#'
+#'
 #' **Speed and memory**
 #'
 #' With a tree, no taxa \eqn{\times} taxa matrix is formed. Each sample's
@@ -101,6 +124,14 @@
 #' Phylogenies and community ecology. *Annual Review of Ecology and
 #' Systematics*, 33, 475-505.
 #' \doi{10.1146/annurev.ecolsys.33.010802.150448}
+#'
+#' Rao, C. R. (1982). Diversity and dissimilarity coefficients: a unified
+#' approach. *Theoretical Population Biology*, 21(1), 24-43.
+#' \doi{10.1016/0040-5809(82)90004-1}
+#'
+#' Botta-Dukát, Z. (2005). Rao's quadratic entropy as a measure of
+#' functional diversity based on multiple traits. *Journal of Vegetation
+#' Science*, 16(5), 533-540. \doi{10.1111/j.1654-1103.2005.tb02393.x}
 #'
 #' Kembel, S. W., Cowan, P. D., Helmus, M. R., Cornwell, W. K., Morlon, H.,
 #' Ackerly, D. D., Blomberg, S. P., & Webb, C. O. (2010). Picante: R tools

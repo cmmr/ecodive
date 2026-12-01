@@ -399,10 +399,12 @@
 #' than CSS. The steps metagenomeSeq delegates to limma (`lmFit()`,
 #' `squeezeVar()`, `eBayes()`), glmnet (the ridge regressions) and R
 #' (`glm.fit()`, `density()`) are reimplemented: the variance shrinkage
-#' is limma's original estimator (`fitFDist()`, as limma 3.58 and earlier
-#' used it everywhere; limma 4's `squeezeVar()` estimates the prior of
-#' `metagenomeseq()`'s unequal degrees of freedom by a newer method, which
-#' changes its results slightly); with `shrink_zero = TRUE` the penalized
+#' follows limma 4 (the prior of `metagenomeseq()`'s positive variances,
+#' whose degrees of freedom differ, by `fitFDistUnequalDF1()`; the original
+#' `fitFDist()` when they are all equal, and for `metagenomeseq_zig()`),
+#' so `metagenomeseq()`'s results differ somewhat from metagenomeSeq's
+#' with limma 3.58 or earlier (Bioconductor 3.18), which used `fitFDist()`
+#' throughout; with `shrink_zero = TRUE` the penalized
 #' logistic regression is solved to convergence, where glmnet stops about
 #' \eqn{10^{-4}} away; the density mode `smode`, which only fills in the
 #' variances of features refitted by the fallback, is evaluated exactly
@@ -411,10 +413,9 @@
 #' user zero model and the mixed model of `fitZig()`, and
 #' `fitTimeSeries()`.
 #'
-#' **Agreement with metagenomeSeq.** Matched to metagenomeSeq 1.43.0
-#' (whose code is that of 1.56.0, but for `eBayes(legacy = TRUE)`, which
-#' limma 3.58 applied anyway) with limma 3.58.1 and glmnet 5.2 on the
-#' package's `lungData` example and simulated tables: the scaling, the
+#' **Agreement with metagenomeSeq.** Matched to metagenomeSeq 1.56.0 with
+#' limma 4.0.0 and glmnet 5.2 on the package's `lungData` example and
+#' simulated tables: the scaling, the
 #' exclusions, the positive and zero fits, the shrunk variances, the
 #' adjustment factors, standard errors, log fold changes and p-values of
 #' `fitFeatureModel()`, and `fitZig()`'s weights \eqn{z}, coefficients,

@@ -5,7 +5,11 @@
 // heip, hill, mcintosh_evenness, pielou, renyi, simpson_evenness, strong,
 // tsallis) and chao1()'s bias correction are C ports of the formulas and
 // edge-case branches of skbio.diversity.alpha (scikit-bio 0.7.4,
-// skbio/diversity/alpha/_base.py, _gini.py and _chao1.py), under this
+// skbio/diversity/alpha/_base.py, _gini.py and _chao1.py), and bwpd() is a
+// modified C port of _phydiv() (skbio/diversity/alpha/_pd.py, scikit-bio
+// 0.7.4: the unrooted branch set, counts below a branch < the sample's
+// total, and the balance weights 2 min(f, 1 - f)^theta), restructured as a
+// per-sample tree walk for ecodive (see plans/phylo_hill.md), under this
 // licence:
 //
 // Copyright (c) 2013--, scikit-bio development team.
@@ -66,6 +70,9 @@
 #define ADIV_SIMPSON_E   23
 #define ADIV_STRONG      24
 #define ADIV_TSALLIS     25
+#define ADIV_HILL_PHYLO  26
+#define ADIV_SHANNON_PHYLO 27
+#define ADIV_BWPD        28
 
 static int     n_samples;
 static int    *pos_vec;
@@ -300,6 +307,174 @@ static pthread_func_t faith_setup(int n_threads) {
   
   return faith;
 }
+
+
+//======================================================
+// Abundance-weighted phylogenetic metrics: hill_phylo
+// (Chao, Chiu & Jost 2010), shannon_phylo (Allen et al.
+// 2009) and bwpd (McCoy & Matsen 2013; scikit-bio's
+// _phydiv(rooted = False), ported).
+//
+// For each sample, each branch b above a present tip gets
+// c_b, the sum of the sample's values below it, and n_b,
+// the number of present tips below it. a_b = c_b / N, and
+// a_b = 1 exactly when n_b equals the sample's richness
+// (the branches from the tips' common ancestor up to the
+// root), so that the root path is recognised exactly for
+// any input, integer or not.
+//
+// The branches are found by Faith's marking walk, which
+// records them in first-visit order; their values then go
+// up the tree child by child (Kahn's order: a node is
+// passed up once all its touched children have been).
+// Sums run over the branches in first-visit order, which
+// depends only on the sample's features, so results are
+// the same for any `cpus`; at q = 0 the order (and so the
+// value) is exactly faith()'s.
+//======================================================
+
+static ecotree_t *pw_et;
+static double     pw_param;   // q or theta
+static double    *pw_cnt_mtx; // per thread: c_b, by node
+static int       *pw_int_mtx; // per thread: n_b, pending, list, queue
+static char      *pw_vis_mtx; // per thread: visited
+
+#define PW_WALK                                                    \
+  int     thread_i = ((worker_t *)arg)->i;                         \
+  int     n_edges  = pw_et->n_edges;                               \
+  node_t *node_vec = pw_et->node_vec;                              \
+  double *cnt      = pw_cnt_mtx + (size_t)thread_i * n_edges;      \
+  int    *ntip     = pw_int_mtx + (size_t)thread_i * n_edges * 4;  \
+  int    *pending  = ntip    + n_edges;                            \
+  int    *list     = pending + n_edges;                            \
+  int    *queue    = list    + n_edges;                            \
+  char   *vis      = pw_vis_mtx + (size_t)thread_i * n_edges;
+
+// Fills cnt, ntip and list (m entries) for the current sample; N its total.
+#define PW_BRANCHES                                                \
+    int    *otu_begin = otu_vec + pos_vec[sample];                 \
+    int     m = 0, tail = 0;                                       \
+    double  N = 0;                                                 \
+    for (int k = 0; k < nnz; k++) {                                \
+      int v   = otu_begin[k];                                      \
+      N      += val_begin[k];                                      \
+      cnt[v]  = val_begin[k];                                      \
+      ntip[v] = 1;                                                 \
+      queue[tail++] = v;                                           \
+      while (v > -1 && !vis[v]) {                                  \
+        vis[v]    = 1;                                             \
+        list[m++] = v;                                             \
+        v = node_vec[v].parent;                                    \
+        if (v > -1) pending[v]++;                                  \
+      }                                                            \
+    }                                                              \
+    for (int head = 0; head < tail; head++) {                      \
+      int v = queue[head];                                         \
+      int p = node_vec[v].parent;                                  \
+      if (p > -1) {                                                \
+        cnt[p]  += cnt[v];                                         \
+        ntip[p] += ntip[v];                                        \
+        if (--pending[p] == 0) queue[tail++] = p;                  \
+      }                                                            \
+    }
+
+// Clears the touched entries for the next sample.
+#define PW_CLEAR                                                   \
+    for (int i = 0; i < m; i++) {                                  \
+      int v = list[i];                                             \
+      cnt[v] = 0; ntip[v] = 0; pending[v] = 0; vis[v] = 0;         \
+    }
+
+#define PW_FRAC(v) (ntip[v] == nnz ? 1.0 : cnt[v] / N)
+
+
+// qPD(Tbar) = Tbar * (sum_b (L_b / Tbar) a_b^q)^(1 / (1 - q)), with
+// Tbar = sum_b L_b a_b; Tbar exp(H_p / Tbar) at q = 1; Tbar / max a_b
+// (over L_b > 0) at q = Inf; sum_b L_b (Faith's PD) at q = 0.
+static void *hill_phylo(void *arg) {
+  PW_WALK
+  double q = pw_param;
+  FOREACH_SAMPLE(
+    PW_BRANCHES
+    if (q == 0) {
+      for (int i = 0; i < m; i++) result += node_vec[list[i]].length;
+    } else {
+      double Tbar = 0;
+      double s    = 0;
+      for (int i = 0; i < m; i++) {
+        int    v = list[i];
+        double L = node_vec[v].length;
+        double a = PW_FRAC(v);
+        Tbar += L * a;
+        if (q == 1)             { s -= L * a * log(a);           }
+        else if (q == R_PosInf) { if (L > 0 && a > s) s = a;     }
+        else                    { s += L * pow(a, q);            }
+      }
+      if (ISNAN(Tbar) || Tbar <= 0) result = NA_REAL;
+      else if (q == 1)              result = Tbar * exp(s / Tbar);
+      else if (q == R_PosInf)       result = Tbar / s;
+      else                          result = Tbar * pow(s / Tbar, 1 / (1 - q));
+    }
+    PW_CLEAR
+  );
+  return NULL;
+}
+
+// H_p = -sum_b L_b a_b log(a_b)
+static void *shannon_phylo(void *arg) {
+  PW_WALK
+  FOREACH_SAMPLE(
+    PW_BRANCHES
+    for (int i = 0; i < m; i++) {
+      int    v = list[i];
+      double a = PW_FRAC(v);
+      result  -= node_vec[v].length * a * log(a);
+    }
+    PW_CLEAR
+  );
+  return NULL;
+}
+
+// BWPD_theta = sum_{b : 0 < c_b < N} L_b (2 min(a_b, 1 - a_b))^theta, with
+// scikit-bio's arithmetic: no power at theta = 0 (presence) or theta = 1.
+static void *bwpd(void *arg) {
+  PW_WALK
+  double theta = pw_param;
+  FOREACH_SAMPLE(
+    PW_BRANCHES
+    for (int i = 0; i < m; i++) {
+      int v = list[i];
+      if (ntip[v] == nnz) continue; // root path: c_b = N
+      double L = node_vec[v].length;
+      if (theta == 0) {
+        result += L;
+      } else {
+        double frac = cnt[v] / N;
+        double bal  = 2 * fmin(frac, 1 - frac);
+        if (theta < 1) bal = pow(bal, theta);
+        result += L * bal;
+      }
+    }
+    PW_CLEAR
+  );
+  return NULL;
+}
+
+static pthread_func_t pw_setup(int n_threads, pthread_func_t func) {
+  
+  pw_et       = new_ecotree(VECTOR_ELT(*sexp_extra, 0));
+  pw_param    = asReal(VECTOR_ELT(*sexp_extra, 1));
+  size_t n    = (size_t)n_threads * pw_et->n_edges;
+  pw_cnt_mtx  = safe_malloc(n * sizeof(double));
+  pw_int_mtx  = safe_malloc(n * 4 * sizeof(int));
+  pw_vis_mtx  = safe_malloc(n * sizeof(char));
+  memset(pw_cnt_mtx, 0, n * sizeof(double));
+  memset(pw_int_mtx, 0, n * 4 * sizeof(int));
+  memset(pw_vis_mtx, 0, n * sizeof(char));
+  
+  return func;
+}
+
 
 
 //======================================================
@@ -768,7 +943,7 @@ SEXP C_alpha_div(
     SEXP sexp_margin,    SEXP sexp_norm, 
     SEXP sexp_n_threads, SEXP sexp_extra_args ) {
   
-  init_n_ptrs(10);
+  init_n_ptrs(16);
   
   int norm       = asInteger(sexp_norm);
   int n_threads  = asInteger(sexp_n_threads);
@@ -813,6 +988,9 @@ SEXP C_alpha_div(
     case ADIV_SIMPSON_E:   adiv_func = simpson_e;              break;
     case ADIV_STRONG:      adiv_func = sort_setup(n_threads, strong); break;
     case ADIV_TSALLIS:     adiv_func = q_setup(tsallis);       break;
+    case ADIV_HILL_PHYLO:  adiv_func = pw_setup(n_threads, hill_phylo);    break;
+    case ADIV_SHANNON_PHYLO: adiv_func = pw_setup(n_threads, shannon_phylo); break;
+    case ADIV_BWPD:        adiv_func = pw_setup(n_threads, bwpd);          break;
   }
   
   if (adiv_func == NULL) { // # nocov start
