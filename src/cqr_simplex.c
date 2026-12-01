@@ -460,7 +460,8 @@ SEXP C_cqr_composite (SEXP sexp_Z, SEXP sexp_W, SEXP sexp_taus, SEXP sexp_lambda
   SEXP res = PROTECT(allocVector(REALSXP, p + K));
   int st = cqr_fit_composite(n, p, REAL(sexp_Z), REAL(sexp_W), K, REAL(sexp_taus),
                              asReal(sexp_lambda), REAL(res), work, iwork);
-  setAttrib(res, install("steps"), ScalarInteger(st));
-  UNPROTECT(1);
+  SEXP steps = PROTECT(ScalarInteger(st));
+  setAttrib(res, install("steps"), steps);
+  UNPROTECT(2);
   return res;
 }
