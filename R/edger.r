@@ -40,6 +40,12 @@
 #'        edgeR's `glmQLFit(abundance.trend = TRUE)`; `FALSE` for one prior
 #'        value.
 #'
+#' @param robust  `FALSE` (the default), or `TRUE` to estimate the prior
+#'        robustly, as edgeR's `glmQLFit(robust = TRUE)`: features whose
+#'        quasi-dispersions are outliers (very large or very small) are
+#'        downweighted in the prior's estimate, and get smaller prior
+#'        degrees of freedom (limma's `fitFDistUnequalDF1(robust = TRUE)`).
+#'
 #' @param p_adjust  How to adjust the p-values for testing many features,
 #'        within each covariate: any method of [stats::p.adjust()]. Default
 #'        `'BH'`, as edgeR's `topTags()` (ecodive's other DA methods
@@ -68,13 +74,16 @@
 #'   \eqn{a}); per feature `s2` and `s2_post` (the raw and moderated
 #'   quasi-dispersions), `df_residual` (the adjusted residual degrees of
 #'   freedom) and `mean` (the average log CPM that the prior trend uses);
-#'   `df_prior` and `s2_prior` (one value, or one per feature with
-#'   `abundance_trend`); `f_test`, a data frame of the F-test of all the
+#'   `df_prior` (one value, or one per feature with `robust`) and
+#'   `s2_prior` (one value, or one per feature with `abundance_trend`);
+#'   `df_outlier` (with `robust`: the prior degrees of freedom of an extreme
+#'   outlier, `NaN` when there are none); `f_test`, a data frame of the
+#'   F-test of all the
 #'   columns of the term of interest at once (`groups`, else the first
 #'   term; edgeR's `glmQLFTest(coef = )` of several coefficients), with
 #'   columns `feature`, `f`, `df1`, `df2`, `p_value`, `p_adjusted`,
-#'   `reject` (`NULL` with a `contrast`); `abundance_trend`, `alpha`,
-#'   `p_adjust` and `log_base` (2).
+#'   `reject` (`NULL` with a `contrast`); `abundance_trend`, `robust`,
+#'   `alpha`, `p_adjust` and `log_base` (2).
 #'
 #' @details
 #' **The model.** The counts \eqn{y_{gi}} of feature \eqn{g} follow a
@@ -105,7 +114,12 @@
 #' \eqn{d_0} prior degrees of freedom, estimated as limma's
 #' `fitFDistUnequalDF1()` does (weighted moments for the scale, profile
 #' maximum likelihood for \eqn{d_0}), and the posterior is \eqn{\tilde
-#' s_g^2 = (d_0 s_0^2 + d_g s_g^2) / (d_0 + d_g)}.
+#' s_g^2 = (d_0 s_0^2 + d_g s_g^2) / (d_0 + d_g)}. With `robust = TRUE`,
+#' features whose quasi-dispersions are unusually large or small under the
+#' first fit (Benjamini-Hochberg adjusted two-sided p-values up to 0.3) are
+#' downweighted (by those adjusted p-values) in a second fit, and each
+#' feature gets its own \eqn{d_0}, smaller the more it looks like an
+#' outlier (down to `df_outlier`).
 #'
 #' **The F-test.** Each coefficient (or contrast) is tested by refitting
 #' the model without it: \eqn{F_g = \max(D^0_g - D_g, 0) / \tilde s_g^2},
@@ -140,10 +154,10 @@
 #' means below 0.01 with large dispersions: quasi-dispersions, F-statistics
 #' and p-values agree with edgeR's to about that. Models other than one-way
 #' layouts are fitted to convergence (edgeR stops its Levenberg iterations
-#' at a tolerance of \eqn{10^{-6}}). Not offered: `robust = TRUE`
-#' (`fitFDistUnequalDF1(robust = TRUE)`), prior or observation weights,
-#' preset dispersions, `glmTreat()`, the legacy pipeline (`legacy = TRUE`),
-#' `glmLRT()`, `exactTest()`, and the TMMwsp normalization.
+#' at a tolerance of \eqn{10^{-6}}). edgeR's likelihood-ratio and exact
+#' tests are [edger_lrt()] and [edger_exact()]. Not offered: prior or
+#' observation weights, preset dispersions, `glmTreat()`, the legacy
+#' pipeline (`legacy = TRUE`), and the TMMwsp normalization.
 #'
 #' **Computation.** Every per-feature fit runs in parallel, each feature on
 #' its own; the dispersion's likelihood sum, the average quasi-dispersion
@@ -203,8 +217,9 @@
 #' abundance analysis. *Briefings in Bioinformatics*, 26(2), bbaf130.
 #' \doi{10.1093/bib/bbaf130}
 #'
-#' @seealso [da_test()], [limma_voom()], [deseq2()], [da_sensitivity()],
-#'   [size_factors()], [plot.ecodive_edger()].
+#' @seealso [edger_lrt()], [edger_exact()], [da_test()], [limma_voom()],
+#'   [deseq2()], [da_sensitivity()], [size_factors()],
+#'   [plot.ecodive_edger()].
 #'
 #' @export
 #' @examples
@@ -223,7 +238,7 @@
 edger <- function (
     counts, formula = NULL, data = NULL, groups = NULL, contrast = NULL,
     margin = 1L, norm = 'tmm', filter = TRUE, abundance_trend = TRUE,
-    alpha = 0.05, p_adjust = 'BH', cpus = n_cpus() ) {
+    robust = FALSE, alpha = 0.05, p_adjust = 'BH', cpus = n_cpus() ) {
 
   edger_fit(environment())
 }
@@ -252,6 +267,7 @@ edger_fit <- function (env, details = FALSE, dispersion = NA_real_) {
   env$pseudocount <- NULL
   filter <- flag('filter')
   trend  <- flag('abundance_trend')
+  robust <- flag('robust')
 
   info <- da_input(env)
   D    <- info$D
@@ -270,34 +286,11 @@ edger_fit <- function (env, details = FALSE, dispersion = NA_real_) {
   dX  <- X
   attributes(dX) <- list(dim = dim(X))
   storage.mode(dX) <- 'double'
-  ct  <- deseq2_contrast(env$contrast, des)
-  int <- des$intercept + 1L
-
-  # The tests: each a reduced design and the logFC's weights.
-  if (!is.null(ct)) {
-    N    <- qr.Q(qr(matrix(ct$vec, ncol = 1L)), complete = TRUE)[, -1L, drop = FALSE]
-    red  <- list(dX %*% N)
-    cw   <- matrix(ct$vec, ncol = 1L)
-    covs <- ct$label
-    fcols <- integer(0)
-  }
-  else {
-    tst <- setdiff(seq_len(P), int)
-    if (!length(tst))
-      stop('`formula` must have at least one term besides the intercept.', call. = FALSE)
-    red  <- lapply(tst, function (j) dX[, -j, drop = FALSE])
-    cw   <- diag(P)[, tst, drop = FALSE]
-    covs <- colnames(X)[tst]
-
-    # The term of interest (`groups`, else the first term): its columns
-    # tested together when it has more than one.
-    asg   <- attr(X, 'assign')
-    terms <- attr(stats::terms(des$formula), 'term.labels')
-    term  <- if (!is.null(des$groups) && des$groups %in% terms) match(des$groups, terms) else
-             min(asg[tst])
-    fcols <- which(asg[tst] == term)
-    if (length(fcols) > 1L) red <- c(red, list(dX[, -tst[fcols], drop = FALSE]))
-  }
+  tst  <- edger_tests(des, dX, env$contrast)
+  red  <- tst$red
+  cw   <- tst$cw
+  covs <- tst$covs
+  fcols <- tst$fcols
   K <- ncol(cw)
 
 
@@ -315,7 +308,8 @@ edger_fit <- function (env, details = FALSE, dispersion = NA_real_) {
   #--------------------------------------------------------
   # Empirical Bayes (limma's fitFDistUnequalDF1()), F-tests.
   #--------------------------------------------------------
-  eb <- ebayes_squeeze(res$s2, res$df, if (trend) res$ave_log_cpm, method = 'unequal')
+  eb <- ebayes_squeeze(
+    res$s2, res$df, if (trend) res$ave_log_cpm, method = if (robust) 'robust' else 'unequal' )
 
   df_res   <- G * (n - P)
   df_total <- pmin(eb$df_prior + res$df, df_res)
@@ -398,7 +392,8 @@ edger_fit <- function (env, details = FALSE, dispersion = NA_real_) {
   attr(out, 'norm_factors')    <- stats::setNames(res$norm_factors, samples)
   attr(out, 'dispersion')      <- res$dispersion
   attr(out, 'average_ql')      <- res$average_ql
-  attr(out, 'df_prior')        <- eb$df_prior
+  attr(out, 'df_prior')        <- if (robust) by_feat(eb$df_prior) else eb$df_prior
+  attr(out, 'df_outlier')      <- if (robust) eb$df_outlier
   attr(out, 's2_prior')        <- s2_prior
   attr(out, 's2')              <- by_feat(res$s2)
   attr(out, 's2_post')         <- by_feat(eb$var_post)
@@ -406,6 +401,7 @@ edger_fit <- function (env, details = FALSE, dispersion = NA_real_) {
   attr(out, 'mean')            <- by_feat(res$ave_log_cpm)
   attr(out, 'f_test')          <- ftab
   attr(out, 'abundance_trend') <- trend
+  attr(out, 'robust')          <- robust
   attr(out, 'alpha')           <- env$alpha
   attr(out, 'p_adjust')        <- env$p_adjust
   attr(out, 'log_base')        <- 2
@@ -424,6 +420,43 @@ edger_details <- function (counts, ..., dispersion = NA_real_) {
   args <- utils::modifyList(args, list(...))
   env  <- list2env(c(list(counts = counts), args))
   edger_fit(env, details = TRUE, dispersion = dispersion)
+}
+
+
+#------------------------------------------------------------------------------
+# The tests of edger() and edger_lrt(): each a reduced design (the design
+# without the column, or for a contrast its null space), the log fold
+# changes' weights (cw, p x K), the covariates' labels, and the term of
+# interest's columns (fcols: tested together, as one more reduced design,
+# when it has more than one).
+#------------------------------------------------------------------------------
+edger_tests <- function (des, dX, contrast) {
+  X   <- des$X
+  P   <- ncol(X)
+  int <- des$intercept + 1L
+  ct  <- deseq2_contrast(contrast, des)
+  if (!is.null(ct)) {
+    N <- qr.Q(qr(matrix(ct$vec, ncol = 1L)), complete = TRUE)[, -1L, drop = FALSE]
+    return (list(
+      red = list(dX %*% N), cw = matrix(ct$vec, ncol = 1L), covs = ct$label,
+      fcols = integer(0) ))
+  }
+  tst <- setdiff(seq_len(P), int)
+  if (!length(tst))
+    stop('`formula` must have at least one term besides the intercept.', call. = FALSE)
+  red  <- lapply(tst, function (j) dX[, -j, drop = FALSE])
+  cw   <- diag(P)[, tst, drop = FALSE]
+  covs <- colnames(X)[tst]
+
+  # The term of interest (`groups`, else the first term): its columns
+  # tested together when it has more than one.
+  asg   <- attr(X, 'assign')
+  terms <- attr(stats::terms(des$formula), 'term.labels')
+  term  <- if (!is.null(des$groups) && des$groups %in% terms) match(des$groups, terms) else
+           min(asg[tst])
+  fcols <- which(asg[tst] == term)
+  if (length(fcols) > 1L) red <- c(red, list(dX[, -tst[fcols], drop = FALSE]))
+  list(red = red, cw = cw, covs = covs, fcols = fcols)
 }
 
 
@@ -511,7 +544,7 @@ edger_plot_ql <- function (x, args) {
       sub  = sprintf(
         'NB dispersion %s; prior df %s',
         format(attr(x, 'dispersion', exact = TRUE), digits = 3),
-        format(attr(x, 'df_prior', exact = TRUE), digits = 3) ) ))
+        edger_df_label(attr(x, 'df_prior', exact = TRUE)) ) ))
   graphics::points(a[i], qr(sp[i]), pch = 16, cex = 0.45, col = 'red')
   if (length(pr) > 1L) {
     o <- order(a[i])
@@ -522,4 +555,12 @@ edger_plot_ql <- function (x, args) {
     'topright', legend = c('Raw', 'Squeezed', 'Trend'), bty = 'n',
     col = c('black', 'red', 'blue'), pch = c(16, 16, NA), lty = c(NA, NA, 1) )
   invisible()
+}
+
+
+# The prior df for a plot's subtitle: the value, or (robust) the median of
+# the features' values.
+edger_df_label <- function (d) {
+  if (length(d) > 1L) paste('median', format(stats::median(d, na.rm = TRUE), digits = 3))
+  else format(d, digits = 3)
 }

@@ -83,8 +83,11 @@ extern SEXP C_deseq2_gene(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lowess(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_ebayes_squeeze(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_ebayes_wlowess(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_fit_ud1(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_edger(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_edger_moments(SEXP, SEXP, SEXP);
+extern SEXP C_edger_disp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_edger_locfit(SEXP, SEXP, SEXP);
 extern SEXP C_ebayes_fit_fdist(SEXP, SEXP, SEXP);
 extern SEXP C_ebayes_special(SEXP, SEXP);
 extern SEXP C_ebayes_moderate(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -295,8 +298,11 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_lowess",      (DL_FUNC) &C_lowess, 5},
   {"C_ebayes_squeeze",   (DL_FUNC) &C_ebayes_squeeze,   4},
   {"C_ebayes_wlowess",   (DL_FUNC) &C_ebayes_wlowess,   5},
+  {"C_ebayes_fit_ud1",   (DL_FUNC) &C_ebayes_fit_ud1,   5},
   {"C_edger",            (DL_FUNC) &C_edger,            9},
   {"C_edger_moments",    (DL_FUNC) &C_edger_moments,    3},
+  {"C_edger_disp",       (DL_FUNC) &C_edger_disp,       9},
+  {"C_edger_locfit",     (DL_FUNC) &C_edger_locfit,     3},
   {"C_ebayes_fit_fdist", (DL_FUNC) &C_ebayes_fit_fdist, 3},
   {"C_ebayes_special",   (DL_FUNC) &C_ebayes_special,   2},
   {"C_ebayes_moderate",  (DL_FUNC) &C_ebayes_moderate,  7},

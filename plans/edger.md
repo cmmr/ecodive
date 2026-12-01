@@ -1125,3 +1125,109 @@ unchanged.
   estimator), `edger_lrt()` / `edger_exact()`, observation weights,
   tagwise / trended NB dispersions (`estimateDisp()`), and edgeR's legacy
   (`legacy = TRUE`) QL method.
+
+
+## Decisions made while implementing `robust = TRUE`, `edger_lrt()` and `edger_exact()` (item 93 follow-up)
+
+Asked for by the user on 2026-12-01, after item 93 landed. Clean room as
+item 93: edgeR, limma and locfit (GPL) were run for their outputs only;
+black-box tracing recorded base-R call arguments, and the numeric values
+of the functions' frames where a call was intercepted (data, never code).
+
+**The user's answers (one round):** `edger_exact()` reproduces
+`estimateDisp()` (classic mode) + `exactTest()`, edgeR's current
+User's Guide (not the older `estimateCommonDisp()` +
+`estimateTagwiseDisp()` of the benchmarks); if locfit's tree or the robust
+estimator could not be matched to about 1e-8, stop and ask (both were
+matched); `robust` only in `edger()`.
+
+**Settled from outputs:**
+
+- **`locfitByCol()`** (edgeR's own C locfit, equal to `locfit(y ~ x, deg =
+  0, alpha = span)`, 5e-16): nearest-neighbour bandwidth h(v) = the
+  floor(span n)-th smallest |x - v|; tricube weights; vertices of a
+  bisection tree on [min x, max x], a cell split while its length exceeds
+  0.8 min(h) at its two ends; the local constant fits at the vertices,
+  *linear* in between (degree 0 needs no slopes). Matched to 2e-16 with
+  ties and unsorted x.
+- **`maximizeInterpolant()`**: R's FMM spline (Forsythe, Malcolm & Moler
+  1977; coded from the book) through the grid; the maximum of the cubic
+  pieces on either side of the largest value (1e-13).
+- **`estimateDisp(design)`**: features with at least 5 counts; grid
+  0.1 * 2^(-10:10); the Cox-Reid APL at each, with the observations fitted
+  at zero (y = 0, mu < 1e-4 in a fit at dispersion 0.05) left out and the
+  design cut to independent columns; common = maximum of the summed rows;
+  AveLogCPM recomputed **at the common dispersion** (the trend's covariate
+  and the result's logCPM); trend = locfit of each grid column, span
+  chooseLowessSpan(n, 50, 0.3, 1/3), maximized per feature; prior df from
+  `squeezeVar(deviance / df, df, covariate = AveLogCPM)` of the GLMs at the
+  trended dispersions, df = observations not fitted at zero minus the rank
+  of their rows (limma 4 picks `fitFDist()` with its spline trend when every
+  df is equal, else `fitFDistUnequalDF1()`); prior.n = prior.df / (n - p);
+  tagwise = maximum of l + prior.n m; features with fewer than 5 counts get
+  the trended value of the used feature with the smallest AveLogCPM (not an
+  interpolation).
+- **Classic mode** (no design): pseudo-counts by `equalizeLibSizes()` —
+  each group's `mglmOneGroup()` mean lambda, `q2qnbinom(y, lambda L_i,
+  lambda Lbar, phi)` with Lbar the geometric mean of the library sizes,
+  clipped at 0; `q2qnbinom()` = the mean of the normal and the gamma
+  quantile maps (lower tails below the input mean, upper above; 1e-14). The
+  common CML: `optimize()` over delta in [1e-4, 100/101], tol 1e-6, of the
+  summed conditional log-likelihood of the pseudo-counts at 0.01; pseudo-
+  counts again at that dispersion; the grid's rows are the conditional
+  log-likelihoods (summed over groups) at delta = phi / (1 + phi); then as
+  the design path, the GLM for the prior df being ~ group.
+- **`exactTest()`**: pseudo-counts at the tagwise dispersion from the
+  pair's pooled mean, **not** clipped; the rounded group sums and the
+  beta-binomial(S, n1 / phi, n2 / phi) conditional, p = min(1, 2 min(tails))
+  (1e-12); when both unrounded sums exceed 900, `pbeta` with shapes n_j mu
+  / (1 + phi mu), mu = S / (n1 + n2), continuity correction 0.5 on the
+  unrounded sum (exact). logFC: each group's mean with prior counts 0.125
+  L_i / mean(L) and library sizes L_i + 2 of them; logCPM = AveLogCPM.
+- **`glmLRT()`**: LR from the prior-count-free fits at the tagwise
+  dispersions; logFC from the prior-count fit (as `edger()`).
+- **edgeR's unit deviance** (`nbinomUnitDeviance()`): 1e-8 added to y and
+  mu; below dispersion 1e-4 the Poisson deviance minus phi (y - mu)^2 plus
+  phi^2 (y - mu)^2 (y + 2 mu) / 3. Used for these two functions' deviances
+  (it brought the exact test from 8e-8 to 1e-11); `edger()` keeps the exact
+  deviance (its differences from edgeR are dominated by the moments).
+- **`fitFDistUnequalDF1(robust = TRUE)`** (limma 4.0.0): the plain fit; F
+  = x / scale; right and left tails of F(df1, df2); FDR = BH of twice the
+  smaller tail; none <= 0.3: the plain fit, no outliers; else prior
+  weights = the FDR where <= 0.3, 1 elsewhere, and the weighted refit
+  (non-informative values: df1 as 1, missing x as 0; prior weights multiply
+  the trigamma weights *and* the likelihood terms); df2.outlier = df2 log
+  0.5 / log(min right p), one step d log 0.5 / log pf(F_i, df1_i, d) at
+  that value; per value, right p over (rank(-F) - 0.5) / n (ties averaged),
+  at most 1, made increasing in the order of the right p by the first block
+  of an isotonic regression (the smallest running mean) and a running
+  maximum after it; df2.shrunk = df2.outlier + (df2 - df2.outlier) times
+  that. Matched to 1e-12 with and without a covariate, NA x and tiny df1.
+  (A missing covariate makes limma itself fail.)
+
+**Made while implementing:**
+
+- `src/edger_disp.c` (new): `C_edger_disp()` runs both pipelines; the
+  per-feature passes (zero fits, grid, AveLogCPM, deviances, LRT) run in
+  threads, the sums, the locfit trend and the squeeze in a fixed order;
+  `q2qnbinom()` and the beta approximation (Rmath's gamma and beta
+  functions) on the main thread. The grid's APL fits are warm-started from
+  the previous grid point (`egl_fit_from()`, `egl_apl_from()` added to
+  `src/edger_glm.c`; converged fits, so results do not depend on it).
+  `dg_locfit0()` is exported in `ecodive.h` for other smoothers.
+- `src/ebayes.c`: prior weights in `eb_fit_fdist_unequal_df1()` (a new
+  argument), `eb_fit_fdist_unequal_df1_robust()`, `eb_squeeze_var_robust()`
+  and `EB_FIT_UNEQUAL_DF1_ROBUST` (`C_ebayes_squeeze` method 2, returning
+  df_prior per feature and df_outlier); `C_ebayes_fit_ud1()` for tests.
+- R: `edger(robust = FALSE)`; `edger_lrt()` (as `edger()`'s design,
+  contrast and term-of-interest test, now shared through `edger_tests()`:
+  the `lr_test` attribute is the joint chi-square test) and
+  `edger_exact()` (groups as `metagenomeseq()`: two groups, or pick two
+  with `contrast`; every group's samples enter the dispersions, as
+  `exactTest(pair = )`); `DA_TESTS` rows `edger_lrt` (`glmlrt`,
+  `edgerlikelihoodratio`) and `edger_exact` (`exacttest`,
+  `edgerexacttest`); plots volcano, MA, rank and `'bcv'` (edgeR's
+  `plotBCV()`). `da_term_covariate()` now handles results without a
+  formula (it failed for `edger_exact()`).
+- Not offered: `estimateDisp(robust = TRUE)`, other trend methods
+  (`movingave`, `loess`, `locfit.mixed`), weights, `glmTreat()`.

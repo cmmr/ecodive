@@ -55,6 +55,8 @@ DA_TESTS <- local({
       limma-voom,                              limma_voom,    formula, log2_fc,     2,    FALSE,        TRUE,   voom limmavoom
       limma,                                   limma,         formula, estimate,    norm, TRUE,         TRUE,   moderatedttest limmatrend
       edgeR,                                   edger,         formula, log2_fc,     2,    FALSE,        TRUE,   edgerql edgerquasilikelihood
+      edgeR likelihood-ratio test,             edger_lrt,     formula, log2_fc,     2,    FALSE,        TRUE,   glmlrt edgerlikelihoodratio
+      edgeR exact test,                        edger_exact,   groups,  log2_fc,     2,    FALSE,        TRUE,   exacttest edgerexacttest
       LEfSe,                                   lefse,         groups,  lda_score,   ,     TRUE,         FALSE,  lefser
       Indicator Species Analysis,              indicator_species, groups, stat,     ,     FALSE,        FALSE,  indval multipatt indicatorvalue multilevelpatternanalysis
       metagenomeSeq (zero-inflated log-normal), metagenomeseq, groups, log_fc,    e,    FALSE,        TRUE,   fitfeaturemodel zeroinflatedlognormal
@@ -83,8 +85,9 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'
 #' @param method   The name of a DA method: `"ancom"`, `"ancombc"`,
 #'        `"ancombc2"`, `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`,
-#'        `"dirmult_lm"`, `"dirmult_ttest"`, `"edger"`, `"fastancom"`,
-#'        `"indicator_species"`, `"lefse"`, `"limma"`, `"limma_voom"`,
+#'        `"dirmult_lm"`, `"dirmult_ttest"`, `"edger"`, `"edger_exact"`,
+#'        `"edger_lrt"`, `"fastancom"`, `"indicator_species"`, `"lefse"`,
+#'        `"limma"`, `"limma_voom"`,
 #'        `"linda"`, `"maaslin2"`, `"maaslin3"`, `"metagenomeseq"`, or
 #'        `"metagenomeseq_zig"`. Flexible matching is supported
 #'        (see below). Programmatic access via `list_da_tests()`.
@@ -108,7 +111,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        [da_wilcoxon()], [dirmult_ttest()]), `norm` and `pseudocount`. Each
 #'        method keeps its own defaults; see [ancom()], [ancombc()],
 #'        [ancombc2()], [da_lm()], [da_ttest()], [da_wilcoxon()], [deseq2()],
-#'        [dirmult_lm()], [dirmult_ttest()], [edger()], [fastancom()],
+#'        [dirmult_lm()], [dirmult_ttest()], [edger()], [edger_exact()],
+#'        [edger_lrt()], [fastancom()],
 #'        [indicator_species()], [lefse()], [limma()], [limma_voom()],
 #'        [linda()], [maaslin2()], [maaslin3()], [metagenomeseq()], and
 #'        [metagenomeseq_zig()]. `seed` is ignored by the methods that
@@ -136,6 +140,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' | `dirmult_lm`           | Dirichlet-multinomial linear model with a scale model (ALDEx3) | formula |
 #' | `dirmult_ttest`        | Dirichlet-multinomial t-test (ALDEx2-style) | groups |
 #' | `edger`                | Negative binomial GLMs with quasi-likelihood F-tests (edgeR) | formula |
+#' | `edger_exact`          | Exact test of two groups with per-feature dispersions (edgeR's `exactTest()`) | groups |
+#' | `edger_lrt`            | Negative binomial GLMs with likelihood-ratio tests (edgeR's `glmLRT()`) | formula |
 #' | `fastancom`            | ANCOM from marginal models, with log fold changes (fastANCOM) | formula |
 #' | `indicator_species`    | Indicator species analysis (IndVal, multilevel pattern analysis) | groups |
 #' | `lefse`                | LDA effect size (LEfSe)                | groups  |
@@ -180,7 +186,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
 #' ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`,
 #' `'limma-trend'` or `'moderated t-test'` selects `limma`, and `'edgeR'` or
-#' `'edgeR-QL'` selects `edger`; `'metagenomeSeq'` or `'fitFeatureModel'`
+#' `'edgeR-QL'` selects `edger` (`'glmLRT'` selects `edger_lrt` and
+#' `'exactTest'` `edger_exact`); `'metagenomeSeq'` or `'fitFeatureModel'`
 #' selects `metagenomeseq`, and `'fitZIG'` or `'ZIG'` selects
 #' `metagenomeseq_zig`.
 #'
@@ -211,7 +218,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' \doi{10.1093/bib/bbaf130}
 #'
 #' @seealso [ancom()], [ancombc()], [da_lm()], [da_ttest()],
-#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [edger()], [fastancom()], [indicator_species()], [lefse()], [limma()], [limma_voom()], [linda()], [maaslin2()], [maaslin3()], [metagenomeseq()], [metagenomeseq_zig()], [list_da_tests()];
+#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [edger()], [edger_exact()], [edger_lrt()], [fastancom()], [indicator_species()], [lefse()], [limma()], [limma_voom()], [linda()], [maaslin2()], [maaslin3()], [metagenomeseq()], [metagenomeseq_zig()], [list_da_tests()];
 #'   [replace_zeros()] for the zeros; [da_sensitivity()] to rerun a method
 #'   over pseudocounts, zero replacements and scale uncertainties.
 #'

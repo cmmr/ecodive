@@ -538,17 +538,18 @@ limma_details <- function (counts, ..., voom = TRUE) {
 
 #------------------------------------------------------------------------------
 # limma's squeezeVar(var, df, covariate) (src/ebayes.c), with its
-# warnings. For limma(), limma_voom(), edger() and later metagenomeseq().
-# method: 'legacy' (fitFDist(), limma's eBayes(legacy = TRUE)) or
-# 'unequal' (fitFDistUnequalDF1(), limma 4's default for unequal df).
-# Returns list(var_post, var_prior (one, or one per feature with a
-# covariate), df_prior, flags).
+# warnings. For limma(), limma_voom(), edger() and metagenomeseq().
+# method: 'legacy' (fitFDist(), limma's eBayes(legacy = TRUE)), 'unequal'
+# (fitFDistUnequalDF1(), limma 4's default for unequal df) or 'robust'
+# (fitFDistUnequalDF1(robust = TRUE)). Returns list(var_post, var_prior
+# (one, or one per feature with a covariate), df_prior (one per feature
+# when robust), flags, df_outlier (robust: NaN without outliers)).
 #------------------------------------------------------------------------------
 ebayes_squeeze <- function (var, df, covariate = NULL, method = 'legacy') {
   r <- .Call(
     C_ebayes_squeeze, as.double(var), as.double(df),
     if (!is.null(covariate)) as.double(covariate),
-    switch(method, legacy = 0L, unequal = 1L) )
+    switch(method, legacy = 0L, unequal = 1L, robust = 2L) )
   if (bitwAnd(r$flags, 2L))
     warning(
       'More than half of the residual variances are exactly zero: the ',

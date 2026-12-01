@@ -500,6 +500,7 @@ int m3_glm(const double *X, int n, int P, const double *y, double a,
    header for what each does and the rules settled from limma's outputs. --- */
 #define EB_FIT_LEGACY       0   // fitFDist(): moments of log(x) (Smyth 2004)
 #define EB_FIT_UNEQUAL_DF1  1   // fitFDistUnequalDF1() (limma >= 3.61.8; item 93)
+#define EB_FIT_UNEQUAL_DF1_ROBUST 2   // fitFDistUnequalDF1(robust = TRUE)
 #define EB_WARN_ZERO        1   // zero variances were raised to 1e-5 * median
 #define EB_WARN_HALF        2   // more than half of the variances are zero
 
@@ -509,17 +510,31 @@ double eb_trigamma_inverse(double x);
 // scale then has G values, else 1). Returns EB_WARN_* flags.
 int    eb_fit_fdist(int G, const double *x, const double *df1,
                     const double *covariate, double *scale, double *df2);
-// limma's fitFDistUnequalDF1() (no robustness, no prior weights): as
+// limma's fitFDistUnequalDF1() (prior_weights: NULL or G): as
 // eb_fit_fdist(), with a lowess trend for the covariate. Returns 0.
 int    eb_fit_fdist_unequal_df1(int G, const double *x, const double *df1,
-                                const double *covariate, double *scale,
+                                const double *covariate,
+                                const double *prior_weights, double *scale,
                                 double *df2);
+// fitFDistUnequalDF1(robust = TRUE): also df2_shrunk (G) and df2_outlier
+// (NaN without outliers). Returns 1 with outliers, else 0.
+int    eb_fit_fdist_unequal_df1_robust(int G, const double *x,
+                                       const double *df1,
+                                       const double *covariate, double *scale,
+                                       double *df2, double *df2_shrunk,
+                                       double *df2_outlier);
 // Posterior variances (G), the prior variance (G with a covariate, else 1)
 // and df. method: EB_FIT_LEGACY or EB_FIT_UNEQUAL_DF1. Returns EB_WARN_*
 // flags.
 int    eb_squeeze_var(int G, const double *var, const double *df,
                       const double *covariate, int method, double *var_post,
                       double *var_prior, double *df_prior);
+// squeezeVar(robust = TRUE), fitFDistUnequalDF1(): df_prior per value (G),
+// df_outlier (NaN without outliers).
+int    eb_squeeze_var_robust(int G, const double *var, const double *df,
+                             const double *covariate, double *var_post,
+                             double *var_prior, double *df_prior,
+                             double *df_outlier);
 // t (G x P, column-major) and df_total (G), as eBayes().
 void   eb_moderated_t(int G, int P, const double *coef,
                       const double *stdev_unscaled, const double *df_residual,
@@ -576,6 +591,12 @@ void   egl_leverage(const egl_design_t *d, const double *mu, double phi,
                     double *h, double *work);
 double egl_apl(const egl_design_t *d, const double *y, const double *off,
                double phi, double *work);
+// Warm-started versions (start / beta: p coefficients, or NULL).
+int    egl_fit_from(const egl_design_t *d, const double *y, const double *off,
+                    double phi, const double *start, double *beta, double *mu,
+                    double *work);
+double egl_apl_from(const egl_design_t *d, const double *y, const double *off,
+                    double phi, double *beta, double *work);
 double egl_common_disp(const egl_design_t *d, int G, const double *Y,
                        const double *off, int n_threads);
 double egl_ave_log_cpm(const double *y, int n, const double *L, double prior,
@@ -584,6 +605,11 @@ void   egl_dev_moments(double m, double phi, double *E, double *V);
 void   egl_mtab_init(egl_mtab_t *t, double phi);
 void   egl_mtab_need(egl_mtab_t *t, double mlo, double mhi, int n_threads);
 void   egl_mtab_get(const egl_mtab_t *t, double m, double *E, double *V);
+
+/* --- edger_disp.c: edgeR's estimateDisp(), glmLRT(), exactTest() --- */
+// locfit(deg = 0) of each column of Y (n x m, row-major) over x.
+void   dg_locfit0(int n, const double *x, int m, const double *Y, double span,
+                  double *out);
 
 /* --- feature_lmm.c: REML random-intercept models for many responses --- */
 typedef struct {

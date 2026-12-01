@@ -151,6 +151,7 @@ reference:
   - deseq2
   - limma_voom
   - edger
+  - edger_lrt
   - metagenomeseq
   - maaslin2
   - maaslin3
@@ -342,6 +343,7 @@ reference:
   - plot.ecodive_deseq2
   - plot.ecodive_limma_voom
   - plot.ecodive_edger
+  - plot.ecodive_edger_lrt
   - plot.ecodive_metagenomeseq
   - plot.ecodive_maaslin2
   - plot.ecodive_maaslin3

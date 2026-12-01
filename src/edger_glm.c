@@ -269,6 +269,15 @@ static double egl_dev (const double *y, const double *mu, int n, double phi) {
 int egl_fit (
     const egl_design_t *d, const double *y, const double *off, double phi,
     double *beta, double *mu, double *work ) {
+  return egl_fit_from(d, y, off, phi, NULL, beta, mu, work);
+}
+
+
+// As egl_fit(), starting from the coefficients `start` (p, finite) when
+// given (a warm start; one-way layouts need none). start may be beta.
+int egl_fit_from (
+    const egl_design_t *d, const double *y, const double *off, double phi,
+    const double *start, double *beta, double *mu, double *work ) {
 
   int n = d->n, p = d->p;
   const double *X = d->X;
@@ -308,15 +317,20 @@ int egl_fit (
     if (beta) for (int j = 0; j < p; j++) beta[j] = R_NaN;
     return 1;
   }
-  double lr = log((double) (sy / se));
-  for (int j = 0; j < p; j++) {
-    long double s = 0;
-    for (int i = 0; i < n; i++) s += X[i + (size_t) n * j];
-    bt[j] = (double) s * lr;
+  int warm = start != NULL;
+  for (int j = 0; warm && j < p; j++) warm = R_FINITE(start[j]);
+  if (warm) memcpy(bt, start, (size_t) p * sizeof(double));
+  else {
+    double lr = log((double) (sy / se));
+    for (int j = 0; j < p; j++) {
+      long double s = 0;
+      for (int i = 0; i < n; i++) s += X[i + (size_t) n * j];
+      bt[j] = (double) s * lr;
+    }
+    memcpy(A, d->xtx, (size_t) p * p * sizeof(double));
+    egl_chol(A, p, 1e-12, 1e-20, NULL);
+    egl_chol_solve(A, p, bt);
   }
-  memcpy(A, d->xtx, (size_t) p * p * sizeof(double));
-  egl_chol(A, p, 1e-12, 1e-20, NULL);
-  egl_chol_solve(A, p, bt);
 
   for (int i = 0; i < n; i++) {
     long double s = off[i];
@@ -434,11 +448,19 @@ void egl_leverage (
 double egl_apl (
     const egl_design_t *d, const double *y, const double *off, double phi,
     double *work ) {
+  return egl_apl_from(d, y, off, phi, NULL, work);
+}
+
+
+// As egl_apl(), the fit warm-started from beta (p; in and out) when given.
+double egl_apl_from (
+    const egl_design_t *d, const double *y, const double *off, double phi,
+    double *beta, double *work ) {
 
   int n = d->n, p = d->p;
   double *mu = work + egl_work_doubles(n, p) - 2 * (size_t) n - (size_t) p * p - 4;
   double *A  = mu + n;
-  egl_fit(d, y, off, phi, NULL, mu, work);
+  egl_fit_from(d, y, off, phi, beta, beta, mu, work);
 
   long double ll = 0;
   for (int i = 0; i < n; i++) ll += egl_logdens(y[i], mu[i], phi);

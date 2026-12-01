@@ -317,7 +317,7 @@ int eb_squeeze_var (
     int method, double *var_post, double *var_prior, double *df_prior ) {
 
   int flags = (method == EB_FIT_UNEQUAL_DF1) ?
-    eb_fit_fdist_unequal_df1(G, var, df, covariate, var_prior, df_prior) :
+    eb_fit_fdist_unequal_df1(G, var, df, covariate, NULL, var_prior, df_prior) :
     eb_fit_fdist(G, var, df, covariate, var_prior, df_prior);
   double d0 = *df_prior;
 
@@ -329,6 +329,26 @@ int eb_squeeze_var (
     else var_post[g] = (d0 * s0 + d * var[g]) / (d0 + d);
   }
   return flags;
+}
+
+
+
+// squeezeVar(robust = TRUE) with fitFDistUnequalDF1(): df_prior per
+// value (G), df_outlier (NaN without outliers).
+int eb_squeeze_var_robust (
+    int G, const double *var, const double *df, const double *covariate,
+    double *var_post, double *var_prior, double *df_prior, double *df_outlier ) {
+
+  double d2;
+  eb_fit_fdist_unequal_df1_robust(G, var, df, covariate, var_prior, &d2, df_prior, df_outlier);
+  for (int g = 0; g < G; g++) {
+    double s0 = var_prior[covariate ? g : 0];
+    double d0 = df_prior[g], d = df[g];
+    if (ISNAN(d0) || ISNAN(d)) var_post[g] = R_NaN;
+    else if (!R_FINITE(d0) || d == 0) var_post[g] = s0;
+    else var_post[g] = (d0 * s0 + d * var[g]) / (d0 + d);
+  }
+  return 0;
 }
 
 
@@ -592,7 +612,7 @@ static double eb_logdf (double x, double d1, double d2) {
 //======================================================
 // limma's fitFDistUnequalDF1() (limma >= 3.61.8, the
 // estimator of eBayes() and squeezeVar() for unequal
-// df), without robustness or prior weights. Clean room:
+// df), with optional prior weights. Clean room:
 // written from fitfdist.Rd's outline and settled from
 // limma 4.0.0's outputs (plans/edger.md, item 93):
 //
@@ -602,7 +622,7 @@ static double eb_logdf (double x, double d1, double d2) {
 //   - x is raised to 1e-12 times the median of the
 //     informative positive x;
 //   - e = log(x) + logmdigamma(df1 / 2), each weighted
-//     by w = 1 / trigamma(df1 / 2);
+//     by w = prior weight / trigamma(df1 / 2);
 //   - without a covariate the location is the weighted
 //     mean of e; with one, a weighted lowess of e
 //     (weights w / their 0.75 quantile, clipped to [1e-8,
@@ -612,7 +632,8 @@ static double eb_logdf (double x, double d1, double d2) {
 //     0.3) and 200 anchor points, or R's lowess() with no
 //     robustness steps when the fitted values' weights are equal;
 //   - df2 = 2 d2 with d2 = p / (1 - p), p maximizing the
-//     profile likelihood of x ~ s0 F(df1, df2), s0 =
+//     profile likelihood (each term times its prior
+//     weight) of x ~ s0 F(df1, df2), s0 =
 //     exp(location - logmdigamma(d2)), over [0.5, 0.9998]
 //     (optimize(), tol 2^-13);
 //   - fewer than two informative values: scale and df2
@@ -620,7 +641,7 @@ static double eb_logdf (double x, double d1, double d2) {
 //======================================================
 typedef struct {
   int           m;
-  const double *x, *d1, *loc;
+  const double *x, *d1, *loc, *pw;
 } eb_ud1_t;
 
 static double eb_ud1_obj (double p, void *ctx) {
@@ -630,14 +651,15 @@ static double eb_ud1_obj (double p, void *ctx) {
   long double ll = 0;
   for (int i = 0; i < s->m; i++) {
     double s0 = exp(s->loc[i] - lmd);
-    ll += eb_logdf(s->x[i] / s0, 2 * s->d1[i], 2 * d2) - log(s0);
+    double li = eb_logdf(s->x[i] / s0, 2 * s->d1[i], 2 * d2) - log(s0);
+    ll += s->pw ? s->pw[i] * li : li;
   }
   return (double) (-2 * ll);
 }
 
 int eb_fit_fdist_unequal_df1 (
     int G, const double *x, const double *df1, const double *covariate,
-    double *scale, double *df2 ) {
+    const double *prior_weights, double *scale, double *df2 ) {
 
   int ns = covariate ? G : 1;
   int *inf = (int *) R_alloc((size_t) G + 1, sizeof(int));
@@ -670,13 +692,14 @@ int eb_fit_fdist_unequal_df1 (
   double *loc = (double *) R_alloc((size_t) m, sizeof(double));
   double *e   = (double *) R_alloc((size_t) G + 1, sizeof(double));
   double *w   = (double *) R_alloc((size_t) G + 1, sizeof(double));
+  double *pwi = prior_weights ? (double *) R_alloc((size_t) m, sizeof(double)) : NULL;
   int k = 0;
   for (int g = 0; g < G; g++) {
     double d = inf[g] ? df1[g] / 2 : 0.5;
     double v = R_FINITE(x[g]) ? fmax(x[g], lo) : lo;   // NA: as 0 (weight 0)
     e[g] = log(v) + eb_logmdigamma(d);
-    w[g] = inf[g] ? 1 / sp_trigamma(d) : 0;
-    if (inf[g]) { xi[k] = fmax(x[g], lo); d1[k] = d; k++; }
+    w[g] = inf[g] ? (prior_weights ? prior_weights[g] : 1) / sp_trigamma(d) : 0;
+    if (inf[g]) { xi[k] = fmax(x[g], lo); d1[k] = d; if (pwi) pwi[k] = prior_weights[g]; k++; }
   }
 
   if (!covariate) {
@@ -766,7 +789,7 @@ int eb_fit_fdist_unequal_df1 (
     memcpy(e, tr, (size_t) G * sizeof(double));       // e now holds the trend
   }
 
-  eb_ud1_t ctx = { m, xi, d1, loc };
+  eb_ud1_t ctx = { m, xi, d1, loc, pwi };
   double p  = eb_fmin(eb_ud1_obj, &ctx, 0.5, 0.9998, 1.0 / 8192);
   double d2 = p / (1 - p);
   double lmd = eb_logmdigamma(d2);
@@ -779,12 +802,136 @@ int eb_fit_fdist_unequal_df1 (
 
 
 //======================================================
+// fitFDistUnequalDF1(robust = TRUE) (limma 4.0.0):
+// outliers are downweighted through prior weights.
+// Clean room, settled from limma's outputs (plans/
+// edger.md, robust = TRUE):
+//
+//   1. the plain fit (scale0, df2_0); F = x / scale0;
+//      right and left tail p of F(df1, df2_0); two-sided
+//      p = 2 min(left, right); BH-adjusted (the FDR);
+//   2. no FDR <= 0.3: the plain fit, no outliers (returns
+//      0; df2_shrunk = df2, df2_outlier NaN);
+//   3. prior weights: the FDR where it is <= 0.3, else 1;
+//      the weighted refit gives scale and df2;
+//   4. df2_outlier: d = df2 log(0.5) / log(min right p),
+//      then one step d log(0.5) / log(pf(F_i, df1_i, d,
+//      upper)) at the value i with the smallest right p;
+//   5. each value's chance of not being an outlier: right
+//      p over its uniform quantile (rank of -F, ties
+//      averaged, minus 0.5, over n), at most 1; in order
+//      of the right p, made increasing: the first values
+//      share the smallest running mean (the first block
+//      of an isotonic regression), the rest a running
+//      maximum;
+//   6. df2_shrunk = df2_outlier + (df2 - df2_outlier)
+//      times that chance.
+// Returns 1 with outliers, else 0.
+//======================================================
+typedef struct { double v; int i; } eb_ord_t;
+
+static int eb_cmp_ord (const void *a, const void *b) {
+  const eb_ord_t *p = a, *q = b;
+  if (p->v < q->v) return -1;
+  if (p->v > q->v) return  1;
+  return (p->i > q->i) - (p->i < q->i);
+}
+
+int eb_fit_fdist_unequal_df1_robust (
+    int G, const double *x, const double *df1, const double *covariate,
+    double *scale, double *df2, double *df2_shrunk, double *df2_outlier ) {
+
+  double d20;
+  eb_fit_fdist_unequal_df1(G, x, df1, covariate, NULL, scale, &d20);
+  *df2 = d20;
+  *df2_outlier = R_NaN;
+  for (int g = 0; g < G; g++) df2_shrunk[g] = d20;
+  if (ISNAN(d20)) return 0;
+
+  double   *F  = (double *)   R_alloc((size_t) G + 1, sizeof(double));
+  double   *rp = (double *)   R_alloc((size_t) G + 1, sizeof(double));
+  double   *pw = (double *)   R_alloc((size_t) G + 1, sizeof(double));
+  eb_ord_t *o  = (eb_ord_t *) R_alloc((size_t) G + 1, sizeof(eb_ord_t));
+  double   *d1 = (double *)   R_alloc((size_t) G + 1, sizeof(double));
+  double   *xv = (double *)   R_alloc((size_t) G + 1, sizeof(double));
+  for (int g = 0; g < G; g++) {
+    d1[g] = (!ISNAN(df1[g]) && df1[g] >= 0.01) ? df1[g] : 1;   // as the fit's e
+    xv[g] = ISNAN(x[g]) ? 0 : x[g];
+    F[g]  = xv[g] / scale[covariate ? g : 0];
+    rp[g] = Rf_pf(F[g], d1[g], d20, 0, 0);
+    double lp = Rf_pf(F[g], d1[g], d20, 1, 0);
+    o[g].v = 2 * fmin(lp, rp[g]); o[g].i = g;
+  }
+
+  // BH: the FDR of each two-sided p.
+  qsort(o, (size_t) G, sizeof(eb_ord_t), eb_cmp_ord);
+  double cm = 1;
+  int any = 0;
+  for (int k = G - 1; k >= 0; k--) {
+    cm = fmin(cm, o[k].v * G / (k + 1));
+    double fdr = fmin(cm, 1);
+    pw[o[k].i] = (fdr <= 0.3) ? fdr : 1;
+    any |= (fdr <= 0.3);
+  }
+  if (!any) return 0;
+
+  // The weighted refit.
+  eb_fit_fdist_unequal_df1(G, xv, d1, covariate, pw, scale, df2);
+  double d2 = *df2;
+
+  // df2_outlier, from the smallest right p.
+  int im = 0;
+  for (int g = 1; g < G; g++) if (rp[g] < rp[im]) im = g;
+  double d2o = d2 * log(0.5) / log(rp[im]);
+  d2o = d2o * log(0.5) / Rf_pf(F[im], d1[im], d2o, 0, 1);
+  *df2_outlier = d2o;
+
+  // Each value's chance of not being an outlier: right p over the
+  // uniform quantile of its rank of -F (ties averaged).
+  for (int g = 0; g < G; g++) { o[g].v = F[g]; o[g].i = g; }
+  qsort(o, (size_t) G, sizeof(eb_ord_t), eb_cmp_ord);
+  double *pno = (double *) R_alloc((size_t) G + 1, sizeof(double));
+  for (int a = 0; a < G; ) {
+    int b = a;
+    while (b + 1 < G && o[b + 1].v == o[a].v) b++;
+    double rk = (a + b) / 2.0 + 1;                     // average rank of F
+    for (int k = a; k <= b; k++) {
+      int g = o[k].i;
+      pno[g] = fmin(rp[g] / ((G - rk + 0.5) / G), 1);
+    }
+    a = b + 1;
+  }
+
+  // Made increasing in the order of the right p.
+  for (int g = 0; g < G; g++) { o[g].v = rp[g]; o[g].i = g; }
+  qsort(o, (size_t) G, sizeof(eb_ord_t), eb_cmp_ord);
+  long double run = 0;
+  double best = R_PosInf;
+  int kb = 0;
+  for (int k = 0; k < G; k++) {
+    run += pno[o[k].i];
+    double mk = (double) (run / (k + 1));
+    if (mk < best) { best = mk; kb = k; }
+  }
+  double mx = best;
+  for (int k = 0; k < G; k++) {
+    int g = o[k].i;
+    if (k > kb) mx = fmax(mx, pno[g]);
+    df2_shrunk[g] = d2o + (d2 - d2o) * mx;
+  }
+  return 1;
+}
+
+
+
+//======================================================
 // R interfaces.
 //======================================================
 
 // squeezeVar(var, df, covariate, method): list(var_post, var_prior,
-// df_prior, flags). df: length 1 or G; covariate NULL or G; method
-// EB_FIT_LEGACY or EB_FIT_UNEQUAL_DF1.
+// df_prior, flags, df_outlier). df: length 1 or G; covariate NULL or G;
+// method EB_FIT_LEGACY, EB_FIT_UNEQUAL_DF1 or EB_FIT_UNEQUAL_DF1_ROBUST
+// (df_prior then per value, and df_outlier).
 SEXP C_ebayes_squeeze(SEXP sexp_var, SEXP sexp_df, SEXP sexp_cov, SEXP sexp_method) {
 
   int G = LENGTH(sexp_var);
@@ -796,14 +943,22 @@ SEXP C_ebayes_squeeze(SEXP sexp_var, SEXP sexp_df, SEXP sexp_cov, SEXP sexp_meth
   }
   const double *cov = isNull(sexp_cov) ? NULL : REAL(sexp_cov);
 
-  const char *nms[] = { "var_post", "var_prior", "df_prior", "flags", "" };
+  const char *nms[] = { "var_post", "var_prior", "df_prior", "flags", "df_outlier", "" };
   SEXP result = PROTECT(mkNamed(VECSXP, nms));
   SEXP s_post  = allocVector(REALSXP, G);             SET_VECTOR_ELT(result, 0, s_post);
   SEXP s_prior = allocVector(REALSXP, cov ? G : 1);   SET_VECTOR_ELT(result, 1, s_prior);
-  double d0;
-  int flags = eb_squeeze_var(
-    G, REAL(sexp_var), df, cov, asInteger(sexp_method), REAL(s_post), REAL(s_prior), &d0 );
-  SET_VECTOR_ELT(result, 2, ScalarReal(d0));
+  int method = asInteger(sexp_method), flags = 0;
+  if (method == EB_FIT_UNEQUAL_DF1_ROBUST) {
+    SEXP s_d0 = allocVector(REALSXP, G);              SET_VECTOR_ELT(result, 2, s_d0);
+    double dout;
+    flags = eb_squeeze_var_robust(G, REAL(sexp_var), df, cov, REAL(s_post), REAL(s_prior), REAL(s_d0), &dout);
+    SET_VECTOR_ELT(result, 4, ScalarReal(dout));
+  }
+  else {
+    double d0;
+    flags = eb_squeeze_var(G, REAL(sexp_var), df, cov, method, REAL(s_post), REAL(s_prior), &d0);
+    SET_VECTOR_ELT(result, 2, ScalarReal(d0));
+  }
   SET_VECTOR_ELT(result, 3, ScalarInteger(flags));
 
   UNPROTECT(1);
@@ -886,4 +1041,28 @@ SEXP C_ebayes_wlowess(SEXP sexp_x, SEXP sexp_y, SEXP sexp_w, SEXP sexp_span, SEX
              asInteger(sexp_npts), REAL(out));
   UNPROTECT(1);
   return out;
+}
+
+
+// fitFDistUnequalDF1(x, df1, covariate, prior.weights, robust):
+// list(scale, df2, df2_shrunk, df2_outlier), for tests.
+SEXP C_ebayes_fit_ud1(SEXP sexp_x, SEXP sexp_df1, SEXP sexp_cov, SEXP sexp_pw, SEXP sexp_robust) {
+  int G = LENGTH(sexp_x);
+  const double *cov = isNull(sexp_cov) ? NULL : REAL(sexp_cov);
+  const double *pw  = isNull(sexp_pw)  ? NULL : REAL(sexp_pw);
+  const char *nms[] = { "scale", "df2", "df2_shrunk", "df2_outlier", "" };
+  SEXP result = PROTECT(mkNamed(VECSXP, nms));
+  SEXP s_scale = allocVector(REALSXP, cov ? G : 1); SET_VECTOR_ELT(result, 0, s_scale);
+  SEXP s_shr   = allocVector(REALSXP, G);           SET_VECTOR_ELT(result, 2, s_shr);
+  double d2, d2o = R_NaN;
+  if (asLogical(sexp_robust) == 1)
+    eb_fit_fdist_unequal_df1_robust(G, REAL(sexp_x), REAL(sexp_df1), cov, REAL(s_scale), &d2, REAL(s_shr), &d2o);
+  else {
+    eb_fit_fdist_unequal_df1(G, REAL(sexp_x), REAL(sexp_df1), cov, pw, REAL(s_scale), &d2);
+    for (int g = 0; g < G; g++) REAL(s_shr)[g] = d2;
+  }
+  SET_VECTOR_ELT(result, 1, ScalarReal(d2));
+  SET_VECTOR_ELT(result, 3, ScalarReal(d2o));
+  UNPROTECT(1);
+  return result;
 }

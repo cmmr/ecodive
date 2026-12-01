@@ -14,6 +14,7 @@ edger(
   norm = "tmm",
   filter = TRUE,
   abundance_trend = TRUE,
+  robust = FALSE,
   alpha = 0.05,
   p_adjust = "BH",
   cpus = n_cpus()
@@ -73,6 +74,12 @@ quasi-dispersion depend on each feature's average log CPM, as
 edgeR's \code{glmQLFit(abundance.trend = TRUE)}; \code{FALSE} for one prior
 value.}
 
+\item{robust}{\code{FALSE} (the default), or \code{TRUE} to estimate the prior
+robustly, as edgeR's \code{glmQLFit(robust = TRUE)}: features whose
+quasi-dispersions are outliers (very large or very small) are
+downweighted in the prior's estimate, and get smaller prior
+degrees of freedom (limma's \code{fitFDistUnequalDF1(robust = TRUE)}).}
+
 \item{alpha}{The significance level of the adjusted p-values: \code{reject}
 is \code{p_adjusted <= alpha}. Strictly between 0 and 1. Default:
 \code{0.05}.}
@@ -110,13 +117,16 @@ dispersion \eqn{\phi}), \code{average_ql} (edgeR's \code{average.ql.dispersion}
 \eqn{a}); per feature \code{s2} and \code{s2_post} (the raw and moderated
 quasi-dispersions), \code{df_residual} (the adjusted residual degrees of
 freedom) and \code{mean} (the average log CPM that the prior trend uses);
-\code{df_prior} and \code{s2_prior} (one value, or one per feature with
-\code{abundance_trend}); \code{f_test}, a data frame of the F-test of all the
+\code{df_prior} (one value, or one per feature with \code{robust}) and
+\code{s2_prior} (one value, or one per feature with \code{abundance_trend});
+\code{df_outlier} (with \code{robust}: the prior degrees of freedom of an extreme
+outlier, \code{NaN} when there are none); \code{f_test}, a data frame of the
+F-test of all the
 columns of the term of interest at once (\code{groups}, else the first
 term; edgeR's \code{glmQLFTest(coef = )} of several coefficients), with
 columns \code{feature}, \code{f}, \code{df1}, \code{df2}, \code{p_value}, \code{p_adjusted},
-\code{reject} (\code{NULL} with a \code{contrast}); \code{abundance_trend}, \code{alpha},
-\code{p_adjust} and \code{log_base} (2).
+\code{reject} (\code{NULL} with a \code{contrast}); \code{abundance_trend}, \code{robust},
+\code{alpha}, \code{p_adjust} and \code{log_base} (2).
 }
 \description{
 Negative binomial generalized linear models per feature with edgeR's
@@ -155,7 +165,12 @@ classical deviances are not.
 \eqn{d_0} prior degrees of freedom, estimated as limma's
 \code{fitFDistUnequalDF1()} does (weighted moments for the scale, profile
 maximum likelihood for \eqn{d_0}), and the posterior is \eqn{\tilde
-s_g^2 = (d_0 s_0^2 + d_g s_g^2) / (d_0 + d_g)}.
+s_g^2 = (d_0 s_0^2 + d_g s_g^2) / (d_0 + d_g)}. With \code{robust = TRUE},
+features whose quasi-dispersions are unusually large or small under the
+first fit (Benjamini-Hochberg adjusted two-sided p-values up to 0.3) are
+downweighted (by those adjusted p-values) in a second fit, and each
+feature gets its own \eqn{d_0}, smaller the more it looks like an
+outlier (down to \code{df_outlier}).
 
 \strong{The F-test.} Each coefficient (or contrast) is tested by refitting
 the model without it: \eqn{F_g = \max(D^0_g - D_g, 0) / \tilde s_g^2},
@@ -190,10 +205,10 @@ edgeR approximates them with Chebyshev polynomials (statmod's
 means below 0.01 with large dispersions: quasi-dispersions, F-statistics
 and p-values agree with edgeR's to about that. Models other than one-way
 layouts are fitted to convergence (edgeR stops its Levenberg iterations
-at a tolerance of \eqn{10^{-6}}). Not offered: \code{robust = TRUE}
-(\code{fitFDistUnequalDF1(robust = TRUE)}), prior or observation weights,
-preset dispersions, \code{glmTreat()}, the legacy pipeline (\code{legacy = TRUE}),
-\code{glmLRT()}, \code{exactTest()}, and the TMMwsp normalization.
+at a tolerance of \eqn{10^{-6}}). edgeR's likelihood-ratio and exact
+tests are \code{\link[=edger_lrt]{edger_lrt()}} and \code{\link[=edger_exact]{edger_exact()}}. Not offered: prior or
+observation weights, preset dispersions, \code{glmTreat()}, the legacy
+pipeline (\code{legacy = TRUE}), and the TMMwsp normalization.
 
 \strong{Computation.} Every per-feature fit runs in parallel, each feature on
 its own; the dispersion's likelihood sum, the average quasi-dispersion
@@ -283,6 +298,7 @@ abundance analysis. \emph{Briefings in Bioinformatics}, 26(2), bbaf130.
 \doi{10.1093/bib/bbaf130}
 }
 \seealso{
-\code{\link[=da_test]{da_test()}}, \code{\link[=limma_voom]{limma_voom()}}, \code{\link[=deseq2]{deseq2()}}, \code{\link[=da_sensitivity]{da_sensitivity()}},
-\code{\link[=size_factors]{size_factors()}}, \code{\link[=plot.ecodive_edger]{plot.ecodive_edger()}}.
+\code{\link[=edger_lrt]{edger_lrt()}}, \code{\link[=edger_exact]{edger_exact()}}, \code{\link[=da_test]{da_test()}}, \code{\link[=limma_voom]{limma_voom()}},
+\code{\link[=deseq2]{deseq2()}}, \code{\link[=da_sensitivity]{da_sensitivity()}}, \code{\link[=size_factors]{size_factors()}},
+\code{\link[=plot.ecodive_edger]{plot.ecodive_edger()}}.
 }
