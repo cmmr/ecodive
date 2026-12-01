@@ -545,9 +545,12 @@ legend in the top-left corner (`legend` moves it, and `NULL` leaves it
 out). The title is "Rank plot of" the ordination's title. The loadings
 of
 [`rpca_phylo()`](https://cmmr.github.io/ecodive/reference/rpca_phylo.md)
-include the tree's internal nodes. `scaling` and `links` don't apply:
-each scaling multiplies an axis's loadings by one positive number, which
-leaves their ranking unchanged.
+include the tree's internal nodes. For
+[`splsda()`](https://cmmr.github.io/ecodive/reference/splsda.md), the
+bars are the weights of the features that the component keeps (its
+`selected` features). `scaling` and `links` don't apply: each scaling
+multiplies an axis's loadings by one positive number, which leaves their
+ranking unchanged.
 
 ## References
 

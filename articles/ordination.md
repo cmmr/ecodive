@@ -80,6 +80,7 @@ plot(dm, 'Species', iris)
 | [`lda()`](https://cmmr.github.io/ecodive/reference/lda.md) | Linear Discriminant Analysis (LDA) | counts | Axes that best separate known groups, from a few features (supervised). |
 | [`plsda()`](https://cmmr.github.io/ecodive/reference/plsda.md) | Partial Least Squares Discriminant Analysis | counts | Axes that best separate known groups (a supervised ordination). |
 | [`oplsda()`](https://cmmr.github.io/ecodive/reference/oplsda.md) | Orthogonal PLS Discriminant Analysis (OPLS-DA) | counts | One axis that separates two groups, and others for the rest (supervised). |
+| [`splsda()`](https://cmmr.github.io/ecodive/reference/splsda.md) | Sparse PLS Discriminant Analysis (sPLS-DA) | counts | PLS-DA axes built from a few features each, which it selects (supervised). |
 
 [`list_dist_ords()`](https://cmmr.github.io/ecodive/reference/dist_ords.md)
 lists the methods that take distances, with the other names each one
@@ -656,11 +657,32 @@ c(r2x = attr(ord, 'r2x'), r2y = attr(ord, 'r2y'))
 #> 0.8608168 0.7746364
 ```
 
+[`splsda()`](https://cmmr.github.io/ecodive/reference/splsda.md), sparse
+PLS-DA (Lê Cao et al. 2011, as `mixOmics::splsda()`), builds each axis
+from `n_features` features only, so it selects the features that
+separate the groups as it ordinates; `attr(ord, 'selected')` lists them.
+[`splsda_tune()`](https://cmmr.github.io/ecodive/reference/splsda_tune.md)
+chooses the number of features per axis, and the number of axes, by
+cross-validation, and
+[`predict()`](https://rdrr.io/r/stats/predict.html) assigns new samples
+to groups.
+
+``` r
+
+ord <- splsda(round(iris[, 1:4] * 10), 'Species', iris, n_features = c(2, 1))
+attr(ord, 'selected')
+#> $sPLSDA1
+#> [1] "Petal.Length" "Petal.Width" 
+#> 
+#> $sPLSDA2
+#> [1] "Sepal.Width"
+```
+
 A supervised ordination always separates the groups it is given: it
 looks for exactly that, and with more features than samples it finds a
-separation even in random data. So a PLS-DA, OPLS-DA or CAP plot is no
-evidence that the groups differ. Test the difference with a permutation
-test of the distances, such as
+separation even in random data. So a PLS-DA, sPLS-DA, OPLS-DA or CAP
+plot is no evidence that the groups differ. Test the difference with a
+permutation test of the distances, such as
 [`permanova()`](https://cmmr.github.io/ecodive/reference/permanova.md),
 or estimate how well the groups of new samples are predicted by
 cross-validation.
@@ -683,8 +705,9 @@ permanova(euclidean(scale(iris[, 1:4])), grp, permutations = 199)$p_value
 [`cca()`](https://cmmr.github.io/ecodive/reference/cca.md),
 [`ca()`](https://cmmr.github.io/ecodive/reference/ca.md),
 [`lda()`](https://cmmr.github.io/ecodive/reference/lda.md),
-[`plsda()`](https://cmmr.github.io/ecodive/reference/plsda.md) and
-[`oplsda()`](https://cmmr.github.io/ecodive/reference/oplsda.md) take
+[`plsda()`](https://cmmr.github.io/ecodive/reference/plsda.md),
+[`oplsda()`](https://cmmr.github.io/ecodive/reference/oplsda.md) and
+[`splsda()`](https://cmmr.github.io/ecodive/reference/splsda.md) take
 the count table rather than distances.
 [`count_ord()`](https://cmmr.github.io/ecodive/reference/count_ord.md)
 runs them by name, as
@@ -713,7 +736,7 @@ attr(ord, 'loadings')
 plot(ord, 'Species', iris)
 ```
 
-![](ordination_files/figure-html/unnamed-chunk-28-1.png)
+![](ordination_files/figure-html/unnamed-chunk-29-1.png)
 
 PCA is PCoA of Euclidean distances: both give the same scores, up to
 each axis’s sign.
@@ -819,7 +842,7 @@ plot(ord, 'Species', iris)
 plot(fit, add = TRUE)
 ```
 
-![](ordination_files/figure-html/unnamed-chunk-33-1.png)
+![](ordination_files/figure-html/unnamed-chunk-34-1.png)
 
 ## Comparing two ordinations
 
@@ -869,7 +892,7 @@ two metrics disagree.
 plot(fit)
 ```
 
-![](ordination_files/figure-html/unnamed-chunk-35-1.png)
+![](ordination_files/figure-html/unnamed-chunk-36-1.png)
 
 ## Speed and reproducibility
 

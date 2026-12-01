@@ -695,6 +695,15 @@ permanova().
   Partial Least Squares Discriminant Analysis (PLS-DA)
 - [`oplsda()`](https://cmmr.github.io/ecodive/reference/oplsda.md) :
   Orthogonal Partial Least Squares Discriminant Analysis (OPLS-DA)
+- [`splsda()`](https://cmmr.github.io/ecodive/reference/splsda.md) :
+  Sparse Partial Least Squares Discriminant Analysis (sPLS-DA)
+- [`splsda_tune()`](https://cmmr.github.io/ecodive/reference/splsda_tune.md)
+  [`print(`*`<ecodive_splsda_tune>`*`)`](https://cmmr.github.io/ecodive/reference/splsda_tune.md)
+  [`plot(`*`<ecodive_splsda_tune>`*`)`](https://cmmr.github.io/ecodive/reference/splsda_tune.md)
+  : Choose sPLS-DA's Number of Features and Components by
+  Cross-Validation
+- [`predict(`*`<ecodive_splsda>`*`)`](https://cmmr.github.io/ecodive/reference/predict.ecodive_splsda.md)
+  : Predict the Groups of New Samples from an sPLS-DA
 
 ## Hypothesis Tests
 

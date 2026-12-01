@@ -88,6 +88,7 @@ will be applied to the
 #> 8                                     Redundancy Analysis        rda
 #> 9                                    Robust Aitchison PCA       rpca
 #> 10                      Phylogenetic Robust Aitchison PCA rpca_phylo
+#> 11     Sparse Partial Least Squares Discriminant Analysis     splsda
 
     # Find the method for 'prcomp'.
     m <- match_count_ord('prcomp')

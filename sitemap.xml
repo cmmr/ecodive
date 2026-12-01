@@ -249,6 +249,7 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/plsda.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/predict.ecodive_coda_lasso.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/predict.ecodive_random_forest.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/predict.ecodive_splsda.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/principal_response_curves.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/print_ecodive.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/procrustes.html</loc></url>
@@ -287,6 +288,8 @@
 <url><loc>https://cmmr.github.io/ecodive/reference/species_accumulation.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/species_pool.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/spiec_easi_mb.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/splsda.html</loc></url>
+<url><loc>https://cmmr.github.io/ecodive/reference/splsda_tune.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/squared_chisq.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/squared_chord.html</loc></url>
 <url><loc>https://cmmr.github.io/ecodive/reference/squared_euclidean.html</loc></url>
