@@ -34,11 +34,12 @@ the name of a column in a data frame of sample metadata (`data`).
 | `mrpp()`      | Multi-Response Permutation Procedure              | categorical | Are distances within groups smaller than expected?            |
 | `mantel()`    | Mantel Test                                       | numeric     | Do distances correlate with differences in a numeric variable, or with another distance matrix? |
 | `mantel_partial()` | Partial Mantel Test                          | numeric     | Do they still, after removing the effect of a third distance matrix? |
+| `mirkat()`    | Microbiome Regression-based Kernel Association Test | numeric or two groups | Is composition associated with an outcome, after adjusting for covariates? |
 
 They give the same statistics as `vegan`'s `adonis2()`, `betadisper()`,
-`anosim()`, `mrpp()`, `mantel()`, and `mantel.partial()`, with permutations
-run in parallel C, and the p-values are identical for any number of
-threads.
+`anosim()`, `mrpp()`, `mantel()`, and `mantel.partial()` (and `mirkat()` the
+same p-values as `MiRKAT::MiRKAT()`), with permutations run in parallel C,
+and the p-values are identical for any number of threads.
 
 The examples use R's built-in `iris` data, as in `vignette('ordination')`:
 150 flowers, four measurements each, and three species.
@@ -196,6 +197,35 @@ plot(res)
 ```
 
 
+## Kernel tests
+
+`mirkat()` is the microbiome regression-based kernel association test
+(MiRKAT; Zhao et al. 2015). It turns each distance matrix into a kernel of
+similarities between samples, regresses the outcome on the covariates
+(`formula`), and asks whether samples with similar communities have
+similar residuals. A numeric outcome is continuous (a linear model) and a
+categorical one with two groups is binary (a logistic model). P-values come
+from the test's exact small-sample null distribution by default
+(`p_method = 'davies'`), or from permutations: here, whether sepal shape is
+associated with petal length within species.
+
+```{r}
+mirkat(sepals, 'Petal.Length', iris, formula = ~ Species)
+```
+
+With a list of distance matrices, each is tested, and an omnibus p-value
+asks whether any of them is associated with the outcome, allowing for
+having tried several: here, whether sepals or petals distinguish
+*versicolor* from *virginica*.
+
+```{r}
+two <- iris[iris$Species != 'setosa', ]
+res <- mirkat(list(sepals = bray(two[, 1:2]), petals = bray(two[, 3:4])), 'Species', two)
+res
+plot(res)
+```
+
+
 ## How many samples?
 
 Before a study, the question is the reverse: how many samples would a test
@@ -246,8 +276,11 @@ dist_test(dm, 'adonis2', 'Species', iris)
 Each result converts to a one-row data frame with the same columns, so
 several tests combine into one table.
 
+`mirkat` tests a numeric or two-group variable, so it is left out here,
+where `Species` has three.
+
 ```{r}
-tests <- list_dist_tests(val = 'id', groups = 'categorical')
+tests <- setdiff(list_dist_tests(val = 'id', groups = 'categorical'), 'mirkat')
 
 do.call(rbind, lapply(tests, function (test)
   as.data.frame(dist_test(dm, test, 'Species', iris)) ))

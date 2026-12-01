@@ -56,8 +56,8 @@
     no_display(dist_test(as.matrix(d), 'anosim', 'trt', meta, permutations = 9, cpus = 1)),
     no_display(anosim(d, 'trt', meta, permutations = 9, cpus = 1)) )
 
-  # Results bind into one table.
-  tbl <- do.call(rbind, lapply(list_dist_tests(val = 'id', groups = 'categorical'), function (m)
+  # Results bind into one table. (mirkat tests two groups, not three.)
+  tbl <- do.call(rbind, lapply(setdiff(list_dist_tests(val = 'id', groups = 'categorical'), 'mirkat'), function (m)
     as.data.frame(dist_test(d, m, 'trt', meta, permutations = 9, cpus = 1)) ))
   expect_identical(tbl$test, c('anosim', 'mrpp', 'permanova', 'permdisp'))
   expect_identical(names(tbl), c('test', 'stat_name', 'statistic', 'p_value', 'z', 'n_perm'))
@@ -73,7 +73,7 @@
   for (m in c('anosim', 'mrpp', 'permdisp')) {
     expect_error(dist_test(d, m, 'ph', meta), "column 'ph' is numeric", info = m)
     expect_error(dist_test(d, m, meta$ph), '`groups` is numeric', info = m)
-    expect_error(dist_test(d, m, meta$ph), 'use: mantel, mantel_partial, permanova', info = m)
+    expect_error(dist_test(d, m, meta$ph), 'use: mantel, mantel_partial, mirkat, permanova', info = m)
   }
 
   # mantel(): numeric values only, passed as its `y`.
@@ -98,6 +98,10 @@
   expect_error(
     dist_test(d, 'mantel', meta$trt),
     'use: anosim, mrpp, permanova, permdisp' )
+  # mirkat is suggested only for two categories.
+  expect_error(
+    dist_test(d, 'mantel', meta$trt == meta$trt[[1]]),
+    'use: anosim, mirkat, mrpp, permanova, permdisp' )
   expect_error(dist_test(d, 'mantel', 'nothere', meta))
 
   # Character, logical and factor groups are categorical.
@@ -124,11 +128,11 @@
 
   df <- list_dist_tests()
   expect_identical(names(df), c('name', 'id', 'groups'))
-  expect_identical(df$id, c('anosim', 'mantel', 'mantel_partial', 'mrpp', 'permanova', 'permdisp'))
-  expect_identical(list_dist_tests(val = 'id', groups = 'numeric'), c('mantel', 'mantel_partial', 'permanova'))
+  expect_identical(df$id, c('anosim', 'mantel', 'mantel_partial', 'mirkat', 'mrpp', 'permanova', 'permdisp'))
+  expect_identical(list_dist_tests(val = 'id', groups = 'numeric'), c('mantel', 'mantel_partial', 'mirkat', 'permanova'))
   expect_identical(
     list_dist_tests(val = 'id', groups = 'categorical'),
-    c('anosim', 'mrpp', 'permanova', 'permdisp') )
+    c('anosim', 'mirkat', 'mrpp', 'permanova', 'permdisp') )
   expect_identical(names(list_dist_tests(val = 'func')), df$id)
   expect_identical(list_dist_tests(val = 'func')$mrpp, mrpp)
   expect_identical(names(list_dist_tests(val = 'name', nm = 'id')), df$id)

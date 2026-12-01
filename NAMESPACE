@@ -504,3 +504,8 @@ export(splsda_tune)
 S3method(predict, ecodive_splsda)
 S3method(print, ecodive_splsda_tune)
 S3method(plot, ecodive_splsda_tune)
+
+# Microbiome regression-based kernel association test (mirkat.r)
+export(mirkat)
+S3method(plot, ecodive_mirkat)
+S3method(test_details, ecodive_mirkat)

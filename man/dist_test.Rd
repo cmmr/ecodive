@@ -11,7 +11,8 @@ dist_test(dm, test, groups, data = NULL, ...)
 \code{\link[=beta_div]{beta_div()}}, or a symmetric matrix of distances.}
 
 \item{test}{The name of a test: \code{"anosim"}, \code{"mantel"},
-\code{"mantel_partial"}, \code{"mrpp"}, \code{"permanova"}, or \code{"permdisp"}.
+\code{"mantel_partial"}, \code{"mirkat"}, \code{"mrpp"}, \code{"permanova"}, or
+\code{"permdisp"}.
 Flexible matching is supported (see below). Programmatic access via
 \code{list_dist_tests()}.}
 
@@ -51,6 +52,7 @@ treatment groups, explain the differences between samples?
    \code{anosim} \tab Analysis of Similarities (ANOSIM) \tab categorical \cr
    \code{mantel} \tab Mantel Test \tab numeric \cr
    \code{mantel_partial} \tab Partial Mantel Test \tab numeric \cr
+   \code{mirkat} \tab Microbiome Regression-based Kernel Association Test (MiRKAT) \tab binary (two categories) or numeric \cr
    \code{mrpp} \tab Multi-Response Permutation Procedure (MRPP) \tab categorical \cr
    \code{permanova} \tab Permutational Multivariate Analysis of Variance \tab categorical or numeric \cr
    \code{permdisp} \tab Homogeneity of Multivariate Dispersions (PERMDISP) \tab categorical \cr
@@ -59,7 +61,9 @@ treatment groups, explain the differences between samples?
 
 Categorical groups are factors, character, or logical vectors; a method
 that takes only categorical groups gives an error for numbers, and the
-reverse. \code{mantel} correlates \code{dm} with the differences between samples'
+reverse. \code{mirkat} takes a continuous outcome (numbers) or a binary one
+(two categories), and \code{\link[=mirkat]{mirkat()}} can also adjust for covariates
+(\code{formula}) and test several distance matrices at once. \code{mantel} correlates \code{dm} with the differences between samples'
 values, and \code{mantel_partial} does so after removing the effect of
 \code{given} (such as geographic distances); to compare two distance
 matrices, call \code{\link[=mantel]{mantel()}} or \code{\link[=mantel_partial]{mantel_partial()}} directly. To
@@ -103,8 +107,9 @@ runs ecodive's, to be sure.
 
     dist_test(dm, 'permanova', 'treatment', meta)
 
-    # Every test of treatment, as one table.
-    tests <- list_dist_tests(val = 'id', groups = 'categorical')
+    # Every test of treatment, as one table (mirkat tests two groups,
+    # not three).
+    tests <- setdiff(list_dist_tests(val = 'id', groups = 'categorical'), 'mirkat')
     do.call(rbind, lapply(tests, function (m)
       as.data.frame(dist_test(dm, m, 'treatment', meta, cpus = 1)) ))
 
@@ -114,6 +119,6 @@ runs ecodive's, to be sure.
 
 }
 \seealso{
-\code{\link[=anosim]{anosim()}}, \code{\link[=mantel]{mantel()}}, \code{\link[=mantel_partial]{mantel_partial()}}, \code{\link[=mrpp]{mrpp()}},
-\code{\link[=permanova]{permanova()}}, \code{\link[=permdisp]{permdisp()}}, \code{\link[=list_dist_tests]{list_dist_tests()}}
+\code{\link[=anosim]{anosim()}}, \code{\link[=mantel]{mantel()}}, \code{\link[=mantel_partial]{mantel_partial()}}, \code{\link[=mirkat]{mirkat()}},
+\code{\link[=mrpp]{mrpp()}}, \code{\link[=permanova]{permanova()}}, \code{\link[=permdisp]{permdisp()}}, \code{\link[=list_dist_tests]{list_dist_tests()}}
 }

@@ -1310,6 +1310,23 @@
   page warns that fitZig had badly inflated false discovery rates in
   benchmarks.
 
+* New `mirkat()`: the microbiome regression-based kernel association test
+  (MiRKAT; Zhao et al. 2015), written clean-room from the papers and from a
+  mathematical specification of MiRKAT 1.2.3's p-values. It tests whether
+  community composition is associated with a continuous or binary outcome
+  (inferred from `groups`), adjusting for covariates (`formula`), with one
+  distance matrix or several (an omnibus test by minimum p-value
+  permutation, or the Cauchy combination). P-values: `'davies'`, MiRKAT's
+  exact small-sample test, computed by a new numerical inversion of the
+  moment generating function that is exact to about 12 digits (MiRKAT's
+  `CompQuadForm::davies()` call is accurate to about 1e-6, and reports
+  p = 2 when it fails); `'liu'`; MiRKAT's `'moment'`; and `'permutation'`.
+  They equal `MiRKAT::MiRKAT()` to 1e-6 for `'davies'` (its accuracy), to
+  1e-10 for `'moment'`, and exactly for permutations given the same
+  permutation matrix, with permutations run in parallel C, the same for any
+  `cpus` (500 samples, three distance matrices: 0.5 s; MiRKAT 7 s with
+  `D2K()`). A method of `dist_test()` (`'MiRKAT'`).
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported

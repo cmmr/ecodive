@@ -296,6 +296,7 @@ reference:
   - mantel_partial
   - mantel_correlogram
   - mantel_regression
+  - mirkat
   - mrpp
   - anosim
   - permdisp

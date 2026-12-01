@@ -637,7 +637,9 @@
     mantel_partial = mantel_partial(dm, 'x', rep(1:4, 5), meta, permutations = 9, cpus = cpus),
     moran_i   = moran_i('x', dm, meta, permutations = 9, cpus = cpus),
     procrustes_test = procrustes_test(o, pcoa(dm, n_axes = 2, cpus = cpus), permutations = 9, cpus = cpus),
-    dist_test = dist_test(dm, 'permanova', 'grp', meta, permutations = 9, cpus = cpus) )
+    dist_test = dist_test(dm, 'permanova', 'grp', meta, permutations = 9, cpus = cpus),
+    mirkat    = mirkat(dm, 'x', meta, p_method = 'permutation', permutations = 9, cpus = cpus),
+    mirkat_binary = mirkat(list(bc = dm, euc = dist(counts)), 'grp', meta, permutations = 9, cpus = cpus) )
 
   for (nm in names(tests)) {
     t <- tests[[nm]]
@@ -656,6 +658,9 @@
     expect_identical(tests[[nm]]$p_adjust, 'holm', info = nm)
   expect_true(all(c('permanova', 'mantel') %in% list_dist_tests()$id))
   expect_identical(match_dist_test('adonis2')$id, 'permanova')
+  mk <- mirkat(dm, 'x', meta, formula = ~ grp, cpus = cpus)
+  expect_inherits(mk, 'ecodive_mirkat')
+  expect_true(mk$p_value >= 0 && mk$p_value <= 1 && mk$n_perm == 0L)
 
 
 
@@ -752,6 +757,7 @@
   expect_true(drawn(alpha_ttest(adiv, 'grp', meta, cpus = cpus)))
   expect_true(drawn(alpha_lm(adiv, ~ grp + x, meta, groups = 'grp', pairwise = TRUE, cpus = cpus)))
   expect_true(drawn(alpha_cor(adiv, 'x', meta, cpus = cpus)))
+  expect_true(drawn(mk))
   for (nm in names(tests)) {
     expect_true(drawn(tests[[nm]]), info = nm)
     expect_true(drawn(tests[[nm]], type = 'null'), info = nm)

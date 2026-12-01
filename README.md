@@ -44,7 +44,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Biplots                  |                   | `pcoa_biplot()`, `envfit()`                                                                                                                               |
 | Comparing ordinations    |                   | `procrustes()`, `procrustes_test()`                                                                                                                       |
 | Model building           |                   | `varpart()`, `forward_select()`, `bioenv()`, `principal_response_curves()`, `mantel_regression()`                                                         |
-| Statistical tests        | `dist_test()`     | `permanova()`, `permdisp()`, `anosim()`, `mrpp()`, `mantel()`, `mantel_partial()`                                                                         |
+| Statistical tests        | `dist_test()`     | `permanova()`, `permdisp()`, `anosim()`, `mrpp()`, `mantel()`, `mantel_partial()`, `mirkat()`                                                             |
 | Power analysis           |                   | `permanova_power()`, `alpha_power()`, `composition_power()`                                                                                              |
 | Interpreting differences |                   | `simper()`                                                                                                                                                |
 | Spatial                  |                   | `moran_i()`, `dbmem()`, `mantel_correlogram()`                                                                                                            |
@@ -300,8 +300,8 @@ list_dist_ords('id')
 
 # Statistical tests
 list_dist_tests('id')
-#> [1] "anosim"         "mantel"         "mantel_partial" "mrpp"          
-#> [5] "permanova"      "permdisp"
+#> [1] "anosim"         "mantel"         "mantel_partial" "mirkat"        
+#> [5] "mrpp"           "permanova"      "permdisp"      
 ```
 
 
