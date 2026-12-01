@@ -350,7 +350,7 @@ can't be mistaken for one another:
 | Unconstrained, counts | ✓ `pca`, ✓ `rpca`, ✓ `rpca_phylo`, ✓ `ca`, `dca`, ✓ `dpcoa` |
 | Unconstrained, several tables or time series | `rpca_joint`, `ctf` |
 | Constrained | ✓ `dbrda`, ✓ `capscale`, ✓ `rda`, ✓ `cca`, ✓ `principal_response_curves` |
-| Discriminant (`*da`) | ✓ `lda`, ✓ `plsda`, ✓ `oplsda`, ✓ `splsda` (+ ✓ `splsda_tune`, item 85), ✓ `capda`, `diablo` (+ `diablo_tune`; DIABLO, mixOmics' `block.splsda`, item 95) |
+| Discriminant (`*da`) | ✓ `lda`, ✓ `plsda`, ✓ `oplsda`, ✓ `splsda` (+ ✓ `splsda_tune`, item 85), ✓ `capda`, ✓ `diablo` (+ ✓ `diablo_tune`; DIABLO, mixOmics' `block.splsda`, item 95) |
 | Fitting onto ordinations | ✓ `envfit`, ✓ `pcoa_biplot` |
 | Comparing ordinations | ✓ `procrustes`, ✓ `procrustes_test`, `coinertia` |
 | Model building | ✓ `varpart`, ✓ `forward_select`, ✓ `bioenv` |
@@ -389,7 +389,7 @@ can't be mistaken for one another:
 
 The names added on 2026-11-28 (the second gap review's items) are proposals: several are
 open questions in their plans (`hill_phylo` or `phylo_hill`,
-`assoc_cohesion`, `block_splsda` or `diablo`, `metagenomeseq`).
+`assoc_cohesion`, `block_splsda` or `diablo` (the user chose `diablo`, item 95), `metagenomeseq`).
 
 Names still worth a word of warning in the docs:
 - `lda` also means latent Dirichlet allocation (topic models) and LEfSe's

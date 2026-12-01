@@ -725,3 +725,42 @@ Made while implementing:
     and Mahalanobis/BER/majority, leave-one-out `perf()`, repeated 4-fold
     CV on shared folds (mixOmics' fit + predict per fold), and
     `choice.ncomp`. 60 KB.
+
+
+## Outcome (from the implementing session's final report)
+
+Item 95, done 2026-12-01. Commit `2551eb20` (work), then a tick commit.
+
+- **Exports:** `diablo()`, `diablo_tune()` (with `print()` / `plot()`),
+  `predict.ecodive_diablo()`, `print()`, `plot()` and `as.data.frame()` of
+  `diablo()` results. No wrapper registry (several tables).
+- **Tests:** CRAN suite 704 (baseline 700), full suite 56,310 (baseline
+  55,815; `test-diablo.r` has 495), all passing against an `-O2` install;
+  `R CMD check --no-manual --ignore-vignettes`: 3 NOTEs, all from the
+  container (rmarkdown and ape unavailable) or existing (installed size).
+  Coverage of `R/diablo.r` 99.6% → 100% after the last tests (one
+  defensive check marked `# nocov`), `src/diablo.c` 100%.
+- **mixOmics 6.26.0** (newest for R 4.3.3): components, weights, Y
+  components and weights, explained variance and block weights ≤ 1e-14
+  relative on breast.TCGA (identical iteration counts, default and tight
+  `tol`) and to the tests' 1e-10 on the 7 fixture cases; selected features
+  identical. `predict()`: scores ≤ 3e-14, dummy values ≤ 5e-15, classes
+  per block and both votes identical for every distance and component,
+  with a block missing. `tune.block.splsda()` leave-one-out errors (three
+  rule / measure / vote settings), chosen keepX and per-class errors
+  identical (≤ 6e-17); repeated M-fold on shared folds identical;
+  `perf()`'s per-block and majority-vote errors identical, weighted vote at
+  the last component. `choice.ncomp` reproduced.
+- **`pca.c` refactor:** statics → per-table state; 19 results of every
+  `pca.c` user `identical()` before and after at `cpus` 1 and 4; their full
+  test files pass unchanged.
+- **Speed** (1,000 samples; blocks of 5,000 sparse CLR taxa, 500
+  metabolites and 2,000 genes; 3 components of 50): 0.25 s (sparse, 4
+  threads), 0.29 s dense (0.57 s with 1 thread), vs 2.8 s for
+  `block.splsda()`. Tuning (200 samples, two blocks, 3 × 3 combinations, 5
+  folds, 2 components): 0.24 s (0.30 s with 1 thread) vs 2.8 s for
+  `tune.block.splsda()`.
+- **Open:** iteration counts differ from mixOmics' when LAPACK's starting
+  signs disagree with ecodive's alignment (decision 7); `perf()`'s weighted
+  vote for h < H is not reproduced (decision 17); missing values, the
+  centroid / factorial schemes and `init = "svd.single"` are "Later".
