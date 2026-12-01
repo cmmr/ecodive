@@ -22,10 +22,11 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
 
   The name of a DA method: `"ancom"`, `"ancombc"`, `"ancombc2"`,
   `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`, `"dirmult_lm"`,
-  `"dirmult_ttest"`, `"edger"`, `"fastancom"`, `"indicator_species"`,
-  `"lefse"`, `"limma"`, `"limma_voom"`, `"linda"`, `"maaslin2"`,
-  `"maaslin3"`, `"metagenomeseq"`, or `"metagenomeseq_zig"`. Flexible
-  matching is supported (see below). Programmatic access via
+  `"dirmult_ttest"`, `"edger"`, `"edger_exact"`, `"edger_lrt"`,
+  `"fastancom"`, `"indicator_species"`, `"lefse"`, `"limma"`,
+  `"limma_voom"`, `"linda"`, `"maaslin2"`, `"maaslin3"`,
+  `"metagenomeseq"`, or `"metagenomeseq_zig"`. Flexible matching is
+  supported (see below). Programmatic access via
   [`list_da_tests()`](https://cmmr.github.io/ecodive/reference/da_tests.md).
 
 - groups:
@@ -66,6 +67,8 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
   [`dirmult_lm()`](https://cmmr.github.io/ecodive/reference/dirmult_lm.md),
   [`dirmult_ttest()`](https://cmmr.github.io/ecodive/reference/dirmult_ttest.md),
   [`edger()`](https://cmmr.github.io/ecodive/reference/edger.md),
+  [`edger_exact()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md),
+  [`edger_lrt()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md),
   [`fastancom()`](https://cmmr.github.io/ecodive/reference/fastancom.md),
   [`indicator_species()`](https://cmmr.github.io/ecodive/reference/indicator_species.md),
   [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md),
@@ -108,6 +111,8 @@ methods) and a `method` attribute, the method's id.
 | `dirmult_lm` | Dirichlet-multinomial linear model with a scale model (ALDEx3) | formula |
 | `dirmult_ttest` | Dirichlet-multinomial t-test (ALDEx2-style) | groups |
 | `edger` | Negative binomial GLMs with quasi-likelihood F-tests (edgeR) | formula |
+| `edger_exact` | Exact test of two groups with per-feature dispersions (edgeR's `exactTest()`) | groups |
+| `edger_lrt` | Negative binomial GLMs with likelihood-ratio tests (edgeR's `glmLRT()`) | formula |
 | `fastancom` | ANCOM from marginal models, with log fold changes (fastANCOM) | formula |
 | `indicator_species` | Indicator species analysis (IndVal, multilevel pattern analysis) | groups |
 | `lefse` | LDA effect size (LEfSe) | groups |
@@ -154,9 +159,10 @@ selects `dirmult_lm`, a port of ALDEx3's linear models; `'IndVal'` or
 `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
 ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`,
 `'limma-trend'` or `'moderated t-test'` selects `limma`, and `'edgeR'`
-or `'edgeR-QL'` selects `edger`; `'metagenomeSeq'` or
-`'fitFeatureModel'` selects `metagenomeseq`, and `'fitZIG'` or `'ZIG'`
-selects `metagenomeseq_zig`.
+or `'edgeR-QL'` selects `edger` (`'glmLRT'` selects `edger_lrt` and
+`'exactTest'` `edger_exact`); `'metagenomeSeq'` or `'fitFeatureModel'`
+selects `metagenomeseq`, and `'fitZIG'` or `'ZIG'` selects
+`metagenomeseq_zig`.
 
 Finished code should always use the full primary option name to avoid
 ambiguity with future additions to the list of methods.
@@ -212,6 +218,8 @@ abundance analysis. *Briefings in Bioinformatics*, 26, bbaf130.
 [`dirmult_lm()`](https://cmmr.github.io/ecodive/reference/dirmult_lm.md),
 [`dirmult_ttest()`](https://cmmr.github.io/ecodive/reference/dirmult_ttest.md),
 [`edger()`](https://cmmr.github.io/ecodive/reference/edger.md),
+[`edger_exact()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md),
+[`edger_lrt()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md),
 [`fastancom()`](https://cmmr.github.io/ecodive/reference/fastancom.md),
 [`indicator_species()`](https://cmmr.github.io/ecodive/reference/indicator_species.md),
 [`lefse()`](https://cmmr.github.io/ecodive/reference/lefse.md),

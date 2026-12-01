@@ -1833,6 +1833,33 @@
   plots. Its benchmark record on microbiome data is poor; its help page
   says so.
 
+- New
+  [`edger_lrt()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md)
+  and
+  [`edger_exact()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md):
+  edgeR’s likelihood-ratio tests (`glmFit()` + `glmLRT()`, any design)
+  and classic exact test of two groups (`exactTest()`, which Nearing et
+  al. 2022 and other microbiome benchmarks ran), with per-feature
+  dispersions by weighted likelihood empirical Bayes as `estimateDisp()`
+  (common, trended by a local fit over the average log CPM, and
+  tagwise). Written from the papers, edgeR’s documentation and its
+  outputs; they equal edgeR 5.0.0 to about 1e-10 for one-way designs and
+  the exact test (dispersions, likelihood ratios, p-values, log fold
+  changes), and to about 1e-4 for other designs, whose GLMs ecodive fits
+  to convergence. Threaded C from a sparse table, the same for any
+  `cpus` (200 samples x 20,000 features: `~ group` 6.5 s on one core,
+  2.2 s on four, edgeR 8.4 s; the exact test 10.8 s, edgeR 16.1 s).
+  Methods of
+  [`da_test()`](https://cmmr.github.io/ecodive/reference/da_test.md)
+  (`'glmLRT'`, `'exactTest'`), with volcano, MA, rank and BCV plots.
+
+- [`edger()`](https://cmmr.github.io/ecodive/reference/edger.md) gains
+  `robust = TRUE`, edgeR’s `glmQLFit(robust = TRUE)`: features with
+  outlying quasi-dispersions are downweighted in the prior and get
+  smaller prior degrees of freedom (limma’s
+  `fitFDistUnequalDF1(robust = TRUE)`, equal to limma 4.0.0 to about
+  1e-12).
+
 - [`limma()`](https://cmmr.github.io/ecodive/reference/limma_voom.md)
   with unequal residual df (`norm = 'rclr'`) now estimates the prior as
   limma 4’s `eBayes()` does by default, with `fitFDistUnequalDF1()`;

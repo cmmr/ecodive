@@ -20,6 +20,7 @@ edger(
   norm = "tmm",
   filter = TRUE,
   abundance_trend = TRUE,
+  robust = FALSE,
   alpha = 0.05,
   p_adjust = "BH",
   cpus = n_cpus()
@@ -100,6 +101,14 @@ edger(
   feature's average log CPM, as edgeR's
   `glmQLFit(abundance.trend = TRUE)`; `FALSE` for one prior value.
 
+- robust:
+
+  `FALSE` (the default), or `TRUE` to estimate the prior robustly, as
+  edgeR's `glmQLFit(robust = TRUE)`: features whose quasi-dispersions
+  are outliers (very large or very small) are downweighted in the
+  prior's estimate, and get smaller prior degrees of freedom (limma's
+  `fitFDistUnequalDF1(robust = TRUE)`).
+
 - alpha:
 
   The significance level of the adjusted p-values: `reject` is
@@ -148,13 +157,16 @@ Attributes: `method`, `formula`, `groups`, `contrast`, `design`, `norm`,
 \\\phi\\), `average_ql` (edgeR's `average.ql.dispersion` \\a\\); per
 feature `s2` and `s2_post` (the raw and moderated quasi-dispersions),
 `df_residual` (the adjusted residual degrees of freedom) and `mean` (the
-average log CPM that the prior trend uses); `df_prior` and `s2_prior`
-(one value, or one per feature with `abundance_trend`); `f_test`, a data
-frame of the F-test of all the columns of the term of interest at once
-(`groups`, else the first term; edgeR's `glmQLFTest(coef = )` of several
-coefficients), with columns `feature`, `f`, `df1`, `df2`, `p_value`,
-`p_adjusted`, `reject` (`NULL` with a `contrast`); `abundance_trend`,
-`alpha`, `p_adjust` and `log_base` (2).
+average log CPM that the prior trend uses); `df_prior` (one value, or
+one per feature with `robust`) and `s2_prior` (one value, or one per
+feature with `abundance_trend`); `df_outlier` (with `robust`: the prior
+degrees of freedom of an extreme outlier, `NaN` when there are none);
+`f_test`, a data frame of the F-test of all the columns of the term of
+interest at once (`groups`, else the first term; edgeR's
+`glmQLFTest(coef = )` of several coefficients), with columns `feature`,
+`f`, `df1`, `df2`, `p_value`, `p_adjusted`, `reject` (`NULL` with a
+`contrast`); `abundance_trend`, `robust`, `alpha`, `p_adjust` and
+`log_base` (2).
 
 ## Details
 
@@ -185,7 +197,12 @@ classical deviances are not.
 \\d_0\\ prior degrees of freedom, estimated as limma's
 `fitFDistUnequalDF1()` does (weighted moments for the scale, profile
 maximum likelihood for \\d_0\\), and the posterior is \\\tilde s_g^2 =
-(d_0 s_0^2 + d_g s_g^2) / (d_0 + d_g)\\.
+(d_0 s_0^2 + d_g s_g^2) / (d_0 + d_g)\\. With `robust = TRUE`, features
+whose quasi-dispersions are unusually large or small under the first fit
+(Benjamini-Hochberg adjusted two-sided p-values up to 0.3) are
+downweighted (by those adjusted p-values) in a second fit, and each
+feature gets its own \\d_0\\, smaller the more it looks like an outlier
+(down to `df_outlier`).
 
 **The F-test.** Each coefficient (or contrast) is tested by refitting
 the model without it: \\F_g = \max(D^0_g - D_g, 0) / \tilde s_g^2\\, the
@@ -226,10 +243,14 @@ edgeR approximates them with Chebyshev polynomials (statmod's
 means below 0.01 with large dispersions: quasi-dispersions, F-statistics
 and p-values agree with edgeR's to about that. Models other than one-way
 layouts are fitted to convergence (edgeR stops its Levenberg iterations
-at a tolerance of \\10^{-6}\\). Not offered: `robust = TRUE`
-(`fitFDistUnequalDF1(robust = TRUE)`), prior or observation weights,
-preset dispersions, `glmTreat()`, the legacy pipeline (`legacy = TRUE`),
-`glmLRT()`, `exactTest()`, and the TMMwsp normalization.
+at a tolerance of \\10^{-6}\\). edgeR's likelihood-ratio and exact tests
+are
+[`edger_lrt()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md)
+and
+[`edger_exact()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md).
+Not offered: prior or observation weights, preset dispersions,
+`glmTreat()`, the legacy pipeline (`legacy = TRUE`), and the TMMwsp
+normalization.
 
 **Computation.** Every per-feature fit runs in parallel, each feature on
 its own; the dispersion's likelihood sum, the average quasi-dispersion
@@ -312,6 +333,8 @@ abundance analysis. *Briefings in Bioinformatics*, 26(2), bbaf130.
 
 ## See also
 
+[`edger_lrt()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md),
+[`edger_exact()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md),
 [`da_test()`](https://cmmr.github.io/ecodive/reference/da_test.md),
 [`limma_voom()`](https://cmmr.github.io/ecodive/reference/limma_voom.md),
 [`deseq2()`](https://cmmr.github.io/ecodive/reference/deseq2.md),
@@ -350,7 +373,7 @@ abundance analysis. *Briefings in Bioinformatics*, 26(2), bbaf130.
 #> # Use print(x, n = ...) to see more rows
 #> # Attributes: method, formula, groups, design, norm, filtered, lib_size,
 #> #   norm_factors, dispersion, average_ql, df_prior, s2_prior, s2, s2_post,
-#> #   df_residual, mean, abundance_trend, alpha, p_adjust, log_base
+#> #   df_residual, mean, abundance_trend, robust, alpha, p_adjust, log_base
     plot(res)
 
     plot(res, type = 'ql_disp')

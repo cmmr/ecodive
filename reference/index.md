@@ -414,6 +414,9 @@ don’t matter.
   limma and limma-voom: Moderated t-tests per Feature
 - [`edger()`](https://cmmr.github.io/ecodive/reference/edger.md) :
   edgeR: Quasi-Likelihood F-tests per Feature
+- [`edger_lrt()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md)
+  [`edger_exact()`](https://cmmr.github.io/ecodive/reference/edger_lrt.md)
+  : edgeR: Likelihood-Ratio and Exact Tests per Feature
 - [`metagenomeseq()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md)
   [`metagenomeseq_zig()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md)
   : metagenomeSeq: Zero-Inflated Log-Normal and Gaussian Models
@@ -850,6 +853,9 @@ than every value.
   : Plot a limma or limma-voom Result
 - [`plot(`*`<ecodive_edger>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_edger.md)
   : Plot an edgeR Result
+- [`plot(`*`<ecodive_edger_lrt>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_edger_lrt.md)
+  [`plot(`*`<ecodive_edger_exact>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_edger_lrt.md)
+  : Plot an edgeR Likelihood-Ratio or Exact Test Result
 - [`plot(`*`<ecodive_metagenomeseq>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_metagenomeseq.md)
   [`plot(`*`<ecodive_metagenomeseq_zig>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_metagenomeseq.md)
   : Plot a metagenomeSeq Result
