@@ -737,6 +737,8 @@ name, and alpha_test() any test of alpha diversity.
   : Mantel Correlogram
 - [`mantel_regression()`](https://cmmr.github.io/ecodive/reference/mantel_regression.md)
   : Multiple Regression on Distance Matrices
+- [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) :
+  Microbiome Regression-based Kernel Association Test (MiRKAT)
 - [`mrpp()`](https://cmmr.github.io/ecodive/reference/mrpp.md) :
   Multi-Response Permutation Procedure (MRPP)
 - [`anosim()`](https://cmmr.github.io/ecodive/reference/anosim.md) :
@@ -818,7 +820,8 @@ than every value.
   : Plot cohesion
 - [`plot(`*`<ecodive_envfit>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_envfit.md)
   : Plot fitted variables
-- [`plot(`*`<ecodive_nodf_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
+- [`plot(`*`<ecodive_mirkat>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
+  [`plot(`*`<ecodive_nodf_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_mrpp>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_permdisp>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)

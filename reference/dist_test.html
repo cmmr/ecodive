@@ -71,7 +71,8 @@ treatment groups, explain the differences between samples?</p>
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
 <dd><p>The name of a test: <code>"anosim"</code>, <code>"mantel"</code>,
-<code>"mantel_partial"</code>, <code>"mrpp"</code>, <code>"permanova"</code>, or <code>"permdisp"</code>.
+<code>"mantel_partial"</code>, <code>"mirkat"</code>, <code>"mrpp"</code>, <code>"permanova"</code>, or
+<code>"permdisp"</code>.
 Flexible matching is supported (see below). Programmatic access via
 <code><a href="dist_tests.html">list_dist_tests()</a></code>.</p></dd>
 
@@ -110,9 +111,11 @@ method, so results can be <code><a href="https://rdrr.io/r/base/cbind.html" clas
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>List of Tests</strong></p><table class="table table"><tr><td>Option / Function Name</td><td>Test Name</td><td>Groups</td></tr><tr><td><code>anosim</code></td><td>Analysis of Similarities (ANOSIM)</td><td>categorical</td></tr><tr><td><code>mantel</code></td><td>Mantel Test</td><td>numeric</td></tr><tr><td><code>mantel_partial</code></td><td>Partial Mantel Test</td><td>numeric</td></tr><tr><td><code>mrpp</code></td><td>Multi-Response Permutation Procedure (MRPP)</td><td>categorical</td></tr><tr><td><code>permanova</code></td><td>Permutational Multivariate Analysis of Variance</td><td>categorical or numeric</td></tr><tr><td><code>permdisp</code></td><td>Homogeneity of Multivariate Dispersions (PERMDISP)</td><td>categorical</td></tr></table><p>Categorical groups are factors, character, or logical vectors; a method
+    <p><strong>List of Tests</strong></p><table class="table table"><tr><td>Option / Function Name</td><td>Test Name</td><td>Groups</td></tr><tr><td><code>anosim</code></td><td>Analysis of Similarities (ANOSIM)</td><td>categorical</td></tr><tr><td><code>mantel</code></td><td>Mantel Test</td><td>numeric</td></tr><tr><td><code>mantel_partial</code></td><td>Partial Mantel Test</td><td>numeric</td></tr><tr><td><code>mirkat</code></td><td>Microbiome Regression-based Kernel Association Test (MiRKAT)</td><td>binary (two categories) or numeric</td></tr><tr><td><code>mrpp</code></td><td>Multi-Response Permutation Procedure (MRPP)</td><td>categorical</td></tr><tr><td><code>permanova</code></td><td>Permutational Multivariate Analysis of Variance</td><td>categorical or numeric</td></tr><tr><td><code>permdisp</code></td><td>Homogeneity of Multivariate Dispersions (PERMDISP)</td><td>categorical</td></tr></table><p>Categorical groups are factors, character, or logical vectors; a method
 that takes only categorical groups gives an error for numbers, and the
-reverse. <code>mantel</code> correlates <code>dm</code> with the differences between samples'
+reverse. <code>mirkat</code> takes a continuous outcome (numbers) or a binary one
+(two categories), and <code><a href="mirkat.html">mirkat()</a></code> can also adjust for covariates
+(<code>formula</code>) and test several distance matrices at once. <code>mantel</code> correlates <code>dm</code> with the differences between samples'
 values, and <code>mantel_partial</code> does so after removing the effect of
 <code>given</code> (such as geographic distances); to compare two distance
 matrices, call <code><a href="mantel.html">mantel()</a></code> or <code><a href="mantel_partial.html">mantel_partial()</a></code> directly. To
@@ -136,8 +139,8 @@ runs ecodive's, to be sure.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="anosim.html">anosim()</a></code>, <code><a href="mantel.html">mantel()</a></code>, <code><a href="mantel_partial.html">mantel_partial()</a></code>, <code><a href="mrpp.html">mrpp()</a></code>,
-<code><a href="permanova.html">permanova()</a></code>, <code><a href="permdisp.html">permdisp()</a></code>, <code><a href="dist_tests.html">list_dist_tests()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="anosim.html">anosim()</a></code>, <code><a href="mantel.html">mantel()</a></code>, <code><a href="mantel_partial.html">mantel_partial()</a></code>, <code><a href="mirkat.html">mirkat()</a></code>,
+<code><a href="mrpp.html">mrpp()</a></code>, <code><a href="permanova.html">permanova()</a></code>, <code><a href="permdisp.html">permdisp()</a></code>, <code><a href="dist_tests.html">list_dist_tests()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -171,8 +174,9 @@ runs ecodive's, to be sure.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>    <span class="co"># Every test of treatment, as one table.</span></span></span>
-<span class="r-in"><span>    <span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="dist_tests.html">list_dist_tests</a></span><span class="op">(</span>val <span class="op">=</span> <span class="st">'id'</span>, groups <span class="op">=</span> <span class="st">'categorical'</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="co"># Every test of treatment, as one table (mirkat tests two groups,</span></span></span>
+<span class="r-in"><span>    <span class="co"># not three).</span></span></span>
+<span class="r-in"><span>    <span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="dist_tests.html">list_dist_tests</a></span><span class="op">(</span>val <span class="op">=</span> <span class="st">'id'</span>, groups <span class="op">=</span> <span class="st">'categorical'</span><span class="op">)</span>, <span class="st">'mirkat'</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">tests</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
 <span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">dist_test</span><span class="op">(</span><span class="va">dm</span>, <span class="va">m</span>, <span class="st">'treatment'</span>, <span class="va">meta</span>, cpus <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        test stat_name  statistic p_value         z n_perm</span>

@@ -89,24 +89,26 @@ will be applied to the
 
     # A data.frame of all available tests.
     list_dist_tests()
-#>                                              name             id
-#> 1                        Analysis of Similarities         anosim
-#> 2                                     Mantel Test         mantel
-#> 3                             Partial Mantel Test mantel_partial
-#> 4            Multi-Response Permutation Procedure           mrpp
-#> 5 Permutational Multivariate Analysis of Variance      permanova
-#> 6         Homogeneity of Multivariate Dispersions       permdisp
+#>                                                  name             id
+#> 1                            Analysis of Similarities         anosim
+#> 2                                         Mantel Test         mantel
+#> 3                                 Partial Mantel Test mantel_partial
+#> 4 Microbiome Regression-based Kernel Association Test         mirkat
+#> 5                Multi-Response Permutation Procedure           mrpp
+#> 6     Permutational Multivariate Analysis of Variance      permanova
+#> 7             Homogeneity of Multivariate Dispersions       permdisp
 #>                groups
 #> 1         categorical
 #> 2             numeric
 #> 3             numeric
-#> 4         categorical
-#> 5 categorical numeric
-#> 6         categorical
+#> 4 categorical numeric
+#> 5         categorical
+#> 6 categorical numeric
+#> 7         categorical
 
     # The tests of a numeric variable.
     list_dist_tests(val = 'id', groups = 'numeric')
-#> [1] "mantel"         "mantel_partial" "permanova"     
+#> [1] "mantel"         "mantel_partial" "mirkat"         "permanova"     
 
     # Find the test for 'adonis2'.
     m <- match_dist_test('adonis2')

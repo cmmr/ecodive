@@ -18,13 +18,16 @@ the name of a column in a data frame of sample metadata (`data`).
 | [`mrpp()`](https://cmmr.github.io/ecodive/reference/mrpp.md) | Multi-Response Permutation Procedure | categorical | Are distances within groups smaller than expected? |
 | [`mantel()`](https://cmmr.github.io/ecodive/reference/mantel.md) | Mantel Test | numeric | Do distances correlate with differences in a numeric variable, or with another distance matrix? |
 | [`mantel_partial()`](https://cmmr.github.io/ecodive/reference/mantel_partial.md) | Partial Mantel Test | numeric | Do they still, after removing the effect of a third distance matrix? |
+| [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) | Microbiome Regression-based Kernel Association Test | numeric or two groups | Is composition associated with an outcome, after adjusting for covariates? |
 
 They give the same statistics as `vegan`’s `adonis2()`, `betadisper()`,
 [`anosim()`](https://cmmr.github.io/ecodive/reference/anosim.md),
 [`mrpp()`](https://cmmr.github.io/ecodive/reference/mrpp.md),
 [`mantel()`](https://cmmr.github.io/ecodive/reference/mantel.md), and
-`mantel.partial()`, with permutations run in parallel C, and the
-p-values are identical for any number of threads.
+`mantel.partial()` (and
+[`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) the
+same p-values as `MiRKAT::MiRKAT()`), with permutations run in parallel
+C, and the p-values are identical for any number of threads.
 
 The examples use R’s built-in `iris` data, as in
 [`vignette('ordination')`](https://cmmr.github.io/ecodive/articles/ordination.md):
@@ -345,6 +348,62 @@ plot(res)
 
 ![](stat_tests_files/figure-html/unnamed-chunk-14-1.png)
 
+## Kernel tests
+
+[`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) is the
+microbiome regression-based kernel association test (MiRKAT; Zhao et
+al. 2015). It turns each distance matrix into a kernel of similarities
+between samples, regresses the outcome on the covariates (`formula`),
+and asks whether samples with similar communities have similar
+residuals. A numeric outcome is continuous (a linear model) and a
+categorical one with two groups is binary (a logistic model). P-values
+come from the test’s exact small-sample null distribution by default
+(`p_method = 'davies'`), or from permutations: here, whether sepal shape
+is associated with petal length within species.
+
+``` r
+
+mirkat(sepals, 'Petal.Length', iris, formula = ~ Species)
+#> Microbiome Regression-based Kernel Association Test of Bray-Curtis Dissimilarity
+#> 
+#> Q = 16.57, p < 2.2e-16
+#> Permutations: 0
+#> 
+#> Outcome: continuous (linear model)
+#> Covariates: 2
+#> Samples: 150
+#> Kernel p-values: exact small-sample test
+```
+
+With a list of distance matrices, each is tested, and an omnibus p-value
+asks whether any of them is associated with the outcome, allowing for
+having tried several: here, whether sepals or petals distinguish
+*versicolor* from *virginica*.
+
+``` r
+
+two <- iris[iris$Species != 'setosa', ]
+res <- mirkat(list(sepals = bray(two[, 1:2]), petals = bray(two[, 3:4])), 'Species', two)
+res
+#> Microbiome Regression-based Kernel Association Test
+#> 
+#> min_p = 0.001, p = 0.001, z = NA
+#> Permutations: 999 (free)
+#> 
+#> Outcome: binary (logistic model)
+#> Covariates: 0
+#> Samples: 100
+#> Kernel p-values: exact small-sample test
+#> Omnibus: minimum p-value, by permutation
+#> 
+#>  metric      Q   p_value
+#>  sepals  1.318 3.934e-07
+#>  petals 13.980 1.311e-26
+plot(res)
+```
+
+![](stat_tests_files/figure-html/unnamed-chunk-16-1.png)
+
 ## How many samples?
 
 Before a study, the question is the reverse: how many samples would a
@@ -380,7 +439,7 @@ pwr
 plot(pwr)
 ```
 
-![](stat_tests_files/figure-html/unnamed-chunk-15-1.png)
+![](stat_tests_files/figure-html/unnamed-chunk-17-1.png)
 
 `attr(pwr, 'omega_squared')` is the effect size the pilot shows. Plan
 for a size whose power reaches the target, often 0.8, and allow for a
@@ -464,9 +523,12 @@ dist_test(dm, 'adonis2', 'Species', iris)
 Each result converts to a one-row data frame with the same columns, so
 several tests combine into one table.
 
+`mirkat` tests a numeric or two-group variable, so it is left out here,
+where `Species` has three.
+
 ``` r
 
-tests <- list_dist_tests(val = 'id', groups = 'categorical')
+tests <- setdiff(list_dist_tests(val = 'id', groups = 'categorical'), 'mirkat')
 
 do.call(rbind, lapply(tests, function (test)
   as.data.frame(dist_test(dm, test, 'Species', iris)) ))

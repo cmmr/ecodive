@@ -22,8 +22,8 @@ dist_test(dm, test, groups, data = NULL, ...)
 - test:
 
   The name of a test: `"anosim"`, `"mantel"`, `"mantel_partial"`,
-  `"mrpp"`, `"permanova"`, or `"permdisp"`. Flexible matching is
-  supported (see below). Programmatic access via
+  `"mirkat"`, `"mrpp"`, `"permanova"`, or `"permdisp"`. Flexible
+  matching is supported (see below). Programmatic access via
   [`list_dist_tests()`](https://cmmr.github.io/ecodive/reference/dist_tests.md).
 
 - groups:
@@ -74,15 +74,20 @@ into one row with the same columns for every method, so results can be
 | `anosim` | Analysis of Similarities (ANOSIM) | categorical |
 | `mantel` | Mantel Test | numeric |
 | `mantel_partial` | Partial Mantel Test | numeric |
+| `mirkat` | Microbiome Regression-based Kernel Association Test (MiRKAT) | binary (two categories) or numeric |
 | `mrpp` | Multi-Response Permutation Procedure (MRPP) | categorical |
 | `permanova` | Permutational Multivariate Analysis of Variance | categorical or numeric |
 | `permdisp` | Homogeneity of Multivariate Dispersions (PERMDISP) | categorical |
 
 Categorical groups are factors, character, or logical vectors; a method
 that takes only categorical groups gives an error for numbers, and the
-reverse. `mantel` correlates `dm` with the differences between samples'
-values, and `mantel_partial` does so after removing the effect of
-`given` (such as geographic distances); to compare two distance
+reverse. `mirkat` takes a continuous outcome (numbers) or a binary one
+(two categories), and
+[`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) can
+also adjust for covariates (`formula`) and test several distance
+matrices at once. `mantel` correlates `dm` with the differences between
+samples' values, and `mantel_partial` does so after removing the effect
+of `given` (such as geographic distances); to compare two distance
 matrices, call
 [`mantel()`](https://cmmr.github.io/ecodive/reference/mantel.md) or
 [`mantel_partial()`](https://cmmr.github.io/ecodive/reference/mantel_partial.md)
@@ -120,6 +125,7 @@ sure.
 [`anosim()`](https://cmmr.github.io/ecodive/reference/anosim.md),
 [`mantel()`](https://cmmr.github.io/ecodive/reference/mantel.md),
 [`mantel_partial()`](https://cmmr.github.io/ecodive/reference/mantel_partial.md),
+[`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md),
 [`mrpp()`](https://cmmr.github.io/ecodive/reference/mrpp.md),
 [`permanova()`](https://cmmr.github.io/ecodive/reference/permanova.md),
 [`permdisp()`](https://cmmr.github.io/ecodive/reference/permdisp.md),
@@ -157,8 +163,9 @@ sure.
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-    # Every test of treatment, as one table.
-    tests <- list_dist_tests(val = 'id', groups = 'categorical')
+    # Every test of treatment, as one table (mirkat tests two groups,
+    # not three).
+    tests <- setdiff(list_dist_tests(val = 'id', groups = 'categorical'), 'mirkat')
     do.call(rbind, lapply(tests, function (m)
       as.data.frame(dist_test(dm, m, 'treatment', meta, cpus = 1)) ))
 #>        test stat_name  statistic p_value         z n_perm

@@ -13,13 +13,19 @@ group's mean within-group distance;
 [`permdisp()`](https://cmmr.github.io/ecodive/reference/permdisp.md)
 each group's dispersion; and
 [`procrustes_test()`](https://cmmr.github.io/ecodive/reference/procrustes_test.md)
-the Procrustes fit. `type = "null"` shows the permutation distribution
-for any of them. Nothing is recomputed: the plot is made from the stored
-results.
+the Procrustes fit;
+[`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) each
+distance matrix's p-value (or, for one tested by permutation, the
+permutation distribution). `type = "null"` shows the permutation
+distribution for any of them. Nothing is recomputed: the plot is made
+from the stored results.
 
 ## Usage
 
 ``` r
+# S3 method for class 'ecodive_mirkat'
+plot(x, type = NULL, ...)
+
 # S3 method for class 'ecodive_nodf_test'
 plot(x, type = "null", ...)
 
@@ -48,7 +54,8 @@ plot(x, type = c("fit", "null"), ...)
   [`mantel_partial()`](https://cmmr.github.io/ecodive/reference/mantel_partial.md),
   [`permdisp()`](https://cmmr.github.io/ecodive/reference/permdisp.md),
   [`procrustes_test()`](https://cmmr.github.io/ecodive/reference/procrustes_test.md),
-  [`moran_i()`](https://cmmr.github.io/ecodive/reference/moran_i.md), or
+  [`moran_i()`](https://cmmr.github.io/ecodive/reference/moran_i.md),
+  [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md), or
   [`dist_test()`](https://cmmr.github.io/ecodive/reference/dist_test.md).
 
 - type:
@@ -60,7 +67,13 @@ plot(x, type = c("fit", "null"), ...)
   `"groups"` (their default) for a bar for each group; or for
   [`procrustes_test()`](https://cmmr.github.io/ecodive/reference/procrustes_test.md),
   `"fit"` (its default) for the Procrustes rotation, drawn by
-  [`plot.ecodive_ord()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.md).
+  [`plot.ecodive_ord()`](https://cmmr.github.io/ecodive/reference/plot.ecodive_ord.md);
+  or for
+  [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md),
+  `"kernels"` for a bar for each distance matrix.
+  [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md)'s
+  default is `"null"` for one distance matrix tested by permutation,
+  else `"kernels"`.
 
 - ...:
 
@@ -105,6 +118,14 @@ as printed.
   [`procrustes_test()`](https://cmmr.github.io/ecodive/reference/procrustes_test.md):
   the symmetric Procrustes rotation it tested (its `procrustes` field),
   with an arrow from each sample to the target ordination.
+
+- `"kernels"` for
+  [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md):
+  \\-\log\_{10}\\ of each distance matrix's p-value (its `kernels`
+  table), with a dashed line at p = 0.05 and, for several, a line at the
+  omnibus p-value. `"null"` draws the permuted `Q` (one distance matrix)
+  or the permuted smallest p-values (the permutation omnibus test,
+  `min_p_perm`).
 
 ## Examples
 

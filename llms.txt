@@ -53,7 +53,7 @@ especially with large datasets. `ecodive` addresses this by providing:
 | Biplots |  | [`pcoa_biplot()`](https://cmmr.github.io/ecodive/reference/pcoa_biplot.md), [`envfit()`](https://cmmr.github.io/ecodive/reference/envfit.md) |
 | Comparing ordinations |  | [`procrustes()`](https://cmmr.github.io/ecodive/reference/procrustes.md), [`procrustes_test()`](https://cmmr.github.io/ecodive/reference/procrustes_test.md) |
 | Model building |  | [`varpart()`](https://cmmr.github.io/ecodive/reference/varpart.md), [`forward_select()`](https://cmmr.github.io/ecodive/reference/forward_select.md), [`bioenv()`](https://cmmr.github.io/ecodive/reference/bioenv.md), [`principal_response_curves()`](https://cmmr.github.io/ecodive/reference/principal_response_curves.md), [`mantel_regression()`](https://cmmr.github.io/ecodive/reference/mantel_regression.md) |
-| Statistical tests | [`dist_test()`](https://cmmr.github.io/ecodive/reference/dist_test.md) | [`permanova()`](https://cmmr.github.io/ecodive/reference/permanova.md), [`permdisp()`](https://cmmr.github.io/ecodive/reference/permdisp.md), [`anosim()`](https://cmmr.github.io/ecodive/reference/anosim.md), [`mrpp()`](https://cmmr.github.io/ecodive/reference/mrpp.md), [`mantel()`](https://cmmr.github.io/ecodive/reference/mantel.md), [`mantel_partial()`](https://cmmr.github.io/ecodive/reference/mantel_partial.md) |
+| Statistical tests | [`dist_test()`](https://cmmr.github.io/ecodive/reference/dist_test.md) | [`permanova()`](https://cmmr.github.io/ecodive/reference/permanova.md), [`permdisp()`](https://cmmr.github.io/ecodive/reference/permdisp.md), [`anosim()`](https://cmmr.github.io/ecodive/reference/anosim.md), [`mrpp()`](https://cmmr.github.io/ecodive/reference/mrpp.md), [`mantel()`](https://cmmr.github.io/ecodive/reference/mantel.md), [`mantel_partial()`](https://cmmr.github.io/ecodive/reference/mantel_partial.md), [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) |
 | Power analysis |  | [`permanova_power()`](https://cmmr.github.io/ecodive/reference/permanova_power.md), [`alpha_power()`](https://cmmr.github.io/ecodive/reference/alpha_power.md), [`composition_power()`](https://cmmr.github.io/ecodive/reference/composition_power.md) |
 | Interpreting differences |  | [`simper()`](https://cmmr.github.io/ecodive/reference/simper.md) |
 | Spatial |  | [`moran_i()`](https://cmmr.github.io/ecodive/reference/moran_i.md), [`dbmem()`](https://cmmr.github.io/ecodive/reference/dbmem.md), [`mantel_correlogram()`](https://cmmr.github.io/ecodive/reference/mantel_correlogram.md) |
@@ -324,8 +324,8 @@ list_dist_ords('id')
 
 # Statistical tests
 list_dist_tests('id')
-#> [1] "anosim"         "mantel"         "mantel_partial" "mrpp"          
-#> [5] "permanova"      "permdisp"
+#> [1] "anosim"         "mantel"         "mantel_partial" "mirkat"        
+#> [5] "mrpp"           "permanova"      "permdisp"      
 ```
 
 ## Documentation
@@ -1145,6 +1145,8 @@ name, and alpha_test() any test of alpha diversity.
   : Mantel Correlogram
 - [`mantel_regression()`](https://cmmr.github.io/ecodive/reference/mantel_regression.md)
   : Multiple Regression on Distance Matrices
+- [`mirkat()`](https://cmmr.github.io/ecodive/reference/mirkat.md) :
+  Microbiome Regression-based Kernel Association Test (MiRKAT)
 - [`mrpp()`](https://cmmr.github.io/ecodive/reference/mrpp.md) :
   Multi-Response Permutation Procedure (MRPP)
 - [`anosim()`](https://cmmr.github.io/ecodive/reference/anosim.md) :
@@ -1226,7 +1228,8 @@ than every value.
   : Plot cohesion
 - [`plot(`*`<ecodive_envfit>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_envfit.md)
   : Plot fitted variables
-- [`plot(`*`<ecodive_nodf_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
+- [`plot(`*`<ecodive_mirkat>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
+  [`plot(`*`<ecodive_nodf_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_test>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_mrpp>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)
   [`plot(`*`<ecodive_permdisp>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_test.md)

@@ -145,13 +145,23 @@ variable, or with another distance matrix?</td>
 <td align="left">Do they still, after removing the effect of a third
 distance matrix?</td>
 </tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/mirkat.html">mirkat()</a></code></td>
+<td align="left">Microbiome Regression-based Kernel Association
+Test</td>
+<td align="left">numeric or two groups</td>
+<td align="left">Is composition associated with an outcome, after
+adjusting for covariates?</td>
+</tr>
 </tbody>
 </table>
 <p>They give the same statistics as <code>vegan</code>’s
 <code>adonis2()</code>, <code>betadisper()</code>,
 <code><a href="../reference/anosim.html">anosim()</a></code>, <code><a href="../reference/mrpp.html">mrpp()</a></code>, <code><a href="../reference/mantel.html">mantel()</a></code>, and
-<code>mantel.partial()</code>, with permutations run in parallel C, and
-the p-values are identical for any number of threads.</p>
+<code>mantel.partial()</code> (and <code><a href="../reference/mirkat.html">mirkat()</a></code> the same
+p-values as <code>MiRKAT::MiRKAT()</code>), with permutations run in
+parallel C, and the p-values are identical for any number of
+threads.</p>
 <p>The examples use R’s built-in <code>iris</code> data, as in
 <code><a href="../articles/ordination.html">vignette('ordination')</a></code>: 150 flowers, four measurements
 each, and three species.</p>
@@ -420,6 +430,55 @@ and a factor’s are 0 (same species) or 1 (different).</p>
 <p><img src="stat_tests_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 <div class="section level2">
+<h2 id="kernel-tests">Kernel tests<a class="anchor" aria-label="anchor" href="#kernel-tests"></a>
+</h2>
+<p><code><a href="../reference/mirkat.html">mirkat()</a></code> is the microbiome regression-based kernel
+association test (MiRKAT; Zhao et al. 2015). It turns each distance
+matrix into a kernel of similarities between samples, regresses the
+outcome on the covariates (<code>formula</code>), and asks whether
+samples with similar communities have similar residuals. A numeric
+outcome is continuous (a linear model) and a categorical one with two
+groups is binary (a logistic model). P-values come from the test’s exact
+small-sample null distribution by default
+(<code>p_method = 'davies'</code>), or from permutations: here, whether
+sepal shape is associated with petal length within species.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/mirkat.html">mirkat</a></span><span class="op">(</span><span class="va">sepals</span>, <span class="st">'Petal.Length'</span>, <span class="va">iris</span>, formula <span class="op">=</span> <span class="op">~</span> <span class="va">Species</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Microbiome Regression-based Kernel Association Test of Bray-Curtis Dissimilarity</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Q = 16.57, p &lt; 2.2e-16</span></span>
+<span><span class="co">#&gt; Permutations: 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Outcome: continuous (linear model)</span></span>
+<span><span class="co">#&gt; Covariates: 2</span></span>
+<span><span class="co">#&gt; Samples: 150</span></span>
+<span><span class="co">#&gt; Kernel p-values: exact small-sample test</span></span></code></pre></div>
+<p>With a list of distance matrices, each is tested, and an omnibus
+p-value asks whether any of them is associated with the outcome,
+allowing for having tried several: here, whether sepals or petals
+distinguish <em>versicolor</em> from <em>virginica</em>.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">two</span> <span class="op">&lt;-</span> <span class="va">iris</span><span class="op">[</span><span class="va">iris</span><span class="op">$</span><span class="va">Species</span> <span class="op">!=</span> <span class="st">'setosa'</span>, <span class="op">]</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirkat.html">mirkat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sepals <span class="op">=</span> <span class="fu"><a href="../reference/bray.html">bray</a></span><span class="op">(</span><span class="va">two</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, petals <span class="op">=</span> <span class="fu"><a href="../reference/bray.html">bray</a></span><span class="op">(</span><span class="va">two</span><span class="op">[</span>, <span class="fl">3</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>, <span class="st">'Species'</span>, <span class="va">two</span><span class="op">)</span></span>
+<span><span class="va">res</span></span>
+<span><span class="co">#&gt; Microbiome Regression-based Kernel Association Test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; min_p = 0.001, p = 0.001, z = NA</span></span>
+<span><span class="co">#&gt; Permutations: 999 (free)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Outcome: binary (logistic model)</span></span>
+<span><span class="co">#&gt; Covariates: 0</span></span>
+<span><span class="co">#&gt; Samples: 100</span></span>
+<span><span class="co">#&gt; Kernel p-values: exact small-sample test</span></span>
+<span><span class="co">#&gt; Omnibus: minimum p-value, by permutation</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  metric      Q   p_value</span></span>
+<span><span class="co">#&gt;  sepals  1.318 3.934e-07</span></span>
+<span><span class="co">#&gt;  petals 13.980 1.311e-26</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<p><img src="stat_tests_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="576"></p>
+</div>
+<div class="section level2">
 <h2 id="how-many-samples">How many samples?<a class="anchor" aria-label="anchor" href="#how-many-samples"></a>
 </h2>
 <p>Before a study, the question is the reverse: how many samples would a
@@ -429,7 +488,7 @@ pilot distance matrix, runs <code><a href="../reference/permanova.html">permanov
 reports the share that are significant: the power at each size (Kelly et
 al. 2015). Here the pilot is 12 flowers each of two species, compared on
 their sepals alone.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pilot</span> <span class="op">&lt;-</span> <span class="va">iris</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">51</span><span class="op">:</span><span class="fl">62</span>, <span class="fl">101</span><span class="op">:</span><span class="fl">112</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">pwr</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/permanova_power.html">permanova_power</a></span><span class="op">(</span><span class="fu"><a href="../reference/bray.html">bray</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="st">'Species'</span>, <span class="va">pilot</span>,</span>
 <span>                         n_draws <span class="op">=</span> <span class="fl">100</span>, permutations <span class="op">=</span> <span class="fl">199</span><span class="op">)</span></span>
@@ -450,7 +509,7 @@ their sepals alone.</p>
 <span><span class="co">#&gt; # Attributes: method, alpha, n_draws, permutations, replace, conf_level,</span></span>
 <span><span class="co">#&gt; #   statistic, r_squared, omega_squared</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">pwr</span><span class="op">)</span></span></code></pre></div>
-<p><img src="stat_tests_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="576"></p>
+<p><img src="stat_tests_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="576"></p>
 <p><code>attr(pwr, 'omega_squared')</code> is the effect size the pilot
 shows. Plan for a size whose power reaches the target, often 0.8, and
 allow for a pilot’s optimism: its effect is estimated with error.</p>
@@ -459,7 +518,7 @@ values: in closed form for the t-test and the one-way ANOVA, from the
 pilot’s Cohen’s d or f (or one you give), and by resampling the pilot
 for rank tests. <code>power = 0.8</code> solves for the samples per
 group.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_power.html">alpha_power</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">$</span><span class="va">Sepal.Width</span>, <span class="st">'Species'</span>, <span class="va">pilot</span>, power <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A data.frame: 10 × 5</span></span>
 <span><span class="co">#&gt; # Power of Student's t-test (alpha = 0.05; d = 0.366)</span></span>
@@ -505,7 +564,7 @@ simulation (as the HMP package does).</p>
 variable suits the test (categorical or numeric), and names are matched
 forgivingly: <code>'adonis2'</code> finds <code>permanova</code> and
 <code>'betadisper'</code> finds <code>permdisp</code>.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dist_test.html">dist_test</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'adonis2'</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Permutational multivariate analysis of variance (PERMANOVA) of Bray-Curtis Dissimilarity</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -522,8 +581,10 @@ forgivingly: <code>'adonis2'</code> finds <code>permanova</code> and
 <span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
 <p>Each result converts to a one-row data frame with the same columns,
 so several tests combine into one table.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dist_tests.html">list_dist_tests</a></span><span class="op">(</span>val <span class="op">=</span> <span class="st">'id'</span>, groups <span class="op">=</span> <span class="st">'categorical'</span><span class="op">)</span></span>
+<p><code>mirkat</code> tests a numeric or two-group variable, so it is
+left out here, where <code>Species</code> has three.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="../reference/dist_tests.html">list_dist_tests</a></span><span class="op">(</span>val <span class="op">=</span> <span class="st">'id'</span>, groups <span class="op">=</span> <span class="st">'categorical'</span><span class="op">)</span>, <span class="st">'mirkat'</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">tests</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">test</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/dist_test.html">dist_test</a></span><span class="op">(</span><span class="va">dm</span>, <span class="va">test</span>, <span class="st">'Species'</span>, <span class="va">iris</span><span class="op">)</span><span class="op">)</span> <span class="op">)</span><span class="op">)</span></span>
@@ -542,7 +603,7 @@ so several tests combine into one table.</p>
 <code>seed</code> (default <code>0</code>), so the same call always
 gives the same p-value, on any computer and with any number of
 <code>cpus</code>. R’s <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> has no effect.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/permanova.html">permanova</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'Species'</span>, <span class="va">iris</span>, seed <span class="op">=</span> <span class="fl">1</span>, cpus <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/permanova.html">permanova</a></span><span class="op">(</span><span class="va">dm</span>, <span class="st">'Species'</span>, <span class="va">iris</span>, seed <span class="op">=</span> <span class="fl">1</span>, cpus <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">)</span></span>
