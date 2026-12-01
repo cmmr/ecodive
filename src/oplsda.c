@@ -127,7 +127,7 @@ SEXP C_oplsda(
   int m = max_k + 1; // Room for the predictive component too.
 
   pls_x_t x = {
-    .n = n, .p = p, .k = 0, .max_k = max_k, .n_threads = n_threads,
+    .n = n, .p = p, .k = 0, .max_k = max_k, .n_threads = n_threads, .tbl = &tbl,
     .T = (double *) R_alloc((size_t) n * (max_k > 0 ? max_k : 1), sizeof(double)),
     .P = (double *) R_alloc((size_t) p * (max_k > 0 ? max_k : 1), sizeof(double)) };
 

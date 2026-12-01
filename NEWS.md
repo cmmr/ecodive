@@ -576,6 +576,37 @@
   folds and 2 components on 1,000 samples and 5,000 taxa takes 0.5
   seconds, where `tune.splsda()` takes 6.7.
 
+* New `diablo()` runs DIABLO (Singh et al. 2019), the multi-block sparse PLS
+  discriminant analysis of `mixOmics::block.splsda()`: several tables
+  measured on the same samples (a microbiome, a metabolome, a host
+  transcriptome, ...) each get sparse components that separate known groups
+  and agree with the other tables' components, selecting a chosen number of
+  features per table (`n_features`) and weighing agreement against
+  discrimination by a `design` (default 0.1). Written from the papers
+  (SGCCA's block relaxation, Tenenhaus et al. 2014), it gives the same
+  components, weights, selected features, explained variance, block weights
+  and iterations as `block.splsda()` (up to each component's sign). Each
+  table takes its own `norm`, `pseudocount` and `scale`, and any table type,
+  and is never made dense: 1,000 samples and three tables of 5,000 taxa
+  (sparse, CLR), 500 metabolites and 2,000 genes, with 3 components of 50
+  features each, take 0.25 seconds, where `block.splsda()` takes 2.8.
+  `predict()` assigns new samples to the groups in each table by the
+  maximum, centroid or Mahalanobis distance and combines the tables by a
+  majority or weighted vote, as mixOmics' `predict()` does; `plot()` draws
+  each table's samples, the tables' components against each other
+  (`plotDiablo()`), correlation circles, loadings and a circos plot of the
+  features linked across tables.
+
+* New `diablo_tune()` chooses `diablo()`'s number of features in each table
+  for each component (every combination of the tables' candidates), and the
+  number of components, by repeated stratified cross-validation, with the
+  same errors as `mixOmics::tune.block.splsda()` for the same folds, and
+  reports the chosen model's errors under every prediction rule and vote,
+  as `mixOmics::perf()` does. The combinations of a fold run in parallel,
+  and results are identical for any number of `cpus`: two tables, 3 × 3
+  combinations, 5 folds and 2 components on 200 samples take 0.24 seconds,
+  where `tune.block.splsda()` takes 2.8.
+
 * New `lda()` runs a linear discriminant analysis (Fisher's discriminant
   axes, ported from scikit-learn's `LinearDiscriminantAnalysis` with its
   `"svd"` solver). It gives the same scores, coefficients (`scaling`),

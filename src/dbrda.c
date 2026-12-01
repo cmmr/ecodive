@@ -1287,7 +1287,7 @@ SEXP C_rda(
     memcpy(U + (size_t) n * kc, REAL(sexp_s) + (size_t) n * kc, (size_t) n * (m - kc) * sizeof(double));
 
   SEXP sexp_load = PROTECT(allocMatrix(REALSXP, p, m));
-  if (m > 0) pca_cross(U, m, REAL(sexp_load), n_threads);
+  if (m > 0) pca_cross(&tbl, U, m, REAL(sexp_load), n_threads);
 
   free_all();
 
@@ -1545,7 +1545,7 @@ SEXP C_cord_cross(
     // L = A' Xc (p x m), then cross = L' L.
     int     p = tbl.p;
     double *L = (double *) R_alloc((size_t) p * m + 1, sizeof(double));
-    if (m > 0) pca_cross(Xc, m, L, n_threads);
+    if (m > 0) pca_cross(&tbl, Xc, m, L, n_threads);
 
     free_all();
 
