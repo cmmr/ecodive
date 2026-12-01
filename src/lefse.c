@@ -48,6 +48,13 @@
 //   C_lefse_lda        The LDA effect sizes of those features: the
 //                      jitter of test_lda_r(), then n_boots bootstrap
 //                      subsamples, each fitted by the discriminant below.
+//   C_lefse_clades     For lefse(taxonomy =): the clades' sums, as
+//                      add_missing_levels() makes them (each clade the sum
+//                      of its features, in table order), and each sample's
+//                      divisor, its top-level (rank-1) clades' total, as
+//                      numerical_values() rescales a hierarchical table.
+//                      The other entry points then read that clade table,
+//                      with `total` given as one multiplier per sample.
 //
 // The discriminant is MASS::lda(tol = 1e-10)'s first axis as its outputs
 // show it (and as lda.c computes it for full-rank tables, following
@@ -69,6 +76,7 @@
 // results are identical for any number of threads.
 
 #include "ecodive.h"
+#include <limits.h>  // INT_MAX
 
 #define LF_TOL      1e-10   // LEfSe's tol for MASS::lda().
 #define LF_TRIES    1000    // Redraws of a bootstrap subsample.
@@ -84,13 +92,25 @@ typedef struct {
   double    *mul;     // n multipliers, or NULL: values as given.
 } lf_table_t;
 
-static void lf_init (SEXP sexp_counts, SEXP sexp_margin, double total, int n_threads, lf_table_t *t) {
+// `sexp_total` is NA (values as given), a single total, or (for clade
+// tables, whose sample totals are not their columns' sums) one multiplier
+// per sample, already total / divisor.
+static void lf_init (SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_total, int n_threads, lf_table_t *t) {
 
   da_table_init(sexp_counts, sexp_margin, 0, 0, n_threads, &t->tab);
   t->mul = NULL;
+  int n = t->tab.n, D = t->tab.D;
+
+  if (LENGTH(sexp_total) > 1) {
+    if (LENGTH(sexp_total) != n) error("`total` must have one multiplier per sample.");  // # nocov
+    t->mul = (double *) R_alloc((size_t) n + 1, sizeof(double));
+    memcpy(t->mul, REAL(sexp_total), (size_t) n * sizeof(double));
+    return;
+  }
+
+  double total = asReal(sexp_total);
   if (ISNAN(total)) return;
 
-  int n = t->tab.n, D = t->tab.D;
   double *sum = (double *) R_alloc((size_t) n + 1, sizeof(double));
   memset(sum, 0, ((size_t) n + 1) * sizeof(double));
   for (int f = 0; f < D; f++)
@@ -166,7 +186,7 @@ SEXP C_lefse_kw (
   if (n_thr < 1) n_thr = 1;
 
   lf_table_t t;
-  lf_init(sexp_counts, sexp_margin, asReal(sexp_total), n_thr, &t);
+  lf_init(sexp_counts, sexp_margin, sexp_total, n_thr, &t);
   int n = t.tab.n, D = t.tab.D, k = asInteger(sexp_k);
   if (LENGTH(sexp_cls) != n) error("`cls` must have one value per sample.");  // # nocov
 
@@ -214,7 +234,7 @@ SEXP C_lefse_columns (
   if (n_thr < 1) n_thr = 1;
 
   lf_table_t t;
-  lf_init(sexp_counts, sexp_margin, asReal(sexp_total), n_thr, &t);
+  lf_init(sexp_counts, sexp_margin, sexp_total, n_thr, &t);
   int n = t.tab.n, p = LENGTH(sexp_feat);
 
   SEXP x = PROTECT(allocMatrix(REALSXP, n, p));
@@ -300,7 +320,7 @@ SEXP C_lefse_wilcoxon (
   if (n_thr < 1) n_thr = 1;
 
   lf_table_t t;
-  lf_init(sexp_counts, sexp_margin, asReal(sexp_total), n_thr, &t);
+  lf_init(sexp_counts, sexp_margin, sexp_total, n_thr, &t);
   int n = t.tab.n, nsub = asInteger(sexp_nsub);
   int nf = LENGTH(sexp_feat), np = LENGTH(sexp_pa);
   const int *sub = INTEGER(sexp_sub);
@@ -733,5 +753,141 @@ SEXP C_lefse_lda (
   SET_VECTOR_ELT(res, 2, drawn); SET_STRING_ELT(nms, 2, mkChar("boots"));
   setAttrib(res, R_NamesSymbol, nms);
   UNPROTECT(5);
+  return res;
+}
+
+
+
+//======================================================
+// Clade sums, for lefse(taxonomy =): LEfSe's
+// add_missing_levels() and numerical_values() divisor.
+//======================================================
+static const ecomatrix_t *cl_em;
+static const int         *cl_clade, *cl_rank1;
+static int                cl_D, cl_R, cl_C, cl_n1;
+static int               *cl_mark, *cl_list;   // per thread: C ints each
+static double            *cl_acc;              // per thread: C doubles
+static int               *cl_cnt;              // per sample: clades with a value
+static const int         *cl_off;              // per sample: offset in the output, or NULL
+static int               *cl_oi, *cl_oj;
+static double            *cl_ov, *cl_div;
+
+static int cmp_int (const void *a, const void *b) {
+  int x = *(const int *) a, y = *(const int *) b;
+  return (x > y) - (x < y);
+}
+
+static void *cl_worker (void *arg) {
+  int thread_i  = ((worker_t *) arg)->i;
+  int n_threads = ((worker_t *) arg)->n;
+  int n = cl_em->n_samples, D = cl_D, R = cl_R, C = cl_C;
+
+  int    *mark = cl_mark + (size_t) thread_i * C;
+  int    *list = cl_list + (size_t) thread_i * C;
+  double *acc  = cl_acc  + (size_t) thread_i * C;
+
+  for (int s = thread_i; s < n; s += n_threads) {
+    int    k    = 0;
+    double part = 0;   // the features with no rank-1 name, LEfSe's other top-level features
+    for (int e = cl_em->pos_vec[s]; e < cl_em->pos_vec[s + 1]; e++) {
+      double v = cl_em->val_vec[e];
+      if (v == 0) continue;
+      int f = cl_em->otu_vec[e];
+      if (cl_clade[f] < 0) { part += v; continue; }
+      for (int r = 0; r < R; r++) {
+        int c = cl_clade[f + (size_t) r * D];
+        if (c < 0) break;
+        if (mark[c] != s) { mark[c] = s; acc[c] = 0; list[k++] = c; }
+        acc[c] += v;
+      }
+    }
+
+    if (!cl_off) { cl_cnt[s] = k; continue; }
+
+    // The divisor: those features, then the rank-1 clades in the order
+    // LEfSe adds them.
+    double div = part;
+    for (int i = 0; i < cl_n1; i++) {
+      int c = cl_rank1[i];
+      if (mark[c] == s) div += acc[c];
+    }
+    cl_div[s] = div;
+
+    qsort(list, (size_t) k, sizeof(int), cmp_int);
+    int o = cl_off[s];
+    for (int i = 0; i < k; i++) {
+      cl_oi[o + i] = s + 1;
+      cl_oj[o + i] = list[i] + 1;
+      cl_ov[o + i] = acc[list[i]];
+    }
+  }
+  return NULL;
+}
+
+
+// clade: D x R, each feature's 0-based clade at each rank (-1 past the end
+// of its lineage); n_clades clades; rank1: the rank-1 clades, 0-based, in
+// the order their sums enter each sample's divisor. Each clade's sum adds
+// its features' values in table order. Returns list(i, j, v, div): the
+// samples x clades table as triplets (1-based, by sample then clade) and
+// each sample's divisor for rescaling.
+SEXP C_lefse_clades (
+    SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_clade, SEXP sexp_n_clades,
+    SEXP sexp_rank1, SEXP sexp_n_threads ) {
+
+  int n_thr = asInteger(sexp_n_threads);
+  if (n_thr < 1) n_thr = 1;
+
+  init_n_ptrs(10);
+  ecomatrix_t *em = new_ecomatrix(sexp_counts, sexp_margin);
+  int n = em->n_samples, D = em->n_otus, C = asInteger(sexp_n_clades);
+  int R = (D > 0) ? LENGTH(sexp_clade) / D : 0;
+
+  int nt = threads_for(n_thr, (double) em->nnz * (R + 1) * 4, 1e6);
+
+  cl_em    = em;
+  cl_clade = INTEGER(sexp_clade);
+  cl_rank1 = INTEGER(sexp_rank1);
+  cl_n1    = LENGTH(sexp_rank1);
+  cl_D = D; cl_R = R; cl_C = C;
+  cl_mark  = (int *)    R_alloc((size_t) nt * C + 1, sizeof(int));
+  cl_list  = (int *)    R_alloc((size_t) nt * C + 1, sizeof(int));
+  cl_acc   = (double *) R_alloc((size_t) nt * C + 1, sizeof(double));
+  cl_cnt   = (int *)    R_alloc((size_t) n + 1, sizeof(int));
+  int *off = (int *)    R_alloc((size_t) n + 1, sizeof(int));
+
+  // Pass 1 counts each sample's clades, pass 2 sums them into place.
+  for (size_t i = 0; i < (size_t) nt * C; i++) cl_mark[i] = -1;
+  cl_off = NULL;
+  run_parallel(cl_worker, nt, n < 100 ? 100 : n);
+
+  double tot = 0;
+  for (int s = 0; s < n; s++) { off[s] = (int) tot; tot += cl_cnt[s]; }
+  if (tot > INT_MAX) { free_all(); error("Too many clade values for one table."); }  // # nocov
+  int nnz = (int) tot;
+
+  SEXP si  = PROTECT(allocVector(INTSXP,  nnz));
+  SEXP sj  = PROTECT(allocVector(INTSXP,  nnz));
+  SEXP sv  = PROTECT(allocVector(REALSXP, nnz));
+  SEXP div = PROTECT(allocVector(REALSXP, n));
+
+  for (size_t i = 0; i < (size_t) nt * C; i++) cl_mark[i] = -1;
+  cl_off = off;
+  cl_oi  = INTEGER(si);
+  cl_oj  = INTEGER(sj);
+  cl_ov  = REAL(sv);
+  cl_div = REAL(div);
+  run_parallel(cl_worker, nt, n < 100 ? 100 : n);
+
+  free_all();
+
+  SEXP res = PROTECT(allocVector(VECSXP, 4));
+  SEXP nms = PROTECT(allocVector(STRSXP, 4));
+  SET_VECTOR_ELT(res, 0, si);  SET_STRING_ELT(nms, 0, mkChar("i"));
+  SET_VECTOR_ELT(res, 1, sj);  SET_STRING_ELT(nms, 1, mkChar("j"));
+  SET_VECTOR_ELT(res, 2, sv);  SET_STRING_ELT(nms, 2, mkChar("v"));
+  SET_VECTOR_ELT(res, 3, div); SET_STRING_ELT(nms, 3, mkChar("div"));
+  setAttrib(res, R_NamesSymbol, nms);
+  UNPROTECT(6);
   return res;
 }

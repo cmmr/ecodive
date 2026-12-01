@@ -9,6 +9,7 @@ lefse(
   groups,
   data = NULL,
   subgroups = NULL,
+  taxonomy = NULL,
   margin = 1L,
   total = 1e+06,
   alpha = 0.05,
@@ -41,6 +42,16 @@ factor's levels give their order; other values are sorted.}
 \item{subgroups}{Subclasses within the classes, for the Wilcoxon step:
 the name of a column of \code{data}, or one value per sample. \code{NULL}
 (the default) makes each class one subgroup.}
+
+\item{taxonomy}{To test every clade of a taxonomy instead of the
+features, as LEfSe does with a hierarchical table: a table with one
+row per feature and one column per rank, highest rank first (a
+matrix or data frame, such as phyloseq's \code{tax_table()} or rbiom's
+taxonomy; its rows are matched to the features by row name, by an
+\code{.otu} column, or else by position); a character vector of
+\code{";"}-separated lineages, one per feature; or \code{TRUE}, for the table
+held in a phyloseq, rbiom or (Tree)SummarizedExperiment \code{counts}.
+See \strong{Clades}. Default \code{NULL}: test the features.}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object
@@ -100,10 +111,14 @@ default, \code{n_cpus()}, is the CPU cores this R process may use,
 within any limits set on it. Results are the same for any \code{cpus}.}
 }
 \value{
-A data frame with a row per feature, in the order of \code{counts}, of
-class \code{c('ecodive_lefse', 'data.frame')}, with columns:
+A data frame with a row per feature, in the order of \code{counts}
+(with \code{taxonomy}, a row per clade: see \strong{Clades}), of class
+\code{c('ecodive_lefse', 'data.frame')}, with columns:
 \itemize{
-\item \code{feature}: the feature's name, or its index as text.
+\item \code{feature}: the feature's name, or its index as text; with
+\code{taxonomy}, the clade's names joined by \code{"|"}.
+\item \code{rank}, \code{clade} (with \code{taxonomy} only): the clade's rank (a factor of
+the ranks, in order) and its own name.
 \item \code{enriched}: the class where its mean is largest (LEfSe's output
 names it for the reported features).
 \item \code{log_max_mean}: \eqn{\log_{10}} of that mean, at least 0 (LEfSe's
@@ -126,7 +141,11 @@ Attributes: \code{method} (\code{"lefse"}), \code{groups} (the classes, in order
 (\code{NA} for none), \code{p_adjust}, \code{log_base} (\code{NA}: the score is a
 \eqn{\log_{10}} of a difference, not a log fold change), and \code{means}
 (the class \eqn{\times} feature matrix of class means of the rescaled
-table).
+table); with \code{taxonomy}, also \code{tree} (the clade tree, a \code{phylo} whose
+tip and node labels are the \code{feature} values, every branch of length
+\enumerate{
+\item and \code{ranks} (the ranks' names).
+}
 }
 \description{
 Finds the features that differ between groups of samples with LEfSe
@@ -174,6 +193,22 @@ the LDA score is \eqn{\log_{10}(1 + m_j)}.
 A feature is reported (\code{reject}) when it passed both tests and its score
 is above \code{lda_threshold}.
 
+\strong{Clades.} With \code{taxonomy}, the clades are tested instead of the
+features. A clade is a lineage prefix, the names from the first rank to
+one rank, so the same name under two parents is two clades; a lineage
+stops at its first missing name (\code{NA} or \code{""}). A clade's value in a
+sample is the sum of its features' values, and each sample is rescaled
+to \code{total} by the sum of its first-rank clades (and of any features with
+no first-rank name), as LEfSe rescales a hierarchical table by its top
+level. Lineage strings are split on \code{";"}, each name trimmed of spaces;
+nothing else is parsed (prefixes such as \code{"g__"} stay as written). The
+result has a row per clade, in the order of a walk of the clade tree
+(each clade before its children, children sorted by name), and
+\code{plot(x, type = 'circular')} draws LEfSe's cladogram with \code{\link[=tree_plot]{tree_plot()}}
+(or any other of its layouts). A result without \code{taxonomy} can be drawn
+on a phylogenetic tree of its features with \code{tree_plot(tree, values = x)}. The features themselves are not tested; to test each one
+too, add a last column of feature names.
+
 The LDA score is LEfSe's effect size, not one of \code{\link[=lda]{lda()}}'s discriminant
 axes or eigenvalues: half the difference between class means, in the
 units of \code{total}, plus a term of the same size from the discriminant,
@@ -203,10 +238,19 @@ found survive other ways of handling the zeros.
 so the jitter and the subsamples, and with them the scores, differ as
 they would with another seed. Given the same jitter and subsamples, the
 scores agree to rounding.
-\item Tables are flat: LEfSe sums the features of a hierarchical table into
-their parent clades, and sums only the top level for the sample totals;
-here every column is a feature, and a sample's total is the sum of all
-of them. To test clades, add their columns to the table.
+\item Clades come from \code{taxonomy}, never from feature names: LEfSe sums the
+features of a hierarchical table (names joined by \code{|}) into their
+parent clades. Here each clade is the sum of every feature in it;
+LEfSe double-counts a table that mixes levels without their parents
+(\code{A|B} and \code{A|B|C} but no \code{A}), and a feature named like a clade (a
+genus missing, so named by its family) replaces that clade's sum
+instead of adding to it. Names are kept as given (LEfSe removes spaces
+and punctuation, and prefixes names that start with a digit with
+\code{f_}). LEfSe rescales by the top level only when the names hold more
+\code{|} separators than there are features, and by all features otherwise
+(so a two-rank table is rescaled by both levels); here \code{taxonomy}
+always rescales by the first rank. Without \code{taxonomy}, every column is
+a feature, and a sample's total is the sum of all of them.
 \item \code{p_adjust} is new, and its default (\code{'holm'}) adjusts the
 Kruskal-Wallis p-values; LEfSe adjusts nothing (\code{'none'}).
 \item Not offered: LEfSe's \code{-s} (which \emph{widens} the Wilcoxon level to
@@ -277,6 +321,16 @@ For large datasets, standard matrix operations may be slow. See
     # As LEfSe reports it, without adjusting the p-values.
     lefse(x, grp, p_adjust = 'none', cpus = 1)
 
+    # Every clade of a taxonomy (matched to the features by position),
+    # and LEfSe's cladogram.
+    tax <- data.frame(
+      Phylum = rep(c('Firmicutes', 'Bacteroidetes'), each = 6),
+      Family = rep(c('Lachnospiraceae', 'Ruminococcaceae', 'Bacteroidaceae', 'Prevotellaceae'), each = 3),
+      Genus  = paste0('G', 1:12) )
+    res <- lefse(x, grp, taxonomy = tax, cpus = 1)
+    res
+    plot(res, type = 'circular')
+
 }
 \references{
 Segata, N., Izard, J., Waldron, L., Gevers, D., Miropolsky, L.,
@@ -301,5 +355,5 @@ problems. \emph{Annals of Eugenics}, 7, 179-188.
 \seealso{
 \code{\link[=da_test]{da_test()}}, \code{\link[=da_wilcoxon]{da_wilcoxon()}}, \code{\link[=da_lm]{da_lm()}}, \code{\link[=da_sensitivity]{da_sensitivity()}},
 \code{\link[=lda]{lda()}} (a discriminant analysis of the samples, not LEfSe's score),
-\code{\link[=plot.ecodive_lefse]{plot.ecodive_lefse()}}.
+\code{\link[=plot.ecodive_lefse]{plot.ecodive_lefse()}}, \code{\link[=tree_plot]{tree_plot()}}.
 }

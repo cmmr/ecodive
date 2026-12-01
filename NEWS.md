@@ -550,6 +550,32 @@
   `count_ord(counts, 'oplsda', groups)` runs it too. For more than two
   groups, use `plsda()`.
 
+* New `splsda()` runs a sparse PLS discriminant analysis (sPLS-DA; Lê Cao
+  et al. 2011): `plsda()` with each component built from a chosen number of
+  features (`n_features`, mixOmics' `keepX`), so that it selects the taxa
+  that separate the groups as it ordinates. Written from the papers, it
+  gives the same scores, weights, selected features, explained variance
+  and iterations as `mixOmics::splsda()` (up to each component's sign), and
+  `plsda()`'s results when every feature is kept. It takes `groups`,
+  `data`, every `norm` and every table type as `plsda()` does, and never
+  makes a sparse table dense: 1,000 samples, 5,000 taxa and three
+  components of 50 taxa take 0.02 seconds from a sparse table, where
+  `mixOmics::splsda()` takes 1.4. `predict()` assigns new samples to the
+  groups by mixOmics' maximum, centroid or Mahalanobis distance, with
+  the same results as mixOmics' `predict()`.
+  `count_ord(counts, 'splsda', groups)` runs it too.
+
+* New `splsda_tune()` chooses `splsda()`'s number of features for each
+  component, and the number of components, by repeated stratified
+  cross-validation, as `mixOmics::tune.splsda()` does, with the same
+  errors for the same folds (balanced or overall error rate; maximum,
+  centroid or Mahalanobis distance) and the same rule for the number of
+  components.
+  Folds are drawn reproducibly from `seed`, or given as `folds`, and
+  results are identical for any number of `cpus`: a grid of 3 sizes, 5
+  folds and 2 components on 1,000 samples and 5,000 taxa takes 0.5
+  seconds, where `tune.splsda()` takes 6.7.
+
 * New `lda()` runs a linear discriminant analysis (Fisher's discriminant
   axes, ported from scikit-learn's `LinearDiscriminantAnalysis` with its
   `"svd"` solver). It gives the same scores, coefficients (`scaling`),
@@ -1245,6 +1271,23 @@
   `fitFDistUnequalDF1()`; other `limma()` and `limma_voom()` results are
   unchanged.
 
+* New `metagenomeseq()` and `metagenomeseq_zig()`: metagenomeSeq's
+  zero-inflated log-normal model (`fitFeatureModel()`, which its authors
+  recommend: two groups, with positive and presence parts, shrunk variances
+  and a ridge-shrunk group effect) and zero-inflated Gaussian mixture model
+  (`fitZig()`: an EM algorithm over any `formula`, with limma's moderated
+  t-tests), with CSS normalization, ported from metagenomeSeq 1.56.0
+  (Artistic-2.0). They equal metagenomeSeq (with limma 3.58.1 and glmnet
+  5.2) to about 1e-10 (CSS factors, exclusions, positive and zero fits, log
+  fold changes, standard errors, p-values; fitZig's weights after each
+  iteration, coefficients, moderated t), and run in threaded C from a sparse
+  table, the same for any `cpus` (200 samples x 10,000 features: 0.8 s and
+  1.1 s on one core, 0.35 s and 0.7 s on four; metagenomeSeq 32 s and 4.7
+  s). Methods of `da_test()` (`'metagenomeSeq'`, `'fitFeatureModel'`;
+  `'fitZIG'`, `'ZIG'`), with volcano, MA, forest and rank plots. Their help
+  page warns that fitZig had badly inflated false discovery rates in
+  benchmarks.
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported
@@ -1350,6 +1393,35 @@
   `rpca_phylo()`, whose results depend on the root, now warn when the
   tree looks unrooted: its root (node `Ntip + 1`) has three or more
   children and isn't at the midpoint.
+
+* New `tree_plot()` draws a rooted tree as a phylogram, cladogram, slanted
+  tree, dendrogram, circular or radial tree, or unrooted (equal-angle)
+  (`type`), with values on its tips and internal nodes: numeric values on a
+  diverging colour scale (the clade loadings of an `rpca_phylo()`
+  ordination, the mean balances of a `philr()` result or their difference
+  between two groups, or any values named by tip and node labels), or
+  categories in colours. Its phylogram and cladogram match ape's
+  `plot.phylo()` coordinates exactly, and the node coordinates of every
+  type are returned invisibly for overlays; it is written from first
+  principles, with a walk in C that draws 20,000 tips in well under a
+  second. A taxonomy table, or `";"`-separated lineages, can be drawn as
+  the tree of its clades. A `lefse()` result as `values` draws LEfSe's
+  overlays (reported features in their class's colour, sized by abundance,
+  shaded and labelled clades) on any tree whose labels are its features,
+  in any type.
+
+* `lefse()` gains `taxonomy`, a table with one column per rank (or lineage
+  strings, or `TRUE` for the table in a phyloseq, rbiom or
+  SummarizedExperiment object): every clade at every rank is then tested,
+  as LEfSe does with a hierarchical table, each the sum of its features,
+  with each sample rescaled by its first-rank clades. The clades' tests and
+  scores match LEfSe 1.1.2's (the rescaled table bit for bit, the scores
+  to about 1e-15 given LEfSe's draws). `plot(x, type = "circular")` then
+  draws LEfSe's cladogram with `tree_plot()`: one ring per rank, the
+  reported clades in the colour of their class and shaded as labelled
+  wedges, as LEfSe's `lefse_plot_cladogram.py` draws it; `type` takes any
+  of `tree_plot()`'s layouts. The bar chart labels clades by their own
+  names.
 
 * Stegen et al.'s community-assembly framework (2012, 2013, 2015):
   * New `beta_mpd()`, `beta_mntd()`, `weighted_beta_mpd()` and

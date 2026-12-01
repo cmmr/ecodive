@@ -388,7 +388,8 @@ with \code{\link[=plot.ecodive_log_ratio]{plot.ecodive_log_ratio()}}. The bars a
 \code{denominator} colour theirs, with a legend in the top-left corner
 (\code{legend} moves it, and \code{NULL} leaves it out). The title is "Rank plot
 of" the ordination's title. The loadings of \code{\link[=rpca_phylo]{rpca_phylo()}} include the
-tree's internal nodes. \code{scaling} and \code{links} don't apply: each scaling
+tree's internal nodes. For \code{\link[=splsda]{splsda()}}, the bars are the weights of the
+features that the component keeps (its \code{selected} features). \code{scaling} and \code{links} don't apply: each scaling
 multiplies an axis's loadings by one positive number, which leaves their
 ranking unchanged.
 }

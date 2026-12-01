@@ -588,3 +588,198 @@ shared):
 - Xu, S., Zhan, L., Tang, W., et al. (2023). MicrobiotaProcess: a
   comprehensive R package for deep mining microbiome. *The Innovation*,
   4(2), 100388. \doi{10.1016/j.xinn.2023.100388}
+
+
+## Decisions made while implementing (2026-11-30)
+
+Asked of the user at the start:
+
+1. **All three phases, as one TODO item** (the recommendation): phase 1
+   was not split into its own item.
+2. **Taxonomy input:** an already-parsed table (matrix or data frame, one
+   column per rank; rows matched by row name, by rbiom's `.otu` column, or
+   by position); **`taxonomy = TRUE`** for the table held in a phyloseq
+   (`tax_table`), rbiom (`$taxonomy`) or (Tree)SummarizedExperiment
+   (`rowData`) object; **and, the user's choice over the recommendation,
+   `";"`-separated lineage strings**, split with `strsplit(";")`, each
+   name trimmed of surrounding spaces, prefixes kept, nothing else parsed.
+   A lineage **stops at its first missing rank** (`NA` or `""`), and
+   `taxonomy_tree()` **stays internal** (both recommended).
+3. **Unreported clades white, no clade gaps** (recommended); both are
+   listed as differences from LEfSe's script in `?tree_plot`.
+4. **`type`, with more layouts, and LEfSe's overlays on every one** (the
+   user's choice, revised). First answer: `align_tips = TRUE/FALSE` plus
+   `layout = c('rectangular', 'circular')`, so that "cladogram" meant only
+   LEfSe's figure. On reviewing it, the user asked for **`type` back, with
+   `'cladogram'`, `'phylogram'`, `'circular'`, `'unrooted'` and other
+   layouts**, and for **LEfSe's overlays on any type of tree plot**. So:
+   `type = c('phylogram', 'cladogram', 'slanted', 'dendrogram',
+   'circular', 'radial', 'unrooted')` (no `layout`, no `align_tips`);
+   `plot.ecodive_lefse(type =)` takes `'bar'` or any of them (LEfSe's own
+   figure is `'circular'`, the default when a lefse() result is the
+   tree); and `values` takes a lefse() result, so a flat result is drawn
+   on the phylogenetic tree of its features.
+
+Made while implementing:
+
+- **Fixtures:** a separate generator pair,
+  `data-raw/expected/lefse_taxonomy.{r,py}` (inputs and LEfSe outputs under
+  `data-raw/expected/lefse_taxonomy/`, 528 kB, as `lefse/`), rather than
+  extending `lefse.py`, so that the existing fixture (which also needs
+  lefser) is not regenerated. Three cases on one 57-leaf, six-rank
+  taxonomy (94 clades): two classes, three classes, two classes with
+  subclasses; one leaf's lineage stops at its family (a family of its
+  own, so no "blocked" clade). The Python script must run with `python
+  -P`: `data-raw/expected/lefse.py` would otherwise shadow the `lefse`
+  package. `tests/full/expected/lefse_taxonomy.rds` keeps the rescaled
+  table for the `two` case only (80 kB).
+- **The C clade sums** (`C_lefse_clades()` in `src/lefse.c`): two passes
+  threaded over samples (count each sample's clades, then sum them into
+  place), each clade's sum adding its features in table order; the result
+  is a `simple_triplet_matrix`-shaped list (read by ecomatrix.c without the
+  slam package) that the existing `C_lefse_kw()`, `C_lefse_columns()` and
+  `C_lefse_wilcoxon()` read unchanged. `lf_init()` now takes `total` as
+  one value or as one multiplier per sample (`total / divisor`, computed
+  in R exactly as LEfSe's `float(norm) / m`).
+- **The divisor** adds the features with no rank-1 name (feature order),
+  then the rank-1 clades in the order of their first feature, which is the
+  order of LEfSe's dict (original top-level features, then the clades
+  `add_missing_levels()` appends). With integer counts every sum is exact;
+  Python 3.12+'s `sum()` is compensated (Neumaier), so for non-integer
+  tables the last bits could differ.
+- **LEfSe's `hie` rule** (rescale by the top level only when the names
+  hold more `.` than there are features, else by everything) is not
+  copied: `taxonomy` always rescales by rank 1. Documented under
+  "Differences from LEfSe", with the double-counting and blocked-clade
+  quirks and `modify_feature_names()`.
+- **Result:** `rank` and `clade` are inserted after `feature`; rows in the
+  clade tree's preorder (children sorted by name, C locale); attributes
+  `tree` and `ranks`. Rank names come from the table's column names, else
+  `Rank1`, `Rank2`, ... (always for lineage strings). The bar chart labels
+  bars by `clade` (by `feature` if two shown share a name), and its
+  subtitle says "clades".
+- **Matching:** by row name when every feature has a row (duplicated row
+  names are then an error), else by position when the row count equals
+  the feature count, else an error naming up to five features without a
+  row. A taxonomy in which no feature has a rank-1 name is an error; two
+  lineages joining to one label (a name containing `"|"`) is an error
+  naming the labels.
+- **`tree_check(tree, lengths = TRUE)`** (item 81's) gained `lengths =
+  FALSE`: a tree without branch lengths passes, with `edge.length` NULL.
+- **The walk is in C** (`src/plot_tree.c`, `C_tree_layout()`), not an R
+  loop: one O(N) pass gives the preorder (explicit stack), parents, tip
+  y, internal y, tip ranges (`lo`, `hi`), depths, heights, summed lengths
+  and first / last children; a node the root doesn't reach (a cycle) is
+  the error "not a valid rooted tree". R wrappers in `R/plot_tree.r` for
+  item 102: `tree_walk()`, `tree_children()` (child lists in edge order),
+  `tree_preorder()`, `tree_layout()`.
+- **Aligned tips:** x = the root's height minus the node's (height: the
+  most edges down to a tip), the plan's rule. The plan's test line "each
+  internal x = its parent's + 1" contradicts that rule (a short sibling
+  subtree sits further right), so the tests check x = h_root − h, tips at
+  the maximum, and x ≥ parent's + 1. This is exactly ape's rectangular
+  plot with `use.edge.length = FALSE, node.depth = 2`.
+- A tree whose branch lengths are **all zero** (or none) is drawn with
+  aligned tips (the note "no branch lengths: tips aligned"), and, unrooted,
+  with branches of length 1 (its own note); negative lengths are an error
+  except for `'cladogram'` and `'radial'`.
+- **The types** share one pipeline (`tree_draw()`): a geometry per type
+  (`tree_geometry()`), branches built from it (`tree_branches()`: each
+  edge's segment plus the piece of its parent's connector that joins it,
+  so coloured connectors are the same call on a subset), and shaded
+  regions per type (`tree_regions()`). `'slanted'`: phylogram coordinates,
+  straight branches. `'dendrogram'`: x = Ntip + 1 − y, y = max(x) − x,
+  root at the top; shaded bands below the tips, labels horizontal.
+  `'radial'`: the circular layout of the cladogram. `'unrooted'`: the
+  equal-angle algorithm, each node's branch pointing to the middle of its
+  tips' share of the circle (the same shares as the circular layout), the
+  root at (0, 0); computed depth by depth. Its shading is a wedge from the
+  clade's parent over the clade's share, out past its farthest node, with
+  the bands beyond that. Window limits come from `tree_window()` (room for
+  tip labels on the sides they need, and for the key or code legend on
+  the right; one scale with `asp = 1` for the circular and unrooted types).
+- **LEfSe as `values`** (`tree_lefse_values()`): features matched to tip
+  and node labels (an error if none match); every matched feature gets a
+  point (white if not reported); title "LEfSe: features reported" (or
+  "clades"), subtitle "a vs b: k of n features reported" counting the
+  matched ones; `clade_labels` stays `NULL` unless given (`2:5` only for a
+  result's own clade tree).
+- **No `par()` changes:** the colour key, the category legend and the
+  code legend are placed inside the plot window, whose limits reserve room
+  for them, so `par()` is left as it was and overlays use the returned
+  coordinates.
+- **Values:** logical values highlight `TRUE` only; `node_labels` applies
+  to numeric values and `clade_labels` to categorical ones; numeric keys
+  are titled "Value", "Loading, axis k", "Mean balance" or "Balance: B -
+  A". `philr()` has no registry display name, so its title is "PhILR
+  balances"; its orientation (`margin = 2`) is detected from the node
+  labels.
+- **Cladogram details** from `lefse_plot_cladogram.py`: radius = depth /
+  D; wedges from the clade's radius to 1 + w (max(clade_labels) − d + 1),
+  w = 0.65 / D (1 / D when D ≥ 10); labels mid-band, the shallowest
+  labelled depth in full, deeper ones coded `a`..`z`, `a0`..`z9`, `0`, ...
+  in LEfSe's order (a postorder walk: `plot_names()` recurses before
+  labelling); the code legend in columns of at most 35; points sized
+  linearly in `log_max_mean` (cex 0.5 to 2), borders 0.5 (unreported) and
+  1.5 (reported); labels in a darker shade of the class colour (RGB ×
+  0.55, for LEfSe's `dark_colors`). Wedge angles run half a tip spacing
+  beyond the clade's first and last tips everywhere (LEfSe uses the tip's
+  own angle at the circle's first and last leaf). Coloured connectors: an
+  edge whose two ends share a class, with the piece of the parent's arc (or
+  line) that joins it. LEfSe's `expand_void_lev` (extending a short
+  lineage to the outer ring) is not done: a tip ends at its rank.
+- **Tip labels** sit just outside each tip (outside the bands when clades
+  are shaded): radial in the circular and unrooted types, vertical below a
+  dendrogram; in the rectangular types, shaded clades get rectangles to
+  the right of the tree, labelled vertically (`srt = 90`).
+- **`plot.ecodive_lefse(x, type, n_features, ...)`**: `type` second, as
+  the plan has it (lefse() is unreleased, in 2.4.0).
+- **Tests** for phase 1 are a new file, `tests/full/test-lefse_taxonomy.r`,
+  rather than additions to `test-lefse.r`. phyloseq and
+  SummarizedExperiment are stood in for by S4 classes with the same
+  slots, as `test-validate.r` does.
+- **ape 5.8-1** (CRAN, output only): `plot.phylo()`'s
+  `last_plot.phylo` coordinates equal `tree_layout()`'s exactly
+  (difference 0; ape's y is `Ntip + 1 - y`) on `ex_tree`, random 50- and
+  500-tip trees, a polytomy, a one-child node, a 200-tip caterpillar and a
+  root edge; aligned tips equal ape's `use.edge.length = FALSE,
+  node.depth = 2` exactly. (ape's `type = 'cladogram'` is a diagonal
+  drawing and its default `node.depth = 1` spaces nodes by their tip
+  counts; neither is what `type = 'cladogram'` draws.)
+- **LEfSe 1.1.2** (PyPI, identical to the jsDelivr copy of
+  `lefse_plot_cladogram.py`; `lefse_format_input.py` differs only in a
+  `get_class_slices()` call) with rpy2 3.5.17, coin 1.4-6, MASS 7.3-60.0.1, R 4.3.3. lefser
+  was not used for phase 1: lefser 1.12.1 (the newest on R 4.3.3) has no
+  clade expansion.
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 92, done 2026-12-01.** Commit `c729828c` (work), merged with
+item 87's `origin/main` in `0b3d35f6`; this tick. All three phases
+landed, and `tree_plot()` gained the slanted, dendrogram, radial and
+unrooted types at the user's request.
+
+- **Phase 1, `lefse(taxonomy =)`**, against LEfSe 1.1.2 on three 94-clade
+  cases (two classes, three classes, subclasses), with LEfSe's jitter and
+  subsamples injected: rescaled clade table bit-identical; class means
+  ≤ 4.8e-16 and LDA scores ≤ 1.1e-15 relative; Kruskal-Wallis p ≤ 1.1e-13;
+  Wilcoxon decisions, scored clades and `reject` identical.
+- **Layouts:** phylogram coordinates equal ape 5.8-1's `plot.phylo()`
+  (`last_plot.phylo`) exactly on `ex_tree`, random 50- and 500-tip trees,
+  a polytomy, a one-child node, a caterpillar and a root edge; the
+  cladogram equals ape's `use.edge.length = FALSE, node.depth = 2`
+  exactly. 20,000 tips draw in ≤ 0.05 s in every type; a 100,000-tip
+  caterpillar lays out in 0.07 s.
+- **Tests:** CRAN suite 673 (baseline 670), full suite 54,070 before the
+  merge (baseline 53,715); after the merge 678 and 54,367; all ok on an
+  -O2 install with R 4.3.3; 100%
+  coverage of `R/plot_tree.r`, `R/taxonomy_tree.r`, `src/plot_tree.c` and
+  the changed `R/lefse.r`, `src/lefse.c`, `R/root_midpoint.r`; `R CMD
+  check --no-manual --ignore-vignettes`: 1 NOTE (installed size, as
+  before).
+- **For item 102 (`coda_dendrogram()`):** `tree_check(tree, lengths =
+  FALSE)`, `tree_walk()` (C: preorder, parents, tip order, midpoints, tip
+  ranges, depths, heights, summed lengths, first and last children),
+  `tree_children()`, `tree_preorder()` and `tree_layout()` in
+  `R/plot_tree.r`; `type = 'dendrogram'` already draws root-at-top trees.

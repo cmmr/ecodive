@@ -200,9 +200,11 @@ root_midpoint <- function (tree, edge_labels = FALSE) {
 }
 
 
-# Checks a tree for root_midpoint() and returns it with an integer edge
-# matrix and double edge lengths.
-tree_check <- function (tree) {
+# Checks a tree for root_midpoint() and tree_plot(), and returns it with an
+# integer edge matrix and double edge lengths. With `lengths = FALSE`, a tree
+# without branch lengths (edge.length NULL or empty) is fine, and is
+# returned with edge.length NULL.
+tree_check <- function (tree, lengths = TRUE) {
 
   bad <- function (...) stop('`tree` ', ..., call. = FALSE)
 
@@ -242,20 +244,25 @@ tree_check <- function (tree) {
     bad('has an internal node without children.')
 
   len <- tree$edge.length
-  if (is.null(len) || length(len) == 0L)
-    bad('needs branch lengths (`edge.length`) for midpoint rooting.')
-  if (!is.numeric(len) || length(len) != nrow(edge))
-    bad('must have one branch length per row of `edge`.')
-  if (!all(is.finite(len)))
-    bad('has ', sum(!is.finite(len)), ' missing or infinite branch lengths.')
-  storage.mode(len) <- 'double'
+  if (is.null(len) || length(len) == 0L) {
+    if (lengths) bad('needs branch lengths (`edge.length`) for midpoint rooting.')
+    tree$edge.length <- NULL
+    len <- NULL
+  }
+  else {
+    if (!is.numeric(len) || length(len) != nrow(edge))
+      bad('must have one branch length per row of `edge`.')
+    if (!all(is.finite(len)))
+      bad('has ', sum(!is.finite(len)), ' missing or infinite branch lengths.')
+    storage.mode(len) <- 'double'
+  }
 
   lab <- tree$node.label
   if (!is.null(lab) && length(lab) != n_node)
     bad('must have one node label per internal node, or none.')
 
-  tree$edge        <- edge
-  tree$edge.length <- len
+  tree$edge <- edge
+  if (!is.null(len)) tree$edge.length <- len
   tree
 }
 

@@ -241,5 +241,6 @@ learning applications. \emph{Microbiome}, 12, 45.
 \doi{10.1186/s40168-023-01747-z}
 }
 \seealso{
-\code{\link[=philr_distance]{philr_distance()}}, \code{\link[=ilr]{ilr()}}, \code{\link[=aitchison]{aitchison()}}
+\code{\link[=philr_distance]{philr_distance()}}, \code{\link[=ilr]{ilr()}}, \code{\link[=aitchison]{aitchison()}}, \code{\link[=tree_plot]{tree_plot()}} (the
+balances on the tree)
 }

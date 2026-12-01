@@ -62,6 +62,7 @@ extern SEXP C_lefse_kw(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_columns(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_wilcoxon(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_lda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_lefse_clades(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lmm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dirmult_ttest(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -95,6 +96,9 @@ extern SEXP C_linda_mode(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin2_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin3_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin3_median(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_metagenomeseq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_metagenomeseq_zig(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_mgs_density_mode(SEXP);
 extern SEXP C_lda_loo(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_log_ratio(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_log_ratio_coords(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -126,6 +130,9 @@ extern SEXP C_raup_crick(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_proportionality(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_oplsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_plsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_splsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_splsda_cv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_splsda_project(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_prc_perm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_pcoa(SEXP, SEXP, SEXP, SEXP);
@@ -176,6 +183,7 @@ extern SEXP C_perm_indices(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_read_tree(SEXP, SEXP);
 extern SEXP C_root_midpoint(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_root_balance(SEXP, SEXP, SEXP);
+extern SEXP C_tree_layout(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_medoid_accum(SEXP, SEXP, SEXP);
 extern SEXP C_row_medians(SEXP, SEXP);
 extern SEXP C_replace_zeros_mult(SEXP, SEXP, SEXP);
@@ -267,6 +275,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_lefse_columns",  (DL_FUNC) &C_lefse_columns,   5},
   {"C_lefse_wilcoxon", (DL_FUNC) &C_lefse_wilcoxon,  9},
   {"C_lefse_lda",      (DL_FUNC) &C_lefse_lda,      13},
+  {"C_lefse_clades",   (DL_FUNC) &C_lefse_clades,    6},
   {"C_feature_lm",    (DL_FUNC) &C_feature_lm,    4},
   {"C_feature_lmm",   (DL_FUNC) &C_feature_lmm,   4},
   {"C_dirmult_ttest", (DL_FUNC) &C_dirmult_ttest, 11},
@@ -299,6 +308,9 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_maaslin2_fit",    (DL_FUNC) &C_maaslin2_fit,    10},
   {"C_maaslin3_fit",    (DL_FUNC) &C_maaslin3_fit,    10},
   {"C_maaslin3_median", (DL_FUNC) &C_maaslin3_median,  9},
+  {"C_metagenomeseq",     (DL_FUNC) &C_metagenomeseq,     9},
+  {"C_metagenomeseq_zig", (DL_FUNC) &C_metagenomeseq_zig, 8},
+  {"C_mgs_density_mode",  (DL_FUNC) &C_mgs_density_mode,  1},
   {"C_helmert_basis", (DL_FUNC) &C_helmert_basis, 1},
   {"C_lda_loo",   (DL_FUNC) &C_lda_loo,   5},
   {"C_log_ratio", (DL_FUNC) &C_log_ratio, 5},
@@ -331,6 +343,9 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_proportionality", (DL_FUNC) &C_proportionality, 8},
   {"C_oplsda",    (DL_FUNC) &C_oplsda,    8},
   {"C_plsda",     (DL_FUNC) &C_plsda,     8},
+  {"C_splsda",         (DL_FUNC) &C_splsda,         10},
+  {"C_splsda_cv",      (DL_FUNC) &C_splsda_cv,      11},
+  {"C_splsda_project", (DL_FUNC) &C_splsda_project,  8},
   {"C_rda",       (DL_FUNC) &C_rda,       9},
   {"C_prc_perm",  (DL_FUNC) &C_prc_perm,  9},
   {"C_pcoa",      (DL_FUNC) &C_pcoa,      4},
@@ -355,6 +370,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_read_tree", (DL_FUNC) &C_read_tree, 2},
   {"C_root_midpoint", (DL_FUNC) &C_root_midpoint, 4},
   {"C_root_balance",  (DL_FUNC) &C_root_balance,  3},
+  {"C_tree_layout",   (DL_FUNC) &C_tree_layout,   4},
   {"C_medoid_accum", (DL_FUNC) &C_medoid_accum, 3},
   {"C_row_medians",  (DL_FUNC) &C_row_medians,  2},
   {"C_replace_zeros_mult", (DL_FUNC) &C_replace_zeros_mult, 3},
