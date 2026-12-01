@@ -751,3 +751,35 @@ Made while implementing:
   `get_class_slices()` call) with rpy2 3.5.17, coin 1.4-6, MASS 7.3-60.0.1, R 4.3.3. lefser
   was not used for phase 1: lefser 1.12.1 (the newest on R 4.3.3) has no
   clade expansion.
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 92, done 2026-12-01.** Commit `c729828c` (work), merged with
+item 87's `origin/main` in `0b3d35f6`; this tick. All three phases
+landed, and `tree_plot()` gained the slanted, dendrogram, radial and
+unrooted types at the user's request.
+
+- **Phase 1, `lefse(taxonomy =)`**, against LEfSe 1.1.2 on three 94-clade
+  cases (two classes, three classes, subclasses), with LEfSe's jitter and
+  subsamples injected: rescaled clade table bit-identical; class means
+  ≤ 4.8e-16 and LDA scores ≤ 1.1e-15 relative; Kruskal-Wallis p ≤ 1.1e-13;
+  Wilcoxon decisions, scored clades and `reject` identical.
+- **Layouts:** phylogram coordinates equal ape 5.8-1's `plot.phylo()`
+  (`last_plot.phylo`) exactly on `ex_tree`, random 50- and 500-tip trees,
+  a polytomy, a one-child node, a caterpillar and a root edge; the
+  cladogram equals ape's `use.edge.length = FALSE, node.depth = 2`
+  exactly. 20,000 tips draw in ≤ 0.05 s in every type; a 100,000-tip
+  caterpillar lays out in 0.07 s.
+- **Tests:** CRAN suite 673 (baseline 670), full suite 54,070 before the
+  merge (baseline 53,715); after the merge 678 and 54,367; all ok on an
+  -O2 install with R 4.3.3; 100%
+  coverage of `R/plot_tree.r`, `R/taxonomy_tree.r`, `src/plot_tree.c` and
+  the changed `R/lefse.r`, `src/lefse.c`, `R/root_midpoint.r`; `R CMD
+  check --no-manual --ignore-vignettes`: 1 NOTE (installed size, as
+  before).
+- **For item 102 (`coda_dendrogram()`):** `tree_check(tree, lengths =
+  FALSE)`, `tree_walk()` (C: preorder, parents, tip order, midpoints, tip
+  ranges, depths, heights, summed lengths, first and last children),
+  `tree_children()`, `tree_preorder()` and `tree_layout()` in
+  `R/plot_tree.r`; `type = 'dendrogram'` already draws root-at-top trees.
