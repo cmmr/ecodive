@@ -2,15 +2,13 @@
 # Licensed under the MIT License: https://opensource.org/license/mit
 
 
-# Batch correction: what batch_mmuphin() and batch_combat() (and, later,
-# batch_combat_seq() and batch_conqur()) share.
+# Batch correction: the batch_correct() wrapper, and what batch_mmuphin(),
+# batch_combat(), batch_combat_seq() and batch_conqur() share.
 #
 #   BATCH_CORRECTIONS   Facts about each method, keyed by `method` (the id):
-#                       its display name (plot titles), and what the "means"
-#                       plot shows. The batch_correct() wrapper, with
-#                       list_batch_corrections() and match_batch_correction(),
-#                       is planned to read the same table (with an alt_ids
-#                       column for its aliases).
+#                       its display name (plot titles), its aliases for
+#                       batch_correct(), and what the "means" plot shows.
+#   batch_correct(), list_batch_corrections(), match_batch_correction()
 #   batch_input()       Checks `counts`, `margin` and `cpus`.
 #   batch_design()      `batch`, `formula` and `data`: the batch codes and
 #                       the design (batch indicators, then covariates).
@@ -26,13 +24,252 @@ BATCH_CORRECTIONS <- local({
     stringsAsFactors = FALSE,
     na.strings       = "",
     text             = "
-      name,                       id,       means
-      MMUPHin Batch Correction,   mmuphin,  relative abundance
-      ComBat,                     combat,   value
+      name,                       id,         means,              alt_ids
+      MMUPHin Batch Correction,   mmuphin,    relative abundance, zicombat adjustbatch
+      ComBat,                     combat,     value,
+      ComBat-seq,                 combat_seq, count,              combatseq
+      ConQuR,                     conqur,     count,              conditionalquantileregression
   " )
 
   return (df)
 })
+
+
+
+#' Batch Correction
+#'
+#' Removes batch effects (study, sequencing run, extraction kit) from a
+#' table, while keeping the effects of named covariates. Runs any of
+#' ecodive's batch correction methods by name, as [replace_zeros()] does for
+#' zero replacements.
+#'
+#' @param counts  The table to correct (samples \eqn{\times} features), or
+#'        any of the objects listed under **Input Types**: counts for
+#'        `mmuphin`, `combat_seq` and `conqur`; continuous values (or counts
+#'        with `norm`) for `combat`.
+#'
+#' @param method  The name of a batch correction method: `"mmuphin"`,
+#'        `"combat"`, `"combat_seq"` or `"conqur"`. Flexible matching is
+#'        supported (see below). Programmatic access via
+#'        `list_batch_corrections()`. Required: there is no default.
+#'
+#' @param batch  The batch of each sample: one value per sample (matched to
+#'        the samples by name when both are named), or the name of a column
+#'        of `data`.
+#'
+#' @param formula  A one-sided formula over the columns of `data` naming the
+#'        covariates whose effects are **kept**, such as `~ disease + age`.
+#'        Default `NULL`: none.
+#'
+#' @param data  A data.frame of sample metadata, with the columns that
+#'        `batch` and `formula` name. Rows are matched to the samples by
+#'        name, or else by position.
+#'
+#' @param ...  Further arguments for the method's function, such as
+#'        `margin`, `cpus`, [batch_combat()]'s `norm`, or [batch_conqur()]'s
+#'        `ref_batch`. Each method keeps its own defaults.
+#'
+#' @return The method's result: the corrected table, of class
+#'   `ecodive_batch`, with the method's attributes.
+#'   `batch_correct(counts, 'conqur', batch, ...)` is the same as
+#'   `batch_conqur(counts, batch, ...)`.
+#'
+#' @details
+#' **List of Batch Correction Methods**
+#'
+#' | Option / Function Name | Method Name                                |
+#' | :--------------------- | :----------------------------------------- |
+#' | `mmuphin`              | MMUPHin's zero-inflated empirical Bayes ([batch_mmuphin()]) |
+#' | `combat`               | ComBat, for continuous values ([batch_combat()]) |
+#' | `combat_seq`           | ComBat-seq, negative binomial ([batch_combat_seq()]) |
+#' | `conqur`               | ConQuR, conditional quantile regression ([batch_conqur()]) |
+#'
+#' `mmuphin` and `conqur` were designed for zero-inflated microbiome counts;
+#' `combat` for continuous, roughly normal values (log intensities, clr
+#' values); `combat_seq` for RNA-seq counts. Covariates that differ between
+#' batches must be named in `formula`, or their effects are removed with the
+#' batches'. Corrected tables are for exploration and pooled analyses
+#' (ordination, PERMANOVA, prediction); differential abundance across
+#' batches is better tested with batch as a covariate.
+#'
+#' **Flexible name matching**
+#'
+#' Case insensitive and partial matching, ignoring anything but letters.
+#' E.g. `method = 'ComBat-seq'` or `'combatseq'` selects `combat_seq`.
+#' MMUPHin's function name `'adjust_batch'` and `'zicombat'` select
+#' `mmuphin`; `'conditional quantile regression'` selects `conqur`.
+#'
+#' Finished code should always use the full primary option name to avoid
+#' ambiguity with future additions to the list of methods.
+#'
+#' **Same names in other packages**
+#'
+#' None known.
+#'
+#' @inheritSection documentation Input Types
+#'
+#' @seealso [batch_mmuphin()], [batch_combat()], [batch_combat_seq()],
+#'   [batch_conqur()], [list_batch_corrections()]; [plot.ecodive_batch()].
+#'
+#' @export
+#' @examples
+#'     set.seed(1)
+#'     counts <- matrix(
+#'       rpois(20 * 30, 20), 20, 30,
+#'       dimnames = list(paste0('S', 1:20), paste0('F', 1:30)) )
+#'     batch <- rep(c('run1', 'run2'), each = 10)
+#'     counts[11:20, 1:10] <- counts[11:20, 1:10] * 3
+#'
+#'     x <- batch_correct(counts, 'mmuphin', batch)
+#'     x
+#'
+#'     # Every method, and its batch R^2 after.
+#'     sapply(c('mmuphin', 'combat_seq', 'conqur'), function (m) {
+#'       y <- batch_correct(counts, m, batch)
+#'       permanova(bray(y), batch)$r2[[1]]
+#'     })
+batch_correct <- function (counts, method, batch = NULL, formula = NULL, data = NULL, ...) {
+
+  if (missing(method))
+    stop(
+      '`method` is required: the batch correction method, one of ',
+      paste(collapse = ', ', sort(BATCH_CORRECTIONS$id)), '.', call. = FALSE )
+
+  method <- match_batch_correction(method)
+
+  # quote(counts), so that a large table isn't copied into the call.
+  do.call(
+    method$func,
+    c(list(quote(counts), batch = quote(batch), formula = quote(formula),
+           data = quote(data)), list(...)) )
+}
+
+
+
+#' Find and Browse Batch Correction Methods
+#'
+#' Programmatic access to the list of batch correction methods that
+#' [batch_correct()] runs, and their associated functions.
+#'
+#' @param method   The name of a batch correction method to search for.
+#'        Supports partial matching. All non-alpha characters are ignored.
+#'
+#' @param val   Sets the return value for this function call. See "Value"
+#'        section below. Default: `"data.frame"`
+#'
+#' @param nm   What value to use for the names of the returned object.
+#'        Default is `"id"` when `val` is `"list"` or `"func"`, otherwise the
+#'        default is `NA` (no name).
+#'
+#' @return
+#' **`match_batch_correction()`**
+#'
+#' A `list` with the following elements.
+#' * `name` : Method name, e.g. `"ComBat-seq"`
+#' * `id` : Method ID, e.g. `"combat_seq"`
+#' * `means` : What the "means" plot of [plot.ecodive_batch()] shows.
+#' * `func` : The function for this method, e.g. `ecodive::batch_combat_seq`
+#' * `params` : Formal args for `func`.
+#'
+#' **`list_batch_corrections()`**
+#'
+#' The returned object's type and values are controlled with the `val` and
+#' `nm` arguments.
+#' * `val = "data.frame"` : The data.frame from which the below options are sourced.
+#' * `val = "list"` : A list of objects as returned by `match_batch_correction()` (above).
+#' * `val = "func"` : A list of functions.
+#' * `val = "id"` : A character vector of method IDs.
+#' * `val = "name"` : A character vector of method names.
+#'
+#' If `nm` is set, then the names of the vector or list will be the method
+#' ID (`nm="id"`) or name (`nm="name"`). When `val="data.frame"`, the names
+#' will be applied to the `rownames()` property of the `data.frame`.
+#'
+#' @rdname batch_corrections
+#' @export
+#' @examples
+#'     # A data.frame of all available methods.
+#'     list_batch_corrections()
+#'
+#'     # Find the method for MMUPHin's adjust_batch().
+#'     match_batch_correction('adjust_batch')$id
+list_batch_corrections <- function (
+    val = c('data.frame', 'list', 'func', 'id', 'name'),
+    nm  = c(NA, 'id', 'name') ) {
+
+  val <- match.arg(val)
+
+  if (missing(nm)) { nm <- ifelse(val %in% c('list', 'func'), 'id', NA) }
+  else             { nm <- match.arg(nm)                                }
+
+  df <- BATCH_CORRECTIONS
+
+  if (val == 'data.frame') {
+    if (!is.na(nm)) rownames(df) <- df[[nm]]
+    df$alt_ids <- NULL
+    return (df)
+  }
+
+  if (val == 'list') {
+    result <- lapply(df$id, function (id) batch_correction_info(df[df$id == id,]))
+    if (!is.na(nm)) names(result) <- df[[nm]]
+    return (result)
+  }
+
+  if (val == 'func') {
+    result <- mget(paste0('batch_', df$id), ENV)
+    names(result) <- if (is.na(nm)) NULL else df[[nm]]
+    return (result)
+  }
+
+  result <- df[[val]]
+  if (!is.na(nm)) names(result) <- df[[nm]]
+  return (result)
+}
+
+
+#' @rdname batch_corrections
+#' @export
+#'
+match_batch_correction <- function (method) {
+
+  if (!is.character(method)) stop('`method` must be a character vector')
+  if (length(method) != 1)   stop('`method` must be length 1')
+  if (is.na(method))         stop('`method` must not be NA')
+
+  df <- BATCH_CORRECTIONS
+
+  # Exact match
+  if (method %in% df$id)
+    return (batch_correction_info(df[df$id == method,]))
+
+  # Use partial matching
+  needle <- gsub('[^a-z]', '', tolower(method))
+  if (nchar(needle) == 0) stop('`method` must contain alphabetic characters')
+
+  match <- match_name(needle, 'BATCH_CORRECTIONS', df$id)
+
+  if (length(match) > 1) stop(
+    '`method = "', method, '"` matches multiple options: ',
+    paste(collapse = ', ', sort(match)) )
+
+  if (length(match) == 0) stop(
+    '`method = "', method, '"` does not match any option: ',
+    paste(collapse = ', ', sort(df$id)) )
+
+  batch_correction_info(df[df$id == match,])
+}
+
+
+# One row of BATCH_CORRECTIONS as a list, with the method's function
+# (batch_<id>) and its args.
+batch_correction_info <- function (row) {
+  info         <- as.list(row)
+  info$alt_ids <- NULL
+  info$func    <- get(paste0('batch_', info$id), ENV)
+  info$params  <- names(formals(info$func))
+  info
+}
 
 
 # The display name of a batch correction method, or NULL.
@@ -282,7 +519,7 @@ batch_result <- function (res, info, design, method, adjusted, attrs = list()) {
   B     <- length(lev)
   feats <- if (is.null(info$features)) seq_len(D) else info$features
 
-  effects <- data.frame(
+  effects <- if (!is.null(res$gamma_hat)) data.frame(
     feature    = rep(feats, B),
     batch      = factor(rep(lev, each = D), levels = lev),
     gamma_hat  = as.vector(res$gamma_hat),
@@ -290,7 +527,8 @@ batch_result <- function (res, info, design, method, adjusted, attrs = list()) {
     delta_hat  = as.vector(res$delta_hat),
     delta_star = as.vector(res$delta_star),
     stringsAsFactors = FALSE )
-  for (k in 3:6) effects[[k]][is.nan(effects[[k]])] <- NA_real_
+  if (!is.null(effects))
+    for (k in 3:6) effects[[k]][is.nan(effects[[k]])] <- NA_real_
 
   names(adjusted) <- info$features
 
@@ -301,7 +539,7 @@ batch_result <- function (res, info, design, method, adjusted, attrs = list()) {
   names(ov) <- info$features
 
   attr(out, 'method')        <- method
-  attr(out, 'batch_effects') <- effects
+  if (!is.null(effects)) attr(out, 'batch_effects') <- effects
   attr(out, 'adjusted')      <- adjusted
   for (nm in names(attrs)) attr(out, nm) <- attrs[[nm]]
   attr(out, 'batch_means')          <- m0
@@ -379,20 +617,26 @@ print.ecodive_batch <- function (x, n = NULL, width = NULL, digits = 3L, ...) {
 #' how far the empirical Bayes step shrank each batch effect, and each
 #' feature's batch means before and after the correction.
 #'
-#' @param x  The result of [batch_mmuphin()] or [batch_combat()].
+#' @param x  The result of [batch_correct()], [batch_mmuphin()],
+#'        [batch_combat()], [batch_combat_seq()] or [batch_conqur()].
 #'
 #' @param type  `"shrinkage"` (the default): each feature's location
 #'        effect in each batch, \eqn{\hat\gamma} (x), against its shrunken
 #'        value \eqn{\gamma^*} (y), coloured by batch, with the 1:1 line.
 #'        Points below the line in the upper right (and above it in the
 #'        lower left) were pulled towards the batch's average effect.
+#'        [batch_combat_seq()]'s effects are on the log scale of the mean
+#'        counts, and are shrunk only with `shrink = TRUE` (the subtitle
+#'        says when they are not). [batch_conqur()] estimates no batch
+#'        effects, so its default is `"means"`.
 #'        `"means"`: for each feature (one vertical line of points per
 #'        feature), its mean in each batch (y) against its mean over all
 #'        samples (x), before the correction (black) and after (red, just to
 #'        the right), with the 1:1 line. A batch effect spreads a feature's
 #'        batch means away from the line; the correction draws them
 #'        together. [batch_mmuphin()]'s means are of relative abundances;
-#'        [batch_combat()]'s are of the values it corrected.
+#'        [batch_combat()]'s are of the values it corrected;
+#'        [batch_combat_seq()]'s and [batch_conqur()]'s are of counts.
 #'
 #' @param legend  Where to put the legend: a position keyword for
 #'        [graphics::legend()] (such as `"topleft"`), or `NULL` for none.
@@ -410,7 +654,8 @@ print.ecodive_batch <- function (x, n = NULL, width = NULL, digits = 3L, ...) {
 #' an ordination coloured by batch, and the PERMANOVA \eqn{R^2} of batch,
 #' before and after (see the examples of [batch_mmuphin()]).
 #'
-#' @seealso [batch_mmuphin()], [batch_combat()]
+#' @seealso [batch_correct()], [batch_mmuphin()], [batch_combat()],
+#'   [batch_combat_seq()], [batch_conqur()]
 #'
 #' @export
 #' @examples
@@ -424,18 +669,24 @@ print.ecodive_batch <- function (x, n = NULL, width = NULL, digits = 3L, ...) {
 #'     plot(x, type = 'means')
 plot.ecodive_batch <- function (x, type = c('shrinkage', 'means'), legend = 'topleft', ...) {
 
-  type <- test_plot_type(type, c('shrinkage', 'means'))
-  pos  <- plot_legend_pos(legend)
-  args <- list(...)
-
   eff <- attr(x, 'batch_effects', exact = TRUE)
   m0  <- attr(x, 'batch_means', exact = TRUE)
   m1  <- attr(x, 'batch_means_adjusted', exact = TRUE)
   ov  <- attr(x, 'overall_means', exact = TRUE)
-  if (is.null(eff) || is.null(m0) || is.null(m1) || is.null(ov))
+  if (is.null(m0) || is.null(m1) || is.null(ov))
     stop(
       '`x` has lost the attributes of its correction (parts taken with `[` ',
       'drop them): plot the whole result.', call. = FALSE )
+
+  # ConQuR estimates no batch effects: its default is the means.
+  if (missing(type) && is.null(eff)) type <- 'means'
+  type <- test_plot_type(type, c('shrinkage', 'means'))
+  pos  <- plot_legend_pos(legend)
+  args <- list(...)
+  if (type == 'shrinkage' && is.null(eff))
+    stop(
+      'This correction estimates no batch effects (ConQuR matches quantiles), ',
+      'so there is nothing to shrink: use type = "means".', call. = FALSE )
 
   method <- attr(x, 'method', exact = TRUE)
   main   <- batch_method_name(method)
@@ -447,7 +698,9 @@ plot.ecodive_batch <- function (x, type = c('shrinkage', 'means'), legend = 'top
     lev <- levels(eff$batch)
     col <- plot_arg(args, 'col', plot_palette(length(lev)))
     col <- rep_len(col, length(lev))
-    sub <- if (isTRUE(attr(x, 'mean_only', exact = TRUE))) 'Locations only (mean_only)' else NULL
+    sub <- if (isTRUE(attr(x, 'mean_only', exact = TRUE))) 'Locations only (mean_only)'
+           else if (any(ok) && identical(eff$gamma_hat[ok], eff$gamma_star[ok])) 'Not shrunk (shrink = FALSE)'
+           else NULL
     rng <- range(c(eff$gamma_hat[ok], eff$gamma_star[ok]), finite = TRUE)
     if (!all(is.finite(rng))) rng <- c(-1, 1)
 

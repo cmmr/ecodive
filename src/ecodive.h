@@ -595,6 +595,9 @@ double egl_apl(const egl_design_t *d, const double *y, const double *off,
 int    egl_fit_from(const egl_design_t *d, const double *y, const double *off,
                     double phi, const double *start, double *beta, double *mu,
                     double *work);
+int    egl_fit_phis(const egl_design_t *d, const double *y, const double *off,
+                    const double *phis, const double *start, double *beta,
+                    double *mu, double *work);
 double egl_apl_from(const egl_design_t *d, const double *y, const double *off,
                     double phi, double *beta, double *work);
 double egl_common_disp(const egl_design_t *d, int G, const double *Y,
@@ -610,6 +613,23 @@ void   egl_mtab_get(const egl_mtab_t *t, double m, double *E, double *V);
 // locfit(deg = 0) of each column of Y (n x m, row-major) over x.
 void   dg_locfit0(int n, const double *x, int m, const double *Y, double span,
                   double *out);
+// maximizeInterpolant(): the maximum of the FMM spline through (x, y).
+// work: 3 n doubles.
+double dg_maxinterp(int n, const double *x, const double *y, double *work);
+
+/* --- rq_simplex.c: quantile regression (with L1 penalties) by simplex --- */
+size_t rqs_work_doubles(int N, int p);
+size_t rqs_work_ints(int N, int p);
+int    rqs_fit(int n, int p, const double *X, const double *y, double tau,
+               const double *wt, const double *lam, int *basis, double *b,
+               double *work, int *iwork);
+
+/* --- cqr_simplex.c: composite quantile regression (L1 penalty), exactly --- */
+size_t cqr_work_doubles(int n, int p, int K);
+size_t cqr_work_ints(int n, int p, int K);
+int    cqr_fit_composite(int n, int p, const double *Z, const double *W, int K,
+                         const double *taus, double lambda, double *B,
+                         double *work, int *iwork);
 
 /* --- feature_lmm.c: REML random-intercept models for many responses --- */
 typedef struct {

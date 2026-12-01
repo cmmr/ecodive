@@ -1918,7 +1918,8 @@ License:
    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Files: src/batch_combat.c R/batch_combat.r
+Files: src/batch_combat.c R/batch_combat.r src/batch_combat_seq.c
+ R/batch_combat_seq.r
 Copyright: Jeffrey T. Leek, W. Evan Johnson, Hilary S. Parker, Elana J.
  Fertig, Andrew E. Jaffe, Yuqing Zhang, John D. Storey and Leonardo Collado
  Torres
@@ -1946,8 +1947,32 @@ Comment: batch_combat() in src/batch_combat.c and R/batch_combat.r is a C
  in the documentation (?batch_combat, "Differences from sva"). ecodive is a
  separate package, which doesn't stop sva from being installed.
  data-raw/expected/batch_combat.r (not in the built package) calls sva to
- record reference outputs. The rest of these files is Copyright 2026
- ecodive authors, under the MIT license above.
+ record reference outputs.
+ .
+ batch_combat_seq() in src/batch_combat_seq.c and R/batch_combat_seq.r is a
+ C and R port of ComBat_seq() and its helpers vec2mat(),
+ monte_carlo_int_NB() and match_quantiles() from sva 3.60.0 (R/ComBat_seq.R
+ and R/helper_seq.R; identical in sva 3.50.0), by the same authors, under
+ the Artistic License 2.0. How these files differ from the originals
+ (Artistic License 2.0, section 4): they are a modified version,
+ restructured for ecodive. The computation is threaded C over a table read
+ in any of ecodive's formats; the edgeR functions ComBat_seq() calls
+ (estimateGLMCommonDisp(), estimateGLMTagwiseDisp(), glmFit() with prior
+ counts; edgeR is GPL) are replaced by ecodive's own clean-room versions
+ (src/edger_glm.c), matched to edgeR's outputs; the shrinkage weighs the
+ other features by their likelihoods on the log scale instead of
+ multiplying densities that underflow; `gene.subset.n`'s subsets
+ (`n_shrink_features`) are drawn with PCG from `seed` instead of R's
+ sample(); `counts` is samples x features by default (`margin`) and must be
+ whole numbers; covariates come from a `formula` over `data` instead of
+ `group`, `covar_mod` and `full_mod`; nothing is printed; and the estimates
+ are returned with the corrected table. The user-visible differences are
+ listed in the documentation (?batch_combat_seq, "Differences from sva").
+ data-raw/expected/batch_combat_seq.r (not in the built package) calls sva
+ and edgeR to record reference outputs.
+ .
+ The rest of these files is Copyright 2026 ecodive authors, under the MIT
+ license above.
 License:
    Artistic License 2.0
 

@@ -276,7 +276,7 @@
   nm <- nmit(counts, 'subj', lm_meta, cpus = cpus)
   expect_true(inherits(nm, 'ecodive_dist') && attr(nm, 'Size') == 5L && all(is.finite(nm)) && all(nm >= 0))
 
-  # Batch correction: MMUPHin and ComBat.
+  # Batch correction: MMUPHin, ComBat, ComBat-seq, ConQuR, the wrapper.
   bm <- batch_mmuphin(counts, 'grp', ~ x, meta, cpus = cpus)
   expect_true(inherits(bm, 'ecodive_batch') && identical(dim(bm), dim(counts)) && all(is.finite(bm)))
   expect_true(identical(dimnames(bm), dimnames(counts)) && all(bm == round(bm)) && nrow(attr(bm, 'batch_effects')) == 24L)
@@ -284,6 +284,19 @@
   expect_true(inherits(bc, 'ecodive_batch') && identical(dim(bc), dim(counts)) && all(is.finite(bc)))
   z <- batch_combat(counts, 'grp', data = meta, norm = 'log', parametric = FALSE, cpus = cpus)
   expect_true(inherits(z, 'ecodive_batch') && all(is.finite(z)) && is.logical(attr(z, 'adjusted')))
+  bs <- batch_combat_seq(counts, 'grp', ~ x, meta, cpus = cpus)
+  expect_true(inherits(bs, 'ecodive_batch') && identical(dim(bs), dim(counts)) && all(bs == round(bs)))
+  z <- batch_combat_seq(counts, 'grp', data = meta, shrink = TRUE, n_shrink_features = 5L, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_batch') && nrow(attr(z, 'batch_effects')) == 24L)
+  bq <- batch_conqur(counts, 'grp', ~ x, meta, taus = seq(0.1, 0.9, by = 0.1), cpus = cpus)
+  expect_true(inherits(bq, 'ecodive_batch') && identical(dim(bq), dim(counts)) && all(bq == round(bq)))
+  z <- batch_conqur(counts, 'grp', data = meta, quantile_type = 'composite', logistic_lasso = TRUE, taus = c(0.25, 0.5, 0.75), cpus = cpus)
+  expect_true(inherits(z, 'ecodive_batch') && all(z >= 0) && is.logical(attr(z, 'adjusted')))
+  z <- batch_conqur_tune(counts, 'grp', data = meta, prevalence = c(0, 1), quantile_type = 'standard', taus = c(0.25, 0.5, 0.75), cpus = cpus)
+  expect_true(inherits(z, 'ecodive_batch') && is.data.frame(attr(z, 'strategies')))
+  expect_identical(batch_correct(counts, 'combat_seq', 'grp', ~ x, meta, cpus = cpus), bs)
+  expect_true(all(c('mmuphin', 'combat', 'combat_seq', 'conqur') %in% list_batch_corrections('id')))
+  expect_identical(match_batch_correction('ConQuR')$id, 'conqur')
 
   # Associations: SparCC.
   z <- sparcc(counts[, 1:10], n_draws = 5L, permutations = 9L, cpus = cpus)
@@ -725,6 +738,8 @@
   expect_true(drawn(fvo))    # feature_volatility()
   expect_true(drawn(bm))   # batch_mmuphin()
   expect_true(drawn(bc, type = 'means'))   # batch_combat()
+  expect_true(drawn(bs))   # batch_combat_seq()
+  expect_true(drawn(bq))   # batch_conqur()
   expect_true(is.data.frame(decontam_frequency_plot(counts, 'F1', dc_conc, dc_neg)))
   expect_true(drawn(fit))   # ancombc2()
   expect_true(drawn(ancombc_global(fit, cpus = cpus)))

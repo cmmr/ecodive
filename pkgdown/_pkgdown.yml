@@ -228,11 +228,16 @@ reference:
   - plot.ecodive_feature_volatility
 
 - title: Batch Correction
-  desc: Remove batch effects (study, sequencing run, extraction kit) from a table while keeping the effects of named covariates (MMUPHin, ComBat).
+  desc: Remove batch effects (study, sequencing run, extraction kit) from a table while keeping the effects of named covariates (MMUPHin, ComBat, ComBat-seq, ConQuR).
   contents:
+  - batch_correct
   - batch_mmuphin
   - batch_combat
+  - batch_combat_seq
+  - batch_conqur
+  - batch_conqur_tune
   - plot.ecodive_batch
+  - list_batch_corrections
 
 - title: Prediction
   desc: Predict each sample's class or a number from its features with a random forest (q2-sample-classifier's workflow on scikit-learn's trees), with cross-validated and out-of-bag accuracy, ROC curves and feature importances; or with a compositional lasso (penalized log-contrast regression, zeroSum's and coda4microbiome's), which picks out the features whose log ratio predicts the outcome.

@@ -7,20 +7,26 @@
 \method{plot}{ecodive_batch}(x, type = c("shrinkage", "means"), legend = "topleft", ...)
 }
 \arguments{
-\item{x}{The result of \code{\link[=batch_mmuphin]{batch_mmuphin()}} or \code{\link[=batch_combat]{batch_combat()}}.}
+\item{x}{The result of \code{\link[=batch_correct]{batch_correct()}}, \code{\link[=batch_mmuphin]{batch_mmuphin()}},
+\code{\link[=batch_combat]{batch_combat()}}, \code{\link[=batch_combat_seq]{batch_combat_seq()}} or \code{\link[=batch_conqur]{batch_conqur()}}.}
 
 \item{type}{\code{"shrinkage"} (the default): each feature's location
 effect in each batch, \eqn{\hat\gamma} (x), against its shrunken
 value \eqn{\gamma^*} (y), coloured by batch, with the 1:1 line.
 Points below the line in the upper right (and above it in the
 lower left) were pulled towards the batch's average effect.
+\code{\link[=batch_combat_seq]{batch_combat_seq()}}'s effects are on the log scale of the mean
+counts, and are shrunk only with \code{shrink = TRUE} (the subtitle
+says when they are not). \code{\link[=batch_conqur]{batch_conqur()}} estimates no batch
+effects, so its default is \code{"means"}.
 \code{"means"}: for each feature (one vertical line of points per
 feature), its mean in each batch (y) against its mean over all
 samples (x), before the correction (black) and after (red, just to
 the right), with the 1:1 line. A batch effect spreads a feature's
 batch means away from the line; the correction draws them
 together. \code{\link[=batch_mmuphin]{batch_mmuphin()}}'s means are of relative abundances;
-\code{\link[=batch_combat]{batch_combat()}}'s are of the values it corrected.}
+\code{\link[=batch_combat]{batch_combat()}}'s are of the values it corrected;
+\code{\link[=batch_combat_seq]{batch_combat_seq()}}'s and \code{\link[=batch_conqur]{batch_conqur()}}'s are of counts.}
 
 \item{legend}{Where to put the legend: a position keyword for
 \code{\link[graphics:legend]{graphics::legend()}} (such as \code{"topleft"}), or \code{NULL} for none.
@@ -55,5 +61,6 @@ before and after (see the examples of \code{\link[=batch_mmuphin]{batch_mmuphin(
     plot(x, type = 'means')
 }
 \seealso{
-\code{\link[=batch_mmuphin]{batch_mmuphin()}}, \code{\link[=batch_combat]{batch_combat()}}
+\code{\link[=batch_correct]{batch_correct()}}, \code{\link[=batch_mmuphin]{batch_mmuphin()}}, \code{\link[=batch_combat]{batch_combat()}},
+\code{\link[=batch_combat_seq]{batch_combat_seq()}}, \code{\link[=batch_conqur]{batch_conqur()}}
 }

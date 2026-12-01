@@ -415,9 +415,16 @@ export(feature_volatility)
 S3method(plot, ecodive_feature_volatility)
 S3method(print, ecodive_feature_volatility)
 
-# Batch correction (batch_correct.r, batch_mmuphin.r, batch_combat.r)
+# Batch correction (batch_correct.r, batch_mmuphin.r, batch_combat.r,
+# batch_combat_seq.r, batch_conqur.r)
 export(batch_combat)
+export(batch_correct)
+export(batch_combat_seq)
+export(batch_conqur)
+export(batch_conqur_tune)
 export(batch_mmuphin)
+export(list_batch_corrections)
+export(match_batch_correction)
 S3method(plot, ecodive_batch)
 S3method(print, ecodive_batch)
 

@@ -1601,6 +1601,33 @@
   shrinkage of the batch effects, and each feature's batch means before
   and after).
 
+* New `batch_combat_seq()` and `batch_conqur()` correct batch effects in
+  count tables, returning whole counts, and the new wrapper
+  `batch_correct()` (with `list_batch_corrections()` and
+  `match_batch_correction()`) runs any of the four batch corrections by
+  name. `batch_combat_seq()` ports sva's `ComBat_seq()` (Zhang et al. 2020;
+  Artistic-2.0): negative binomial GLMs per feature with each batch's
+  Cox-Reid dispersions, and quantile matching to the batch-free
+  distribution, with `shrink`, `shrink_disp` and `n_shrink_features`; the
+  edgeR parts are ecodive's clean-room versions (`src/edger_glm.c`, which
+  gains fits with a dispersion per observation). It matches sva 3.50.0 /
+  edgeR 4.0.16 counts exactly without covariates (estimates to 1e-10),
+  and to edgeR's convergence with them; its shrinkage weighs the other
+  features on the log scale, so large batches still shrink. 3 to 5 times
+  faster than sva on one thread. `batch_conqur()` is a clean-room ConQuR
+  (Ling et al. 2022; ConQuR 2.0 is GPL-3): a logistic model of presence
+  and quantile regressions of the jittered non-zero counts, with the counts
+  matched to the reference batch's conditional distribution; every option
+  of `ConQuR()` (logistic lasso, lasso and composite quantile regressions,
+  simple matching, interpolation) and `ConQuR_libsize()` (`libsize =
+  TRUE`), and `batch_conqur_tune()` for `Tune_ConQuR()`'s choice of
+  reference batch and strategy per prevalence band. Its quantile
+  regressions are exact simplex solutions (new `src/rq_simplex.c` and
+  `src/cqr_simplex.c`); given ConQuR's random draws it reproduces ConQuR's
+  counts except where quantreg's solutions are not unique (0.2-2% of
+  counts), 50 to 150 times faster. Jitter and folds come from `seed`, so
+  results are the same for any `cpus`.
+
 * New `random_forest()` grows random forests (Breiman 2001) for
   classification (a factor, character or logical `y`) or regression (a
   numeric `y`), and gives q2-sample-classifier's workflow (Bokulich et al.
