@@ -1,7 +1,7 @@
 #test_that("metagenomeseq", {
 
-  # metagenomeseq() and metagenomeseq_zig(): metagenomeSeq 1.43.0 (code of
-  # 1.56.0) with limma 3.58.1 and glmnet 5.2 (data-raw/expected/
+  # metagenomeseq() and metagenomeseq_zig(): metagenomeSeq 1.56.0 with
+  # limma 4.0.0 (fitFDistUnequalDF1() for unequal df) and glmnet 5.2 (data-raw/expected/
   # metagenomeseq.r) on the cases described there.
 
   ref <- readRDS(file.path('expected', 'metagenomeseq.rds'))
@@ -89,6 +89,9 @@
   check_ffm(md(ref$d1$x, groups = ref$d$groups, cpus = 1L), ref$d1$ffm, lab = 'd1')
   check_ffm(md(ref$f$x, groups = ref$f$groups, contrast = c('z', 'x'), cpus = 1L), ref$f$ffm, lab = 'f contrast')
   check_ffm(suppressWarnings(md(B$x, groups = B$groups, norm = 'percent', cpus = 1L)), ref$g$ffm, lab = 'g percent')
+  # Equal df (every feature positive everywhere): limma 4's squeezeVar()
+  # then uses the original fitFDist().
+  check_ffm(md(ref$h$x, groups = ref$h$groups, cpus = 1L), ref$h$ffm, lab = 'h equal df')
 
   # shrink_zero: glmnet stops early on nearly separated features; ecodive
   # solves the penalized logistic regressions to convergence (a zero

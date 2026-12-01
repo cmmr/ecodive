@@ -232,7 +232,8 @@
 //   OF THE PACKAGE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 // The steps metagenomeSeq delegates to GPL code were written clean room,
-// from documentation and outputs (limma 3.58.1, glmnet 5.2, R 4.3.3):
+// from documentation and outputs (limma 3.58.1 and 4.0.0, glmnet 5.2,
+// R 4.3.3):
 //
 //   lmFit() with 0/1 weights: least squares over the positive samples,
 //     aliased coefficients NA (dqrdc2's pivoting, tol 1e-7), df the
@@ -256,8 +257,11 @@
 //     enters no result (the excluded features it is given to are refitted
 //     by the fallback).
 //   glm.fit(family = binomial()): R's IRLS, m3_glm() in maaslin3.c.
-//   squeezeVar(), eBayes(): limma's legacy fitFDist() (ebayes.c), which
-//     limma 3.58 used for unequal df too.
+//   squeezeVar(), eBayes(): as limma 4 (ebayes.c): the original
+//     fitFDist() when every df is equal (fitZig's eBayes(legacy = TRUE),
+//     the fallback, the zero part), else fitFDistUnequalDF1() (the
+//     positive part's variances, whose df are the positive samples minus
+//     2). limma 3.58 and earlier used fitFDist() for both.
 //
 // Every per-feature step runs in worker threads, each feature on its own;
 // the steps across features (the density modes, squeezeVar(), the ridge
@@ -411,6 +415,25 @@ static double mgs_density_mode (const double *x, int n, double *bw_out) {
     if ((double) d > best) { best = (double) d; mode = g; }
   }
   return mode;
+}
+
+
+
+//======================================================
+// limma 4's squeezeVar(): fitFDist() when every finite
+// df is the same, else fitFDistUnequalDF1().
+//======================================================
+static int mgs_squeeze (
+    int G, const double *var, const double *df, double *var_post,
+    double *var_prior, double *df_prior ) {
+  int method = EB_FIT_LEGACY;
+  double d1 = R_NaN;
+  for (int g = 0; g < G; g++) {
+    if (!R_FINITE(df[g])) continue;
+    if (ISNAN(d1)) d1 = df[g];
+    else if (df[g] != d1) { method = EB_FIT_UNEQUAL_DF1; break; }
+  }
+  return eb_squeeze_var(G, var, df, NULL, method, var_post, var_prior, df_prior);
 }
 
 
@@ -917,7 +940,7 @@ SEXP C_metagenomeseq(
     for (int f = 0; f < D; f++) v_post[f] = smode;
     if (G > 0) {
       double *vp = (double *) R_alloc((size_t) G, sizeof(double));
-      flags = eb_squeeze_var(G, gv, gd, NULL, EB_FIT_LEGACY, vp, &s0, &d0);
+      flags = mgs_squeeze(G, gv, gd, vp, &s0, &d0);
       for (int f = 0, k = 0; f < D; f++) if (!ex[f]) v_post[f] = vp[k++];
       tau_pos = mgs_var(gp, G);
     }
@@ -939,7 +962,7 @@ SEXP C_metagenomeseq(
     if (G > 0) {
       double *vp = (double *) R_alloc((size_t) G, sizeof(double));
       double zs0, zd0;
-      flags |= eb_squeeze_var(G, gv, gd, NULL, EB_FIT_LEGACY, vp, &zs0, &zd0);
+      flags |= mgs_squeeze(G, gv, gd, vp, &zs0, &zd0);
       for (int f = 0; f < D; f++) fz[f + 3 * (size_t) D] = smode_z;
       for (int f = 0, k = 0; f < D; f++) if (!ex[f]) fz[f + 3 * (size_t) D] = vp[k++];
       tau_zero    = mgs_var(gp, G);
@@ -976,7 +999,7 @@ SEXP C_metagenomeseq(
     int k = 0;
     for (int f = 0; f < D; f++) if (fb[f]) { gv[k] = s->fb[f + 2 * (size_t) D]; gd[k] = s->fb[f + 3 * (size_t) D]; k++; }
     double *vp = (double *) R_alloc((size_t) n_fb, sizeof(double));
-    flags |= eb_squeeze_var(n_fb, gv, gd, NULL, EB_FIT_LEGACY, vp, &fs0, &fd0);
+    flags |= mgs_squeeze(n_fb, gv, gd, vp, &fs0, &fd0);
     k = 0;
     for (int f = 0; f < D; f++) if (fb[f]) {
       s->log_fc[f] = s->fb[f];

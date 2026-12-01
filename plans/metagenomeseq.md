@@ -703,3 +703,29 @@ documentation and outputs:
 - **Open:** `fitFDistUnequalDF1()` for `metagenomeseq()` once item 93 lands
   (limma 4's `squeezeVar()`); `B` permutations, a user zero model,
   `useMixedModel`.
+
+
+## Switch to `fitFDistUnequalDF1()` (after item 93, 2026-12-01)
+
+The user's request once item 93 landed: `metagenomeseq()` now follows
+limma 4. `C_metagenomeseq()`'s three `squeezeVar()` calls go through
+`mgs_squeeze()`, which picks, as limma 4's `squeezeVar()` / `eBayes()`
+do (and as `limma()` does since item 93), `fitFDist()` when every finite
+df is equal and `fitFDistUnequalDF1()` otherwise. In practice only the
+positive part's variances (df = positive samples minus 2) use the new
+estimator; the zero part (`shrink_zero`, df n - 3), the fallback's
+`eBayes()` (df n - 3) and fitZig's `eBayes(legacy = TRUE)` keep
+`fitFDist()`. No change to `src/ebayes.c`.
+
+- **Reference:** metagenomeSeq 1.56.0 with limma 4.0.0 (built from source
+  on R 4.3.3, with statmod) and glmnet 5.2; the fixture generator now
+  requires those versions, and adds case h (every feature positive in
+  every sample: equal df, so `fitFDist()`). Matches: log fold changes
+  6e-12, se 2e-12, p-values and BH 6e-12 (relative); fitZig unchanged
+  (moderated t 4e-13, p 6e-14).
+- **What changed against limma 3.58** (the previous fixtures): on the five
+  `fitFeatureModel()` cases, p-values moved by up to about half their
+  value on some features, and no feature's `reject` (BH at 0.05) changed.
+  fitZig's results are the same to 1e-15.
+- Docs ("Differences from metagenomeSeq", "Agreement"), NEWS and the C
+  header say so.
