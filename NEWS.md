@@ -1298,6 +1298,29 @@
   Draws run in threaded C, each with its own random stream, the same for
   any `cpus`. `plot()` draws a dot chart of NRI (NTI) per sample.
 
+* New abundance-weighted phylogenetic alpha metrics, also in `alpha_div()`,
+  `alpha_div_rarefied()` and `rarefaction_curve()`:
+  * `hill_phylo()`: phylogenetic Hill numbers of order `q`, qPD (Chao, Chiu
+    & Jost 2010), in branch-length units, with each sample's mean base
+    change as its time scale; `q = 0` is exactly `faith()`. Matches
+    entropart's `ChaoPD(Normalize = FALSE)` to about 1e-15, and iNEXT.3D
+    and hilldiv on ultrametric trees.
+  * `shannon_phylo()`: Allen et al.'s (2009) phylogenetic entropy, as
+    entropart's `AllenH(q = 1, Normalize = FALSE)`.
+  * `bwpd()`: McCoy & Matsen's (2013) balance-weighted phylogenetic
+    diversity, which doesn't depend on the root, with exponent `theta`
+    (default 0.5; `theta = 0` is the unrooted PD). Ported from scikit-bio's
+    `phydiv(rooted = False)` (BSD-3), which it matches to about 1e-16.
+    `alpha_div()`, `alpha_div_rarefied()` and `rarefaction_curve()` gain
+    `theta`.
+  * Rao's quadratic entropy is `weighted_mpd()`, now also found as
+    `alpha_div(counts, "raoq")` or `"Rao's quadratic entropy"`; its docs give
+    the conversions from picante's `raoD()` and ade4's `divc()`.
+  Each sample's branch shares come from one pass up the tree from its
+  features, in threaded C, the same for any `cpus`. The prefixes `"hil"`,
+  `"shan"`, `"p"` and `"r"` now match two or more alpha metrics each, and
+  give an error; exact names and aliases are unaffected.
+
 * New `root_midpoint()` roots a tree at its midpoint, halfway along the
   longest path between two tips, as QIIME 2 roots the unrooted trees that
   FastTree, IQ-TREE and RAxML write. It ports scikit-bio's

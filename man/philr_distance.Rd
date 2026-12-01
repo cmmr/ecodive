@@ -141,11 +141,14 @@ microbiota data. \emph{eLife}, 6, e21887. \doi{10.7554/eLife.21887}
 
 Other Phylogenetic metrics:
 \code{\link[=beta_mpd]{beta_mpd()}},
+\code{\link[=bwpd]{bwpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
+\code{\link[=hill_phylo]{hill_phylo()}},
 \code{\link[=mpd]{mpd()}},
 \code{\link[=mpd_ses]{mpd_ses()}},
 \code{\link[=normalized_unifrac]{normalized_unifrac()}},
+\code{\link[=shannon_phylo]{shannon_phylo()}},
 \code{\link[=unweighted_unifrac]{unweighted_unifrac()}},
 \code{\link[=variance_adjusted_unifrac]{variance_adjusted_unifrac()}},
 \code{\link[=weighted_unifrac]{weighted_unifrac()}}

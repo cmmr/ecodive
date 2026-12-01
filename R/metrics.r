@@ -19,11 +19,12 @@ METRICS <- local({
       Abundance-Weighted Beta Mean Nearest Taxon Distance, weighted_beta_mntd, YES, YES,   NO,       NO,          beta,  wbmntd
       Abundance-Weighted Beta Mean Pairwise Distance, weighted_beta_mpd,   YES,   YES,      NO,       NO,          beta,  wbmpd
       Abundance-Weighted Mean Nearest Taxon Distance, weighted_mntd,            YES,   YES,      NO,       NA,          alpha, wmntd
-      Abundance-Weighted Mean Pairwise Distance,     weighted_mpd,              YES,   YES,      NO,       NA,          alpha, wmpd
+      Abundance-Weighted Mean Pairwise Distance,     weighted_mpd,              YES,   YES,      NO,       NA,          alpha, wmpd raoq raosquadraticentropy quadraticentropy
       Aitchison Distance,                            aitchison,                 NO,    YES,      NO,       YES,         beta,  
       Alternative Gower Distance,                    alt_gower,                 NO,    YES,      NO,       NO,          beta,  altgower modifiedmeancharacterdifference
       Beta Mean Nearest Taxon Distance (betaMNTD),   beta_mntd,                 YES,   NO,       NO,       NO,          beta,  bmntd
       Beta Mean Pairwise Distance (betaMPD),         beta_mpd,                  YES,   NO,       NO,       NO,          beta,  bmpd
+      Balance-Weighted Phylogenetic Diversity (BWPD), bwpd,                   YES,   YES,      NO,       NA,          alpha, 
       Berger-Parker Index,                           berger,                    NO,    YES,      NO,       NA,          alpha, bergerparkerd
       Bhattacharyya Distance,                        bhattacharyya,             NO,    YES,      NO,       YES,         beta,  
       Binomial Deviance Dissimilarity,               binomial_deviance,         NO,    YES,      NO,       NO,          beta,  binomial
@@ -79,6 +80,8 @@ METRICS <- local({
       Observed Features,                             observed,                  NO,    NO,       NO,       NA,          alpha, otus asvs sobs observedfeatures
       Otsuka-Ochiai Dissimilarity,                   ochiai,                    NO,    NO,       NO,       NO,          beta,  
       PhILR Distance,                                philr_distance,            YES,   YES,      NO,       YES,         beta,  philr phylogeneticilr
+      Phylogenetic Entropy (Allen),                  shannon_phylo,             YES,   YES,      NO,       NA,          alpha, phyloentropy allenh allen
+      Phylogenetic Hill Number,                      hill_phylo,                YES,   YES,      NO,       NA,          alpha, qpd
       Pielou's Evenness,                             pielou,                    NO,    YES,      NO,       NA,          alpha, pieloue pielouj
       Probabilistic Symmetric Chi-Squared Distance,  psym_chisq,                NO,    YES,      NO,       NO,          beta,  
       Raup-Crick Dissimilarity,                      raup_crick,                NO,    NO,       NO,       NO,          beta,  raup raupcrick

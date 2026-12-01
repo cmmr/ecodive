@@ -13,8 +13,8 @@ proportions are also accepted.}
 
 \item{q}{The order of a Hill number, or of Rényi's or Tsallis's entropy:
 a single number of at least 0, where \code{Inf} is allowed. Only used
-by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}} and \code{\link[=tsallis]{tsallis()}}. Default: \code{2}, as
-scikit-bio (which calls it \code{order}).}
+by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}}, \code{\link[=tsallis]{tsallis()}} and \code{\link[=hill_phylo]{hill_phylo()}}. Default:
+\code{2}, as scikit-bio (which calls it \code{order}).}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object

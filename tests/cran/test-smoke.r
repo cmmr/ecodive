@@ -235,6 +235,9 @@
     v <- f(ecodive::ex_counts, ecodive::ex_tree, cpus = cpus)
     expect_true(is.numeric(v) && length(v) == 4L && all(is.finite(v)) && all(v > 0))
   }
+  expect_true(is.numeric(v <- hill_phylo(ecodive::ex_counts, ecodive::ex_tree, q = 1, cpus = cpus)) && length(v) == 4L && all(is.finite(v)))
+  expect_true(is.numeric(v <- shannon_phylo(ecodive::ex_counts, ecodive::ex_tree, cpus = cpus)) && length(v) == 4L && all(is.finite(v)))
+  expect_true(is.numeric(v <- bwpd(ecodive::ex_counts, ecodive::ex_tree, cpus = cpus)) && length(v) == 4L && all(is.finite(v)))
   nri <- mpd_ses(ecodive::ex_counts, ecodive::ex_tree, n_draws = 9L, cpus = cpus)
   expect_true(inherits(nri, 'ecodive_mpd_ses') && nrow(nri) == 4L && all(is.finite(nri$obs)) && all(nri$p_value > 0 & nri$p_value <= 1))
   nti <- mntd_ses(ecodive::ex_counts, ecodive::ex_tree, weighted = TRUE, null_model = 'independent_swap', n_draws = 9L, n_swaps = 50L, cpus = cpus)

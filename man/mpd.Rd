@@ -87,6 +87,28 @@ abundance; it is not the weighting of \code{\link[=weighted_unifrac]{weighted_un
 
 These are also alpha diversity metrics: \code{alpha_div(counts, 'mpd', tree = tree)}, and likewise \code{'weighted_mpd'}, \code{'mntd'} and \code{'weighted_mntd'}.
 
+\strong{Rao's quadratic entropy}
+
+Weighted MPD is Rao's (1982) quadratic entropy,
+\eqn{Q = \sum_{i,j} p_i p_j d_{ij}} (Botta-Dukát 2005 with trait
+distances), so \code{alpha_div()} also finds it as \code{'raoq'}, \code{"Rao's quadratic entropy"} or \code{'quadratic entropy'}, with a \code{tree} or a
+\code{taxa_dm}. One difference: a sample with a single taxon is \code{NA} here
+(picante's convention for MPD), where \eqn{Q} is 0.
+
+Other packages scale it differently:
+\itemize{
+\item picante's \code{raoD()} gives \eqn{Q/2} (its \code{Dkk}, from the tree's
+distances to the most recent common ancestor), for an ultrametric
+tree.
+\item ade4's \code{divc(df, dis)}, and FD's \code{RaoQ} (from \code{dbFD()}, which calls
+it), give \eqn{\sum_{i,j} p_i p_j d_{ij}^2 / 2}: they square the
+distances. So \code{divc(df, sqrt(d))} is \eqn{Q/2}, and \code{divc(df, d)} is
+\code{weighted_mpd(counts, taxa_dm = d^2) / 2}.
+}
+
+With a tree, \eqn{Q} is tied to the phylogenetic Hill number of order 2:
+\eqn{{}^2PD = \bar{T}^2 / (\bar{T} - Q/2)} (see \code{\link[=hill_phylo]{hill_phylo()}}).
+
 \strong{Speed and memory}
 
 With a tree, no taxa \eqn{\times} taxa matrix is formed. Each sample's
@@ -157,6 +179,14 @@ Phylogenies and community ecology. \emph{Annual Review of Ecology and
 Systematics}, 33, 475-505.
 \doi{10.1146/annurev.ecolsys.33.010802.150448}
 
+Rao, C. R. (1982). Diversity and dissimilarity coefficients: a unified
+approach. \emph{Theoretical Population Biology}, 21(1), 24-43.
+\doi{10.1016/0040-5809(82)90004-1}
+
+Botta-Dukát, Z. (2005). Rao's quadratic entropy as a measure of
+functional diversity based on multiple traits. \emph{Journal of Vegetation
+Science}, 16(5), 533-540. \doi{10.1111/j.1654-1103.2005.tb02393.x}
+
 Kembel, S. W., Cowan, P. D., Helmus, M. R., Cornwell, W. K., Morlon, H.,
 Ackerly, D. D., Blomberg, S. P., & Webb, C. O. (2010). Picante: R tools
 for integrating phylogenies and ecology. \emph{Bioinformatics}, 26(11),
@@ -168,11 +198,14 @@ for integrating phylogenies and ecology. \emph{Bioinformatics}, 26(11),
 
 Other Phylogenetic metrics:
 \code{\link[=beta_mpd]{beta_mpd()}},
+\code{\link[=bwpd]{bwpd()}},
 \code{\link[=faith]{faith()}},
 \code{\link[=generalized_unifrac]{generalized_unifrac()}},
+\code{\link[=hill_phylo]{hill_phylo()}},
 \code{\link[=mpd_ses]{mpd_ses()}},
 \code{\link[=normalized_unifrac]{normalized_unifrac()}},
 \code{\link[=philr_distance]{philr_distance()}},
+\code{\link[=shannon_phylo]{shannon_phylo()}},
 \code{\link[=unweighted_unifrac]{unweighted_unifrac()}},
 \code{\link[=variance_adjusted_unifrac]{variance_adjusted_unifrac()}},
 \code{\link[=weighted_unifrac]{weighted_unifrac()}}
