@@ -354,7 +354,7 @@ can't be mistaken for one another:
 | Fitting onto ordinations | ✓ `envfit`, ✓ `pcoa_biplot` |
 | Comparing ordinations | ✓ `procrustes`, ✓ `procrustes_test`, `coinertia` |
 | Model building | ✓ `varpart`, ✓ `forward_select`, ✓ `bioenv` |
-| Tests of `dm` against one variable (`dist_test`) | ✓ `permanova`, ✓ `permdisp`, ✓ `anosim`, ✓ `mrpp`, ✓ `mantel`, ✓ `mantel_partial`, `mirkat` |
+| Tests of `dm` against one variable (`dist_test`) | ✓ `permanova`, ✓ `permdisp`, ✓ `anosim`, ✓ `mrpp`, ✓ `mantel`, ✓ `mantel_partial`, ✓ `mirkat` (item 97) |
 | Other distance tests and models | ✓ `mantel_correlogram`, ✓ `mantel_regression` |
 | Composition | ✓ `simper`, ✓ `indicator_species` |
 | Alpha metrics (`alpha_div`) | ✓ `pielou`, ✓ `heip`, ✓ `simpson_evenness`, ✓ `mcintosh_evenness`, ✓ `goods_coverage`, ✓ `hill`, ✓ `renyi`, ✓ `tsallis`, ✓ `dominance`, ✓ `strong`, ✓ `gini` (id `gini`, not `gini_index`: the user's choice, 2026-11-24), ✓ `mpd`, ✓ `mntd`, ✓ `weighted_mpd`, ✓ `weighted_mntd` (item 72), ✓ `hill_phylo`, ✓ `shannon_phylo`, ✓ `bwpd` (item 91; Rao's Q is `weighted_mpd`'s aliases `raoq`, `raosquadraticentropy`, `quadraticentropy`) |
@@ -374,7 +374,7 @@ can't be mistaken for one another:
 | Associations and networks (`feature_assoc`) | ✓ `vlr`, ✓ `rho_p`, ✓ `phi_s`, ✓ `sparcc`, ✓ `assoc_pairs`, ✓ `spiec_easi_mb`, ✓ `spiec_easi_glasso`, `secom_pearson`, `secom_distance`, ✓ `assoc_network`, ✓ `assoc_network_compare`, ✓ `assoc_network_diff`, ✓ `assoc_network_robustness`, ✓ `assoc_network_vulnerability`, ✓ `assoc_cohesion` |
 | Associations between two tables | ✓ `cross_assoc`, `halla` |
 | Community types | ✓ `enterotype`, ✓ `valencia`, ✓ `dmm` |
-| Compositional plots | ✓ `ternary_plot`, ✓ `variation_array`, ✓ `zero_pattern`, ✓ `composition_barplot`, `coda_dendrogram`, ✓ `tree_plot` (item 92) (plus new `plot()` types and `scaling`; see [compositional.md](compositional.md)) |
+| Compositional plots | ✓ `ternary_plot`, ✓ `variation_array`, ✓ `zero_pattern`, ✓ `composition_barplot`, ✓ `coda_dendrogram` (item 102), ✓ `tree_plot` (item 92) (plus new `plot()` types and `scaling`; see [compositional.md](compositional.md)) |
 | Spatial | ✓ `moran_i`, ✓ `dbmem` |
 | Compositional regression | ✓ `coda_lasso`, ✓ `coda_lasso_pairwise` |
 | Source tracking | ✓ `sourcetracker`, `feast` |

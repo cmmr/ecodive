@@ -115,6 +115,8 @@ extern SEXP C_mantel_regression(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_coord_dist(SEXP);
 extern SEXP C_moran_perm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_moran_weights(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_mirkat_perm(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_mirkat_qf(SEXP, SEXP);
 extern SEXP C_mrpp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_mult_default_delta(SEXP);
 extern SEXP C_nmds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -333,6 +335,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_coord_dist", (DL_FUNC) &C_coord_dist, 1},
   {"C_moran_perm",    (DL_FUNC) &C_moran_perm,    4},
   {"C_moran_weights", (DL_FUNC) &C_moran_weights, 4},
+  {"C_mirkat_perm", (DL_FUNC) &C_mirkat_perm, 5},
+  {"C_mirkat_qf",   (DL_FUNC) &C_mirkat_qf,   2},
   {"C_mrpp",      (DL_FUNC) &C_mrpp,      7},
   {"C_mult_default_delta", (DL_FUNC) &C_mult_default_delta, 1},
   {"C_nmds",      (DL_FUNC) &C_nmds,      6},

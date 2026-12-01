@@ -126,16 +126,22 @@
   # The exact moments of the NB unit deviance, and their table.
   # -----------------------------------------------------------------------
   ud <- function (y, mu, phi) 2 * (ifelse(y > 0, y * log(y / mu), 0) - (y + 1 / phi) * log1p(phi * (y - mu) / (1 + phi * mu)))
+  # The support: doubled until the density is negligible (R 3.6's
+  # qnbinom() far in the upper tail is not reliable).
   brute <- function (m, phi) {
-    y <- 0:(stats::qnbinom(1e-17, mu = m, size = 1 / phi, lower.tail = FALSE) + 100)
+    hi <- ceiling(m + 10 * sqrt(m + phi * m^2)) + 100
+    while (stats::dnbinom(hi, mu = m, size = 1 / phi) > 1e-22) hi <- 2 * hi
+    y <- 0:hi
     p <- stats::dnbinom(y, mu = m, size = 1 / phi); d <- ud(y, m, phi)
     E <- sum(p * d) / sum(p); c(E, sum(p * (d - E)^2) / sum(p)) }
   mom <- function (m, phi, table = FALSE) .Call(ecodive:::C_edger_moments, as.double(m), phi, table)
+  # R's own dnbinom() is accurate to about 1e-12 here only since R 4.2.
+  tol_br <- if (getRversion() >= '4.2.0') 1e-10 else 1e-6
   for (phi in c(1e-4, 0.05, 0.5, 2)) {
     ms <- 10^seq(-4, 5, length.out = 12)
     ex <- mom(ms, phi)
     br <- t(vapply(ms, brute, numeric(2), phi = phi))
-    expect_true(maxrel(ex, br) < 1e-10, info = phi)
+    expect_true(maxrel(ex, br) < tol_br, info = paste(phi, maxrel(ex, br)))
     expect_true(maxrel(mom(ms, phi, TRUE), ex) < 1e-11, info = phi)
   }
   expect_identical(mom(0, 1)[1, ], c(0, 0))
