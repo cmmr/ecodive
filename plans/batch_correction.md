@@ -788,3 +788,36 @@ The wrapper:
   (`zicombat`, `adjustbatch`, `combatseq`, `conditionalquantileregression`).
   `batch_result()`'s `batch_effects` became optional (ConQuR estimates
   none; its plot defaults to "means", "shrinkage" is an error).
+
+
+## Outcome (item 99)
+
+- **Commits:** 9431cac1 (`batch_combat_seq()`, `batch_conqur()`,
+  `batch_conqur_tune()`, `batch_correct()`, `list_batch_corrections()`,
+  `match_batch_correction()`), merged with items 95, 96, 97 and 102 in
+  b8d79c0f (one conflict, `plans/parameter_names.md`'s `n_folds` row,
+  both sides kept). All parts of item 99 landed.
+- **Tests:** `test-batch_combat_seq.r` (112), `test-batch_conqur.r`
+  (193), `test-batch_correct.r` (289), `test-wrapper_args.r`, and ten
+  smoke-test lines. Before the merge, on an `-O2` install: 710 results in
+  CRAN mode and 56,143 at home, all passing (baseline d0501a3: 700 and
+  55,815); `R CMD check --no-manual --ignore-vignettes` (LANG=C.UTF-8): 1
+  NOTE, the existing installed size. Coverage of the new code: 100%,
+  except `src/batch_conqur.c` 99.1% (four lines gcov maps to a loop's
+  tail).
+- **Reference agreement:** see "Parity" under the decisions above.
+  ComBat-seq: one-way designs identical counts; with covariates at most
+  one count per case (estimates ~1e-4, edgeR's tolerance). ConQuR, given
+  its draws: simple matching identical; standard 1.7%, the lasso and
+  composite 8–26% of counts (reference solvers stop short of the
+  optimum), batch R² after correction within 0.0022 in every case.
+- **Speed** (4 cores): ComBat-seq 200 samples × 2,000 genes, `~ g`: sva
+  6.4 s, ecodive 2.31 s (1 thread) / 1.26 s (4); 200 × 500 with
+  `shrink`: sva 13.3 s, ecodive 3.01 s / 1.21 s. ConQuR on its
+  Sample_Data (100 taxa): ConQuR 61.7 s, ecodive 0.42 s. 300 × 300
+  simulated: standard 1.8 s / 0.7 s; logistic lasso + quantile lasso
+  5.6 s / 2.0 s; composite (199 levels) 47 s / 13 s.
+- **Open:** "standard" ConQuR differs from quantreg's choice among tied
+  optimal solutions (0.4–2% of counts); matching it count for count
+  would need quantreg's Barrodale–Roberts pivot and tie rules (GPL), for
+  example from a two-team clean-room summary.
