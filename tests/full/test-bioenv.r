@@ -46,12 +46,15 @@
 
   # The variables are scale()d, whose sums R takes in long double. Where
   # that is no wider than double (Apple silicon; R built without long
-  # double, as R-hub's nold), they differ in the last bits from x86-64's,
+  # double, as R-hub's nold; valgrind, which computes x87's 80-bit long
+  # double in 64 bits), they differ in the last bits from x86-64's,
   # some distances that tie there come apart, and rank correlations move
-  # (by up to 3e-4, as vegan's would on the same R). There, ranks are
+  # (by up to 4e-4, as vegan's would on the same R). There, ranks are
   # compared with base R on the same R (bioenv_ref(), on the small cases)
-  # and only loosely with the stored x86-64 values.
-  ld_ext <- isTRUE(.Machine$sizeof.longdouble > 8)
+  # and only loosely with the stored x86-64 values. .Machine's digits are
+  # measured when R starts, so they see valgrind's 53 bits; its sizeof
+  # (16) does not.
+  ld_ext <- isTRUE(.Machine$longdouble.digits > 53)
 
   for (cs in ref$cases) {
     info <- paste(cs$method, cs$metric, cs$max_vars, cs$partial, !is.null(cs$env))

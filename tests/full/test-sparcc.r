@@ -197,14 +197,15 @@
   # The medians are over the draws: (lo + hi) / 2 for an even count, the
   # correctly rounded midpoint, as median() gives it where R's mean() sums
   # in a long double wider than double. Without one (Apple silicon, R-hub's
-  # nold), mean()'s refinement step can move it by an ulp.
+  # nold, valgrind's 64-bit long double), mean()'s refinement step can move
+  # it by an ulp.
   mid <- function (v) {
     v <- sort(v[!is.na(v)]); k <- length(v)
     if (!k) NA_real_ else if (k %% 2) v[(k + 1) / 2] else (v[k / 2] + v[k / 2 + 1]) / 2
   }
   expect_identical(plain(r1), unname(apply(d20$draw_rho, 2, mid)))
   expect_identical(unname(attr(r1, 'variances')), unname(apply(d20$draw_variances, 2, mid)))
-  if (isTRUE(.Machine$sizeof.longdouble > 8))
+  if (isTRUE(.Machine$longdouble.digits > 53))
     expect_identical(plain(r1), unname(apply(d20$draw_rho, 2, stats::median, na.rm = TRUE)))
 
   # Pairs stored in blocks (draws made again for each) give the same.
