@@ -52,6 +52,8 @@ DA_TESTS <- local({
       MaAsLin 2,                               maaslin2,      formula, coef,        2,    TRUE,         TRUE,
       MaAsLin 3,                               maaslin3,      formula, coef_abundance, 2, FALSE,        TRUE,
       DESeq2,                                  deseq2,        formula, log2_fc,     2,    FALSE,        TRUE,   deseq pydeseq
+      limma-voom,                              limma_voom,    formula, log2_fc,     2,    FALSE,        TRUE,   voom limmavoom
+      limma,                                   limma,         formula, estimate,    norm, TRUE,         TRUE,   moderatedttest limmatrend
       LEfSe,                                   lefse,         groups,  lda_score,   ,     TRUE,         FALSE,  lefser
       Indicator Species Analysis,              indicator_species, groups, stat,     ,     FALSE,        FALSE,  indval multipatt indicatorvalue multilevelpatternanalysis
   " )
@@ -79,7 +81,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' @param method   The name of a DA method: `"ancom"`, `"ancombc"`,
 #'        `"ancombc2"`, `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`,
 #'        `"dirmult_lm"`, `"dirmult_ttest"`, `"fastancom"`,
-#'        `"indicator_species"`, `"lefse"`, `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is supported
+#'        `"indicator_species"`, `"lefse"`, `"limma"`, `"limma_voom"`,
+#'        `"linda"`, `"maaslin2"`, or `"maaslin3"`. Flexible matching is supported
 #'        (see below). Programmatic access via `list_da_tests()`.
 #'
 #' @param groups  The grouping to compare: the name of a column of `data`,
@@ -102,7 +105,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #'        method keeps its own defaults; see [ancom()], [ancombc()],
 #'        [ancombc2()], [da_lm()], [da_ttest()], [da_wilcoxon()], [deseq2()],
 #'        [dirmult_lm()], [dirmult_ttest()], [fastancom()],
-#'        [indicator_species()], [lefse()], [linda()], [maaslin2()], and [maaslin3()]. `seed` is ignored by the methods that
+#'        [indicator_species()], [lefse()], [limma()], [limma_voom()],
+#'        [linda()], [maaslin2()], and [maaslin3()]. `seed` is ignored by the methods that
 #'        have no random parts (all but [dirmult_lm()], [dirmult_ttest()],
 #'        [indicator_species()], [lefse()] and [maaslin3()]).
 #'
@@ -129,6 +133,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' | `fastancom`            | ANCOM from marginal models, with log fold changes (fastANCOM) | formula |
 #' | `indicator_species`    | Indicator species analysis (IndVal, multilevel pattern analysis) | groups |
 #' | `lefse`                | LDA effect size (LEfSe)                | groups  |
+#' | `limma`                | Linear models with moderated t-tests (limma) | formula |
+#' | `limma_voom`           | limma with voom's precision weights (limma-voom) | formula |
 #' | `linda`                | Linear models for differential abundance (LinDA) | formula |
 #' | `maaslin2`             | Linear models of log relative abundance (MaAsLin 2) | formula |
 #' | `maaslin3`             | Abundance and prevalence models with a median comparison (MaAsLin 3) | formula |
@@ -164,7 +170,8 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' selects `dirmult_lm`, a port of ALDEx3's linear models; `'IndVal'` or
 #' `'multipatt'` selects `indicator_species`; `'MaAsLin 2'` selects
 #' `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
-#' ambiguous, an error).
+#' ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`, and
+#' `'limma-trend'` or `'moderated t-test'` selects `limma`.
 #'
 #' Finished code should always use the full primary option name to avoid
 #' ambiguity with future additions to the list of methods.
@@ -193,7 +200,7 @@ DA_DIGIT_ALIASES <- c(aldex3 = 'dirmult_lm')
 #' \doi{10.1093/bib/bbaf130}
 #'
 #' @seealso [ancom()], [ancombc()], [da_lm()], [da_ttest()],
-#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
+#'   [da_wilcoxon()], [deseq2()], [dirmult_lm()], [dirmult_ttest()], [fastancom()], [indicator_species()], [lefse()], [limma()], [limma_voom()], [linda()], [maaslin2()], [maaslin3()], [list_da_tests()];
 #'   [replace_zeros()] for the zeros; [da_sensitivity()] to rerun a method
 #'   over pseudocounts, zero replacements and scale uncertainties.
 #'

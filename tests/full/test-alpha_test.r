@@ -19,7 +19,6 @@
   quiet <- function (expr) suppressWarnings(expr)
 
   ref <- readRDS(file.path('expected', 'alpha_test.rds'))
-  R46 <- getRversion() >= '4.6.0'
 
   set.seed(48)
   n <- 40L
@@ -212,12 +211,38 @@
   # alpha_wilcoxon() = wilcox.test(conf.int = TRUE).
   #--------------------------------------------------------
 
-  wt <- function (a, b, ...) suppressWarnings(wilcox.test(a, b, conf.int = TRUE, ...))
+  # wilcox.test(a, b, conf.int = TRUE) as R 4.6.2 gives it, stored with the
+  # samples (data-raw/expected/alpha_wilcox.r). R 4.6.0 changed it (exact
+  # p-values given ties, (-Inf, Inf) when no interval reaches the level),
+  # and R-devel snapshots from 2026 differ by revision; alpha_wilcoxon()
+  # gives R 4.6.2's results on every R. The samples come from the fixture
+  # (xw is x as the stored results saw it): R's rnorm() and runif() can
+  # differ in the last bit between platforms.
+  wref <- readRDS(file.path('expected', 'alpha_wilcox.rds'))
+  wt <- function (a, b, conf.level = 0.95, exact = NULL) {
+    a <- unname(a); b <- unname(b)
+    for (e in wref$tests)
+      if (identical(e$a, a) && identical(e$b, b) && identical(e$conf.level, conf.level) &&
+          identical(e$exact, exact))
+        return (e$result)
+    stop('No stored wilcox.test() for these samples: rerun data-raw/expected/alpha_wilcox.r.')
+  }
+  xw <- wref$x
+  expect_identical(rownames(xw), rownames(x))
+  expect_true(max(abs(xw - x)) < 1e-12)
   diffs <- function (a, b) as.vector(outer(a, b, '-'))
 
+  # ecodive's own null distribution of W without ties (no [pq]wilcox()):
+  # the 4-subsets of 7 ranks by their sum, one pass for several pairs.
+  wd <- ecodive:::wilcox_dist(c(4, 3, 0), c(3, 4, 5))
+  W  <- colSums(utils::combn(7, 4)) - 10
+  expect_equal(wd[[1]], as.vector(table(factor(W, 0:12))) / choose(7, 4), tolerance = 1e-15)
+  expect_identical(wd[[2]], wd[[1]])
+  expect_identical(wd[[3]], 1)
+  expect_error(ecodive:::wilcox_dist(600L, 600L), 'sample sizes')
+
   # Exact, without ties: 5 vs 6, and every pair of groups (13-14 each).
-  set.seed(2)
-  v  <- c(rnorm(5), rnorm(6, 1))
+  v  <- wref$v
   gv <- rep(c('p', 'q'), c(5, 6))
   for (cl in c(0.8, 0.95, 0.99)) {
     r <- alpha_wilcoxon(v, gv, conf_level = cl, cpus = 1)
@@ -233,29 +258,36 @@
   r <- alpha_wilcoxon(v[c(1:2, 6:8)], gv[c(1:2, 6:8)], conf_level = 0.99, cpus = 1)
   expect_identical(c(r$ci_lower, r$ci_upper), c(-Inf, Inf))
   expect_identical(r$location_shift, median(diffs(v[1:2], v[6:8])))
-  if (R46) expect_identical(c(r$ci_lower, r$ci_upper), wt(v[1:2], v[6:8], conf.level = 0.99)$conf.int[1:2])
+  expect_identical(c(r$ci_lower, r$ci_upper), wt(v[1:2], v[6:8], conf.level = 0.99)$conf.int[1:2])
+  # P(W <= 0) = 1 / 20 = 0.05 itself: R 4.6.2 takes the next rank, the
+  # shortest interval that reaches 0.9.
+  a <- c(1.1, 2.3, 3.7); b <- c(0.4, 2.9, 5.2)
+  r <- alpha_wilcoxon(c(a, b), rep(1:2, each = 3), conf_level = 0.9, cpus = 1)
+  w <- wt(a, b, conf.level = 0.9)
+  expect_identical(c(r$location_shift, r$ci_lower, r$ci_upper), unname(c(w$estimate, w$conf.int)))
+  expect_true(all(is.finite(c(r$ci_lower, r$ci_upper))))
 
-  r <- alpha_wilcoxon(x, 'g', meta, pairwise = TRUE, cpus = 1)
+  r <- alpha_wilcoxon(xw, 'g', meta, pairwise = TRUE, cpus = 1)
   expect_identical(r$group1, rep(c('a', 'a', 'b'), 3))
   expect_identical(r$group2, rep(c('b', 'c', 'c'), 3))
-  expect_identical(r$metric, rep(colnames(x), each = 3))
+  expect_identical(r$metric, rep(colnames(xw), each = 3))
   for (i in which(r$metric != 'observed')) {
-    a <- x[g == r$group1[i], r$metric[i]]
-    b <- x[g == r$group2[i], r$metric[i]]
+    a <- xw[g == r$group1[i], r$metric[i]]
+    b <- xw[g == r$group2[i], r$metric[i]]
     w <- wt(a, b)
     expect_identical(c(r$w[i], r$location_shift[i], r$ci_lower[i], r$ci_upper[i]), unname(c(w$statistic, w$estimate, w$conf.int)), info = i)
     expect_true(maxrel(r$p_value[i], w$p.value) < 1e-12, info = i)
   }
-  for (k in colnames(x)) {
+  for (k in colnames(xw)) {
     i <- which(r$metric == k)
     expect_identical(r$p_adjusted[i], p.adjust(r$p_value[i], 'holm'))
   }
   expect_identical(attr(r, 'p_adjust'), 'holm')
-  r2 <- alpha_wilcoxon(x, 'g', meta, pairwise = TRUE, p_adjust = 'BH', cpus = 1)
+  r2 <- alpha_wilcoxon(xw, 'g', meta, pairwise = TRUE, p_adjust = 'BH', cpus = 1)
   expect_identical(r2$p_adjusted[1:3], p.adjust(r2$p_value[1:3], 'BH'))
 
-  # Ties (observed richness): exact given the ties (R >= 4.6.0's), checked
-  # against wilcox.test() there and by enumerating the subsets elsewhere.
+  # Ties (observed richness): exact given the ties, as wilcox.test() from
+  # R 4.6.0 on, and by enumerating the subsets.
   enum_p <- function (a, b) {
     rk <- rank(c(a, b))
     cb <- utils::combn(length(rk), length(a))
@@ -266,20 +298,18 @@
   a <- c(3, 5, 5, 7, 8, 8); b <- c(5, 6, 8, 9, 9, 10, 11)
   r <- alpha_wilcoxon(c(a, b), rep(1:2, c(6, 7)), cpus = 1)
   expect_true(maxrel(r$p_value, enum_p(a, b)) < 1e-12)
-  if (R46) expect_true(maxrel(r$p_value, wt(a, b)$p.value) < 1e-12)
+  expect_true(maxrel(r$p_value, wt(a, b)$p.value) < 1e-12)
   expect_identical(r$location_shift, median(diffs(a, b)))
   ro <- r[r$metric == 'observed', ]
-  if (R46) {
-    rr <- alpha_wilcoxon(x, 'g', meta, pairwise = TRUE, cpus = 1)
-    i  <- which(rr$metric == 'observed')
-    for (j in i) expect_true(maxrel(rr$p_value[j], wt(x[g == rr$group1[j], 2], x[g == rr$group2[j], 2])$p.value) < 1e-12)
-  }
+  rr <- alpha_wilcoxon(xw, 'g', meta, pairwise = TRUE, cpus = 1)
+  i  <- which(rr$metric == 'observed')
+  for (j in i) expect_true(maxrel(rr$p_value[j], wt(xw[g == rr$group1[j], 2], xw[g == rr$group2[j], 2])$p.value) < 1e-12)
 
-  # The normal approximation (60 vs 60; and with ties, before R 4.6):
-  # wilcox.test() finds the estimate and interval with uniroot(), to about
-  # 1e-4; these are the exact order statistics it approximates.
-  set.seed(5)
-  big <- c(rnorm(60), rnorm(60, 0.4))
+  # The normal approximation (60 vs 60; 55 vs 58 with ties; and the
+  # interval with ties): wilcox.test() finds the estimate and interval with
+  # uniroot(), to about 1e-4; these are the exact order statistics it
+  # approximates.
+  big <- wref$big
   gb  <- rep(c('p', 'q'), each = 60)
   for (cl in c(0.9, 0.95)) {
     r <- alpha_wilcoxon(big, gb, conf_level = cl, cpus = 1)
@@ -291,24 +321,25 @@
     expect_true(all(c(r$ci_lower, r$ci_upper) %in% d))
     expect_true(max(abs(c(r$location_shift, r$ci_lower, r$ci_upper) - c(w$estimate, w$conf.int))) < 1e-3, info = cl)
   }
-  set.seed(6)
-  tb <- c(sample(1:12, 55, TRUE), sample(3:14, 58, TRUE))
+  tb <- wref$tb
   gt <- rep(c('p', 'q'), c(55, 58))
   r  <- alpha_wilcoxon(tb, gt, cpus = 1)
   w  <- wt(tb[1:55], tb[56:113])
   expect_true(maxrel(r$p_value, w$p.value) < 1e-12)
   expect_true(max(abs(c(r$location_shift, r$ci_lower, r$ci_upper) - c(w$estimate, w$conf.int))) < 1e-3)
-  if (!R46) {
-    a <- c(3, 5, 5, 7, 8, 8, 4); b <- c(5, 6, 8, 9, 9, 10, 11, 4)
-    r <- alpha_wilcoxon(c(a, b), rep(1:2, c(7, 8)), cpus = 1)
-    w <- wt(a, b)
-    expect_true(max(abs(c(r$ci_lower, r$ci_upper) - w$conf.int)) < 1e-3)
-  }
+  # Ties, both sides under 50: the p-value exact given the ties, the
+  # interval the normal approximation's (R >= 4.6 inverts the exact test
+  # given the ties: (-5, 0) here, against (-5, 1)).
+  a <- c(3, 5, 5, 7, 8, 8, 4); b <- c(5, 6, 8, 9, 9, 10, 11, 4)
+  r <- alpha_wilcoxon(c(a, b), rep(1:2, c(7, 8)), cpus = 1)
+  expect_true(maxrel(r$p_value, wt(a, b)$p.value) < 1e-12)
+  w <- wt(a, b, exact = FALSE)
+  expect_true(max(abs(c(r$location_shift, r$ci_lower, r$ci_upper) - c(w$estimate, w$conf.int))) < 1e-3)
 
   # A pooled reference; edge cases.
-  r <- alpha_wilcoxon(x, 'g', meta, contrast = c('b', NA), cpus = 1)
+  r <- alpha_wilcoxon(xw, 'g', meta, contrast = c('b', NA), cpus = 1)
   expect_identical(r$group2, rep(NA_character_, 3))
-  w <- wt(x[g == 'b', 1], x[g != 'b', 1])
+  w <- wt(xw[g == 'b', 1], xw[g != 'b', 1])
   expect_identical(c(r$w[1], r$ci_lower[1]), unname(c(w$statistic, w$conf.int[1])))
   r <- alpha_wilcoxon(c(1, 1, 1, 1), c(1, 1, 2, 2), cpus = 1)
   expect_identical(c(r$p_value, r$location_shift, r$ci_lower, r$ci_upper), c(1, 0, -Inf, Inf))

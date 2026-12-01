@@ -54,6 +54,16 @@
 #'        the name of a column of `data`, or one value per sample. `NULL`
 #'        (the default) makes each class one subgroup.
 #'
+#' @param taxonomy  To test every clade of a taxonomy instead of the
+#'        features, as LEfSe does with a hierarchical table: a table with one
+#'        row per feature and one column per rank, highest rank first (a
+#'        matrix or data frame, such as phyloseq's `tax_table()` or rbiom's
+#'        taxonomy; its rows are matched to the features by row name, by an
+#'        `.otu` column, or else by position); a character vector of
+#'        `";"`-separated lineages, one per feature; or `TRUE`, for the table
+#'        held in a phyloseq, rbiom or (Tree)SummarizedExperiment `counts`.
+#'        See **Clades**. Default `NULL`: test the features.
+#'
 #' @param total  Each sample is rescaled to sum to `total` before testing:
 #'        the default, `1e6`, gives counts per million, as LEfSe's Galaxy
 #'        instructions and lefser do (LEfSe's `-o 1000000`), and is the scale
@@ -103,10 +113,14 @@
 #' @param seed  An integer seed for the jitter and the bootstrap subsamples.
 #'        The same `seed` gives the same scores, for any `cpus`.
 #'
-#' @return A data frame with a row per feature, in the order of `counts`, of
-#'   class `c('ecodive_lefse', 'data.frame')`, with columns:
+#' @return A data frame with a row per feature, in the order of `counts`
+#'   (with `taxonomy`, a row per clade: see **Clades**), of class
+#'   `c('ecodive_lefse', 'data.frame')`, with columns:
 #'
-#'   * `feature`: the feature's name, or its index as text.
+#'   * `feature`: the feature's name, or its index as text; with
+#'     `taxonomy`, the clade's names joined by `"|"`.
+#'   * `rank`, `clade` (with `taxonomy` only): the clade's rank (a factor of
+#'     the ranks, in order) and its own name.
 #'   * `enriched`: the class where its mean is largest (LEfSe's output
 #'     names it for the reported features).
 #'   * `log_max_mean`: \eqn{\log_{10}} of that mean, at least 0 (LEfSe's
@@ -128,7 +142,9 @@
 #'   (`NA` for none), `p_adjust`, `log_base` (`NA`: the score is a
 #'   \eqn{\log_{10}} of a difference, not a log fold change), and `means`
 #'   (the class \eqn{\times} feature matrix of class means of the rescaled
-#'   table).
+#'   table); with `taxonomy`, also `tree` (the clade tree, a `phylo` whose
+#'   tip and node labels are the `feature` values, every branch of length
+#'   1) and `ranks` (the ranks' names).
 #'
 #' @details
 #' **The steps.** Each sample is first rescaled to sum to `total`. Then:
@@ -168,6 +184,23 @@
 #' A feature is reported (`reject`) when it passed both tests and its score
 #' is above `lda_threshold`.
 #'
+#' **Clades.** With `taxonomy`, the clades are tested instead of the
+#' features. A clade is a lineage prefix, the names from the first rank to
+#' one rank, so the same name under two parents is two clades; a lineage
+#' stops at its first missing name (`NA` or `""`). A clade's value in a
+#' sample is the sum of its features' values, and each sample is rescaled
+#' to `total` by the sum of its first-rank clades (and of any features with
+#' no first-rank name), as LEfSe rescales a hierarchical table by its top
+#' level. Lineage strings are split on `";"`, each name trimmed of spaces;
+#' nothing else is parsed (prefixes such as `"g__"` stay as written). The
+#' result has a row per clade, in the order of a walk of the clade tree
+#' (each clade before its children, children sorted by name), and
+#' `plot(x, type = 'circular')` draws LEfSe's cladogram with [tree_plot()]
+#' (or any other of its layouts). A result without `taxonomy` can be drawn
+#' on a phylogenetic tree of its features with `tree_plot(tree, values =
+#' x)`. The features themselves are not tested; to test each one
+#' too, add a last column of feature names.
+#'
 #' The LDA score is LEfSe's effect size, not one of [lda()]'s discriminant
 #' axes or eigenvalues: half the difference between class means, in the
 #' units of `total`, plus a term of the same size from the discriminant,
@@ -197,10 +230,19 @@
 #'   so the jitter and the subsamples, and with them the scores, differ as
 #'   they would with another seed. Given the same jitter and subsamples, the
 #'   scores agree to rounding.
-#' * Tables are flat: LEfSe sums the features of a hierarchical table into
-#'   their parent clades, and sums only the top level for the sample totals;
-#'   here every column is a feature, and a sample's total is the sum of all
-#'   of them. To test clades, add their columns to the table.
+#' * Clades come from `taxonomy`, never from feature names: LEfSe sums the
+#'   features of a hierarchical table (names joined by `|`) into their
+#'   parent clades. Here each clade is the sum of every feature in it;
+#'   LEfSe double-counts a table that mixes levels without their parents
+#'   (`A|B` and `A|B|C` but no `A`), and a feature named like a clade (a
+#'   genus missing, so named by its family) replaces that clade's sum
+#'   instead of adding to it. Names are kept as given (LEfSe removes spaces
+#'   and punctuation, and prefixes names that start with a digit with
+#'   `f_`). LEfSe rescales by the top level only when the names hold more
+#'   `|` separators than there are features, and by all features otherwise
+#'   (so a two-rank table is rescaled by both levels); here `taxonomy`
+#'   always rescales by the first rank. Without `taxonomy`, every column is
+#'   a feature, and a sample's total is the sum of all of them.
 #' * `p_adjust` is new, and its default (`'holm'`) adjusts the
 #'   Kruskal-Wallis p-values; LEfSe adjusts nothing (`'none'`).
 #' * Not offered: LEfSe's `-s` (which *widens* the Wilcoxon level to
@@ -263,7 +305,7 @@
 #'
 #' @seealso [da_test()], [da_wilcoxon()], [da_lm()], [da_sensitivity()],
 #'   [lda()] (a discriminant analysis of the samples, not LEfSe's score),
-#'   [plot.ecodive_lefse()].
+#'   [plot.ecodive_lefse()], [tree_plot()].
 #'
 #' @export
 #' @examples
@@ -280,8 +322,19 @@
 #'     # As LEfSe reports it, without adjusting the p-values.
 #'     lefse(x, grp, p_adjust = 'none', cpus = 1)
 #'
+#'     # Every clade of a taxonomy (matched to the features by position),
+#'     # and LEfSe's cladogram.
+#'     tax <- data.frame(
+#'       Phylum = rep(c('Firmicutes', 'Bacteroidetes'), each = 6),
+#'       Family = rep(c('Lachnospiraceae', 'Ruminococcaceae', 'Bacteroidaceae', 'Prevotellaceae'), each = 3),
+#'       Genus  = paste0('G', 1:12) )
+#'     res <- lefse(x, grp, taxonomy = tax, cpus = 1)
+#'     res
+#'     plot(res, type = 'circular')
+#'
 lefse <- function (
-    counts, groups, data = NULL, subgroups = NULL, margin = 1L, total = 1e6,
+    counts, groups, data = NULL, subgroups = NULL, taxonomy = NULL,
+    margin = 1L, total = 1e6,
     alpha = 0.05, wilcoxon = TRUE, wilcoxon_alpha = 0.05, lda_threshold = 2,
     n_boots = 30L, boot_fraction = 0.67, min_subgroup = 10L,
     one_against_one = FALSE, same_subgroups = FALSE, p_adjust = 'holm',
@@ -302,7 +355,8 @@ lefse <- function (
 # comparison's p-value, n_kw x comparisons, NA where only medians were
 # compared)).
 lefse_details <- function (
-    counts, groups, data = NULL, subgroups = NULL, margin = 1L, total = 1e6,
+    counts, groups, data = NULL, subgroups = NULL, taxonomy = NULL,
+    margin = 1L, total = 1e6,
     alpha = 0.05, wilcoxon = TRUE, wilcoxon_alpha = 0.05, lda_threshold = 2,
     n_boots = 30L, boot_fraction = 0.67, min_subgroup = 10L,
     one_against_one = FALSE, same_subgroups = FALSE, p_adjust = 'holm',
@@ -319,9 +373,9 @@ lefse_details <- function (
 #------------------------------------------------------------------------------
 lefse_run <- function (env) {
 
+  orig <- env$counts
   info <- lefse_input(env)
   n    <- info$n
-  D    <- info$D
   cpus <- env$cpus
 
   #--------------------------------------------------------
@@ -341,10 +395,21 @@ lefse_run <- function (env) {
 
   total <- if (is.null(env$total)) NA_real_ else env$total
 
+  # With a taxonomy, the clades are tested instead of the features: their
+  # sums, each sample rescaled by its rank-1 clades' total.
+  scl <- total
+  tax <- NULL
+  if (!is.null(env$taxonomy)) {
+    tax  <- lefse_clades(env, info, orig)
+    info$features <- tax$clades$label
+    if (!is.na(total)) scl <- ifelse(tax$div == 0, 0, total / tax$div)
+  }
+  D <- length(info$features)
+
   #--------------------------------------------------------
   # Kruskal-Wallis.
   #--------------------------------------------------------
-  kw <- .Call(C_lefse_kw, env$counts, env$margin, total, cls - 1L, k, cpus)
+  kw <- .Call(C_lefse_kw, env$counts, env$margin, scl, cls - 1L, k, cpus)
   H  <- kw$stat
   H[is.na(H)] <- NaN
   p  <- stats::pchisq(H, k - 1L, lower.tail = FALSE)
@@ -367,7 +432,7 @@ lefse_run <- function (env) {
   wdet <- NULL
   if (env$wilcoxon && any(kw_pass)) {
     fi   <- which(kw_pass)
-    w    <- lefse_wilcoxon(env, info, des, fi, total)
+    w    <- lefse_wilcoxon(env, info, des, fi, scl)
     wil[fi] <- w$pass
     wdet <- w$p
   }
@@ -382,7 +447,7 @@ lefse_run <- function (env) {
   pairs <- utils::combn(k, 2L)
   if (length(fl)) {
 
-    x <- .Call(C_lefse_columns, env$counts, env$margin, total, fl - 1L, cpus)
+    x <- .Call(C_lefse_columns, env$counts, env$margin, scl, fl - 1L, cpus)
     jittered <- FALSE
     if (!is.null(env$jitter)) {
       x <- env$jitter
@@ -426,6 +491,16 @@ lefse_run <- function (env) {
     reject       = reject,
     stringsAsFactors = FALSE )
 
+  if (!is.null(tax)) {
+    ranks <- attr(tax$tree, 'ranks', exact = TRUE)
+    out <- data.frame(
+      out[1L],
+      rank  = factor(ranks[tax$clades$rank], levels = ranks),
+      clade = tax$clades$name,
+      out[-1L],
+      stringsAsFactors = FALSE )
+  }
+
   attr(out, 'method')         <- 'lefse'
   attr(out, 'groups')         <- lev
   attr(out, 'subgroups')      <- des$sub_names
@@ -438,6 +513,10 @@ lefse_run <- function (env) {
   attr(out, 'p_adjust')       <- env$p_adjust
   attr(out, 'log_base')       <- NA_real_
   attr(out, 'means')          <- means
+  if (!is.null(tax)) {
+    attr(out, 'tree')  <- tax$tree
+    attr(out, 'ranks') <- attr(tax$tree, 'ranks', exact = TRUE)
+  }
   class(out) <- c('ecodive_lefse', 'data.frame')
 
   list(
@@ -448,6 +527,39 @@ lefse_run <- function (env) {
     lda      = if (length(fl)) lda$means,
     pairs    = pairs,
     wilcoxon = wdet )
+}
+
+
+
+#------------------------------------------------------------------------------
+# The clade table for `taxonomy`: replaces env$counts (and env$margin) with
+# the samples x clades sums (a simple_triplet_matrix, read by the C code
+# without the slam package). Returns taxonomy_tree()'s list, plus `div`:
+# each sample's total of its rank-1 clades and of its features with no
+# rank-1 name, which LEfSe's numerical_values() divides by.
+#------------------------------------------------------------------------------
+lefse_clades <- function (env, info, orig) {
+
+  tab <- taxonomy_table(env$taxonomy, info$features, orig)
+  tt  <- taxonomy_tree(tab)
+  C   <- nrow(tt$clades)
+
+  cl <- tt$clade
+  cl[is.na(cl)] <- 0L
+  storage.mode(cl) <- 'integer'
+
+  res <- .Call(
+    C_lefse_clades, env$counts, env$margin, cl - 1L, C, tt$rank1 - 1L, env$cpus )
+
+  env$counts <- structure(
+    list(
+      i = res$i, j = res$j, v = res$v, nrow = info$n, ncol = C,
+      dimnames = list(info$samples, tt$clades$label) ),
+    class = 'simple_triplet_matrix' )
+  env$margin <- 1L
+
+  tt$div <- res$div
+  tt
 }
 
 
@@ -672,11 +784,17 @@ lefse_wilcoxon <- function (env, info, des, fi, total) {
 #'
 #' @param x  The result of [lefse()].
 #'
+#' @param type  `'bar'` (the default) for the bar chart of LDA scores, or
+#'        any of [tree_plot()]'s types to draw the clade tree with LEfSe's
+#'        overlays, which needs a result run with `taxonomy`: `'circular'`
+#'        is LEfSe's cladogram (`...` goes to [tree_plot()]). To draw a
+#'        result on a phylogenetic tree, use `tree_plot(tree, values = x)`.
+#'
 #' @param n_features  How many reported features to show, those with the
 #'        largest scores. Default `Inf`: all of them.
 #'
 #' @param ...  Passed on to [graphics::plot.default()], such as `main`,
-#'        `xlab`, `sub` or `xlim`.
+#'        `xlab`, `sub` or `xlim`; for a tree, to [tree_plot()].
 #'
 #' @details
 #' As LEfSe draws it: with two classes, the first class's bars point left
@@ -685,7 +803,11 @@ lefse_wilcoxon <- function (env, info, des, fi, total) {
 #' within each. The dashed lines are at `lda_threshold`. The features that
 #' passed both tests but scored at or below the threshold are not shown.
 #'
-#' @return `x`, invisibly.
+#' With `taxonomy`, the bars are labelled with the clades' own names (with
+#' their full labels if two shown share a name).
+#'
+#' @return `x`, invisibly; for a tree, the layout that [tree_plot()]
+#'   returns, invisibly.
 #'
 #' @export
 #' @examples
@@ -694,7 +816,13 @@ lefse_wilcoxon <- function (env, info, des, fi, total) {
 #'     x[21:40, 1:4] <- x[21:40, 1:4] * 4
 #'     x[1:20, 5:6]  <- x[1:20, 5:6] * 3
 #'     plot(lefse(x, rep(c('a', 'b'), each = 20), cpus = 1))
-plot.ecodive_lefse <- function (x, n_features = Inf, ...) {
+plot.ecodive_lefse <- function (
+    x, type = c('bar', 'phylogram', 'cladogram', 'slanted', 'dendrogram',
+                'circular', 'radial', 'unrooted'),
+    n_features = Inf, ... ) {
+
+  type <- match.arg(type)
+  if (type != 'bar') return (tree_plot(x, type = type, ...))
 
   n   <- plot_count(n_features, 'n_features')
   grp <- attr(x, 'groups', exact = TRUE)
@@ -717,12 +845,18 @@ plot.ecodive_lefse <- function (x, n_features = Inf, ...) {
   col  <- plot_palette(k)
 
   sub <- sprintf(
-    '%s: %d of %d features reported', paste(grp, collapse = ' vs '), n_rep, nrow(x) )
+    '%s: %d of %d %s reported', paste(grp, collapse = ' vs '), n_rep, nrow(x),
+    if (is.null(x$clade)) 'features' else 'clades' )
   if (kk < n_rep) sub <- sprintf('%s; top %d shown', sub, kk)
+
+  # Clades (lefse(taxonomy =)) by their own names, unless two shown share
+  # one.
+  lab <- x$feature
+  if (!is.null(x$clade) && !anyDuplicated(x$clade[rows])) lab <- x$clade
 
   opar <- graphics::par('mai')
   on.exit(graphics::par(mai = opar))
-  linch <- max(graphics::strwidth(x$feature[rows], 'inch', cex = 0.8), 0, na.rm = TRUE)
+  linch <- max(graphics::strwidth(lab[rows], 'inch', cex = 0.8), 0, na.rm = TRUE)
   mai   <- graphics::par('mai')
   mai[2L] <- max(mai[2L], linch + 0.3)
   graphics::par(mai = mai)
@@ -740,7 +874,7 @@ plot.ecodive_lefse <- function (x, n_features = Inf, ...) {
 
   if (kk) {
     graphics::rect(0, y - 0.4, val, y + 0.4, col = col[cls], border = NA)
-    graphics::axis(2, at = y, labels = x$feature[rows], tick = FALSE, las = 1, cex.axis = 0.8)
+    graphics::axis(2, at = y, labels = lab[rows], tick = FALSE, las = 1, cex.axis = 0.8)
   }
   else {
     graphics::text(mean(xlim), 1, 'No features reported', col = PLOT_MUTED)

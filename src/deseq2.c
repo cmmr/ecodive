@@ -891,7 +891,8 @@ SEXP C_deseq2_fit (
   c.prior_var   = pr[0];
   c.outlier_log = pr[1];
   c.cooks_cut   = pr[2];
-  c.min_rep     = (int) pr[3];
+  // Inf (no replacement) as INT_MAX: converting Inf to int is undefined.
+  c.min_rep     = pr[3] < INT_MAX ? (int) pr[3] : INT_MAX;
   c.want_cooks  = (int) pr[4];
   c.replacing   = (int) pr[5];
   c.K           = ncols(sexp_C);

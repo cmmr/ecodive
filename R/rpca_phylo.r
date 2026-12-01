@@ -223,7 +223,7 @@
 #' @seealso [rpca()], the same without a tree; [count_ord()]; the UniFrac
 #'   family ([unweighted_unifrac()], [weighted_unifrac()], ...), the
 #'   phylogenetic distances whose compositional counterpart this is;
-#'   [read_tree()].
+#'   [read_tree()]; [tree_plot()], to draw the clade loadings on the tree.
 #'
 #' @export
 #' @examples

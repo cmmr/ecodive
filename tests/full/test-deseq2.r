@@ -237,7 +237,9 @@
   # A contrast is shrunk as the releveled design's coefficient.
   s1 <- rows(fs, 'gc')
   s2 <- run('f', inject = TRUE, shrink = 'apeglm', contrast = c('c', 'a'))$result
-  expect_true(max(abs(s2$log2_fc_shrunk - s1$log2_fc_shrunk), na.rm = TRUE) < 1e-7)
+  # Two optimizations, so to the optimizer's tolerance (Apple silicon: over 1e-7).
+  d <- max(abs(s2$log2_fc_shrunk - s1$log2_fc_shrunk), na.rm = TRUE)
+  expect_true(d < 1e-6, info = paste('contrast vs releveled', signif(d, 3)))
   s3 <- run('f', inject = TRUE, shrink = 'apeglm', contrast = c('c', 'b'))$result
   expect_true(all(is.finite(s3$log2_fc_shrunk[1:190])))
   expect_true(cor(s3$log2_fc_shrunk, s3$log2_fc, use = 'complete') > 0.9)
@@ -391,7 +393,9 @@
   xc[matrix(stats::runif(2000) < 0.3, 10, 200)] <- 0
   expect_warning(rc <- deseq2(xc, groups = rep(c('a', 'b'), 5), cpus = 1L), 'local fit')
   expect_identical(attr(rc, 'fit_type'), 'mean')
-  expect_null(ecodive:::deseq2_parametric(rep(1e-3, 3), c(1, 2, 3)))
+  # Dispersions rising with the mean: a1 < 0 (-0.0026). Constant ones gave
+  # a1 = 0 only to rounding, whose sign depends on the BLAS (ATLAS: > 0).
+  expect_null(ecodive:::deseq2_parametric(c(1e-3, 2e-3, 3e-3), c(1, 2, 3)))
 
   # Argument checks.
   expect_error(deseq2(x, ~ g, m, fit_type = 'local'), 'fit_type')

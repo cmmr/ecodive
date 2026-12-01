@@ -91,11 +91,11 @@ Authors@R: c(
     person(
       "Nicola", "Segata",
       role    = c("ctb", "cph"),
-      comment = "LDA effect size biomarker discovery (lefse()), ported from 'LEfSe'"),
+      comment = "LDA effect size biomarker discovery (lefse()) and its cladogram (tree_plot()), ported from 'LEfSe'"),
     person(
       "Curtis", "Huttenhower",
       role    = c("ctb", "cph"),
-      comment = "LDA effect size biomarker discovery (lefse()), ported from 'LEfSe'"),
+      comment = "LDA effect size biomarker discovery (lefse()) and its cladogram (tree_plot()), ported from 'LEfSe'"),
     person(
       "ravel-lab",
       role    = c("ctb", "cph"),

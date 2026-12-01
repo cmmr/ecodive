@@ -1228,6 +1228,24 @@
   forest, rank and dispersion plots. Its benchmark record on microbiome
   data is poor (inflated false discoveries); its help page says so.
 
+* New `limma_voom()` and `limma()`: limma's linear models with empirical
+  Bayes moderated t-tests (Smyth 2004), written from the papers, limma's
+  documentation and its outputs. `limma_voom()` turns counts into log2 CPM
+  with TMM library sizes (`norm`: `'tmm'`, `'none'` or another
+  `size_factors()` norm), after edgeR's `filterByExpr()` (`filter = TRUE`),
+  and weights each observation by voom's mean-variance curve (Law et al.
+  2014; limma 4's adaptive `span` by default); `limma()` fits any
+  `normalize()` table (log relative abundances by default) and offers
+  limma-trend (`trend = TRUE`). Both test every covariate or a `contrast`,
+  with confidence intervals and a moderated F-test of the term of interest
+  (the `f_test` attribute). They equal limma 4.0.0 and edgeR 5.0.0 to about
+  1e-10 (filtering, library sizes, voom's weights and curve, the prior,
+  moderated t and F, p-values), and run in threaded C from a sparse table,
+  the same for any `cpus` (200 samples x 20,000 features: 1.1 s on one core,
+  0.5 s on four; limma and edgeR 1.9 s). Methods of `da_test()`
+  (`'limma-voom'` or `'voom'`, `'limma'`), with volcano, MA, forest, rank
+  and voom's mean-variance plots.
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported
@@ -1333,6 +1351,35 @@
   `rpca_phylo()`, whose results depend on the root, now warn when the
   tree looks unrooted: its root (node `Ntip + 1`) has three or more
   children and isn't at the midpoint.
+
+* New `tree_plot()` draws a rooted tree as a phylogram, cladogram, slanted
+  tree, dendrogram, circular or radial tree, or unrooted (equal-angle)
+  (`type`), with values on its tips and internal nodes: numeric values on a
+  diverging colour scale (the clade loadings of an `rpca_phylo()`
+  ordination, the mean balances of a `philr()` result or their difference
+  between two groups, or any values named by tip and node labels), or
+  categories in colours. Its phylogram and cladogram match ape's
+  `plot.phylo()` coordinates exactly, and the node coordinates of every
+  type are returned invisibly for overlays; it is written from first
+  principles, with a walk in C that draws 20,000 tips in well under a
+  second. A taxonomy table, or `";"`-separated lineages, can be drawn as
+  the tree of its clades. A `lefse()` result as `values` draws LEfSe's
+  overlays (reported features in their class's colour, sized by abundance,
+  shaded and labelled clades) on any tree whose labels are its features,
+  in any type.
+
+* `lefse()` gains `taxonomy`, a table with one column per rank (or lineage
+  strings, or `TRUE` for the table in a phyloseq, rbiom or
+  SummarizedExperiment object): every clade at every rank is then tested,
+  as LEfSe does with a hierarchical table, each the sum of its features,
+  with each sample rescaled by its first-rank clades. The clades' tests and
+  scores match LEfSe 1.1.2's (the rescaled table bit for bit, the scores
+  to about 1e-15 given LEfSe's draws). `plot(x, type = "circular")` then
+  draws LEfSe's cladogram with `tree_plot()`: one ring per rank, the
+  reported clades in the colour of their class and shaded as labelled
+  wedges, as LEfSe's `lefse_plot_cladogram.py` draws it; `type` takes any
+  of `tree_plot()`'s layouts. The bar chart labels clades by their own
+  names.
 
 * Stegen et al.'s community-assembly framework (2012, 2013, 2015):
   * New `beta_mpd()`, `beta_mntd()`, `weighted_beta_mpd()` and
