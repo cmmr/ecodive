@@ -341,3 +341,27 @@ Made while implementing:
   tree. compositions' balances (`ilr(acomp(x), V =
   gsi.buildilrBase(signary))`), means, variances and drawn segments
   (`recordPlot()`) are stored; compositions' code was not read.
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 102, done 2026-12-01.** Commit `953f6e6c` (work); this tick.
+
+- **Against compositions 2.0.9** (output only), with `horiz = FALSE,
+  limits = c(-4, 4)`: on seven cases (the plan's 5-part SBP, the paper's
+  food data with all samples, West and East, an SBP out of preorder, a
+  Ward merge, a random 12-tip ape tree) the balances, means and variances
+  match to ≤ 1.3e-15, and **every drawn segment** (axes, variance lines,
+  leaves' lines) to ≤ 3.6e-15. The food data's pooled total variance is
+  the 2.65 of the paper's Figure 1 caption. Tree balances equal
+  `philr()`'s uniform coordinates (≤ 1e-12, by node label).
+- **Speed:** 3,000 features × 100 samples in 3.0 s (half of it `vlr()`
+  and `sbp_basis()`); typical tables (D ≤ 1,000) well under a second.
+- **Tests:** CRAN suite 701 (baseline 700), full suite 55,994 (baseline
+  55,815; 179 in `test-coda_dendrogram.r`), all ok on an -O2 install with
+  R 4.3.3; `R/coda_dendrogram.r` covered except three branches, which
+  then got tests (and a fix: `NA` in numeric `groups`); `R CMD check
+  --no-manual --ignore-vignettes`: 1 NOTE (installed size, as before).
+- Many PNGs were rendered and looked at: the paper's Figure 1 data (all,
+  two groups, both orientations), 6, 60 and 300 features, three groups,
+  clamped means, a singleton group, two features.
