@@ -934,7 +934,7 @@
       </dl></div><div class="section level2">
 
       <h3 id="associations-and-networks">Associations and networks<a class="anchor" aria-label="anchor" href="#associations-and-networks"></a></h3>
-      <div class="section-desc"><p>Correlations between features’ absolute abundances, estimated from relative abundances (a dist over the features), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, the networks they make (with Zi-Pi roles), their robustness and vulnerability, and cohesion. feature_assoc() runs any association measure by name.</p></div>
+      <div class="section-desc"><p>Correlations between features’ absolute abundances, estimated from relative abundances (a dist over the features) or after removing the samples’ sequencing biases (SECOM), sparse networks of conditional dependence (SPIEC-EASI), the pairs above a cutoff, the networks they make (with Zi-Pi roles), their robustness and vulnerability, and cohesion. feature_assoc() runs any association measure by name.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -954,6 +954,13 @@
 
         </dt>
         <dd>SPIEC-EASI Networks</dd>
+
+        <dt>
+
+          <code><a href="secom_pearson.html">secom_pearson()</a></code> <code><a href="secom_pearson.html">secom_spearman()</a></code> <code><a href="secom_pearson.html">secom_distance()</a></code>
+
+        </dt>
+        <dd>SECOM: Bias-Corrected Correlations</dd>
 
         <dt>
 

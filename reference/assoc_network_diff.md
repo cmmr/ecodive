@@ -36,7 +36,11 @@ assoc_network_diff(x, y, alpha = 0.05, p_adjust = "BH", n_samples = NULL)
 
   The numbers of samples that `x` and `y` were estimated from: one
   number for both, or two. Needed for matrices; `NULL` (the default)
-  takes them from the results' `n_samples` attributes.
+  takes them from the results' `n_samples` attributes. A result with a
+  sample count per pair (an `n_pairs` attribute, as
+  [`secom_pearson()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)
+  gives) uses those instead, and its pairs with 3 or fewer samples get
+  no \\z\\ (`NA`).
 
 ## Value
 

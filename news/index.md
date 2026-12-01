@@ -1431,6 +1431,56 @@
   [`assoc_pairs()`](https://cmmr.github.io/ecodive/reference/assoc_pairs.md)
   take their non-zero entries as the edges.
 
+- New
+  [`secom_pearson()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md),
+  [`secom_spearman()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)
+  and
+  [`secom_distance()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)
+  estimate correlations between taxa with SECOM (Lin, Eggesbø & Peddada
+  2022): each sample’s sequencing bias (its sampling fraction) is
+  estimated and removed from the log counts first, so that it no longer
+  makes every pair of taxa look correlated, and the corrected values are
+  winsorised. Pearson and Spearman correlations come with t-test
+  p-values and a cross-validated hard threshold, which
+  [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md)
+  and
+  [`assoc_pairs()`](https://cmmr.github.io/ecodive/reference/assoc_pairs.md)
+  use by default (the paper’s “Pearson1”; “Pearson2” is
+  `alpha = 0.005, p_adjust = "none"`); distance correlations, which
+  detect any kind of dependence, come with permutation p-values. Zeros
+  are missing values, and each pair is correlated over the samples where
+  both taxa are present. The biases can be estimated from a finer table
+  (`bias_counts`, e.g. ASVs for correlations between genera). A C/R port
+  of ANCOMBC 2.4.0’s `secom_linear()` and `secom_dist()` (Artistic-2.0),
+  with clean-room replacements for the GPL helpers it calls (Hmisc’s
+  `rcorr()`, DescTools’s `Winsorize()`, energy’s `dcor()` and
+  `dcor.test()`): the biases, bias-corrected abundances, correlations,
+  p-values, co-occurrence counts, cross-validation errors on ANCOMBC’s
+  own splits, thresholds and edges agree with ANCOMBC to 8e-16, and the
+  distance correlations’ permutation p-values in distribution. The pairs
+  run in parallel in C, with the splits and permutations from PCG
+  streams, identical for any `cpus`; sparse tables stay sparse. On 199
+  samples of 519 taxa,
+  [`secom_pearson()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)
+  takes 2.1 s on one core (0.7 s on four) and
+  [`secom_spearman()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)
+  4.9 s (1.6 s);
+  [`secom_distance()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)
+  with 1,000 permutations takes 64 s on one core (19 s on four) for 188
+  samples of 105 taxa. On 94 samples of 60 taxa, ANCOMBC takes 1.4 s,
+  151 s and (30 taxa) 3.6 s; ecodive 0.02 s, 0.04 s and 1.3 s. Unlike
+  ANCOMBC, the taxa keep their input order, and the false-positive
+  filter (`max_bias_corr`) flags the right pairs when their names aren’t
+  sorted. All three join
+  [`feature_assoc()`](https://cmmr.github.io/ecodive/reference/feature_assoc.md).
+
+- [`assoc_network_diff()`](https://cmmr.github.io/ecodive/reference/assoc_network_diff.md)
+  accepts results with a sample count per pair (an `n_pairs` attribute,
+  as
+  [`secom_pearson()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)
+  gives) of 3 or less: those pairs get no z statistic (`NA`), instead of
+  an error.
+
 - [`assoc_pairs()`](https://cmmr.github.io/ecodive/reference/assoc_pairs.md)’s
   `threshold` now defaults to `NULL`: as for
   [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md),
@@ -1446,7 +1496,10 @@
   [`phi_s()`](https://cmmr.github.io/ecodive/reference/phi_s.md),
   [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md),
   [`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md),
-  [`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md))
+  [`spiec_easi_glasso()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md),
+  [`secom_pearson()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md),
+  [`secom_spearman()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md),
+  [`secom_distance()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md))
   by name, with
   [`list_feature_assocs()`](https://cmmr.github.io/ecodive/reference/feature_assocs.md)
   and

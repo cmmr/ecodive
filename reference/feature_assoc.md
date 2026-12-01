@@ -21,7 +21,8 @@ feature_assoc(counts, method, ...)
 - method:
 
   The name of an association measure: `"vlr"`, `"rho_p"`, `"phi_s"`,
-  `"sparcc"`, `"spiec_easi_mb"` or `"spiec_easi_glasso"`. Flexible
+  `"sparcc"`, `"spiec_easi_mb"`, `"spiec_easi_glasso"`,
+  `"secom_pearson"`, `"secom_spearman"` or `"secom_distance"`. Flexible
   matching is supported (see below). Programmatic access via
   [`list_feature_assocs()`](https://cmmr.github.io/ecodive/reference/feature_assocs.md).
 
@@ -33,13 +34,14 @@ feature_assoc(counts, method, ...)
   [`phi_s()`](https://cmmr.github.io/ecodive/reference/phi_s.md)'s
   `denominator`,
   [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md)'s
-  `n_draws`, `permutations` and `seed`, or
+  `n_draws`, `permutations` and `seed`,
   [`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md)'s
-  `n_subsamples` and `max_instability`. Each method keeps its own
-  defaults. `seed` is ignored by the methods that have no random parts
-  (all but
-  [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) and
-  the `spiec_easi_*()` pair).
+  `n_subsamples` and `max_instability`, or
+  [`secom_pearson()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md)'s
+  `bias_counts` and `n_splits`. Each method keeps its own defaults.
+  `seed` is ignored by the methods that have no random parts (all but
+  [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md), the
+  `spiec_easi_*()` pair and the `secom_*()` trio).
   [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) takes
   no `pseudocount`: it handles zeros itself.
 
@@ -63,11 +65,15 @@ ID. `feature_assoc(counts, 'sparcc', ...)` is the same as
 | `sparcc` | SparCC correlation | similarity | \\\[-1, 1\]\\ |
 | `spiec_easi_mb` | SPIEC-EASI, neighbourhood selection | similarity (sparse) | \\\[-1, 1\]\\ |
 | `spiec_easi_glasso` | SPIEC-EASI, graphical lasso | similarity (sparse) | \\\[-1, 1\]\\ |
+| `secom_pearson` | SECOM, Pearson correlation | similarity | \\\[-1, 1\]\\ |
+| `secom_spearman` | SECOM, Spearman correlation | similarity | \\\[-1, 1\]\\ |
+| `secom_distance` | SECOM, distance correlation | similarity | \\\[0, 1\]\\ |
 
 The similarities
 ([`rho_p()`](https://cmmr.github.io/ecodive/reference/rho_p.md),
-[`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md) and the
-`spiec_easi_*()` pair) can be made into networks with
+[`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md), the
+`spiec_easi_*()` pair and the `secom_*()` trio) can be made into
+networks with
 [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md),
 or listed with
 [`assoc_pairs()`](https://cmmr.github.io/ecodive/reference/assoc_pairs.md).
@@ -82,8 +88,10 @@ Other names also work: `'rho'` or `'propr'` for `rho_p`; `'phi'` or
 `'phs'` for `phi_s`; `'FastSpar'` for `sparcc`; `'log ratio variance'`
 for `vlr`; `'neighbourhood selection'`, `'Meinshausen-Buhlmann'` or
 `'SE(MB)'` for `spiec_easi_mb`; `'glasso'`, `'graphical lasso'` or
-`'SE glasso'` for `spiec_easi_glasso`. `'proportionality'` matches both
-`rho_p` and `phi_s`, and `'spiec_easi'` both SPIEC-EASI methods, and so
+`'SE glasso'` for `spiec_easi_glasso`; `'SECOM linear'` (ANCOMBC's
+`secom_linear()`) or `'SECOM (Pearson1)'` for `secom_pearson`.
+`'proportionality'` matches both `rho_p` and `phi_s`, `'spiec_easi'`
+both SPIEC-EASI methods, and `'secom'` all three SECOM methods, and so
 they are errors.
 
 Finished code should always use the full primary option name to avoid
@@ -115,6 +123,7 @@ parallel processing.
 [`phi_s()`](https://cmmr.github.io/ecodive/reference/phi_s.md),
 [`sparcc()`](https://cmmr.github.io/ecodive/reference/sparcc.md),
 [`spiec_easi_mb()`](https://cmmr.github.io/ecodive/reference/spiec_easi_mb.md),
+[`secom_pearson()`](https://cmmr.github.io/ecodive/reference/secom_pearson.md),
 [`list_feature_assocs()`](https://cmmr.github.io/ecodive/reference/feature_assocs.md);
 [`assoc_network()`](https://cmmr.github.io/ecodive/reference/assoc_network.md);
 [`cross_assoc()`](https://cmmr.github.io/ecodive/reference/cross_assoc.md)

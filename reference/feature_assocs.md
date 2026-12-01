@@ -98,6 +98,9 @@ will be applied to the
 #> 4                   SparCC Correlation            sparcc    similarity    -1
 #> 5 SPIEC-EASI (neighbourhood selection)     spiec_easi_mb    similarity    -1
 #> 6         SPIEC-EASI (graphical lasso) spiec_easi_glasso    similarity    -1
+#> 7                      SECOM (Pearson)     secom_pearson    similarity    -1
+#> 8                     SECOM (Spearman)    secom_spearman    similarity    -1
+#> 9         SECOM (distance correlation)    secom_distance    similarity     0
 #>   upper fisher_z sparse strict
 #> 1   Inf    FALSE  FALSE  FALSE
 #> 2     1    FALSE  FALSE  FALSE
@@ -105,6 +108,9 @@ will be applied to the
 #> 4     1     TRUE  FALSE  FALSE
 #> 5     1    FALSE   TRUE  FALSE
 #> 6     1    FALSE   TRUE  FALSE
+#> 7     1     TRUE  FALSE   TRUE
+#> 8     1    FALSE  FALSE   TRUE
+#> 9     1    FALSE  FALSE  FALSE
 
     # Find the measure for 'propr'.
     m <- match_feature_assoc('propr')

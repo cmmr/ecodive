@@ -57,7 +57,7 @@
   quantitative microbiome profiling, following 'QMP.R'
 
 - **Huang Lin**. Contributor, copyright holder.  
-  ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port
+  ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port, and SECOM
 
 - **Gibraan Rahman**. Contributor, copyright holder.  
   effect sizes for power analysis (alpha_power()), following 'Evident'

@@ -86,7 +86,9 @@ of <a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::
 <dd><p>The numbers of samples that <code>x</code> and <code>y</code> were estimated
 from: one number for both, or two. Needed for matrices; <code>NULL</code>
 (the default) takes them from the results' <code>n_samples</code>
-attributes.</p></dd>
+attributes. A result with a sample count per pair (an <code>n_pairs</code>
+attribute, as <code><a href="secom_pearson.html">secom_pearson()</a></code> gives) uses those instead, and
+its pairs with 3 or fewer samples get no \(z\) (<code>NA</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
