@@ -1455,6 +1455,21 @@
   shaded and labelled clades) on any tree whose labels are its features,
   in any type.
 
+* New `coda_dendrogram()` draws the CoDa-dendrogram of Egozcue &
+  Pawlowsky-Glahn (2005, 2011): the balances of a sequential binary
+  partition as a dendrogram, with each balance's mean where its axis meets
+  the line to its parent, its variance as that line's length (so the
+  lines decompose the total variance), and box plots of its 5%, 25%, 50%,
+  75% and 95% quantiles on its axis, for all samples or for several groups
+  overlaid on the axes of the most variable one. The partition is a given
+  SBP (`basis`, as `ilr()` takes it), a tree (`tree`, as `philr()` takes
+  it), or else Ward clustering of the features' log-ratio variances. It
+  draws in the paper's orientation, features as rows, or with `horiz =
+  FALSE` in compositions' (features along the bottom); there its balances,
+  means, variances and every line it draws match
+  `compositions::CoDaDendrogram()` to about 1e-15. The balances' summaries
+  are returned invisibly.
+
 * `lefse()` gains `taxonomy`, a table with one column per rank (or lineage
   strings, or `TRUE` for the table in a phyloseq, rbiom or
   SummarizedExperiment object): every clade at every rank is then tested,
