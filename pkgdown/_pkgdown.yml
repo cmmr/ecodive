@@ -276,6 +276,9 @@ reference:
   - capda
   - plsda
   - oplsda
+  - splsda
+  - splsda_tune
+  - predict.ecodive_splsda
 
 - title: Hypothesis Tests
   desc: Test whether sample metadata explain beta diversity distances, or alpha diversity values. dist_test() runs any test of a distance matrix by name, and alpha_test() any test of alpha diversity.

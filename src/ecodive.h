@@ -512,6 +512,7 @@ double pca_table_init(SEXP counts, SEXP margin, int norm, double pseudocount,
 void   pca_gram_mult(const double *V, double *W, int m, void *ctx);
 void   pca_cross(const double *U, int m, double *L, int n_threads);
 void   pca_mult(const double *V, int m, double *S, int n_threads);
+void   pca_table_stats(double *mu, double *w);
 
 /* --- plsda.c: PLS on pca.c's table, for plsda() and oplsda() --- */
 // The deflated table X_a = A - T P', A being pca_table_init()'s.
@@ -527,6 +528,11 @@ void   pls_x_mult(const pls_x_t *x, const double *v, double *out);
 void   pls_xt_mult(const pls_x_t *x, const double *U, int m, double *L);
 void   pls_x_deflate(pls_x_t *x, const double *t, const double *p);
 double pls_weights(const pls_x_t *x, const double *Y, int g, double *M, double *w);
+
+/* --- splsda.c: sparse PLS, for splsda() (and block_splsda()) --- */
+int    spls_soft_threshold(double *v, int p, int keep, double *work);
+void   spls_project(const ecomatrix_t *em, const double *mu, const double *w,
+                    const double *Ws, int p, int k, double *out, double *a);
 
 /* --- cca.c: the chi-square table of cca() --- */
 double        cca_table_init(SEXP counts, SEXP margin, int n_threads, int *n,

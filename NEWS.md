@@ -550,6 +550,30 @@
   `count_ord(counts, 'oplsda', groups)` runs it too. For more than two
   groups, use `plsda()`.
 
+* New `splsda()` runs a sparse PLS discriminant analysis (sPLS-DA; Lê Cao
+  et al. 2011): `plsda()` with each component built from a chosen number of
+  features (`n_features`, mixOmics' `keepX`), so that it selects the taxa
+  that separate the groups as it ordinates. Written from the papers, it
+  gives the same scores, weights, selected features, explained variance
+  and iterations as `mixOmics::splsda()` (up to each component's sign), and
+  `plsda()`'s results when every feature is kept. It takes `groups`,
+  `data`, every `norm` and every table type as `plsda()` does, and never
+  makes a sparse table dense: 1,000 samples, 5,000 taxa and three
+  components of 50 taxa take 0.02 seconds from a sparse table, where
+  `mixOmics::splsda()` takes 1.4. `predict()` assigns new samples to the
+  groups by mixOmics' maximum, centroid or Mahalanobis distance.
+  `count_ord(counts, 'splsda', groups)` runs it too.
+
+* New `splsda_tune()` chooses `splsda()`'s number of features for each
+  component, and the number of components, by repeated stratified
+  cross-validation, as `mixOmics::tune.splsda()` does, with the same
+  errors for the same folds (balanced or overall error rate, maximum or
+  centroid distance) and the same rule for the number of components.
+  Folds are drawn reproducibly from `seed`, or given as `folds`, and
+  results are identical for any number of `cpus`: a grid of 3 sizes, 5
+  folds and 2 components on 1,000 samples and 5,000 taxa takes 0.5
+  seconds, where `tune.splsda()` takes 6.7.
+
 * New `lda()` runs a linear discriminant analysis (Fisher's discriminant
   axes, ported from scikit-learn's `LinearDiscriminantAnalysis` with its
   `"svd"` solver). It gives the same scores, coefficients (`scaling`),

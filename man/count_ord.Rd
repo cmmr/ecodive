@@ -12,17 +12,20 @@ Typically contains absolute abundances (integer counts), though
 proportions are also accepted.}
 
 \item{method}{The name of an ordination method: \code{"ca"}, \code{"cca"}, \code{"dpcoa"}, \code{"lda"},
-\code{"oplsda"}, \code{"pca"}, \code{"plsda"}, \code{"rda"}, \code{"rpca"}, or \code{"rpca_phylo"}.
+\code{"oplsda"}, \code{"pca"}, \code{"plsda"}, \code{"rda"}, \code{"rpca"}, \code{"rpca_phylo"}, or
+\code{"splsda"}.
 Flexible matching is supported (see below). Programmatic access via
 \code{list_count_ords()}.}
 
 \item{...}{Further arguments for the method's function, such as \code{n_axes},
 \code{margin}, \code{cpus}, \code{\link[=pca]{pca()}}'s \code{norm}, \code{pseudocount}, and \code{scale}, or
 \code{\link[=rda]{rda()}}'s and \code{\link[=cca]{cca()}}'s \code{groups}, \code{data}, and \code{formula}, or
-\code{\link[=lda]{lda()}}'s, \code{\link[=plsda]{plsda()}}'s and \code{\link[=oplsda]{oplsda()}}'s \code{groups} and \code{data}, or
+\code{\link[=lda]{lda()}}'s, \code{\link[=plsda]{plsda()}}'s, \code{\link[=oplsda]{oplsda()}}'s and \code{\link[=splsda]{splsda()}}'s \code{groups} and
+\code{data} (and \code{\link[=splsda]{splsda()}}'s \code{n_features}), or
 \code{\link[=rpca_phylo]{rpca_phylo()}}'s \code{tree}, or \code{\link[=dpcoa]{dpcoa()}}'s \code{tree} or \code{taxa_dm}. Each
 method keeps its own defaults; see \code{\link[=ca]{ca()}}, \code{\link[=cca]{cca()}}, \code{\link[=dpcoa]{dpcoa()}}, \code{\link[=lda]{lda()}},
-\code{\link[=oplsda]{oplsda()}}, \code{\link[=pca]{pca()}}, \code{\link[=plsda]{plsda()}}, \code{\link[=rda]{rda()}}, \code{\link[=rpca]{rpca()}}, and \code{\link[=rpca_phylo]{rpca_phylo()}}.
+\code{\link[=oplsda]{oplsda()}}, \code{\link[=pca]{pca()}}, \code{\link[=plsda]{plsda()}}, \code{\link[=rda]{rda()}}, \code{\link[=rpca]{rpca()}}, \code{\link[=rpca_phylo]{rpca_phylo()}},
+and \code{\link[=splsda]{splsda()}}.
 \code{seed} is ignored by the methods that have no random parts (all
 but \code{\link[=cca]{cca()}}, whose adjusted \eqn{R^2} is found by permutation), so
 the same arguments can be given to every method.}
@@ -48,6 +51,7 @@ as \code{\link[=dist_ord]{dist_ord()}} does for the methods that take distances.
    \code{rda} \tab Redundancy Analysis (RDA), constrained \cr
    \code{rpca} \tab Robust Aitchison PCA \cr
    \code{rpca_phylo} \tab Phylogenetic Robust Aitchison PCA (needs \code{tree}) \cr
+   \code{splsda} \tab Sparse PLS Discriminant Analysis (sPLS-DA), supervised \cr
 }
 
 
@@ -55,7 +59,7 @@ as \code{\link[=dist_ord]{dist_ord()}} does for the methods that take distances.
 \code{count_ord(counts, 'rda', 'treatment', meta)} is
 \code{rda(counts, 'treatment', meta)}. Without them, it is a PCA. \code{cca} is
 constrained the same way; without constraints, it is a correspondence
-analysis. \code{lda}, \code{plsda} and \code{oplsda} need the groups to separate, given
+analysis. \code{lda}, \code{plsda}, \code{oplsda} and \code{splsda} need the groups to separate, given
 the same way: \code{count_ord(counts, 'plsda', 'treatment', meta)} is
 \code{plsda(counts, 'treatment', meta)}. \code{oplsda} takes \code{n_orthogonal} rather
 than \code{n_axes}. \code{rpca_phylo} needs a phylogenetic tree:
@@ -75,7 +79,9 @@ also work: \code{'prcomp'} for \code{pca}; \code{'redundancy analysis'}, \code{'
 \code{'correspondence analysis'} for \code{ca}; and \code{'robust PCA'}, \code{'DEICODE'},
 or \code{'gemelli'} for \code{rpca}; \code{'phylogenetic RPCA'}, \code{'phylo-RPCA'}, or
 \code{'phylogenetic DEICODE'} for \code{rpca_phylo}; \code{'DPCoA'} or \code{'double principal coordinate analysis'} for \code{dpcoa}; and \code{'PLS-DA'}, \code{'PLS'}, or \code{'partial least squares discriminant analysis'} for \code{plsda}; and \code{'LDA'} or \code{'linear discriminant analysis'} for \code{lda}; and \code{'OPLS-DA'}, \code{'OPLS'}, or
-\code{'orthogonal PLS-DA'} for \code{oplsda}. \code{'CA'} selects \code{ca}, and
+\code{'orthogonal PLS-DA'} for \code{oplsda}; and \code{'sPLS-DA'}, \code{'sparse PLS-DA'},
+or \code{'sparse partial least squares discriminant analysis'} for \code{splsda}.
+\code{'CA'} selects \code{ca}, and
 \code{'CCA'} selects \code{cca}.
 
 Finished code should always use the full primary option name to avoid
@@ -86,7 +92,7 @@ ambiguity with future additions to the list of methods.
 \code{vegan::pca()}, \code{vegan::rda()}, \code{vegan::cca()} and \code{vegan::ca()} (and
 \code{ca::ca()}) share their names with ecodive's \code{\link[=pca]{pca()}}, \code{\link[=rda]{rda()}}, \code{\link[=cca]{cca()}}
 and \code{\link[=ca]{ca()}}, as \code{ade4::dpcoa()} does with \code{\link[=dpcoa]{dpcoa()}}, \code{mixOmics::plsda()} and \code{caret::plsda()} do with
-\code{\link[=plsda]{plsda()}} and \code{MASS::lda()} with \code{\link[=lda]{lda()}}, and whichever package was attached last masks the other's. Write \code{ecodive::pca()} and so on, or use
+\code{\link[=plsda]{plsda()}}, \code{mixOmics::splsda()} with \code{\link[=splsda]{splsda()}} and \code{MASS::lda()} with \code{\link[=lda]{lda()}}, and whichever package was attached last masks the other's. Write \code{ecodive::pca()} and so on, or use
 \code{count_ord()}, which
 always runs ecodive's, to be sure.
 }
@@ -139,9 +145,9 @@ matrix or data frame without the attributes.
     head(ord)
     str(ord)
 
-    # The same arguments for every method (but lda, plsda and oplsda,
-    # which need groups, and rpca_phylo and dpcoa, which need a tree).
-    ids <- setdiff(list_count_ords('id'), c('dpcoa', 'lda', 'oplsda', 'plsda', 'rpca_phylo'))
+    # The same arguments for every method (but lda, plsda, oplsda and
+    # splsda, which need groups, and rpca_phylo and dpcoa, which need a tree).
+    ids <- setdiff(list_count_ords('id'), c('dpcoa', 'lda', 'oplsda', 'plsda', 'rpca_phylo', 'splsda'))
     lapply(ids, function (m) attr(count_ord(ex_counts, m, n_axes = 2), 'prop'))
 
     ord <- count_ord(ex_counts, 'rpca_phylo', tree = ex_tree, n_axes = 2)
@@ -151,6 +157,6 @@ matrix or data frame without the attributes.
 
 }
 \seealso{
-\code{\link[=ca]{ca()}}, \code{\link[=cca]{cca()}}, \code{\link[=dpcoa]{dpcoa()}}, \code{\link[=lda]{lda()}}, \code{\link[=oplsda]{oplsda()}}, \code{\link[=pca]{pca()}}, \code{\link[=plsda]{plsda()}}, \code{\link[=rda]{rda()}}, \code{\link[=rpca]{rpca()}}, \code{\link[=rpca_phylo]{rpca_phylo()}}, \code{\link[=list_count_ords]{list_count_ords()}}; \code{\link[=dist_ord]{dist_ord()}} for
+\code{\link[=ca]{ca()}}, \code{\link[=cca]{cca()}}, \code{\link[=dpcoa]{dpcoa()}}, \code{\link[=lda]{lda()}}, \code{\link[=oplsda]{oplsda()}}, \code{\link[=pca]{pca()}}, \code{\link[=plsda]{plsda()}}, \code{\link[=rda]{rda()}}, \code{\link[=rpca]{rpca()}}, \code{\link[=rpca_phylo]{rpca_phylo()}}, \code{\link[=splsda]{splsda()}}, \code{\link[=list_count_ords]{list_count_ords()}}; \code{\link[=dist_ord]{dist_ord()}} for
 the methods that take distances.
 }

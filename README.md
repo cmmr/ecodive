@@ -40,7 +40,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Alpha diversity tests    | `alpha_test()`    | `alpha_wilcoxon()`, `alpha_kruskal()`, `alpha_ttest()`, `alpha_lm()`, `alpha_cor()`                                                                       |
 | Beta diversity           | `beta_div()`      | `bray()`, `jaccard()`, `aitchison()`, `weighted_unifrac()`, `beta_mntd()`, and 54 more                                                                    |
 | Ordination               | `dist_ord()`      | `pcoa()`, `mds()`, `nmds()`, `isomap()`, `tsne()`, `umap()`, `pacmap()`, `diffusion_map()`, `dbrda()`, `capscale()`, `capda()`                            |
-| Ordination of counts     | `count_ord()`     | `pca()`, `rpca()`, `rpca_phylo()`, `dpcoa()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()`                                                    |
+| Ordination of counts     | `count_ord()`     | `pca()`, `rpca()`, `rpca_phylo()`, `dpcoa()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()`, `splsda()`                                        |
 | Biplots                  |                   | `pcoa_biplot()`, `envfit()`                                                                                                                               |
 | Comparing ordinations    |                   | `procrustes()`, `procrustes_test()`                                                                                                                       |
 | Model building           |                   | `varpart()`, `forward_select()`, `bioenv()`, `principal_response_curves()`, `mantel_regression()`                                                         |
@@ -169,7 +169,7 @@ weighted_unifrac(counts, tree = ex_tree)
 ### Ordination
 
 Ordinations place samples on a few axes for plotting. Most start from beta
-diversity distances; `pca()`, `rpca()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()` and `oplsda()` start from the counts. With only
+diversity distances; `pca()`, `rpca()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()` and `splsda()` start from the counts. With only
 four samples, `ex_counts` is too small to ordinate, so these examples use
 R's built-in `iris` data: 150 flowers from three species.
 
