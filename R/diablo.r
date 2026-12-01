@@ -740,12 +740,15 @@ predict.ecodive_diablo <- function (
   lev <- levels(grp)
   ys  <- splsda_dummy(grp, any(vapply(object$scores, function (s) !is.null(attr(s, 'scale')), logical(1))))
 
-  if (type == 'dummy')
-    return (lapply(use, function (b) {
+  if (type == 'dummy') {
+    out <- lapply(use, function (b) {
       yh <- splsda_dummy_pred(
         sc[[b]], attr(object$scores[[b]], 'y_loadings')[, seq_len(h), drop = FALSE], ys )
       dimnames(yh) <- list(s1, lev)
-      yh }) |> stats::setNames(use))
+      yh })
+    names(out) <- use
+    return (out)
+  }
 
   cls <- vapply(use, function (b) {
     s <- object$scores[[b]]
