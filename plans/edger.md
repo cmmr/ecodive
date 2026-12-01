@@ -1071,3 +1071,57 @@ behind `EB_FIT_UNEQUAL_DF1` (dispatched by `eb_squeeze_var()`), Brent's
 `ebayes_squeeze(var, df, covariate = NULL, method = 'legacy')` keeps its
 old default, so item 94's planned `eBayes(legacy = TRUE)` calls are
 unchanged.
+
+## Outcome (item 93, from the implementing session's final report)
+
+- **Landed** in `c44d7432` (2026-12-01), merged with items 85, 92 and 94
+  in the merge commit before the tick commit: `edger()` (edgeR 4's
+  `glmQLFit()` + `glmQLFTest()`), `src/edger_glm.c` (shared NB GLM, unit
+  deviance, Cox-Reid APL, common dispersion, deviance moments),
+  `src/edger.c`, `eb_fit_fdist_unequal_df1()` in `src/ebayes.c`, the
+  `DA_TESTS` row `edgeR` (`edgerql`, `edgerquasilikelihood`), plots
+  (volcano, MA, rank, `ql_disp`), the print label. Clean room: no ported
+  code, so no `inst/COPYRIGHTS` stanza or `Authors@R` entry. `limma()` with
+  unequal df (`norm = 'rclr'`) now uses `fitFDistUnequalDF1()` as limma 4's
+  default `eBayes()` does (the user's choice); every other `limma()` and
+  `limma_voom()` result is unchanged.
+- **Reference matches** (edgeR 5.0.0, limma 4.0.0, from source on R
+  4.3.3; edgeR 4.10.7 for the unit matrices that 5.0 no longer returns):
+  filter, library sizes and TMM factors identical; common dispersion 3e-11;
+  AveLogCPM 3e-13; fitted values 2e-9; log fold changes 2e-8; LR 1e-8
+  (where edgeR's fits converged); `fitFDistUnequalDF1()` and
+  `weightedLowess()` on 15 designed vectors and 4 scatterplots to 1e-10
+  (relative) or better; on edgeR's own adjusted deviances and df the
+  squeeze matches to 1e-12. Not to 1e-10: the adjusted deviances and df,
+  hence `average.ql.dispersion`, s2, the prior and posterior, F and
+  p-values, because edgeR's deviance moments are statmod's Chebyshev
+  approximations (errors to 1e-3 relative) and ecodive's are exact (1e-12
+  against brute-force sums). Largest differences: one-way (12 samples)
+  s2/df 4e-4, F 4e-4, p median 2.5e-5, max 3e-3; `~ g + x` sparse (40
+  samples) `average.ql.dispersion` 1.101375 vs 1.099709, p median 7e-5
+  (4 of 329 features where edgeR's Levenberg fits had not converged, one
+  with a negative LR, differ more; ecodive matches `optim()`'s MLE there);
+  small counts (no filter) p max 1e-4. BH decisions identical in the one-way
+  case. Documented in the help page ("Differences from edgeR").
+- **Speed** (ecodive 1 / 4 cores vs edgeR): 100 x 2,000 `~ g` 0.19 / 0.11
+  s vs 0.31 s, `~ g + x` 0.54 / 0.31 s vs 0.33 s; 200 x 20,000 `~ g` 2.41 /
+  0.99 s vs 3.04 s, `~ g + x` 7.31 / 2.79 s vs 6.03 s (the exact moments
+  cost most of the general-design time). Identical for `cpus` 1, 2, 4;
+  dense = `Matrix` = `slam` = `margin = 2`; `da_test()` identical to the
+  direct calls.
+- **Tests:** CRAN suite 678 before the merge and 689 after it (675 at
+  the start), full suite 54,208 before the merge and 55,343 after it
+  (`test-edger.r` 179; `test-limma.r` gains the rclr-trend case).
+  Coverage of the new code before the last gap-filling tests: `R/edger.r`
+  99.5%, `src/edger.c` 100%, `src/edger_glm.c` 97.3%, `src/ebayes.c`
+  99.8% (the gaps then got tests; one unreachable Levenberg branch marked
+  `nocov`). `R CMD check --no-manual --ignore-vignettes`: only the existing
+  installed-size NOTE; the `-O2` build is warning-free. Fixture
+  `edger.rds` 275 KB.
+- **For item 99:** the `src/edger_glm.c` interface and what it still lacks
+  (tagwise dispersions, weights, prior counts in `egl_fit()`) are listed
+  at the end of "Decisions made while implementing (item 93)" above.
+- **Open:** `robust = TRUE` (`fitFDistRobustly()`-style for the unequal
+  estimator), `edger_lrt()` / `edger_exact()`, observation weights,
+  tagwise / trended NB dispersions (`estimateDisp()`), and edgeR's legacy
+  (`legacy = TRUE`) QL method.
