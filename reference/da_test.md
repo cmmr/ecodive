@@ -23,8 +23,9 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
   The name of a DA method: `"ancom"`, `"ancombc"`, `"ancombc2"`,
   `"da_lm"`, `"da_ttest"`, `"da_wilcoxon"`, `"deseq2"`, `"dirmult_lm"`,
   `"dirmult_ttest"`, `"fastancom"`, `"indicator_species"`, `"lefse"`,
-  `"limma"`, `"limma_voom"`, `"linda"`, `"maaslin2"`, or `"maaslin3"`.
-  Flexible matching is supported (see below). Programmatic access via
+  `"limma"`, `"limma_voom"`, `"linda"`, `"maaslin2"`, `"maaslin3"`,
+  `"metagenomeseq"`, or `"metagenomeseq_zig"`. Flexible matching is
+  supported (see below). Programmatic access via
   [`list_da_tests()`](https://cmmr.github.io/ecodive/reference/da_tests.md).
 
 - groups:
@@ -71,8 +72,10 @@ da_test(counts, method, groups = NULL, data = NULL, formula = NULL, ...)
   [`limma_voom()`](https://cmmr.github.io/ecodive/reference/limma_voom.md),
   [`linda()`](https://cmmr.github.io/ecodive/reference/linda.md),
   [`maaslin2()`](https://cmmr.github.io/ecodive/reference/maaslin2.md),
+  [`maaslin3()`](https://cmmr.github.io/ecodive/reference/maaslin3.md),
+  [`metagenomeseq()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md),
   and
-  [`maaslin3()`](https://cmmr.github.io/ecodive/reference/maaslin3.md).
+  [`metagenomeseq_zig()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md).
   `seed` is ignored by the methods that have no random parts (all but
   [`dirmult_lm()`](https://cmmr.github.io/ecodive/reference/dirmult_lm.md),
   [`dirmult_ttest()`](https://cmmr.github.io/ecodive/reference/dirmult_ttest.md),
@@ -111,6 +114,8 @@ methods) and a `method` attribute, the method's id.
 | `linda` | Linear models for differential abundance (LinDA) | formula |
 | `maaslin2` | Linear models of log relative abundance (MaAsLin 2) | formula |
 | `maaslin3` | Abundance and prevalence models with a median comparison (MaAsLin 3) | formula |
+| `metagenomeseq` | Zero-inflated log-normal model (metagenomeSeq's `fitFeatureModel()`) | groups |
+| `metagenomeseq_zig` | Zero-inflated Gaussian mixture model (metagenomeSeq's `fitZig()`) | formula |
 
 **Groups and models.** *Group methods* compare the samples of one
 categorical variable: `groups`, a column name of `data` or one value per
@@ -146,7 +151,9 @@ selects `dirmult_lm`, a port of ALDEx3's linear models; `'IndVal'` or
 `'multipatt'` selects `indicator_species`; `'MaAsLin 2'` selects
 `maaslin2` and `'MaAsLin 3'` selects `maaslin3` (`'MaAsLin'` alone is
 ambiguous, an error); `'voom'` or `'limma-voom'` selects `limma_voom`,
-and `'limma-trend'` or `'moderated t-test'` selects `limma`.
+and `'limma-trend'` or `'moderated t-test'` selects `limma`;
+`'metagenomeSeq'` or `'fitFeatureModel'` selects `metagenomeseq`, and
+`'fitZIG'` or `'ZIG'` selects `metagenomeseq_zig`.
 
 Finished code should always use the full primary option name to avoid
 ambiguity with future additions to the list of methods.
@@ -209,6 +216,8 @@ abundance analysis. *Briefings in Bioinformatics*, 26, bbaf130.
 [`linda()`](https://cmmr.github.io/ecodive/reference/linda.md),
 [`maaslin2()`](https://cmmr.github.io/ecodive/reference/maaslin2.md),
 [`maaslin3()`](https://cmmr.github.io/ecodive/reference/maaslin3.md),
+[`metagenomeseq()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md),
+[`metagenomeseq_zig()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md),
 [`list_da_tests()`](https://cmmr.github.io/ecodive/reference/da_tests.md);
 [`replace_zeros()`](https://cmmr.github.io/ecodive/reference/replace_zeros.md)
 for the zeros;

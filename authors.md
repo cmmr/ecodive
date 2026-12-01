@@ -202,31 +202,38 @@
   'scanpy'
 
 - **Joseph Nathaniel Paulson**. Contributor, copyright holder.  
-  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  cumulative-sum scaling (size_factors(), norm = 'css') and the models
+  of metagenomeseq() and metagenomeseq_zig(), ported from
   'metagenomeSeq'
 
 - **Nathan D. Olson**. Contributor, copyright holder.  
-  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  cumulative-sum scaling (size_factors(), norm = 'css') and the models
+  of metagenomeseq() and metagenomeseq_zig(), ported from
   'metagenomeSeq'
 
 - **Domenick J. Braccia**. Contributor, copyright holder.  
-  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  cumulative-sum scaling (size_factors(), norm = 'css') and the models
+  of metagenomeseq() and metagenomeseq_zig(), ported from
   'metagenomeSeq'
 
 - **Justin Wagner**. Contributor, copyright holder.  
-  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  cumulative-sum scaling (size_factors(), norm = 'css') and the models
+  of metagenomeseq() and metagenomeseq_zig(), ported from
   'metagenomeSeq'
 
 - **Hisham Talukder**. Contributor, copyright holder.  
-  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  cumulative-sum scaling (size_factors(), norm = 'css') and the models
+  of metagenomeseq() and metagenomeseq_zig(), ported from
   'metagenomeSeq'
 
 - **Mihai Pop**. Contributor, copyright holder.  
-  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  cumulative-sum scaling (size_factors(), norm = 'css') and the models
+  of metagenomeseq() and metagenomeseq_zig(), ported from
   'metagenomeSeq'
 
 - **Hector Corrada Bravo**. Contributor, copyright holder.  
-  cumulative-sum scaling (size_factors(), norm = 'css'), ported from
+  cumulative-sum scaling (size_factors(), norm = 'css') and the models
+  of metagenomeseq() and metagenomeseq_zig(), ported from
   'metagenomeSeq'
 
 - **Shuotao Zhou**. Contributor, copyright holder.  

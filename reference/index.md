@@ -412,6 +412,9 @@ don’t matter.
 - [`limma_voom()`](https://cmmr.github.io/ecodive/reference/limma_voom.md)
   [`limma()`](https://cmmr.github.io/ecodive/reference/limma_voom.md) :
   limma and limma-voom: Moderated t-tests per Feature
+- [`metagenomeseq()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md)
+  [`metagenomeseq_zig()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md)
+  : metagenomeSeq: Zero-Inflated Log-Normal and Gaussian Models
 - [`maaslin2()`](https://cmmr.github.io/ecodive/reference/maaslin2.md) :
   Multivariable Association with Linear Models (MaAsLin 2)
 - [`maaslin3()`](https://cmmr.github.io/ecodive/reference/maaslin3.md) :
@@ -843,6 +846,9 @@ than every value.
 - [`plot(`*`<ecodive_limma_voom>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_limma_voom.md)
   [`plot(`*`<ecodive_limma>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_limma_voom.md)
   : Plot a limma or limma-voom Result
+- [`plot(`*`<ecodive_metagenomeseq>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_metagenomeseq.md)
+  [`plot(`*`<ecodive_metagenomeseq_zig>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_metagenomeseq.md)
+  : Plot a metagenomeSeq Result
 - [`plot(`*`<ecodive_maaslin2>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_maaslin2.md)
   : Plot a MaAsLin 2 Result
 - [`plot(`*`<ecodive_maaslin3>`*`)`](https://cmmr.github.io/ecodive/reference/plot.ecodive_maaslin3.md)
