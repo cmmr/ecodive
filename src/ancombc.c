@@ -1080,6 +1080,10 @@ SEXP C_ancombc(
   ab.beta_new = (double *) safe_malloc((size_t) D * P * sizeof(double) + 1);
   ab.part     = (double *) safe_malloc((size_t) 2 * nb * n * sizeof(double) + 1);
   ab.part2    = (double *) safe_malloc((size_t) nb * sizeof(double) + 1);
+  // A fit's first pass (sparse) measures its step from beta before any
+  // pass has written it. That step is discarded, but valgrind reports the
+  // branch on it, so beta starts at 0.
+  for (size_t i = 0; i < (size_t) D * P; i++) ab.beta[i] = 0;
   double *sums  = (double *) R_alloc((size_t) n + 1, sizeof(double));
   double *theta = (double *) R_alloc((size_t) n + 1, sizeof(double));
 
