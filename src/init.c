@@ -161,6 +161,10 @@ extern SEXP C_rpca(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, S
 extern SEXP C_rpca_phylo(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_simper(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_size_factors(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_assoc(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_cv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_perms(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_secom_prep(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_sparcc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_spiec_easi_clr(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_spiec_easi_stars(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -396,6 +400,10 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_rpca_phylo", (DL_FUNC) &C_rpca_phylo, 18},
   {"C_simper",    (DL_FUNC) &C_simper,    7},
   {"C_size_factors", (DL_FUNC) &C_size_factors, 5},
+  {"C_secom_assoc", (DL_FUNC) &C_secom_assoc, 5},
+  {"C_secom_cv",    (DL_FUNC) &C_secom_cv,    8},
+  {"C_secom_perms", (DL_FUNC) &C_secom_perms, 4},
+  {"C_secom_prep",  (DL_FUNC) &C_secom_prep,  6},
   {"C_sparcc",    (DL_FUNC) &C_sparcc,   11},
   {"C_spiec_easi_clr",   (DL_FUNC) &C_spiec_easi_clr,    4},
   {"C_spiec_easi_stars", (DL_FUNC) &C_spiec_easi_stars, 17},

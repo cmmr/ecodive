@@ -63,7 +63,7 @@ Authors@R: c(
     person(
       "Huang", "Lin",
       role    = c("ctb", "cph"),
-      comment = "ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port"),
+      comment = "ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port, and SECOM"),
     person(
       "Gibraan", "Rahman",
       role    = c("ctb", "cph"),

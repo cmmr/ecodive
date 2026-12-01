@@ -310,7 +310,8 @@ reuse §1's names and add these:
 | `n_sims` | **(item 49)** the number of Monte Carlo draws of the median comparison (maaslin3's fixed 10,000). Not `n_draws`, which counts posterior draws that each give a full result | `maaslin3` (exists) |
 | `transform` (values widened), `analysis_method`, `min_abundance`, `min_prevalence`, `min_variance` | **(added 2026-11-29, item 71)** MaAsLin 2's names: `transform` adds `'logit'` and `'ast'` to maaslin3's `'log'` and `'none'`; the per-feature model (`'lm'` only); and the filters: a feature is tested when more than `min_prevalence` (a proportion) of the samples have a value above `min_abundance`, and its variance is above `min_variance` | `maaslin2` (exists) |
 | `n_subsamples`, `subsample_size`, `max_instability`, `rule` | **(added 2026-11-28, item 65)** StARS: how many subsamples (pulsar's `rep.num`, `n_<unit>` rule), how many samples each (`NULL`: pulsar's rule), and the cap on the instability (pulsar's `thresh`, `max_` rule); and how MB combines two neighbourhoods into an edge (`'or'`, `'and'`: SpiecEasi's `sym`). With `n_lambdas`, `lambda_min_ratio`, `lambda`, `max_iters`, `tol` as in `coda_lasso` | `spiec_easi_mb` (all four), `spiec_easi_glasso` (all but `rule`) (exist) |
+| `bias_counts`, `winsorize`, `max_bias_corr`, `n_thresholds`, `n_splits` | **(added 2026-12-01, item 96)** SECOM: the table the sample biases are estimated from (ANCOMBC's `data` versus `aggregate_data`; `NULL`: `counts`; the name confirmed by the user), the lower and upper quantiles each feature is clamped to (`wins_quant`), the cutoff of the false-positive filter on each feature's correlation with the biases (`corr_cut`, `max_` rule), how many thresholds the cross-validation tries (`thresh_len`, `n_<unit>` rule), and how many random splits it averages over (`n_cv`; repeated random splits, not folds, so not `n_folds`) | `secom_pearson`, `secom_spearman` (all five), `secom_distance` (the first three) (exist) |
 
-Open naming questions for the user are flagged "ask" in the plans:
-`bias_counts` ([secom.md](secom.md)), and the `da_test()` groups/formula
-convention ([da_test.md](da_test.md)).
+Open naming questions for the user are flagged "ask" in the plans: the
+`da_test()` groups/formula convention ([da_test.md](da_test.md)).
+(`bias_counts`, [secom.md](secom.md), was confirmed on 2026-12-01.)

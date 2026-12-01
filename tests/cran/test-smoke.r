@@ -308,9 +308,22 @@
     expect_identical(nrow(assoc_network(se, cpus = cpus)$edges), sum(se != 0))
   }
 
+  # Associations: SECOM (12 features give a warning: the biases need more).
+  for (id in c('secom_pearson', 'secom_spearman', 'secom_distance')) {
+    sc <- suppressWarnings(
+      if (id == 'secom_distance') secom_distance(counts, permutations = 9L, cpus = cpus)
+      else feature_assoc(counts, id, n_splits = 2L, cpus = cpus) )
+    expect_true(inherits(sc, 'ecodive_dist') && attr(sc, 'Size') == 12L && length(sc) == 66L, info = id)
+    expect_true(all(is.finite(sc)) && all(abs(sc) <= 1) && identical(attr(sc, 'method'), id), info = id)
+    expect_identical(attr(sc, 'Labels'), colnames(counts), info = id)
+    expect_true(length(attr(sc, 'p_value')) == 66L && all(attr(sc, 'p_value') >= 0 & attr(sc, 'p_value') <= 1), info = id)
+    expect_true(identical(attr(sc, 'n_pairs'), rep(20L, 66L)) && identical(names(attr(sc, 'bias')), rownames(counts)), info = id)
+    expect_true(id == 'secom_distance' || (is.finite(attr(sc, 'threshold')) && length(attr(sc, 'cv_error')) == 100L), info = id)
+  }
+
   # Associations by name, and networks.
   expect_identical(feature_assoc(counts, 'rho_p', cpus = cpus), rho_p(counts, cpus = cpus))
-  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso'))
+  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso', 'secom_pearson', 'secom_spearman', 'secom_distance'))
   expect_identical(match_feature_assoc('FastSpar')$id, 'sparcc')
   an <- assoc_network(z, threshold = 0.2, cpus = cpus)
   expect_true(inherits(an, 'ecodive_network') && nrow(an$nodes) == 10L)
@@ -700,6 +713,7 @@
   expect_true(drawn(dirmult_lm(counts, ~ grp + x, meta, n_draws = 8L, cpus = cpus)))
   expect_true(drawn(sparcc(counts, n_draws = 5L, cpus = cpus)))
   expect_true(drawn(se))   # spiec_easi_glasso()
+  expect_true(drawn(sc))   # secom_distance()
   expect_true(drawn(se, type = 'stability'))
   expect_true(drawn(st))   # sourcetracker()
   expect_true(drawn(dc))   # decontam()
