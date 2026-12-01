@@ -436,3 +436,21 @@ Made while implementing:
   `R/secom.r` and `src/secom.c` 100%. Suites: CRAN 719 (baseline 700),
   full 56,090 (baseline 55,816), all OK; `R CMD check --no-manual
   --ignore-vignettes`: 1 NOTE (installed size, as before).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 96, done 2026-12-01.** Commit `86f7b20` (work), then the tick.
+
+- Three functions (the user added `secom_spearman()`), all in
+  `feature_assoc()`; `bias_counts` kept as the name.
+- ANCOMBC 2.4.0: every deterministic output within 8e-16, thresholds and
+  edge sets identical; distance correlation p-values in distribution.
+- Speed: 199 × 519, Pearson 2.1 s / 0.7 s (1 / 4 threads), Spearman 4.9 s
+  / 1.6 s; distance correlation 188 × 105 with 1,000 permutations 64 s /
+  19 s. ANCOMBC: 70× (Pearson) to 4,000× (Spearman) slower; 2.8× for
+  distance correlation.
+- Tests: CRAN 719, full 56,090 (baselines 700, 55,816), all OK; coverage
+  100% of `R/secom.r` and `src/secom.c`.
+- Open: Huo & Székely's O(m log m) distance covariance (the permutations
+  are O(m²) per pair).
