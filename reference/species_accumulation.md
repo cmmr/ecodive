@@ -124,8 +124,7 @@ them by group).
 
 ## Details
 
-Five accumulators, as
-[`vegan::specaccum()`](https://vegandevs.github.io/vegan/reference/specaccum.html)'s:
+Five accumulators, as `vegan::specaccum()`'s:
 
 - `"exact"` (the default): the expected number of features in \\m\\ of
   the \\N\\ samples, over all orders of the samples, in closed form
@@ -196,9 +195,8 @@ To estimate how many features the samples' habitat holds in all, see
 
 ## Same names in other packages
 
-None.
-[`vegan::specaccum()`](https://vegandevs.github.io/vegan/reference/specaccum.html)
-and `BiodiversityR::accumresult()` draw the same curves.
+None. `vegan::specaccum()` and `BiodiversityR::accumresult()` draw the
+same curves.
 
 ## References
 

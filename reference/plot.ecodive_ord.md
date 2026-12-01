@@ -448,7 +448,7 @@ degrees of freedom:
 | `"confidence"` | \\\frac{2(m-1)}{m(m-2)} F\_{2,m-2}\\ | Hotelling's \\T^2\\ region for the group's mean | [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md) |
 | `"prediction"` | \\\frac{2(m+1)(m-1)}{m(m-2)} F\_{2,m-2}\\ | holds a new sample of the group with probability \\\gamma\\ | [`ternary_plot()`](https://cmmr.github.io/ecodive/reference/ternary_plot.md) |
 | `"data"` | \\2 F\_{2,m-1}\\ | holds about \\\gamma\\ of the group's samples | `ggplot2::stat_ellipse(type = "norm")`, `car::dataEllipse()` |
-| `"data_t"` | \\2 F\_{2,m-1}\\ | the same, about a robust centre and scatter | [`ggplot2::stat_ellipse()`](https://ggplot2.tidyverse.org/reference/stat_ellipse.html) (its default, `type = "t"`), `car::dataEllipse(robust = TRUE)` |
+| `"data_t"` | \\2 F\_{2,m-1}\\ | the same, about a robust centre and scatter | `ggplot2::stat_ellipse()` (its default, `type = "t"`), `car::dataEllipse(robust = TRUE)` |
 | `"sd"` | \\\chi^2_2\\, or 1 with `conf_level = NULL` | the large-sample form of `"data"` | `vegan::ordiellipse(kind = "sd")` |
 | `"se"` | \\\chi^2_2 / m\\, or \\1/m\\ | the large-sample form of `"confidence"` | `vegan::ordiellipse(kind = "se")` |
 | `"ehull"` | 2, about another centre and scatter | the smallest ellipse holding the samples | `vegan::ordiellipse(kind = "ehull")` |
@@ -469,8 +469,7 @@ degrees of freedom:
 - Every kind but `"ehull"` assumes the samples are roughly bivariate
   normal in the plane, which ordination scores often aren't.
 
-- Most papers' "95% confidence ellipses" are
-  [`ggplot2::stat_ellipse()`](https://ggplot2.tidyverse.org/reference/stat_ellipse.html)'s
+- Most papers' "95% confidence ellipses" are `ggplot2::stat_ellipse()`'s
   defaults: **data** ellipses (`"data_t"`, or `"data"` without the
   robust fit), which show where a group's samples lie, not where its
   mean lies. `"confidence"` is the region for the mean, which shrinks as

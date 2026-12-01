@@ -45,10 +45,9 @@ weighted_mntd(
   Tips that aren't taxa of `counts` are ignored. Can be omitted if a
   tree is embedded with the `counts` object or as
   `attr(counts, 'tree')`. Distances are path lengths along the tree
-  (patristic distances), as from
-  [`ape::cophenetic.phylo()`](https://rdrr.io/pkg/ape/man/cophenetic.phylo.html).
-  The tree may be unrooted, or have polytomies or nodes with one child:
-  none of these change path lengths.
+  (patristic distances), as from `ape::cophenetic.phylo()`. The tree may
+  be unrooted, or have polytomies or nodes with one child: none of these
+  change path lengths.
 
 - taxa_dm:
 

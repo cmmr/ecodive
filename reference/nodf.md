@@ -100,8 +100,8 @@ n)\\, without forming a pairs matrix.
 ## Same names in other packages
 
 `RInSp::NODF()` is a different index (individual specialization).
-[`vegan::nestednodf()`](https://vegandevs.github.io/vegan/reference/nestedtemp.html)
-and `bipartite::nested()` compute the same NODF and WNODF.
+`vegan::nestednodf()` and `bipartite::nested()` compute the same NODF
+and WNODF.
 
 ## References
 

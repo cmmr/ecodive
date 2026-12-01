@@ -270,11 +270,13 @@ all the samples, and twice for each of `n_splits` splits: about \\(2
 \times\\ `n_splits` \\+ 1) D^2 n / 2\\ operations for \\D\\ features and
 \\n\\ samples (Spearman's take about twice as long: each feature is
 sorted once per split, and each pair's ranks are read from those
-orders). `secom_distance()` builds two \\n \times n\\ distance matrices
-per pair and sums over them for each permutation: about \\D^2 / 2
-\times\\ `permutations` \\\times n^2 / 2\\ operations, minutes for 100
-features and 200 samples, and \\2 n^2\\ doubles of memory per thread.
-The pairs are spread over `cpus` threads.
+orders). `secom_distance()` computes each pair's distance covariance,
+and again for each permutation, with Huo & Székely's (2016) \\O(m \log
+m)\\ algorithm, for \\m\\ samples in common (directly, in \\O(m^2)\\,
+when \\m \< 60\\, where that is faster): about \\D^2 / 2 \times\\
+`permutations` \\\times\\ \\30 m \log_2 m\\ operations, half a minute on
+one thread for 105 features and 188 samples with 1,000 permutations, and
+\\O(n)\\ memory per thread. The pairs are spread over `cpus` threads.
 
 ## Differences from ANCOMBC
 
@@ -336,6 +338,10 @@ Székely, G. J., Rizzo, M. L., & Bakirov, N. K. (2007). Measuring and
 testing dependence by correlation of distances. *The Annals of
 Statistics*, 35, 2769–2794.
 [doi:10.1214/009053607000000505](https://doi.org/10.1214/009053607000000505)
+
+Huo, X., & Székely, G. J. (2016). Fast computing for distance
+covariance. *Technometrics*, 58, 435–447.
+[doi:10.1080/00401706.2015.1054435](https://doi.org/10.1080/00401706.2015.1054435)
 
 ## See also
 
