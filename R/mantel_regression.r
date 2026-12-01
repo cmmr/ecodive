@@ -587,7 +587,7 @@ mrm_values_dist <- function (v, arg, n) {
     if (!all(is.finite(v)))
       stop('Term ', name_list(arg), ' must not contain NA, NaN, or infinite values.', call. = FALSE)
     storage.mode(v) <- 'double'
-    d <- as.vector(stats::dist(unname(v)))
+    d <- as.vector(coord_dist(unname(v)))
     if (!all(is.finite(d)))
       stop('The distances of term ', name_list(arg), ' are too large.', call. = FALSE)
     return (d)

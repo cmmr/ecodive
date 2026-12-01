@@ -511,6 +511,19 @@ double pca_table_init(
 }
 
 
+// Each feature's mean of Z (mu) and weight 1 / sd (w;
+// 1 without `scale`, 0 for a feature that `scale` left
+// out), of pca_table_init()'s table: A = (Z - 1 mu') diag(w).
+// For splsda()'s predictions of new samples.
+void pca_table_stats(double *mu, double *w) {
+  const double *wf = tbl_ctx.w_feat;
+  for (int j = 0; j < n_feat; j++) {
+    mu[j] = mu_vec[j];
+    w[j]  = wf ? wf[j] : 1;
+  }
+}
+
+
 // W = A * A' * V (n x m each): a lanczos_op_t, with any
 // ctx (the table is pca_table_init()'s).
 void pca_gram_mult(const double *V, double *W, int m, void *ctx) {

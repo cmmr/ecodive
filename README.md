@@ -40,7 +40,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Alpha diversity tests    | `alpha_test()`    | `alpha_wilcoxon()`, `alpha_kruskal()`, `alpha_ttest()`, `alpha_lm()`, `alpha_cor()`                                                                       |
 | Beta diversity           | `beta_div()`      | `bray()`, `jaccard()`, `aitchison()`, `weighted_unifrac()`, `beta_mntd()`, and 54 more                                                                    |
 | Ordination               | `dist_ord()`      | `pcoa()`, `mds()`, `nmds()`, `isomap()`, `tsne()`, `umap()`, `pacmap()`, `diffusion_map()`, `dbrda()`, `capscale()`, `capda()`                            |
-| Ordination of counts     | `count_ord()`     | `pca()`, `rpca()`, `rpca_phylo()`, `dpcoa()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()`                                                    |
+| Ordination of counts     | `count_ord()`     | `pca()`, `rpca()`, `rpca_phylo()`, `dpcoa()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()`, `splsda()`                                        |
 | Biplots                  |                   | `pcoa_biplot()`, `envfit()`                                                                                                                               |
 | Comparing ordinations    |                   | `procrustes()`, `procrustes_test()`                                                                                                                       |
 | Model building           |                   | `varpart()`, `forward_select()`, `bioenv()`, `principal_response_curves()`, `mantel_regression()`                                                         |
@@ -48,7 +48,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Power analysis           |                   | `permanova_power()`, `alpha_power()`, `composition_power()`                                                                                              |
 | Interpreting differences |                   | `simper()`                                                                                                                                                |
 | Spatial                  |                   | `moran_i()`, `dbmem()`, `mantel_correlogram()`                                                                                                            |
-| Differential abundance   | `da_test()`       | `ancom()`, `ancombc()`, `fastancom()`, `linda()`, `maaslin2()`, `maaslin3()`, `deseq2()`, `dirmult_ttest()`, `dirmult_lm()`, `lefse()`, `indicator_species()`, `da_wilcoxon()`, `da_sensitivity()` |
+| Differential abundance   | `da_test()`       | `ancom()`, `ancombc()`, `fastancom()`, `linda()`, `maaslin2()`, `maaslin3()`, `deseq2()`, `limma_voom()`, `limma()`, `edger()`, `edger_lrt()`, `edger_exact()`, `metagenomeseq()`, `metagenomeseq_zig()`, `dirmult_ttest()`, `dirmult_lm()`, `lefse()`, `indicator_species()`, `da_wilcoxon()`, `da_sensitivity()` |
 | Compositional data       | `replace_zeros()` | `replace_zeros_mult()`, `replace_zeros_gbm()`, `replace_zeros_sq()`, `replace_zeros_bl()`, `replace_zeros_czm()`, `alr()`, `ilr()`, `philr()`, `log_ratio()`, `balance()`, `log_ratio_features()`, `variation_array()`, `zero_pattern()` |
 | Feature associations     | `feature_assoc()` | `vlr()`, `rho_p()`, `phi_s()`, `sparcc()`, `spiec_easi_mb()`, `spiec_easi_glasso()`, `assoc_pairs()`, `assoc_network()`, `assoc_network_robustness()`, `assoc_network_vulnerability()`, `assoc_cohesion()`, `cross_assoc()` |
 | Absolute abundance       |                   | `qmp_scale()`, `qmp_rarefy()`                                                                                                                             |
@@ -60,7 +60,7 @@ with large datasets. `ecodive` addresses this by providing:
 | Longitudinal             |                   | `first_differences()`, `first_distances()`, `volatility()`, `nmit()`, `feature_volatility()`                                                              |
 | Batch correction         |                   | `batch_mmuphin()`, `batch_combat()`                                                                                                                       |
 | Prediction               |                   | `random_forest()`, `coda_lasso()`, `coda_lasso_pairwise()`                                                                                                |
-| Plotting                 |                   | `plot()` of distance matrices, ordinations (with ellipses, hulls and spiders), tests, and the other results; `composition_barplot()`, `abundance_heatmap()`, `ternary_plot()` |
+| Plotting                 |                   | `plot()` of distance matrices, ordinations (with ellipses, hulls and spiders), tests, and the other results; `composition_barplot()`, `abundance_heatmap()`, `ternary_plot()`, `tree_plot()` |
 | Data preparation         |                   | `rarefy()`, `rarefaction_curve()`, `normalize()` (also CSS, TMM, RLE and GMPR), `size_factors()`, `read_tree()`, `root_midpoint()`                         |
 
 Each wrapper runs its functions by name, such as `beta_div(counts, 'bray')`
@@ -169,7 +169,7 @@ weighted_unifrac(counts, tree = ex_tree)
 ### Ordination
 
 Ordinations place samples on a few axes for plotting. Most start from beta
-diversity distances; `pca()`, `rpca()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()` and `oplsda()` start from the counts. With only
+diversity distances; `pca()`, `rpca()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()` and `splsda()` start from the counts. With only
 four samples, `ex_counts` is too small to ordinate, so these examples use
 R's built-in `iris` data: 150 flowers from three species.
 

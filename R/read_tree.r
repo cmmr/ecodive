@@ -51,7 +51,7 @@
 #'
 #' @return A `phylo` class object representing the tree.
 #'
-#' @seealso [root_midpoint()]
+#' @seealso [root_midpoint()], [tree_plot()]
 #'
 #' @export
 #' @examples

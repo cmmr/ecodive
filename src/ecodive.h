@@ -4,6 +4,22 @@
 #ifndef ECODIVE_H
 #define ECODIVE_H
 
+// No contraction of a * b + c into one fused multiply-add (FMA), which
+// rounds once instead of twice. Clang contracts by default (Apple silicon
+// and other targets with FMA), and so does GCC wherever the target has
+// FMA (aarch64, or x86-64-v3 such as Ubuntu's amd64v3 packages). The last
+// bits then differ from x86-64's, which moves tie-breaks: other splits in
+// random_forest(), other ranks of tied values, other p-values. Without
+// contraction, every platform does the same arithmetic as the reference
+// implementations. GCC has no STDC FP_CONTRACT (it warns), hence its own
+// pragma, and only where it could contract. Before any #include, so that
+// inline functions from headers are compiled the same way.
+#if defined(__clang__)
+#  pragma STDC FP_CONTRACT OFF
+#elif defined(__GNUC__) && defined(__FP_FAST_FMA)
+#  pragma GCC optimize ("fp-contract=off")
+#endif
+
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h> // R_registerRoutines, R_useDynamicSymbols
@@ -468,6 +484,133 @@ void   flm_se(const flm_t *q, const double *y, const double *qty, double rss,
               int se_type, double *se, double *resid);
 void   flm_resid(const flm_t *q, const double *qty, double *resid);
 
+/* --- maaslin3.c: glm.fit(family = binomial())'s IRLS for one response
+   (a = 0; maaslin3's augmentation when a > 0), shared with metagenomeseq.c.
+   coef, se: P values (NaN where aliased); w->q.rank the final rank. Returns
+   warnings: 1 not converged, 2 fitted probabilities numerically 0 or 1. --- */
+typedef struct {
+  double *xw, *zw, *qty, *eta, *mu, *b;    // n*P, n, n, 3n, 3n, P
+  flm_t   q;                               // flm_init(n, P)
+} glm_work_t;
+int m3_glm(const double *X, int n, int P, const double *y, double a,
+           glm_work_t *w, double *coef, double *se);
+
+/* --- ebayes.c: limma's empirical Bayes (Smyth 2004), shared by limma(),
+   limma_voom(), and later edger() and metagenomeseq(). See the file's
+   header for what each does and the rules settled from limma's outputs. --- */
+#define EB_FIT_LEGACY       0   // fitFDist(): moments of log(x) (Smyth 2004)
+#define EB_FIT_UNEQUAL_DF1  1   // fitFDistUnequalDF1() (limma >= 3.61.8; item 93)
+#define EB_FIT_UNEQUAL_DF1_ROBUST 2   // fitFDistUnequalDF1(robust = TRUE)
+#define EB_WARN_ZERO        1   // zero variances were raised to 1e-5 * median
+#define EB_WARN_HALF        2   // more than half of the variances are zero
+
+double eb_logmdigamma(double x);
+double eb_trigamma_inverse(double x);
+// x ~ scale * F(df1, df2). covariate: NULL, or G values (a spline trend;
+// scale then has G values, else 1). Returns EB_WARN_* flags.
+int    eb_fit_fdist(int G, const double *x, const double *df1,
+                    const double *covariate, double *scale, double *df2);
+// limma's fitFDistUnequalDF1() (prior_weights: NULL or G): as
+// eb_fit_fdist(), with a lowess trend for the covariate. Returns 0.
+int    eb_fit_fdist_unequal_df1(int G, const double *x, const double *df1,
+                                const double *covariate,
+                                const double *prior_weights, double *scale,
+                                double *df2);
+// fitFDistUnequalDF1(robust = TRUE): also df2_shrunk (G) and df2_outlier
+// (NaN without outliers). Returns 1 with outliers, else 0.
+int    eb_fit_fdist_unequal_df1_robust(int G, const double *x,
+                                       const double *df1,
+                                       const double *covariate, double *scale,
+                                       double *df2, double *df2_shrunk,
+                                       double *df2_outlier);
+// Posterior variances (G), the prior variance (G with a covariate, else 1)
+// and df. method: EB_FIT_LEGACY or EB_FIT_UNEQUAL_DF1. Returns EB_WARN_*
+// flags.
+int    eb_squeeze_var(int G, const double *var, const double *df,
+                      const double *covariate, int method, double *var_post,
+                      double *var_prior, double *df_prior);
+// squeezeVar(robust = TRUE), fitFDistUnequalDF1(): df_prior per value (G),
+// df_outlier (NaN without outliers).
+int    eb_squeeze_var_robust(int G, const double *var, const double *df,
+                             const double *covariate, double *var_post,
+                             double *var_prior, double *df_prior,
+                             double *df_outlier);
+// t (G x P, column-major) and df_total (G), as eBayes().
+void   eb_moderated_t(int G, int P, const double *coef,
+                      const double *stdev_unscaled, const double *df_residual,
+                      const double *var_post, double df_prior, double *t,
+                      double *df_total);
+// |L^-1 t|^2 / q for the q t-statistics t, whose correlation is L L'
+// (L lower triangular, q x q); work: q doubles. NaN if any t is.
+double eb_moderated_f(int q, const double *t, const double *L, double *work);
+// Brent's minimizer of f(x, ctx) on [a, b] (R's optimize()).
+double eb_fmin(double (*f)(double, void *), void *ctx, double a, double b,
+               double tol);
+// A lowess with prior weights (limma's weightedLowess(), iterations = 1):
+// fit (n) at x, any order; npts anchor points.
+void   eb_wlowess(const double *x, const double *y, const double *w, int n,
+                  double span, int npts, double *fit);
+
+/* --- limma.c: filterByExpr(), the kept table and effective library sizes,
+   shared by limma_voom() and edger(). --- */
+typedef struct {
+  int         n, D, G;    // samples, features, kept features
+  int        *keep;       // D: kept?
+  double     *N, *Nk;     // n: column totals, over all and over the kept
+  double     *L, *nf;     // n: effective library sizes, normalization factors
+  da_table_t  tab;        // the kept features (G) by feature
+} lim_prep_t;
+void lim_prepare(SEXP sexp_counts, SEXP sexp_margin, int norm, const double *Xd,
+                 int P, int filter, int n_thr, lim_prep_t *pp);
+
+/* --- edger_glm.c: edgeR's negative binomial GLMs (shared by edger() and
+   batch_combat_seq(); see the file's header). Var(y) = mu + phi mu^2;
+   designs n x p, column-major, full rank. --- */
+typedef struct {
+  int           n, p;
+  const double *X;
+  int           oneway;   // exactly p distinct rows: fitted per group
+  int           ngrp;     // distinct rows
+  int          *grp;      // n: each sample's distinct row (group), 0-based
+  double       *ginv;     // p x p: coefficients = ginv (groups' log means)
+  double       *xtx;      // p x p: X'X
+} egl_design_t;
+
+typedef struct {
+  double  phi;
+  int    *have;           // per panel: computed?
+  double *cf;             // per panel: Chebyshev coefficients of log E, log V
+} egl_mtab_t;
+
+void   egl_design_init(egl_design_t *d, const double *X, int n, int p);
+size_t egl_work_doubles(int n, int p);
+double egl_unit_dev(double y, double mu, double phi);
+int    egl_fit(const egl_design_t *d, const double *y, const double *off,
+               double phi, double *beta, double *mu, double *work);
+void   egl_leverage(const egl_design_t *d, const double *mu, double phi,
+                    double *h, double *work);
+double egl_apl(const egl_design_t *d, const double *y, const double *off,
+               double phi, double *work);
+// Warm-started versions (start / beta: p coefficients, or NULL).
+int    egl_fit_from(const egl_design_t *d, const double *y, const double *off,
+                    double phi, const double *start, double *beta, double *mu,
+                    double *work);
+double egl_apl_from(const egl_design_t *d, const double *y, const double *off,
+                    double phi, double *beta, double *work);
+double egl_common_disp(const egl_design_t *d, int G, const double *Y,
+                       const double *off, int n_threads);
+double egl_ave_log_cpm(const double *y, int n, const double *L, double prior,
+                       double phi);
+void   egl_dev_moments(double m, double phi, double *E, double *V);
+void   egl_mtab_init(egl_mtab_t *t, double phi);
+void   egl_mtab_need(egl_mtab_t *t, double mlo, double mhi, int n_threads);
+void   egl_mtab_get(const egl_mtab_t *t, double m, double *E, double *V);
+
+/* --- edger_disp.c: edgeR's estimateDisp(), glmLRT(), exactTest() --- */
+// locfit(deg = 0) of each column of Y (n x m, row-major) over x.
+void   dg_locfit0(int n, const double *x, int m, const double *Y, double span,
+                  double *out);
+
 /* --- feature_lmm.c: REML random-intercept models for many responses --- */
 typedef struct {
   int           n, p, J;
@@ -512,6 +655,7 @@ double pca_table_init(SEXP counts, SEXP margin, int norm, double pseudocount,
 void   pca_gram_mult(const double *V, double *W, int m, void *ctx);
 void   pca_cross(const double *U, int m, double *L, int n_threads);
 void   pca_mult(const double *V, int m, double *S, int n_threads);
+void   pca_table_stats(double *mu, double *w);
 
 /* --- plsda.c: PLS on pca.c's table, for plsda() and oplsda() --- */
 // The deflated table X_a = A - T P', A being pca_table_init()'s.
@@ -527,6 +671,11 @@ void   pls_x_mult(const pls_x_t *x, const double *v, double *out);
 void   pls_xt_mult(const pls_x_t *x, const double *U, int m, double *L);
 void   pls_x_deflate(pls_x_t *x, const double *t, const double *p);
 double pls_weights(const pls_x_t *x, const double *Y, int g, double *M, double *w);
+
+/* --- splsda.c: sparse PLS, for splsda() (and block_splsda()) --- */
+int    spls_soft_threshold(double *v, int p, int keep, double *work);
+void   spls_project(const ecomatrix_t *em, const double *mu, const double *w,
+                    const double *Ws, int p, int k, double *out, double *a);
 
 /* --- cca.c: the chi-square table of cca() --- */
 double        cca_table_init(SEXP counts, SEXP margin, int n_threads, int *n,

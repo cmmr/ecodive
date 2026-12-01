@@ -91,11 +91,11 @@ Authors@R: c(
     person(
       "Nicola", "Segata",
       role    = c("ctb", "cph"),
-      comment = "LDA effect size biomarker discovery (lefse()), ported from 'LEfSe'"),
+      comment = "LDA effect size biomarker discovery (lefse()) and its cladogram (tree_plot()), ported from 'LEfSe'"),
     person(
       "Curtis", "Huttenhower",
       role    = c("ctb", "cph"),
-      comment = "LDA effect size biomarker discovery (lefse()), ported from 'LEfSe'"),
+      comment = "LDA effect size biomarker discovery (lefse()) and its cladogram (tree_plot()), ported from 'LEfSe'"),
     person(
       "ravel-lab",
       role    = c("ctb", "cph"),
@@ -211,31 +211,31 @@ Authors@R: c(
     person(
       "Joseph Nathaniel", "Paulson",
       role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
     person(
       "Nathan D.", "Olson",
       role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
     person(
       "Domenick J.", "Braccia",
       role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
     person(
       "Justin", "Wagner",
       role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
     person(
       "Hisham", "Talukder",
       role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
     person(
       "Mihai", "Pop",
       role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
     person(
       "Hector", "Corrada Bravo",
       role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css'), ported from 'metagenomeSeq'"),
+      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
     person(
       "Shuotao", "Zhou",
       role    = c("ctb", "cph"),

@@ -355,7 +355,8 @@
 #' `denominator` colour theirs, with a legend in the top-left corner
 #' (`legend` moves it, and `NULL` leaves it out). The title is "Rank plot
 #' of" the ordination's title. The loadings of [rpca_phylo()] include the
-#' tree's internal nodes. `scaling` and `links` don't apply: each scaling
+#' tree's internal nodes. For [splsda()], the bars are the weights of the
+#' features that the component keeps (its `selected` features). `scaling` and `links` don't apply: each scaling
 #' multiplies an axis's loadings by one positive number, which leaves their
 #' ranking unchanged.
 #'

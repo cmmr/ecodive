@@ -13,7 +13,7 @@ extern SEXP C_alpha_hl(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_alpha_lm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_alpha_lmm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_alpha_ranks(SEXP, SEXP, SEXP, SEXP);
-extern SEXP C_ancom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_ancom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_fastancom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_ancombc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_ancombc_global(SEXP, SEXP, SEXP, SEXP);
@@ -53,6 +53,7 @@ extern SEXP C_da_lm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_combat(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_batch_mmuphin(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_da_tests(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_wilcox_dist(SEXP, SEXP);
 extern SEXP C_hill_ext(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_binom(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rng_multinom(SEXP, SEXP, SEXP, SEXP);
@@ -61,6 +62,7 @@ extern SEXP C_lefse_kw(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_columns(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_wilcoxon(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lefse_lda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_lefse_clades(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_feature_lmm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_dirmult_ttest(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -79,12 +81,27 @@ extern SEXP C_deseq2_cr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_deseq2_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_deseq2_gene(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_lowess(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_squeeze(SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_wlowess(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_fit_ud1(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_edger(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_edger_moments(SEXP, SEXP, SEXP);
+extern SEXP C_edger_disp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_edger_locfit(SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_fit_fdist(SEXP, SEXP, SEXP);
+extern SEXP C_ebayes_special(SEXP, SEXP);
+extern SEXP C_ebayes_moderate(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_limma(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_limma_voom(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_prep(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_linda_mode(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin2_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin3_fit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_maaslin3_median(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_metagenomeseq(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_metagenomeseq_zig(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_mgs_density_mode(SEXP);
 extern SEXP C_lda_loo(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_log_ratio(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_log_ratio_coords(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -95,6 +112,7 @@ extern SEXP C_dbmem(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_diffmap_eigen(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_diffmap_kernel(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_mantel_regression(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_coord_dist(SEXP);
 extern SEXP C_moran_perm(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_moran_weights(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_mrpp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -115,6 +133,9 @@ extern SEXP C_raup_crick(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_proportionality(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_oplsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_plsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_splsda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_splsda_cv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP C_splsda_project(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_rda(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_prc_perm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_pcoa(SEXP, SEXP, SEXP, SEXP);
@@ -165,6 +186,7 @@ extern SEXP C_perm_indices(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_read_tree(SEXP, SEXP);
 extern SEXP C_root_midpoint(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_root_balance(SEXP, SEXP, SEXP);
+extern SEXP C_tree_layout(SEXP, SEXP, SEXP, SEXP);
 extern SEXP C_medoid_accum(SEXP, SEXP, SEXP);
 extern SEXP C_row_medians(SEXP, SEXP);
 extern SEXP C_replace_zeros_mult(SEXP, SEXP, SEXP);
@@ -207,7 +229,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_alpha_lm",    (DL_FUNC) &C_alpha_lm,    4},
   {"C_alpha_lmm",   (DL_FUNC) &C_alpha_lmm,   4},
   {"C_alpha_ranks", (DL_FUNC) &C_alpha_ranks, 4},
-  {"C_ancom",     (DL_FUNC) &C_ancom,     10},
+  {"C_ancom",     (DL_FUNC) &C_ancom,     11},
   {"C_fastancom", (DL_FUNC) &C_fastancom, 8},
   {"C_ancombc",   (DL_FUNC) &C_ancombc,   12},
   {"C_ancombc_global",  (DL_FUNC) &C_ancombc_global,   4},
@@ -247,6 +269,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_batch_combat",  (DL_FUNC) &C_batch_combat,  13},
   {"C_batch_mmuphin", (DL_FUNC) &C_batch_mmuphin, 11},
   {"C_da_tests",      (DL_FUNC) &C_da_tests,      7},
+  {"C_wilcox_dist",   (DL_FUNC) &C_wilcox_dist,   2},
   {"C_hill_ext",  (DL_FUNC) &C_hill_ext,  14},
   {"C_rng_binom", (DL_FUNC) &C_rng_binom,  4},
   {"C_rng_multinom", (DL_FUNC) &C_rng_multinom, 4},
@@ -255,6 +278,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_lefse_columns",  (DL_FUNC) &C_lefse_columns,   5},
   {"C_lefse_wilcoxon", (DL_FUNC) &C_lefse_wilcoxon,  9},
   {"C_lefse_lda",      (DL_FUNC) &C_lefse_lda,      13},
+  {"C_lefse_clades",   (DL_FUNC) &C_lefse_clades,    6},
   {"C_feature_lm",    (DL_FUNC) &C_feature_lm,    4},
   {"C_feature_lmm",   (DL_FUNC) &C_feature_lmm,   4},
   {"C_dirmult_ttest", (DL_FUNC) &C_dirmult_ttest, 11},
@@ -272,12 +296,27 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_deseq2_fit",  (DL_FUNC) &C_deseq2_fit, 12},
   {"C_deseq2_gene", (DL_FUNC) &C_deseq2_gene, 6},
   {"C_lowess",      (DL_FUNC) &C_lowess, 5},
+  {"C_ebayes_squeeze",   (DL_FUNC) &C_ebayes_squeeze,   4},
+  {"C_ebayes_wlowess",   (DL_FUNC) &C_ebayes_wlowess,   5},
+  {"C_ebayes_fit_ud1",   (DL_FUNC) &C_ebayes_fit_ud1,   5},
+  {"C_edger",            (DL_FUNC) &C_edger,            9},
+  {"C_edger_moments",    (DL_FUNC) &C_edger_moments,    3},
+  {"C_edger_disp",       (DL_FUNC) &C_edger_disp,       9},
+  {"C_edger_locfit",     (DL_FUNC) &C_edger_locfit,     3},
+  {"C_ebayes_fit_fdist", (DL_FUNC) &C_ebayes_fit_fdist, 3},
+  {"C_ebayes_special",   (DL_FUNC) &C_ebayes_special,   2},
+  {"C_ebayes_moderate",  (DL_FUNC) &C_ebayes_moderate,  7},
+  {"C_limma",            (DL_FUNC) &C_limma,            6},
+  {"C_limma_voom",       (DL_FUNC) &C_limma_voom,       8},
   {"C_linda_prep", (DL_FUNC) &C_linda_prep, 5},
   {"C_linda_fit",  (DL_FUNC) &C_linda_fit, 12},
   {"C_linda_mode", (DL_FUNC) &C_linda_mode, 5},
   {"C_maaslin2_fit",    (DL_FUNC) &C_maaslin2_fit,    10},
   {"C_maaslin3_fit",    (DL_FUNC) &C_maaslin3_fit,    10},
   {"C_maaslin3_median", (DL_FUNC) &C_maaslin3_median,  9},
+  {"C_metagenomeseq",     (DL_FUNC) &C_metagenomeseq,     9},
+  {"C_metagenomeseq_zig", (DL_FUNC) &C_metagenomeseq_zig, 8},
+  {"C_mgs_density_mode",  (DL_FUNC) &C_mgs_density_mode,  1},
   {"C_helmert_basis", (DL_FUNC) &C_helmert_basis, 1},
   {"C_lda_loo",   (DL_FUNC) &C_lda_loo,   5},
   {"C_log_ratio", (DL_FUNC) &C_log_ratio, 5},
@@ -289,6 +328,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_diffmap_eigen",  (DL_FUNC) &C_diffmap_eigen,  6},
   {"C_diffmap_kernel", (DL_FUNC) &C_diffmap_kernel, 6},
   {"C_mantel_regression", (DL_FUNC) &C_mantel_regression, 5},
+  {"C_coord_dist", (DL_FUNC) &C_coord_dist, 1},
   {"C_moran_perm",    (DL_FUNC) &C_moran_perm,    4},
   {"C_moran_weights", (DL_FUNC) &C_moran_weights, 4},
   {"C_mrpp",      (DL_FUNC) &C_mrpp,      7},
@@ -309,6 +349,9 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_proportionality", (DL_FUNC) &C_proportionality, 8},
   {"C_oplsda",    (DL_FUNC) &C_oplsda,    8},
   {"C_plsda",     (DL_FUNC) &C_plsda,     8},
+  {"C_splsda",         (DL_FUNC) &C_splsda,         10},
+  {"C_splsda_cv",      (DL_FUNC) &C_splsda_cv,      11},
+  {"C_splsda_project", (DL_FUNC) &C_splsda_project,  8},
   {"C_rda",       (DL_FUNC) &C_rda,       9},
   {"C_prc_perm",  (DL_FUNC) &C_prc_perm,  9},
   {"C_pcoa",      (DL_FUNC) &C_pcoa,      4},
@@ -333,6 +376,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_read_tree", (DL_FUNC) &C_read_tree, 2},
   {"C_root_midpoint", (DL_FUNC) &C_root_midpoint, 4},
   {"C_root_balance",  (DL_FUNC) &C_root_balance,  3},
+  {"C_tree_layout",   (DL_FUNC) &C_tree_layout,   4},
   {"C_medoid_accum", (DL_FUNC) &C_medoid_accum, 3},
   {"C_row_medians",  (DL_FUNC) &C_row_medians,  2},
   {"C_replace_zeros_mult", (DL_FUNC) &C_replace_zeros_mult, 3},

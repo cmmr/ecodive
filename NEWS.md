@@ -550,6 +550,32 @@
   `count_ord(counts, 'oplsda', groups)` runs it too. For more than two
   groups, use `plsda()`.
 
+* New `splsda()` runs a sparse PLS discriminant analysis (sPLS-DA; Lê Cao
+  et al. 2011): `plsda()` with each component built from a chosen number of
+  features (`n_features`, mixOmics' `keepX`), so that it selects the taxa
+  that separate the groups as it ordinates. Written from the papers, it
+  gives the same scores, weights, selected features, explained variance
+  and iterations as `mixOmics::splsda()` (up to each component's sign), and
+  `plsda()`'s results when every feature is kept. It takes `groups`,
+  `data`, every `norm` and every table type as `plsda()` does, and never
+  makes a sparse table dense: 1,000 samples, 5,000 taxa and three
+  components of 50 taxa take 0.02 seconds from a sparse table, where
+  `mixOmics::splsda()` takes 1.4. `predict()` assigns new samples to the
+  groups by mixOmics' maximum, centroid or Mahalanobis distance, with
+  the same results as mixOmics' `predict()`.
+  `count_ord(counts, 'splsda', groups)` runs it too.
+
+* New `splsda_tune()` chooses `splsda()`'s number of features for each
+  component, and the number of components, by repeated stratified
+  cross-validation, as `mixOmics::tune.splsda()` does, with the same
+  errors for the same folds (balanced or overall error rate; maximum,
+  centroid or Mahalanobis distance) and the same rule for the number of
+  components.
+  Folds are drawn reproducibly from `seed`, or given as `folds`, and
+  results are identical for any number of `cpus`: a grid of 3 sizes, 5
+  folds and 2 components on 1,000 samples and 5,000 taxa takes 0.5
+  seconds, where `tune.splsda()` takes 6.7.
+
 * New `lda()` runs a linear discriminant analysis (Fisher's discriminant
   axes, ported from scikit-learn's `LinearDiscriminantAnalysis` with its
   `"svd"` solver). It gives the same scores, coefficients (`scaling`),
@@ -1204,6 +1230,85 @@
   forest, rank and dispersion plots. Its benchmark record on microbiome
   data is poor (inflated false discoveries); its help page says so.
 
+* New `limma_voom()` and `limma()`: limma's linear models with empirical
+  Bayes moderated t-tests (Smyth 2004), written from the papers, limma's
+  documentation and its outputs. `limma_voom()` turns counts into log2 CPM
+  with TMM library sizes (`norm`: `'tmm'`, `'none'` or another
+  `size_factors()` norm), after edgeR's `filterByExpr()` (`filter = TRUE`),
+  and weights each observation by voom's mean-variance curve (Law et al.
+  2014; limma 4's adaptive `span` by default); `limma()` fits any
+  `normalize()` table (log relative abundances by default) and offers
+  limma-trend (`trend = TRUE`). Both test every covariate or a `contrast`,
+  with confidence intervals and a moderated F-test of the term of interest
+  (the `f_test` attribute). They equal limma 4.0.0 and edgeR 5.0.0 to about
+  1e-10 (filtering, library sizes, voom's weights and curve, the prior,
+  moderated t and F, p-values), and run in threaded C from a sparse table,
+  the same for any `cpus` (200 samples x 20,000 features: 1.1 s on one core,
+  0.5 s on four; limma and edgeR 1.9 s). Methods of `da_test()`
+  (`'limma-voom'` or `'voom'`, `'limma'`), with volcano, MA, forest, rank
+  and voom's mean-variance plots.
+
+* New `edger()`: edgeR's quasi-likelihood F-tests as edgeR 4 runs them
+  (`glmQLFit()` + `glmQLFTest()`; Chen et al. 2025), written from the
+  papers, edgeR's documentation and its outputs: `filterByExpr()` and TMM
+  as `limma_voom()`, one negative binomial dispersion (the Cox-Reid
+  adjusted profile likelihood of the most abundant features), the average
+  quasi-dispersion, bias-adjusted unit deviances and residual df, and
+  limma's `fitFDistUnequalDF1()` empirical Bayes with an abundance trend.
+  Every covariate or a `contrast` is tested, with an F-test of the term of
+  interest (the `f_test` attribute). The filter, library sizes, dispersion,
+  fits and log fold changes equal edgeR 5.0.0's to about 1e-10; the unit
+  deviances' moments are computed exactly where edgeR approximates them
+  (statmod's Chebyshev polynomials), so quasi-dispersions and p-values
+  agree to about 1e-4. Threaded C from a sparse table, the same for any
+  `cpus` (200 samples x 20,000 features, `~ group`: 2.4 s on one core,
+  1.0 s on four; edgeR 3.0 s). A method of `da_test()` (`'edgeR'`,
+  `'edgeR-QL'`), with volcano, MA, rank and quasi-dispersion plots. Its
+  benchmark record on microbiome data is poor; its help page says so.
+
+* New `edger_lrt()` and `edger_exact()`: edgeR's likelihood-ratio tests
+  (`glmFit()` + `glmLRT()`, any design) and classic exact test of two groups
+  (`exactTest()`, which Nearing et al. 2022 and other microbiome benchmarks
+  ran), with per-feature dispersions by weighted likelihood empirical Bayes
+  as `estimateDisp()` (common, trended by a local fit over the average log
+  CPM, and tagwise). Written from the papers, edgeR's documentation and its
+  outputs; they equal edgeR 5.0.0 to about 1e-10 for one-way designs and the
+  exact test (dispersions, likelihood ratios, p-values, log fold changes),
+  and to about 1e-4 for other designs, whose GLMs ecodive fits to
+  convergence. Threaded C from a sparse table, the same for any `cpus` (200
+  samples x 20,000 features: `~ group` 6.5 s on one core, 2.2 s on four,
+  edgeR 8.4 s; the exact test 10.8 s, edgeR 16.1 s). Methods of
+  `da_test()` (`'glmLRT'`, `'exactTest'`), with volcano, MA, rank and BCV
+  plots.
+
+* `edger()` gains `robust = TRUE`, edgeR's `glmQLFit(robust = TRUE)`:
+  features with outlying quasi-dispersions are downweighted in the prior
+  and get smaller prior degrees of freedom (limma's
+  `fitFDistUnequalDF1(robust = TRUE)`, equal to limma 4.0.0 to about
+  1e-12).
+
+* `limma()` with unequal residual df (`norm = 'rclr'`) now estimates the
+  prior as limma 4's `eBayes()` does by default, with
+  `fitFDistUnequalDF1()`; other `limma()` and `limma_voom()` results are
+  unchanged.
+
+* New `metagenomeseq()` and `metagenomeseq_zig()`: metagenomeSeq's
+  zero-inflated log-normal model (`fitFeatureModel()`, which its authors
+  recommend: two groups, with positive and presence parts, shrunk variances
+  and a ridge-shrunk group effect) and zero-inflated Gaussian mixture model
+  (`fitZig()`: an EM algorithm over any `formula`, with limma's moderated
+  t-tests), with CSS normalization, ported from metagenomeSeq 1.56.0
+  (Artistic-2.0). They equal metagenomeSeq (with limma 3.58.1 and glmnet
+  5.2) to about 1e-10 (CSS factors, exclusions, positive and zero fits, log
+  fold changes, standard errors, p-values; fitZig's weights after each
+  iteration, coefficients, moderated t), and run in threaded C from a sparse
+  table, the same for any `cpus` (200 samples x 10,000 features: 0.8 s and
+  1.1 s on one core, 0.35 s and 0.7 s on four; metagenomeSeq 32 s and 4.7
+  s). Methods of `da_test()` (`'metagenomeSeq'`, `'fitFeatureModel'`;
+  `'fitZIG'`, `'ZIG'`), with volcano, MA, forest and rank plots. Their help
+  page warns that fitZig had badly inflated false discovery rates in
+  benchmarks.
+
 * New `sourcetracker()` estimates what share of each sink sample's community
   came from each of several source environments, and from an unknown
   source, with SourceTracker's Gibbs sampler (Knights et al. 2011), ported
@@ -1332,6 +1437,35 @@
   `rpca_phylo()`, whose results depend on the root, now warn when the
   tree looks unrooted: its root (node `Ntip + 1`) has three or more
   children and isn't at the midpoint.
+
+* New `tree_plot()` draws a rooted tree as a phylogram, cladogram, slanted
+  tree, dendrogram, circular or radial tree, or unrooted (equal-angle)
+  (`type`), with values on its tips and internal nodes: numeric values on a
+  diverging colour scale (the clade loadings of an `rpca_phylo()`
+  ordination, the mean balances of a `philr()` result or their difference
+  between two groups, or any values named by tip and node labels), or
+  categories in colours. Its phylogram and cladogram match ape's
+  `plot.phylo()` coordinates exactly, and the node coordinates of every
+  type are returned invisibly for overlays; it is written from first
+  principles, with a walk in C that draws 20,000 tips in well under a
+  second. A taxonomy table, or `";"`-separated lineages, can be drawn as
+  the tree of its clades. A `lefse()` result as `values` draws LEfSe's
+  overlays (reported features in their class's colour, sized by abundance,
+  shaded and labelled clades) on any tree whose labels are its features,
+  in any type.
+
+* `lefse()` gains `taxonomy`, a table with one column per rank (or lineage
+  strings, or `TRUE` for the table in a phyloseq, rbiom or
+  SummarizedExperiment object): every clade at every rank is then tested,
+  as LEfSe does with a hierarchical table, each the sum of its features,
+  with each sample rescaled by its first-rank clades. The clades' tests and
+  scores match LEfSe 1.1.2's (the rescaled table bit for bit, the scores
+  to about 1e-15 given LEfSe's draws). `plot(x, type = "circular")` then
+  draws LEfSe's cladogram with `tree_plot()`: one ring per rank, the
+  reported clades in the colour of their class and shaded as labelled
+  wedges, as LEfSe's `lefse_plot_cladogram.py` draws it; `type` takes any
+  of `tree_plot()`'s layouts. The bar chart labels clades by their own
+  names.
 
 * Stegen et al.'s community-assembly framework (2012, 2013, 2015):
   * New `beta_mpd()`, `beta_mntd()`, `weighted_beta_mpd()` and

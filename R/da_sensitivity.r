@@ -564,7 +564,8 @@ da_term_covariate <- function (fit) {
   des  <- attr(fit, 'design', exact = TRUE)
   asg  <- attr(des, 'assign')
   term <- attr(des, 'term.labels')
-  if (is.null(term)) term <- attr(stats::terms(attr(fit, 'formula', exact = TRUE)), 'term.labels')
+  fml  <- attr(fit, 'formula', exact = TRUE)
+  if (is.null(term) && !is.null(fml)) term <- attr(stats::terms(fml), 'term.labels')
   if (is.character(g) && length(g) == 1L && !is.null(asg) && g %in% term) {
     hit <- colnames(des)[asg == match(g, term)]
     hit <- hit[hit %in% covs]

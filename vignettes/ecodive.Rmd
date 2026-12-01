@@ -281,7 +281,7 @@ mtx['Saliva', 'Nose']
 
 An ordination turns a distance matrix into coordinates for a plot. ecodive
 has nine methods that take distances, run by name with `dist_ord()` or
-directly by their own functions, and eight (`pca()`, `rpca()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()` and `oplsda()`)
+directly by their own functions, and nine (`pca()`, `rpca()`, `rda()`, `cca()`, `ca()`, `lda()`, `plsda()`, `oplsda()` and `splsda()`)
 that take the count table itself, run by name with `count_ord()`.
 
 | Function     | Method                                          |
@@ -304,6 +304,7 @@ that take the count table itself, run by name with `count_ord()`.
 | `lda()`      | Linear Discriminant Analysis (LDA)              |
 | `plsda()`    | Partial Least Squares Discriminant Analysis     |
 | `oplsda()`   | Orthogonal PLS Discriminant Analysis (OPLS-DA)  |
+| `splsda()`   | Sparse PLS Discriminant Analysis (sPLS-DA)      |
 
 `pcoa_biplot()` and `envfit()` add arrows for the features or metadata that
 drive the axes. `procrustes()` and `procrustes_test()` compare two ordinations of the

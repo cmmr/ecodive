@@ -152,6 +152,10 @@ reference:
   - da_wilcoxon
   - linda
   - deseq2
+  - limma_voom
+  - edger
+  - edger_lrt
+  - metagenomeseq
   - maaslin2
   - maaslin3
   - lefse
@@ -279,6 +283,9 @@ reference:
   - capda
   - plsda
   - oplsda
+  - splsda
+  - splsda_tune
+  - predict.ecodive_splsda
 
 - title: Hypothesis Tests
   desc: Test whether sample metadata explain beta diversity distances, or alpha diversity values. dist_test() runs any test of a distance matrix by name, and alpha_test() any test of alpha diversity.
@@ -337,6 +344,10 @@ reference:
   - plot.ecodive_da_ttest
   - plot.ecodive_linda
   - plot.ecodive_deseq2
+  - plot.ecodive_limma_voom
+  - plot.ecodive_edger
+  - plot.ecodive_edger_lrt
+  - plot.ecodive_metagenomeseq
   - plot.ecodive_maaslin2
   - plot.ecodive_maaslin3
   - plot.ecodive_lefse
@@ -362,6 +373,7 @@ reference:
   - composition_barplot
   - abundance_heatmap
   - ternary_plot
+  - tree_plot
 - subtitle: Shared and core features
   desc: Which features most samples, or each group of samples, have in common.
   contents:

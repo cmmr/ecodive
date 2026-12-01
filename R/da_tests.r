@@ -331,17 +331,45 @@ da_input <- function (env) {
 
 
 
-# stats::pwilcox(q, m, n, lower.tail), called once per (m, n): R 4.6.2's
-# pwilcox() gives wrong values when vectorised over different sizes (as
-# rclr's missing values make them), and right ones for scalar m and n.
+# The exact null distributions of Wilcoxon's W without ties, P(W = 0 ..
+# m n), one list element per (m, n) pair, from ecodive's own counts: its
+# p-values and intervals don't depend on the running R's [pq]wilcox()
+# (rewritten in R 4.6.0, whose pwilcox() re-used cached counts wrongly
+# until 4.6.2 when m or n changed, PR#19375).
+wilcox_dist <- function (m, n) .Call(C_wilcox_dist, as.integer(m), as.integer(n))
+
+
+# stats::pwilcox(q, m, n, lower.tail): P(W <= q), or P(W > q), each
+# summed from its own end of the distribution.
 da_pwilcox <- function (q, m, n, lower.tail) {
   out <- numeric(length(q))
   key <- paste(m, n)
-  for (k in unique(key)) {
-    i <- which(key == k)
-    out[i] <- stats::pwilcox(q[i], m[[i[[1]]]], n[[i[[1]]]], lower.tail = lower.tail)
+  u   <- which(!duplicated(key))
+  pr  <- wilcox_dist(m[u], n[u])
+  for (j in seq_along(u)) {
+    i  <- which(key == key[[u[[j]]]])
+    p  <- pr[[j]]
+    qi <- pmin(pmax(q[i], -1), length(p) - 1) + 2   # index of q in c(0, ...)
+    out[i] <- if (lower.tail) c(0, cumsum(p))[qi] else c(rev(cumsum(rev(p))), 0)[qi]
   }
   out
+}
+
+
+# wilcox.test()'s exact interval without ties (R 4.6.2): the rank qu of
+# its lower end among the m n sorted differences (the upper end's is
+# m n + 1 - qu), for the tail a2 = (1 - conf.level) / 2; 0 when no interval
+# reaches the level. qu is qwilcox(a2, m, n), the smallest q whose
+# P(W <= q) reaches a2 - 10 * .Machine$double.eps, plus one when P(W <= q)
+# is a2 itself (to 10 eps). That qwilcox() is the same as R's for every m,
+# n < 50 at the levels intervals use (at p = 0.5 with m n odd, where
+# P(W <= q) is exactly 0.5, R's running sum rounds below it: q + 1).
+wilcox_ci_rank <- function (a2, m, n) {
+  eps <- 10 * .Machine$double.eps
+  cdf <- cumsum(wilcox_dist(m, n)[[1]])
+  q   <- which(cdf >= a2 - eps)[[1]] - 1
+  if (cdf[[q + 1]] <= a2 + eps) q <- q + 1
+  q
 }
 
 

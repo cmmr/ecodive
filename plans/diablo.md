@@ -353,6 +353,34 @@ version) on `breast.TCGA` and on two microbiome-like tables, with
 Expect sign flips per component and block, and tie-breaking differences
 at the keepX boundary. Fixtures avoid ties.
 
+### Prediction rules, from item 85's two-session clean room (2026-12-01)
+
+A separate session read mixOmics 6.26.0's source and handed back a
+mathematical specification only (see [splsda.md](splsda.md), decisions 10
+and 21). It covered `block.splsda()` too, and was verified there against
+mixOmics with 0 mismatches. It has not yet been checked in ecodive:
+
+- **Per block:** each block b predicts on its own with
+  `splsda()`'s rules (now in `splsda_classify()`), using its own training
+  variates T_b, predicted variates, centroids, S_{b,h} and n. `max.dist`,
+  `centroids.dist` and `mahalanobis.dist` (the sum of squared cross-terms
+  Σⱼ (δ_kᵀS⁻¹δⱼ)² for h ≥ 2, δ_k²/S for h = 1, S the pooled within-group
+  covariance with divisor n) are as in `splsda()`.
+- **Votes**, for columns 1..min_b H_b:
+  - *Majority:* count each distinct label across blocks (a tie label
+    "a/b" counts as its own label); a unique most frequent label wins, any
+    tie at the top gives NA.
+  - *Weighted:* the weight of block b is the mean over all H components of
+    cor(T_b[, h], U[, h]), U being the fit's Y variates, the same weight for
+    every column; sum the weights per distinct label; the largest wins, and
+    a tie goes to the label that sorts **last** in R's sort order (never
+    NA).
+- **Blocks missing from new data** are left out of the per-block results
+  and the votes, with a warning.
+- **CV:** `perf()` reports both votes; `tune.block.splsda()` scores with
+  the weighted vote when `weighted = TRUE` (the default), else the
+  majority vote. A tie label always counts as an error.
+
 
 ## Reference implementations
 

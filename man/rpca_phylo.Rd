@@ -314,5 +314,5 @@ control for uneven sequencing effort in amplicon sequence analyses.
 \code{\link[=rpca]{rpca()}}, the same without a tree; \code{\link[=count_ord]{count_ord()}}; the UniFrac
 family (\code{\link[=unweighted_unifrac]{unweighted_unifrac()}}, \code{\link[=weighted_unifrac]{weighted_unifrac()}}, ...), the
 phylogenetic distances whose compositional counterpart this is;
-\code{\link[=read_tree]{read_tree()}}.
+\code{\link[=read_tree]{read_tree()}}; \code{\link[=tree_plot]{tree_plot()}}, to draw the clade loadings on the tree.
 }

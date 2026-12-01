@@ -91,6 +91,7 @@ static double       *an_buf;      // per share: n (d), k (sums)
 static void         *an_vbuf;     // per share: n (vg_t)
 
 static int           an_adj;
+static const double *an_byq;      // BY: sum(1 / (1:m)) at [m - 1], from R
 static double        an_alpha;
 static const double *an_pval;     // packed triangle of p-values
 static double       *an_padj;     // D x D adjusted p-values, or NULL
@@ -278,11 +279,7 @@ static void *adjust_worker (void *arg) {
       case ADJ_BY: {
         // pmin(1, cummin(q * n / i * p[o])), o decreasing, i = n:1
         double qn = nd;
-        if (an_adj == ADJ_BY) {
-          long double h = 0;   // as R's sum()
-          for (int a = 1; a <= m; a++) h += 1 / (double) a;
-          qn = (double) h * nd;
-        }
+        if (an_adj == ADJ_BY) qn = an_byq[m - 1] * nd;
         sort_row(v, ord, tmp, m);
         double cm = R_PosInf;
         for (int a = m - 1; a >= 0; a--) {
@@ -316,13 +313,15 @@ static void *adjust_worker (void *arg) {
 // sexp_n_groups: the number of groups (each non-empty).
 // sexp_test:     1 anova, 2 kruskal.
 // sexp_adjust:   0 none, 1 bonferroni, 2 holm, 3 BH, 4 BY.
+// sexp_by_q:     BY: cumsum(1 / (1:D)), R's sums (in long
+//                double only if R has it), else NULL.
 // sexp_details:  TRUE also returns the statistics and the
 //                raw and adjusted p-value matrices (tests).
 //======================================================
 SEXP C_ancom(
     SEXP sexp_counts, SEXP sexp_margin, SEXP sexp_groups, SEXP sexp_n_groups,
-    SEXP sexp_test, SEXP sexp_adjust, SEXP sexp_alpha, SEXP sexp_pseudocount,
-    SEXP sexp_details, SEXP sexp_n_threads ) {
+    SEXP sexp_test, SEXP sexp_adjust, SEXP sexp_by_q, SEXP sexp_alpha,
+    SEXP sexp_pseudocount, SEXP sexp_details, SEXP sexp_n_threads ) {
 
   int    k       = asInteger(sexp_n_groups);
   int    test    = asInteger(sexp_test);
@@ -418,6 +417,7 @@ SEXP C_ancom(
   int nt2 = threads_for(n_thr, (double) D * D * 4, 1e6);
 
   an_adj   = adjust;
+  an_byq   = isNull(sexp_by_q) ? NULL : REAL(sexp_by_q);
   an_alpha = alpha;
   an_pval  = pval;
   an_padj  = details ? REAL(sexp_padj) : NULL;

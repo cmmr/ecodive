@@ -26,6 +26,7 @@ COUNT_ORDS <- local({
       Redundancy Analysis,                 rda,  redundancyanalysis tbrda transformationbasedrda
       Robust Aitchison PCA,                rpca, robustpca deicode gemelli
       Phylogenetic Robust Aitchison PCA,   rpca_phylo, phylogeneticrpca phylorpca phylogeneticdeicode
+      Sparse Partial Least Squares Discriminant Analysis, splsda, sparseplsda sparsepartialleastsquaresda sparsepartialleastsquaresdiscriminantanalysis
   " )
 
   return (df)
@@ -41,17 +42,20 @@ COUNT_ORDS <- local({
 #' @inheritParams documentation
 #'
 #' @param method   The name of an ordination method: `"ca"`, `"cca"`, `"dpcoa"`, `"lda"`,
-#'        `"oplsda"`, `"pca"`, `"plsda"`, `"rda"`, `"rpca"`, or `"rpca_phylo"`.
+#'        `"oplsda"`, `"pca"`, `"plsda"`, `"rda"`, `"rpca"`, `"rpca_phylo"`, or
+#'        `"splsda"`.
 #'        Flexible matching is supported (see below). Programmatic access via
 #'        `list_count_ords()`.
 #'
 #' @param ...   Further arguments for the method's function, such as `n_axes`,
 #'        `margin`, `cpus`, [pca()]'s `norm`, `pseudocount`, and `scale`, or
 #'        [rda()]'s and [cca()]'s `groups`, `data`, and `formula`, or
-#'        [lda()]'s, [plsda()]'s and [oplsda()]'s `groups` and `data`, or
+#'        [lda()]'s, [plsda()]'s, [oplsda()]'s and [splsda()]'s `groups` and
+#'        `data` (and [splsda()]'s `n_features`), or
 #'        [rpca_phylo()]'s `tree`, or [dpcoa()]'s `tree` or `taxa_dm`. Each
 #'        method keeps its own defaults; see [ca()], [cca()], [dpcoa()], [lda()],
-#'        [oplsda()], [pca()], [plsda()], [rda()], [rpca()], and [rpca_phylo()].
+#'        [oplsda()], [pca()], [plsda()], [rda()], [rpca()], [rpca_phylo()],
+#'        and [splsda()].
 #'        `seed` is ignored by the methods that have no random parts (all
 #'        but [cca()], whose adjusted \eqn{R^2} is found by permutation), so
 #'        the same arguments can be given to every method.
@@ -75,12 +79,13 @@ COUNT_ORDS <- local({
 #' | `rda`                  | Redundancy Analysis (RDA), constrained     |
 #' | `rpca`                 | Robust Aitchison PCA                       |
 #' | `rpca_phylo`           | Phylogenetic Robust Aitchison PCA (needs `tree`) |
+#' | `splsda`               | Sparse PLS Discriminant Analysis (sPLS-DA), supervised |
 #'
 #' `rda` is constrained by sample metadata, given as further arguments:
 #' `count_ord(counts, 'rda', 'treatment', meta)` is
 #' `rda(counts, 'treatment', meta)`. Without them, it is a PCA. `cca` is
 #' constrained the same way; without constraints, it is a correspondence
-#' analysis. `lda`, `plsda` and `oplsda` need the groups to separate, given
+#' analysis. `lda`, `plsda`, `oplsda` and `splsda` need the groups to separate, given
 #' the same way: `count_ord(counts, 'plsda', 'treatment', meta)` is
 #' `plsda(counts, 'treatment', meta)`. `oplsda` takes `n_orthogonal` rather
 #' than `n_axes`. `rpca_phylo` needs a phylogenetic tree:
@@ -105,7 +110,9 @@ COUNT_ORDS <- local({
 #' coordinate analysis'` for `dpcoa`; and `'PLS-DA'`, `'PLS'`, or `'partial least
 #' squares discriminant analysis'` for `plsda`; and `'LDA'` or `'linear
 #' discriminant analysis'` for `lda`; and `'OPLS-DA'`, `'OPLS'`, or
-#' `'orthogonal PLS-DA'` for `oplsda`. `'CA'` selects `ca`, and
+#' `'orthogonal PLS-DA'` for `oplsda`; and `'sPLS-DA'`, `'sparse PLS-DA'`,
+#' or `'sparse partial least squares discriminant analysis'` for `splsda`.
+#' `'CA'` selects `ca`, and
 #' `'CCA'` selects `cca`.
 #'
 #' Finished code should always use the full primary option name to avoid
@@ -117,13 +124,13 @@ COUNT_ORDS <- local({
 #' `vegan::pca()`, `vegan::rda()`, `vegan::cca()` and `vegan::ca()` (and
 #' `ca::ca()`) share their names with ecodive's [pca()], [rda()], [cca()]
 #' and [ca()], as `ade4::dpcoa()` does with [dpcoa()], `mixOmics::plsda()` and `caret::plsda()` do with
-#' [plsda()] and `MASS::lda()` with [lda()], and whichever package was attached last masks the other's. Write `ecodive::pca()` and so on, or use
+#' [plsda()], `mixOmics::splsda()` with [splsda()] and `MASS::lda()` with [lda()], and whichever package was attached last masks the other's. Write `ecodive::pca()` and so on, or use
 #' `count_ord()`, which
 #' always runs ecodive's, to be sure.
 #'
 #' @inheritSection ordination_section Ordination result
 #'
-#' @seealso [ca()], [cca()], [dpcoa()], [lda()], [oplsda()], [pca()], [plsda()], [rda()], [rpca()], [rpca_phylo()], [list_count_ords()]; [dist_ord()] for
+#' @seealso [ca()], [cca()], [dpcoa()], [lda()], [oplsda()], [pca()], [plsda()], [rda()], [rpca()], [rpca_phylo()], [splsda()], [list_count_ords()]; [dist_ord()] for
 #'   the methods that take distances.
 #'
 #' @export
@@ -132,9 +139,9 @@ COUNT_ORDS <- local({
 #'     head(ord)
 #'     str(ord)
 #'
-#'     # The same arguments for every method (but lda, plsda and oplsda,
-#'     # which need groups, and rpca_phylo and dpcoa, which need a tree).
-#'     ids <- setdiff(list_count_ords('id'), c('dpcoa', 'lda', 'oplsda', 'plsda', 'rpca_phylo'))
+#'     # The same arguments for every method (but lda, plsda, oplsda and
+#'     # splsda, which need groups, and rpca_phylo and dpcoa, which need a tree).
+#'     ids <- setdiff(list_count_ords('id'), c('dpcoa', 'lda', 'oplsda', 'plsda', 'rpca_phylo', 'splsda'))
 #'     lapply(ids, function (m) attr(count_ord(ex_counts, m, n_axes = 2), 'prop'))
 #'
 #'     ord <- count_ord(ex_counts, 'rpca_phylo', tree = ex_tree, n_axes = 2)

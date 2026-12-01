@@ -310,18 +310,28 @@ static int popcount(DWORD_PTR x) {
 }
 
 
+// GetLogicalProcessorInformationEx() is looked up at run
+// time: Rtools35's 32-bit kernel32 import library (R 3.6
+// on Windows) lacks it, so a direct call doesn't link.
+typedef BOOL (WINAPI *glpi_ex_t)(
+  LOGICAL_PROCESSOR_RELATIONSHIP, PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX, PDWORD );
+
 static int win_physical(void) {
 
+  HMODULE   k32  = GetModuleHandleA("kernel32.dll");
+  glpi_ex_t glpi = NULL;
+  if (k32) glpi = (glpi_ex_t) (void (*)(void)) GetProcAddress(k32, "GetLogicalProcessorInformationEx");
+  if (!glpi) return NA_INTEGER; // # nocov
+
   DWORD len = 0;
-  GetLogicalProcessorInformationEx(RelationProcessorCore, NULL, &len);
+  glpi(RelationProcessorCore, NULL, &len);
   if (len == 0) return NA_INTEGER; // # nocov
 
   char *buf = malloc(len);
   if (!buf) return NA_INTEGER; // # nocov
 
   int n = 0;
-  if (GetLogicalProcessorInformationEx(
-      RelationProcessorCore, (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) buf, &len )) {
+  if (glpi(RelationProcessorCore, (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) buf, &len)) {
     for (DWORD off = 0; off < len; ) {
       PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX p =
         (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) (buf + off);

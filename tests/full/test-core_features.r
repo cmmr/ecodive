@@ -307,7 +307,8 @@ expect_identical(sum(!is.na(e)), 225L)
 #--------------------------------------------------
 # Groups: metadata, NA groups, a group of one sample.
 #--------------------------------------------------
-meta <- data.frame(row.names = rownames(x), site = rep(c('gut', 'skin', NA, 'oral', 'gut'), 5))
+meta <- data.frame(row.names = rownames(x), site = rep(c('gut', 'skin', NA, 'oral', 'gut'), 5),
+                   stringsAsFactors = FALSE)   # R < 4.0 would make a factor without 'nose'
 meta$site[[3]] <- 'nose'   # one sample
 r <- core_features(x, 'site', meta)
 expect_identical(levels(r$group), c('gut', 'nose', 'oral', 'skin'))

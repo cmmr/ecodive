@@ -28,7 +28,7 @@
   # rpca_phylo() and dpcoa() need a tree.
   grp <- rep(c('a', 'b', 'c'), 10)
   for (id in list_count_ords(val = 'id')) {
-    ord <- if (id %in% c('lda', 'plsda')) count_ord(m, id, grp, n_axes = 2, seed = 1, cpus = 1)
+    ord <- if (id %in% c('lda', 'plsda', 'splsda')) count_ord(m, id, grp, n_axes = 2, seed = 1, cpus = 1)
            else if (id == 'oplsda') count_ord(m, id, rep(c('a', 'b'), 15), n_orthogonal = 1, cpus = 1)
            else if (id %in% c('rpca_phylo', 'dpcoa')) count_ord(m, id, tree = tr, n_axes = 2, seed = 1, cpus = 1)
            else count_ord(m, id, n_axes = 2, seed = 1, cpus = 1)
@@ -36,7 +36,7 @@
     expect_identical(rownames(ord), rownames(m), info = id)
     expect_identical(names(attributes(ord))[1:5], c('dim', 'dimnames', 'method', 'eig', 'prop'), info = id)
     expect_identical(attr(ord, 'method'), id, info = id)
-    expect_identical(class(ord), c('ecodive_ord', 'matrix', 'array'), info = id)
+    expect_identical(class(ord), c(if (id == 'splsda') 'ecodive_splsda', 'ecodive_ord', 'matrix', 'array'), info = id)
     expect_identical(ncol(ord), 2L, info = id)
   }
 
@@ -85,6 +85,9 @@
   expect_identical(mo('PLS-DA'),              'plsda')
   expect_identical(mo('pls'),                 'plsda')
   expect_identical(mo('partial least squares DA'), 'plsda')
+  expect_identical(mo('sPLS-DA'),             'splsda')
+  expect_identical(mo('sparse PLS-DA'),       'splsda')
+  expect_identical(mo('sparse partial least squares discriminant analysis'), 'splsda')
   expect_identical(mo('Partial Least Squares Discriminant Analysis'), 'plsda')
   expect_identical(mo('PLS discriminant analysis'), 'plsda')
   expect_error(match_count_ord('p'), 'matches multiple options: pca, plsda')
@@ -111,13 +114,13 @@
   df <- list_count_ords()
   expect_true(is.data.frame(df))
   expect_identical(names(df), c('name', 'id'))
-  expect_identical(df$id, c('ca', 'cca', 'dpcoa', 'lda', 'oplsda', 'pca', 'plsda', 'rda', 'rpca', 'rpca_phylo'))
-  expect_identical(rownames(list_count_ords(nm = 'id')), c('ca', 'cca', 'dpcoa', 'lda', 'oplsda', 'pca', 'plsda', 'rda', 'rpca', 'rpca_phylo'))
+  expect_identical(df$id, c('ca', 'cca', 'dpcoa', 'lda', 'oplsda', 'pca', 'plsda', 'rda', 'rpca', 'rpca_phylo', 'splsda'))
+  expect_identical(rownames(list_count_ords(nm = 'id')), c('ca', 'cca', 'dpcoa', 'lda', 'oplsda', 'pca', 'plsda', 'rda', 'rpca', 'rpca_phylo', 'splsda'))
   expect_identical(list_count_ords(val = 'id', nm = 'name'),
-    c('Correspondence Analysis' = 'ca', 'Canonical Correspondence Analysis' = 'cca', 'Double Principal Coordinate Analysis' = 'dpcoa', 'Linear Discriminant Analysis' = 'lda', 'Orthogonal Partial Least Squares Discriminant Analysis' = 'oplsda', 'Principal Component Analysis' = 'pca', 'Partial Least Squares Discriminant Analysis' = 'plsda', 'Redundancy Analysis' = 'rda', 'Robust Aitchison PCA' = 'rpca', 'Phylogenetic Robust Aitchison PCA' = 'rpca_phylo'))
-  expect_identical(list_count_ords(val = 'func'), list(ca = ca, cca = cca, dpcoa = dpcoa, lda = lda, oplsda = oplsda, pca = pca, plsda = plsda, rda = rda, rpca = rpca, rpca_phylo = rpca_phylo))
+    c('Correspondence Analysis' = 'ca', 'Canonical Correspondence Analysis' = 'cca', 'Double Principal Coordinate Analysis' = 'dpcoa', 'Linear Discriminant Analysis' = 'lda', 'Orthogonal Partial Least Squares Discriminant Analysis' = 'oplsda', 'Principal Component Analysis' = 'pca', 'Partial Least Squares Discriminant Analysis' = 'plsda', 'Redundancy Analysis' = 'rda', 'Robust Aitchison PCA' = 'rpca', 'Phylogenetic Robust Aitchison PCA' = 'rpca_phylo', 'Sparse Partial Least Squares Discriminant Analysis' = 'splsda'))
+  expect_identical(list_count_ords(val = 'func'), list(ca = ca, cca = cca, dpcoa = dpcoa, lda = lda, oplsda = oplsda, pca = pca, plsda = plsda, rda = rda, rpca = rpca, rpca_phylo = rpca_phylo, splsda = splsda))
   expect_identical(list_count_ords(val = 'list')$pca, match_count_ord('pca'))
-  expect_identical(list_count_ords('name'), c('Correspondence Analysis', 'Canonical Correspondence Analysis', 'Double Principal Coordinate Analysis', 'Linear Discriminant Analysis', 'Orthogonal Partial Least Squares Discriminant Analysis', 'Principal Component Analysis', 'Partial Least Squares Discriminant Analysis', 'Redundancy Analysis', 'Robust Aitchison PCA', 'Phylogenetic Robust Aitchison PCA'))
+  expect_identical(list_count_ords('name'), c('Correspondence Analysis', 'Canonical Correspondence Analysis', 'Double Principal Coordinate Analysis', 'Linear Discriminant Analysis', 'Orthogonal Partial Least Squares Discriminant Analysis', 'Principal Component Analysis', 'Partial Least Squares Discriminant Analysis', 'Redundancy Analysis', 'Robust Aitchison PCA', 'Phylogenetic Robust Aitchison PCA', 'Sparse Partial Least Squares Discriminant Analysis'))
 
 
   # Invalid input, and methods of the other wrappers. ====

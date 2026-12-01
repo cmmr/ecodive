@@ -40,8 +40,16 @@ rank_source <- function (x, covariate = NULL, axes = 1L, has_cov = !is.null(cova
     if (is.null(nm) || is.na(nm) || !nzchar(nm)) nm <- paste('Axis', axis)
     feat <- rownames(load)
     if (is.null(feat)) feat <- seq_len(nrow(load))
+    eff  <- unname(as.double(load[, axis]))
+    # splsda(): the weights of the features the component keeps.
+    if (identical(attr(x, 'method', exact = TRUE), 'splsda')) {
+      w    <- attr(x, 'weights', exact = TRUE)[, axis]
+      keep <- which(w != 0)
+      feat <- feat[keep]
+      eff  <- unname(as.double(w[keep]))
+    }
     return (list(
-      effect = unname(as.double(load[, axis])), feature = feat, reject = NULL,
+      effect = eff, feature = feat, reject = NULL,
       what = nm, kind = 'ord', axis = nm ))
   }
 
