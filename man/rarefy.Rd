@@ -7,24 +7,20 @@
 rarefy(
   counts,
   depth = NULL,
-  seed = 0L,
+  seed = 0,
   times = NULL,
   drop = TRUE,
   margin = 1L,
   cpus = n_cpus(),
-  warn = interactive(),
-  coverage = NULL
+  warn = interactive()
 )
 }
 \arguments{
 \item{counts}{A numeric matrix or sparse matrix object (e.g., \code{dgCMatrix}).
 Counts must be integers.}
 
-\item{depth}{The number of observations to keep per sample: one number
-for every sample, or one per sample (matched to the samples by name
-when both are named, else in the samples' order), as
-\code{\link[=qmp_rarefy]{qmp_rarefy()}} uses. If \code{NULL} (the default), a depth is
-auto-selected to maximize data retention.}
+\item{depth}{The number of observations to keep per sample. If \code{NULL}
+(the default), a depth is auto-selected to maximize data retention.}
 
 \item{seed}{An integer seed for the random number generator. Providing
 the same seed guarantees reproducible results. Default: \code{0}}
@@ -34,8 +30,7 @@ returns a list of matrices. Seeds for subsequent iterations are
 sequential (\code{seed}, \code{seed + 1}, ...). Default: \code{NULL}}
 
 \item{drop}{Logical. If \code{TRUE}, samples with fewer than \code{depth}
-observations (their own depth, when there is one per sample) are
-discarded. If \code{FALSE}, they are kept with their
+observations are discarded. If \code{FALSE}, they are kept with their
 original counts. Default: \code{TRUE}}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
@@ -43,18 +38,11 @@ original counts. Default: \code{TRUE}}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 
 \item{warn}{Logical. If \code{TRUE}, emits a warning when samples are dropped
 or returned unrarefied due to insufficient depth.
 Default: \code{interactive()}}
-
-\item{coverage}{Rarefy to equal coverage instead of equal depth: a
-sample coverage greater than 0 and at most 1, such as \code{0.95}. Each
-sample is rarefied to the smallest depth whose expected coverage
-reaches it (see "Coverage-Based Rarefaction"). Give \code{depth} or
-\code{coverage}, not both. Default: \code{NULL} (rarefy to \code{depth}).}
 }
 \value{
 A rarefied matrix. The output class (\code{matrix}, \code{dgCMatrix}, etc.)
@@ -67,37 +55,8 @@ replacement.
 }
 \section{Auto-Depth Selection}{
 
-If \code{depth} is \code{NULL}, the depth is the smallest library size at which
-the observations kept (that depth times the number of samples with at
-least that many) make up at least 10\% of all the observations in the
-table. \code{\link[=beta_div_rarefied]{beta_div_rarefied()}} and \code{\link[=alpha_div_rarefied]{alpha_div_rarefied()}} choose their
-default depth the same way.
-}
-
-\section{Coverage-Based Rarefaction}{
-
-Chao & Jost (2012) compare samples at equal \strong{coverage} (completeness:
-the share of the community's individuals that belong to the features
-seen) rather than at equal depth. With \code{coverage}, each sample is
-rarefied to the smallest depth \eqn{d} whose expected coverage
-\eqn{C_d} (as in \code{\link[=rarefaction_curve]{rarefaction_curve()}}'s \code{coverage} column) is at least
-\code{coverage}. At the sample's own total, \eqn{C_d} is the estimated
-coverage of the whole sample (Chao et al. 2014, Eq. 12). Samples whose
-whole-sample coverage is below \code{coverage} are dropped (or, with \code{drop = FALSE}, returned unrarefied). The depths come from the counts alone, so
-they are the same for every \code{seed}; each sample is then rarefied as
-with one \code{depth} per sample. \code{rowSums()} of the result gives the depths
-chosen.
-
-Any metric can then be compared at equal coverage, not only richness or
-Hill numbers.
-}
-
-\section{One Depth per Sample}{
-
-With one \code{depth} per sample, each sample is rarefied to its own depth,
-and gives exactly what rarefying the table to that sample's depth would
-give it, with the same \code{seed}. \code{drop} and \code{warn} compare each sample with
-its own depth.
+If \code{depth} is \code{NULL}, the function defaults to the highest depth that retains
+at least 10\% of the total observations in the dataset.
 }
 
 \section{Dropping vs. Retaining Samples}{
@@ -153,14 +112,6 @@ For large datasets, standard matrix operations may be slow. See
     r_mtx
     rowSums(r_mtx)
     
-    # One depth per sample, matched by name.
-    r_mtx <- rarefy(counts, depth = c(A = 10, B = 15, C = 20, D = 12))
-    rowSums(r_mtx)
-    
-    # Rarefy each sample to an expected coverage of 80\%.
-    r_mtx <- rarefy(counts, coverage = 0.8)
-    rowSums(r_mtx)
-    
     # Perform 3 independent rarefactions.
     r_list <- rarefy(counts, times = 3)
     length(r_list)
@@ -171,19 +122,4 @@ For large datasets, standard matrix operations may be slow. See
       str(rarefy(counts_dgC))
     }
 
-}
-\references{
-Chao, A., & Jost, L. (2012). Coverage-based rarefaction and extrapolation:
-standardizing samples by completeness rather than size. \emph{Ecology}, 93,
-2533--2547. \doi{10.1890/11-1952.1}
-
-Chao, A., Gotelli, N. J., Hsieh, T. C., Sander, E. L., Ma, K. H., Colwell,
-R. K., & Ellison, A. M. (2014). Rarefaction and extrapolation with Hill
-numbers: a framework for sampling and estimation in species diversity
-studies. \emph{Ecological Monographs}, 84, 45--67. \doi{10.1890/13-0133.1}
-}
-\seealso{
-\code{\link[=qmp_rarefy]{qmp_rarefy()}}, which rarefies each sample to a depth set by
-its measured microbial load; \code{\link[=rarefaction_curve]{rarefaction_curve()}}, to choose a depth
-or a coverage.
 }

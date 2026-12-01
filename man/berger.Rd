@@ -16,8 +16,7 @@ proportions are also accepted.}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 A measure of the numerical importance of the most abundant species.
@@ -64,10 +63,7 @@ Berger, W. H., & Parker, F. L. (1970). Diversity of planktonic foraminifera in d
 \seealso{
 \code{alpha_div()}, \code{vignette('adiv')}
 
-Other Dominance metrics:
-\code{\link[=dominance]{dominance()}},
-\code{\link[=gini]{gini()}},
-\code{\link[=mcintosh]{mcintosh()}},
-\code{\link[=strong]{strong()}}
+Other Dominance metrics: 
+\code{\link{mcintosh}()}
 }
 \concept{Dominance metrics}

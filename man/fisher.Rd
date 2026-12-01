@@ -19,8 +19,7 @@ places. E.g. the default \code{digits=3} could return \code{6.392}.}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 A parametric diversity index assuming species abundances follow a log-series distribution.
@@ -67,13 +66,10 @@ Fisher, R. A., Corbet, A. S., & Williams, C. B. (1943). The relation between the
 \seealso{
 \code{alpha_div()}, \code{vignette('adiv')}
 
-Other Diversity metrics:
-\code{\link[=brillouin]{brillouin()}},
-\code{\link[=hill]{hill()}},
-\code{\link[=inv_simpson]{inv_simpson()}},
-\code{\link[=renyi]{renyi()}},
-\code{\link[=shannon]{shannon()}},
-\code{\link[=simpson]{simpson()}},
-\code{\link[=tsallis]{tsallis()}}
+Other Diversity metrics: 
+\code{\link{brillouin}()},
+\code{\link{inv_simpson}()},
+\code{\link{shannon}()},
+\code{\link{simpson}()}
 }
 \concept{Diversity metrics}

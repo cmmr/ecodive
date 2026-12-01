@@ -9,7 +9,6 @@ weighted_unifrac(
   tree = NULL,
   margin = 1L,
   pairs = NULL,
-  clust = NULL,
   cpus = n_cpus()
 )
 }
@@ -21,12 +20,7 @@ proportions are also accepted.}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}},
-\code{\link[=hill_phylo]{hill_phylo()}}, \code{\link[=shannon_phylo]{shannon_phylo()}} and the UniFrac variants other
-than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
-rooted; an unrooted tree (for example
-from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
-and gets a warning when its root isn't at the midpoint.}
+the \code{counts} object or as \code{attr(counts, 'tree')}.}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object
@@ -37,31 +31,8 @@ calculated for? The default value (\code{NULL}) calculates all-vs-all.
 Provide a numeric or logical vector specifying positions in the
 distance matrix to calculate. See examples.}
 
-\item{clust}{Whether and how to cluster the samples (rows and columns)
-before returning the distance matrix: \code{NULL} (the default) or
-\code{FALSE} to keep them in their input order, or one of
-\code{\link[stats:hclust]{stats::hclust()}}'s linkage methods, \code{"average"} (UPGMA),
-\code{"complete"}, \code{"single"}, \code{"ward.D"}, \code{"ward.D2"}, \code{"mcquitty"}
-(WPGMA), \code{"median"} or \code{"centroid"}, or \code{"pcoa"} to order them
-along the first axis of \code{\link[=pcoa]{pcoa()}}. Clustering \strong{reorders the
-samples} of the result, with their labels (samples without names
-are labelled with their positions in the input): its \code{order}
-attribute gives each one's position in the input, so that
-\code{meta[attr(d, "order"), ]} lines metadata up with them. ecodive's
-ordinations and tests put the samples back in their input order
-before analysing them, so give them metadata in its usual order.
-Other packages see the reordered matrix: give them metadata
-reordered by \code{order}, or matched by name. The matrix's \code{display}
-list keeps \code{clust} (\code{FALSE} as \code{"none"}; see \link{ecodive_display}),
-which \code{\link[=plot.ecodive_dist]{plot.ecodive_dist()}} follows: with \code{NULL} it clusters the samples
-for the heatmap (\code{"average"}), and with \code{"none"} it keeps their
-order. \code{clust} needs every distance, so it cannot be used with
-\code{pairs}. \code{\link[=rho_p]{rho_p()}}'s similarities are clustered as \eqn{1 -
-\rho_p}.}
-
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 A phylogenetic distance metric that accounts for the relative abundance of lineages.
@@ -103,18 +74,11 @@ Lozupone, C. A., Hamady, M., Kelley, S. T., & Knight, R. (2007). Quantitative an
 \seealso{
 \code{beta_div()}, \code{vignette('bdiv')}, \code{vignette('bdiv_guide')}
 
-Other Phylogenetic metrics:
-\code{\link[=beta_mpd]{beta_mpd()}},
-\code{\link[=bwpd]{bwpd()}},
-\code{\link[=faith]{faith()}},
-\code{\link[=generalized_unifrac]{generalized_unifrac()}},
-\code{\link[=hill_phylo]{hill_phylo()}},
-\code{\link[=mpd]{mpd()}},
-\code{\link[=mpd_ses]{mpd_ses()}},
-\code{\link[=normalized_unifrac]{normalized_unifrac()}},
-\code{\link[=philr_distance]{philr_distance()}},
-\code{\link[=shannon_phylo]{shannon_phylo()}},
-\code{\link[=unweighted_unifrac]{unweighted_unifrac()}},
-\code{\link[=variance_adjusted_unifrac]{variance_adjusted_unifrac()}}
+Other Phylogenetic metrics: 
+\code{\link{faith}()},
+\code{\link{generalized_unifrac}()},
+\code{\link{normalized_unifrac}()},
+\code{\link{unweighted_unifrac}()},
+\code{\link{variance_adjusted_unifrac}()}
 }
 \concept{Phylogenetic metrics}

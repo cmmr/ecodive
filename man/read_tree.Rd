@@ -48,13 +48,6 @@ Only the first tree (up to the first \verb{;}) is read. A branch length on the
 root is accepted but discarded. Malformed input, such as an unclosed
 quote, comment, or parenthesis, raises an error giving the position of
 the problem.
-
-\strong{Rooting.} The tree is kept as written: its outermost node becomes the
-root (node \code{Ntip + 1}). Trees from FastTree, IQ-TREE and RAxML are
-unrooted (their outermost node has three children), and the results of
-\code{\link[=faith]{faith()}}, most UniFrac variants, \code{\link[=philr]{philr()}} and \code{\link[=rpca_phylo]{rpca_phylo()}} depend
-on where the tree is rooted: root such a tree first, e.g. with
-\code{\link[=root_midpoint]{root_midpoint()}}.
 }
 \examples{
     tree <- read_tree("
@@ -67,7 +60,4 @@ on where the tree is rooted: root such a tree first, e.g. with
     tree <- read_tree("('it''s':1,'x[1]':2,b_c[a comment]:3);")
     tree$tip.label
 
-}
-\seealso{
-\code{\link[=root_midpoint]{root_midpoint()}}, \code{\link[=tree_plot]{tree_plot()}}
 }

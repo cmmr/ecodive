@@ -1,7 +1,7 @@
 Package: ecodive
 Type: Package
-Title: Parallel and Memory-Efficient Ecological Diversity Analysis
-Version: 2.4.0
+Title: Parallel and Memory-Efficient Ecological Diversity Metrics
+Version: 2.3.2
 Authors@R: c(
     person(
       "Daniel P.", "Smith",
@@ -13,266 +13,12 @@ Authors@R: c(
       role    = c("ctb", "cph"),
       comment = "PCG random number generator"),
     person(
-      "The scikit-learn developers",
-      role    = c("ctb", "cph"),
-      comment = "SMACOF (MDS, NMDS), t-SNE, Isomap, PLS-DA, LDA, random forest, graphical lasso and coordinate descent code ported from scikit-learn"),
-    person(
-      "James", "Melville",
-      role    = "cph",
-      comment = "uwot's C++ header library, followed by the UMAP code"),
-    person(
-      "scikit-bio development team",
-      role    = c("ctb", "cph"),
-      comment = "phylogenetic tree pruning and node numbering (rpca_phylo()), midpoint rooting (root_midpoint()), PCoA biplot scores, BIOENV, the alr and ilr transforms and balances, multiplicative zero replacement, the variance of log ratios, ANCOM, ANCOM-BC and ANCOM-BC2, Dirichlet-multinomial t-tests, the draws of power analyses by subsampling (permanova_power(), alpha_power()), and alpha diversity metrics (evenness, coverage, Hill numbers, Renyi and Tsallis entropies, dominance, the Gini index, the bias-corrected Chao1, and balance-weighted phylogenetic diversity), from scikit-bio"),
-    person(
-      "Makoto", "Matsumoto",
-      role    = "cph",
-      comment = "MT19937, in random_forest()'s parity mode"),
-    person(
-      "Takuji", "Nishimura",
-      role    = "cph",
-      comment = "MT19937, in random_forest()'s parity mode"),
-    person(
-      "NumPy Developers",
-      role    = "cph",
-      comment = "numpy's pairwise summation, followed by replace_zeros_mult() and random_forest(), its legacy random draws (random_forest()'s tests), its binomial sampler (hill_extrapolation()'s bootstrap), and its hypergeometric sampler (niche_breadth_test()'s null tables)"),
-    person(
-      "Cameron", "Martino",
-      role    = c("ctb", "cph"),
-      comment = "'gemelli' robust Aitchison PCA and phylogenetic robust Aitchison PCA"),
-    person(
-      "Daniel", "McDonald",
-      role    = c("ctb", "cph"),
-      comment = "tree shearing and collapsing, following 'iow' (bp)"),
-    person(
-      "The SciPy developers",
-      role    = c("ctb", "cph"),
-      comment = "Procrustes analysis and a Nelder-Mead minimiser, following SciPy"),
-    person(
-      "Nathan", "Lemoine",
-      role    = c("ctb", "cph"),
-      comment = "SIMPER, following 'ecopy'"),
-    person(
-      "Wright State University",
-      role    = c("ctb", "cph"),
-      comment = "OPLS-DA, from 'pyopls'"),
-    person(
-      "Raes Lab",
-      role    = c("ctb", "cph"),
-      comment = "quantitative microbiome profiling, following 'QMP.R'"),
-    person(
-      "Huang", "Lin",
-      role    = c("ctb", "cph"),
-      comment = "ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port, and SECOM"),
-    person(
-      "Gibraan", "Rahman",
-      role    = c("ctb", "cph"),
-      comment = "effect sizes for power analysis (alpha_power()), following 'Evident' (copyright 'Gibs')"),
-    person(
-      "HMP authors",
-      role    = c("ctb", "cph"),
-      comment = "Patricio S. La Rosa, Elena Deych, Sharina Carter, Berkley Shands, Dake Yang and William D. Shannon: Dirichlet-multinomial power of mean compositions (composition_power()), ported from 'HMP'"),
-    person(
-      "ALDEx3 authors",
-      role    = c("ctb", "cph"),
-      comment = "the scale model and effect sizes of dirmult_ttest(), and dirmult_lm(), following 'ALDEx3'"),
-    person(
-      "Biota Technology",
-      role    = c("ctb", "cph"),
-      comment = "the Gibbs sampler of sourcetracker(), from 'SourceTracker2'"),
-    person(
-      "Benjamin", "Callahan",
-      role    = c("ctb", "cph"),
-      comment = "contaminant identification (decontam(), decontam_not()), ported from 'decontam'"),
-    person(
-      "Nicole Marie", "Davis",
-      role    = c("ctb", "cph"),
-      comment = "contaminant identification (decontam(), decontam_not()), ported from 'decontam'"),
-    person(
-      "Nicola", "Segata",
-      role    = c("ctb", "cph"),
-      comment = "LDA effect size biomarker discovery (lefse()) and its cladogram (tree_plot()), ported from 'LEfSe'"),
-    person(
-      "Curtis", "Huttenhower",
-      role    = c("ctb", "cph"),
-      comment = "LDA effect size biomarker discovery (lefse()) and its cladogram (tree_plot()), ported from 'LEfSe'"),
-    person(
-      "ravel-lab",
-      role    = c("ctb", "cph"),
-      comment = "vaginal community state types (valencia()) and their reference centroids, from 'VALENCIA'"),
-    person(
-      "Kyle", "Bittinger",
-      role    = c("ctb", "cph"),
-      comment = "turnover, nestedness, balanced and gradient components of beta diversity, ported from 'abdiv'"),
-    person(
-      "Michael", "Sieber",
-      role    = c("ctb", "cph"),
-      comment = "the neutral community model fit (neutral_model()), following 'neufit'"),
-    person(
-      "QIIME 2 development team",
-      role    = c("ctb", "cph"),
-      comment = "first differences, first distances, volatility, NMIT and feature volatility (first_differences(), first_distances(), volatility(), nmit(), feature_volatility()), ported from 'q2-longitudinal'; the cross-validation workflow of random_forest() and the train/test workflow of feature_volatility(), from 'q2-sample-classifier'; the pairwise Kruskal-Wallis tests of alpha_kruskal(posthoc = 'kruskal'), following 'q2-diversity'; the core-features rule and seven-number summary of core_features(), from 'q2-feature-table'"),
-    person(
-      "Leo", "Lahti",
-      role    = "cph",
-      comment = "the core microbiome rules and plot of 'microbiome' (prevalence(), core_members(), core_abundance(), plot_core()), followed by core_features()"),
-    person(
-      "Sudarshan", "Shetty",
-      role    = "cph",
-      comment = "the core microbiome rules and plot of 'microbiome', followed by core_features()"),
-    person(
-      "Jarkko", "Salojarvi",
-      role    = "cph",
-      comment = "the core microbiome rules and plot of 'microbiome', followed by core_features()"),
-    person(
-      "University of Washington Interactive Data Lab",
-      role    = "cph",
-      comment = "Vega's bootstrap confidence interval, followed by volatility()"),
-    person(
-      "PyData Development Team",
-      role    = "cph",
-      comment = "pandas' Pearson and Spearman correlation kernels, followed by nmit()"),
-    person(
-      "Siyuan", "Ma",
-      role    = "ctb",
-      comment = "MMUPHin batch correction (batch_mmuphin()), ported from 'MMUPHin'"),
-    person(
-      "Harvard School of Public Health",
-      role    = c("ctb", "cph"),
-      comment = "'MMUPHin', from which batch_mmuphin() is ported; multivariable abundance and prevalence models with a median comparison (maaslin3()), ported from 'maaslin3'; per-feature linear models (maaslin2()), ported from 'Maaslin2'"),
-    person(
-      "sva authors",
-      role    = c("ctb", "cph"),
-      comment = "ComBat and ComBat-seq batch corrections (batch_combat(), batch_combat_seq()), ported from 'sva'"),
-    person(
-      "PySAL Developers",
-      role    = c("ctb", "cph"),
-      comment = "Moran's I and its spatial weights (moran_i()), ported from 'esda' and 'libpysal'"),
-    person(
-      "Thorsten", "Rehberg",
-      role    = c("ctb", "cph"),
-      comment = "the zero-sum elastic net (coda_lasso()), ported from 'zeroSum'"),
-    person(
-      "Michael", "Altenbuchinger",
-      role    = "ctb",
-      comment = "co-author of 'zeroSum'"),
-    person(
-      "coda4microbiome authors",
-      role    = c("ctb", "cph"),
-      comment = "the pairwise log-ratio elastic net (coda_lasso_pairwise()), following 'coda4microbiome'"),
-    person(
-      "Campbell O.", "Webb",
-      role    = c("ctb", "cph"),
-      comment = "phylocom's independent and trial swaps (mpd_ses(), mntd_ses())"),
-    person(
-      "David D.", "Ackerly",
-      role    = c("ctb", "cph"),
-      comment = "phylocom's independent and trial swaps (mpd_ses(), mntd_ses())"),
-    person(
-      "Steven W.", "Kembel",
-      role    = c("ctb", "cph"),
-      comment = "phylocom's independent and trial swaps (mpd_ses(), mntd_ses())"),
-    person(
-      "Stephen J.", "Beckett",
-      role    = c("ctb", "cph"),
-      comment = "FALCON's NODF, WNODF and curveball null model (nodf(), weighted_nodf(), nodf_test())"),
-    person(
-      "Mika J.", "Straka",
-      role    = c("ctb", "cph"),
-      comment = "nestedness_calculator's order-free NODF (nodf())"),
-    person(
-      "Ralf", "Banisch",
-      role    = c("ctb", "cph"),
-      comment = "the Gaussian kernel, bandwidth choice and density normalization of diffusion_map(), from 'pydiffmap'"),
-    person(
-      "Erik Henning", "Thiede",
-      role    = c("ctb", "cph"),
-      comment = "the Gaussian kernel, bandwidth choice and density normalization of diffusion_map(), from 'pydiffmap'"),
-    person(
-      "Zofia", "Trstanova",
-      role    = c("ctb", "cph"),
-      comment = "the Gaussian kernel, bandwidth choice and density normalization of diffusion_map(), from 'pydiffmap'"),
-    person(
-      "F. Alexander", "Wolf",
-      role    = c("ctb", "cph"),
-      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
-    person(
-      "P.", "Angerer",
-      role    = c("ctb", "cph"),
-      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
-    person(
-      "Theis Lab",
-      role    = c("ctb", "cph"),
-      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
-    person(
-      "scverse",
-      role    = c("ctb", "cph"),
-      comment = "the adaptive kernel and transition matrix of diffusion_map(), from 'scanpy'"),
-    person(
-      "Joseph Nathaniel", "Paulson",
-      role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
-    person(
-      "Nathan D.", "Olson",
-      role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
-    person(
-      "Domenick J.", "Braccia",
-      role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
-    person(
-      "Justin", "Wagner",
-      role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
-    person(
-      "Hisham", "Talukder",
-      role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
-    person(
-      "Mihai", "Pop",
-      role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
-    person(
-      "Hector", "Corrada Bravo",
-      role    = c("ctb", "cph"),
-      comment = "cumulative-sum scaling (size_factors(), norm = 'css') and the models of metagenomeseq() and metagenomeseq_zig(), ported from 'metagenomeSeq'"),
-    person(
-      "Shuotao", "Zhou",
-      role    = c("ctb", "cph"),
-      comment = "Levins' niche breadth and the community mean (niche_breadth()), following 'EcoNiche'"),
-    person(
-      "Yingfan", "Wang",
-      role    = c("ctb", "cph"),
-      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
-    person(
-      "Haiyang", "Huang",
-      role    = c("ctb", "cph"),
-      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
-    person(
-      "Cynthia", "Rudin",
-      role    = c("ctb", "cph"),
-      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
-    person(
-      "Yaron", "Shaposhnik",
-      role    = c("ctb", "cph"),
-      comment = "PaCMAP (pacmap()), ported from the 'pacmap' Python package"),
-    person(
       "Alkek Center for Metagenomics and Microbiome Research", 
       role = c("cph", "fnd") ))
 Description: Computes alpha and beta diversity metrics in a parallel,
-    memory-efficient manner using 'C' and 'pthreads'. Implements 91 classic,
+    memory-efficient manner using 'C' and 'pthreads'. Implements 51 classic,
     compositional, and phylogenetic indices including 'Shannon', 'Bray-Curtis',
     'Faith', 'JSD', 'Hellinger', 'Robust Aitchison', and the 'UniFrac' family.
-    Ordinates beta diversity distances by principal coordinates analysis
-    (with optional negative-eigenvalue corrections), metric and non-metric
-    multidimensional scaling, 'Isomap', 't-SNE' and 'UMAP', and constrains
-    them by distance-based redundancy analysis and constrained analysis of
-    principal coordinates; ordinates count tables by principal components
-    analysis and robust Aitchison PCA (including its phylogenetic
-    form); and fits variables onto ordinations.
-    Tests distances with PERMANOVA, PERMDISP, ANOSIM, MRPP and Mantel tests.
-    Several methods are ported from 'scikit-learn', 'scikit-bio', 'gemelli'
-    and 'uwot'.
     Provides random sub-sampling for table rarefaction and parses 'Newick'
     trees into 'phylo' objects. Integrates with data structures from
     'phyloseq', 'rbiom', and other common 'bioinformatics' packages.
@@ -284,9 +30,9 @@ Encoding: UTF-8
 LazyData: true
 Depends: R (>= 3.6.0)
 Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
 Config/Needs/website: rmarkdown
 Config/testthat/edition: 3
-Imports: graphics, grDevices, stats, utils
-Suggests: knitr, Matrix, parallel, rmarkdown, slam, tinytest
+Imports: parallel, utils
+Suggests: knitr, Matrix, parallelly, rmarkdown, slam, tinytest
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.1

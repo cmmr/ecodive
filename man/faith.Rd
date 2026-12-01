@@ -14,20 +14,14 @@ proportions are also accepted.}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}},
-\code{\link[=hill_phylo]{hill_phylo()}}, \code{\link[=shannon_phylo]{shannon_phylo()}} and the UniFrac variants other
-than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
-rooted; an unrooted tree (for example
-from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
-and gets a warning when its root isn't at the midpoint.}
+the \code{counts} object or as \code{attr(counts, 'tree')}.}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 Calculates the sum of the branch lengths for all species present in a sample.
@@ -69,18 +63,11 @@ Faith, D. P. (1992). Conservation evaluation and phylogenetic diversity. \emph{B
 \seealso{
 \code{alpha_div()}, \code{vignette('adiv')}
 
-Other Phylogenetic metrics:
-\code{\link[=beta_mpd]{beta_mpd()}},
-\code{\link[=bwpd]{bwpd()}},
-\code{\link[=generalized_unifrac]{generalized_unifrac()}},
-\code{\link[=hill_phylo]{hill_phylo()}},
-\code{\link[=mpd]{mpd()}},
-\code{\link[=mpd_ses]{mpd_ses()}},
-\code{\link[=normalized_unifrac]{normalized_unifrac()}},
-\code{\link[=philr_distance]{philr_distance()}},
-\code{\link[=shannon_phylo]{shannon_phylo()}},
-\code{\link[=unweighted_unifrac]{unweighted_unifrac()}},
-\code{\link[=variance_adjusted_unifrac]{variance_adjusted_unifrac()}},
-\code{\link[=weighted_unifrac]{weighted_unifrac()}}
+Other Phylogenetic metrics: 
+\code{\link{generalized_unifrac}()},
+\code{\link{normalized_unifrac}()},
+\code{\link{unweighted_unifrac}()},
+\code{\link{variance_adjusted_unifrac}()},
+\code{\link{weighted_unifrac}()}
 }
 \concept{Phylogenetic metrics}

@@ -16,8 +16,7 @@ proportions are also accepted.}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 A richness estimator based on the concept of "squares" (counts of species observed once or twice).
@@ -69,11 +68,11 @@ Alroy, J. (2018). Limits to species richness estimates based on subsampling. \em
 \seealso{
 \code{alpha_div()}, \code{vignette('adiv')}
 
-Other Richness metrics:
-\code{\link[=ace]{ace()}},
-\code{\link[=chao1]{chao1()}},
-\code{\link[=margalef]{margalef()}},
-\code{\link[=menhinick]{menhinick()}},
-\code{\link[=observed]{observed()}}
+Other Richness metrics: 
+\code{\link{ace}()},
+\code{\link{chao1}()},
+\code{\link{margalef}()},
+\code{\link{menhinick}()},
+\code{\link{observed}()}
 }
 \concept{Richness metrics}

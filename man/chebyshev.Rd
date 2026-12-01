@@ -10,7 +10,6 @@ chebyshev(
   norm = "none",
   pseudocount = NULL,
   pairs = NULL,
-  clust = NULL,
   cpus = n_cpus()
 )
 }
@@ -27,26 +26,15 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 \itemize{
 \item \code{'none'}: No transformation.
 \item \code{'percent'}: Relative abundance (sample abundances sum to 1).
-\item \code{'hellinger'}: Square root of relative abundance (the Hellinger
-transformation).
 \item \code{'binary'}: Unweighted presence/absence (each count is either 0 or 1).
 \item \code{'clr'}: Centered log ratio.
 \item \code{'rclr'}: Robust centered log ratio.
-\item \code{'log'}: Log relative abundance (log-TSS), with \code{pseudocount} added
-to every value first.
-\item \code{'chisq'}: The chi-square transformation, which uses the whole
-table's feature totals (see \code{\link[=normalize]{normalize()}}).
-\item \code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'}, \code{'gmpr'}: Library-size
-normalizations (cumulative-sum scaling, trimmed mean of M-values,
-relative log expression, and geometric mean of pairwise ratios):
-each sample divided by its size factor, which depends on every
-sample in the table (see \code{\link[=size_factors]{size_factors()}} and \code{\link[=normalize]{normalize()}}).
 }
 
 Default: \code{'none'}.}
 
 \item{pseudocount}{Value added to counts to handle zeros when
-\code{norm = 'clr'} or \code{'log'}. Ignored for other normalization methods. See
+\code{norm = 'clr'}. Ignored for other normalization methods. See
 \strong{Pseudocount} section.}
 
 \item{pairs}{Which combinations of samples should distances be
@@ -54,31 +42,8 @@ calculated for? The default value (\code{NULL}) calculates all-vs-all.
 Provide a numeric or logical vector specifying positions in the
 distance matrix to calculate. See examples.}
 
-\item{clust}{Whether and how to cluster the samples (rows and columns)
-before returning the distance matrix: \code{NULL} (the default) or
-\code{FALSE} to keep them in their input order, or one of
-\code{\link[stats:hclust]{stats::hclust()}}'s linkage methods, \code{"average"} (UPGMA),
-\code{"complete"}, \code{"single"}, \code{"ward.D"}, \code{"ward.D2"}, \code{"mcquitty"}
-(WPGMA), \code{"median"} or \code{"centroid"}, or \code{"pcoa"} to order them
-along the first axis of \code{\link[=pcoa]{pcoa()}}. Clustering \strong{reorders the
-samples} of the result, with their labels (samples without names
-are labelled with their positions in the input): its \code{order}
-attribute gives each one's position in the input, so that
-\code{meta[attr(d, "order"), ]} lines metadata up with them. ecodive's
-ordinations and tests put the samples back in their input order
-before analysing them, so give them metadata in its usual order.
-Other packages see the reordered matrix: give them metadata
-reordered by \code{order}, or matched by name. The matrix's \code{display}
-list keeps \code{clust} (\code{FALSE} as \code{"none"}; see \link{ecodive_display}),
-which \code{\link[=plot.ecodive_dist]{plot.ecodive_dist()}} follows: with \code{NULL} it clusters the samples
-for the heatmap (\code{"average"}), and with \code{"none"} it keeps their
-order. \code{clust} needs every distance, so it cannot be used with
-\code{pairs}. \code{\link[=rho_p]{rho_p()}}'s similarities are clustered as \eqn{1 -
-\rho_p}.}
-
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 The maximum difference between any single feature across two samples.
@@ -118,18 +83,14 @@ For large datasets, standard matrix operations may be slow. See
 
 \section{Pseudocount}{
 
-The \code{pseudocount} parameter is only relevant when \code{norm = 'clr'}
-or \code{norm = 'log'}.
+The \code{pseudocount} parameter is only relevant when \code{norm = 'clr'}.
 
-Zeros are undefined in the centered log-ratio (CLR) transformation and
-in the log of proportions. If \code{norm} is \code{'clr'} or
-\code{'log'}, \code{pseudocount} is \code{NULL} (the default), and
+Zeros are undefined in the centered log-ratio (CLR) transformation. If
+\code{norm = 'clr'}, \code{pseudocount} is \code{NULL} (the default), and
 zeros are detected, the function uses half the minimum non-zero value
 (\code{min(x[x>0]) / 2}) and issues a warning.
 
-To suppress the warning, provide an explicit value (e.g., \code{1}), or
-replace the zeros first with \code{\link{replace_zeros}()}, whose
-result needs no pseudocount.
+To suppress the warning, provide an explicit value (e.g., \code{1}).
 
 \strong{Why this matters:} The choice of pseudocount is not neutral; it acts as
 a weighting factor that can significantly distort downstream results,
@@ -149,40 +110,33 @@ Cantrell, C. D. (2000). Modern mathematical methods for physicists and engineers
 \seealso{
 \code{beta_div()}, \code{vignette('bdiv')}, \code{vignette('bdiv_guide')}
 
-Other Abundance metrics:
-\code{\link[=aitchison]{aitchison()}},
-\code{\link[=alt_gower]{alt_gower()}},
-\code{\link[=bhattacharyya]{bhattacharyya()}},
-\code{\link[=binomial_deviance]{binomial_deviance()}},
-\code{\link[=bray]{bray()}},
-\code{\link[=canberra]{canberra()}},
-\code{\link[=cao]{cao()}},
-\code{\link[=chao_jaccard]{chao_jaccard()}},
-\code{\link[=chisq_distance]{chisq_distance()}},
-\code{\link[=chord]{chord()}},
-\code{\link[=clark]{clark()}},
-\code{\link[=divergence]{divergence()}},
-\code{\link[=euclidean]{euclidean()}},
-\code{\link[=gower]{gower()}},
-\code{\link[=hellinger]{hellinger()}},
-\code{\link[=horn]{horn()}},
-\code{\link[=jensen]{jensen()}},
-\code{\link[=jsd]{jsd()}},
-\code{\link[=kulczynski]{kulczynski()}},
-\code{\link[=lorentzian]{lorentzian()}},
-\code{\link[=mahalanobis_distance]{mahalanobis_distance()}},
-\code{\link[=manhattan]{manhattan()}},
-\code{\link[=matusita]{matusita()}},
-\code{\link[=minkowski]{minkowski()}},
-\code{\link[=morisita]{morisita()}},
-\code{\link[=motyka]{motyka()}},
-\code{\link[=psym_chisq]{psym_chisq()}},
-\code{\link[=robust_aitchison]{robust_aitchison()}},
-\code{\link[=soergel]{soergel()}},
-\code{\link[=squared_chisq]{squared_chisq()}},
-\code{\link[=squared_chord]{squared_chord()}},
-\code{\link[=squared_euclidean]{squared_euclidean()}},
-\code{\link[=topsoe]{topsoe()}},
-\code{\link[=wave_hedges]{wave_hedges()}}
+Other Abundance metrics: 
+\code{\link{aitchison}()},
+\code{\link{bhattacharyya}()},
+\code{\link{bray}()},
+\code{\link{canberra}()},
+\code{\link{chord}()},
+\code{\link{clark}()},
+\code{\link{divergence}()},
+\code{\link{euclidean}()},
+\code{\link{gower}()},
+\code{\link{hellinger}()},
+\code{\link{horn}()},
+\code{\link{jensen}()},
+\code{\link{jsd}()},
+\code{\link{lorentzian}()},
+\code{\link{manhattan}()},
+\code{\link{matusita}()},
+\code{\link{minkowski}()},
+\code{\link{morisita}()},
+\code{\link{motyka}()},
+\code{\link{psym_chisq}()},
+\code{\link{robust_aitchison}()},
+\code{\link{soergel}()},
+\code{\link{squared_chisq}()},
+\code{\link{squared_chord}()},
+\code{\link{squared_euclidean}()},
+\code{\link{topsoe}()},
+\code{\link{wave_hedges}()}
 }
 \concept{Abundance metrics}

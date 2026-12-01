@@ -1,7 +1,0 @@
-metric,method,r,p
-shannon,spearman,-0x1.6566ad4494af6p-3,0x1.3c1b39f456593p-2
-shannon,pearson,-0x1.a4da18d419621p-3,0x1.d578ab0b61ac0p-3
-observed,spearman,-0x1.c140959627d02p-3,0x1.96cf629fc1b6bp-3
-observed,pearson,-0x1.bbf0459c25c7bp-3,0x1.a210ae5a34d38p-3
-simpson,spearman,-0x1.b207512abee38p-4,0x1.16d91354e5cfep-1
-simpson,pearson,-0x1.416c0ff9abc79p-3,0x1.78c088b056876p-2

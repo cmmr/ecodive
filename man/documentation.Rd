@@ -8,18 +8,12 @@
 between 0 and 1, inclusive. Setting \code{alpha=1} is equivalent to
 \code{normalized_unifrac()}.}
 
-\item{bias_corrected}{For Chao1 only: use the bias-corrected form
-(the default, as scikit-bio and QIIME 2), or the classic form when
-a sample has both singletons and doubletons (\code{FALSE}). See
-\code{\link[=chao1]{chao1()}}.}
-
 \item{counts}{A numeric matrix of count data (samples \eqn{\times} features).
 Typically contains absolute abundances (integer counts), though
 proportions are also accepted.}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 
 \item{cutoff}{The maximum number of observations to consider "rare".
 Default: \code{10}.}
@@ -31,84 +25,24 @@ places. E.g. the default \code{digits=3} could return \code{6.392}.}
 \itemize{
 \item \code{'none'}: No transformation.
 \item \code{'percent'}: Relative abundance (sample abundances sum to 1).
-\item \code{'hellinger'}: Square root of relative abundance (the Hellinger
-transformation).
 \item \code{'binary'}: Unweighted presence/absence (each count is either 0 or 1).
 \item \code{'clr'}: Centered log ratio.
 \item \code{'rclr'}: Robust centered log ratio.
-\item \code{'log'}: Log relative abundance (log-TSS), with \code{pseudocount} added
-to every value first.
-\item \code{'chisq'}: The chi-square transformation, which uses the whole
-table's feature totals (see \code{\link[=normalize]{normalize()}}).
-\item \code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'}, \code{'gmpr'}: Library-size
-normalizations (cumulative-sum scaling, trimmed mean of M-values,
-relative log expression, and geometric mean of pairwise ratios):
-each sample divided by its size factor, which depends on every
-sample in the table (see \code{\link[=size_factors]{size_factors()}} and \code{\link[=normalize]{normalize()}}).
 }
 
 Default: \code{'none'}.}
-
-\item{q}{The order of a Hill number, or of Rényi's or Tsallis's entropy:
-a single number of at least 0, where \code{Inf} is allowed. Only used
-by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}}, \code{\link[=tsallis]{tsallis()}} and \code{\link[=hill_phylo]{hill_phylo()}}. Default:
-\code{2}, as scikit-bio (which calls it \code{order}).}
-
-\item{theta}{The exponent of \code{\link[=bwpd]{bwpd()}}'s balance weights: a single
-number between 0 and 1. Only used by \code{\link[=bwpd]{bwpd()}}. Default: \code{0.5}.}
 
 \item{pairs}{Which combinations of samples should distances be
 calculated for? The default value (\code{NULL}) calculates all-vs-all.
 Provide a numeric or logical vector specifying positions in the
 distance matrix to calculate. See examples.}
 
-\item{clust}{Whether and how to cluster the samples (rows and columns)
-before returning the distance matrix: \code{NULL} (the default) or
-\code{FALSE} to keep them in their input order, or one of
-\code{\link[stats:hclust]{stats::hclust()}}'s linkage methods, \code{"average"} (UPGMA),
-\code{"complete"}, \code{"single"}, \code{"ward.D"}, \code{"ward.D2"}, \code{"mcquitty"}
-(WPGMA), \code{"median"} or \code{"centroid"}, or \code{"pcoa"} to order them
-along the first axis of \code{\link[=pcoa]{pcoa()}}. Clustering \strong{reorders the
-samples} of the result, with their labels (samples without names
-are labelled with their positions in the input): its \code{order}
-attribute gives each one's position in the input, so that
-\code{meta[attr(d, "order"), ]} lines metadata up with them. ecodive's
-ordinations and tests put the samples back in their input order
-before analysing them, so give them metadata in its usual order.
-Other packages see the reordered matrix: give them metadata
-reordered by \code{order}, or matched by name. The matrix's \code{display}
-list keeps \code{clust} (\code{FALSE} as \code{"none"}; see \link{ecodive_display}),
-which \code{\link[=plot.ecodive_dist]{plot.ecodive_dist()}} follows: with \code{NULL} it clusters the samples
-for the heatmap (\code{"average"}), and with \code{"none"} it keeps their
-order. \code{clust} needs every distance, so it cannot be used with
-\code{pairs}. \code{\link[=rho_p]{rho_p()}}'s similarities are clustered as \eqn{1 -
-\rho_p}.}
-
-\item{pairwise}{Also test each pair of groups: run the same test on just
-the two groups' samples, for every pair, and adjust the pairs'
-p-values for multiple testing with \code{p_adjust}. See \strong{Pairwise
-comparisons}. Default: \code{FALSE}.}
-
-\item{p_adjust}{With \code{pairwise = TRUE}, how to adjust the pairs'
-p-values for multiple testing: one of \code{stats::p.adjust.methods}
-(\code{'holm'}, \code{'hochberg'}, \code{'hommel'}, \code{'bonferroni'}, \code{'BH'},
-\code{'BY'}, \code{'fdr'}, or \code{'none'}), matched as \code{stats::p.adjust()}
-matches them. Giving it without \code{pairwise = TRUE} is an error.
-Default: \code{'holm'}.}
-
 \item{power}{Scaling factor for the magnitude of differences between
 communities (\eqn{p}). Default: \code{1.5}}
 
 \item{pseudocount}{Value added to counts to handle zeros when
-\code{norm = 'clr'} or \code{'log'}. Ignored for other normalization methods. See
+\code{norm = 'clr'}. Ignored for other normalization methods. See
 \strong{Pseudocount} section.}
-
-\item{strata}{Permute samples only within these groups (blocks), for
-designs such as repeated measures. With \code{data}, the name of one of
-its columns, or a vector with one value per row of \code{data}. Without
-\code{data}, a vector with one value per sample, matched to the samples
-by name when it has names, otherwise in the same order. Default:
-\code{NULL} (free permutation).}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object
@@ -117,12 +51,7 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}},
-\code{\link[=hill_phylo]{hill_phylo()}}, \code{\link[=shannon_phylo]{shannon_phylo()}} and the UniFrac variants other
-than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
-rooted; an unrooted tree (for example
-from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
-and gets a warning when its root isn't at the midpoint.}
+the \code{counts} object or as \code{attr(counts, 'tree')}.}
 }
 \description{
 documentation

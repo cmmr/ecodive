@@ -4,7 +4,7 @@
 \alias{sorensen}
 \title{Dice-Sorensen dissimilarity}
 \usage{
-sorensen(counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus())
+sorensen(counts, margin = 1L, pairs = NULL, cpus = n_cpus())
 }
 \arguments{
 \item{counts}{A numeric matrix of count data (samples \eqn{\times} features).
@@ -20,38 +20,15 @@ calculated for? The default value (\code{NULL}) calculates all-vs-all.
 Provide a numeric or logical vector specifying positions in the
 distance matrix to calculate. See examples.}
 
-\item{clust}{Whether and how to cluster the samples (rows and columns)
-before returning the distance matrix: \code{NULL} (the default) or
-\code{FALSE} to keep them in their input order, or one of
-\code{\link[stats:hclust]{stats::hclust()}}'s linkage methods, \code{"average"} (UPGMA),
-\code{"complete"}, \code{"single"}, \code{"ward.D"}, \code{"ward.D2"}, \code{"mcquitty"}
-(WPGMA), \code{"median"} or \code{"centroid"}, or \code{"pcoa"} to order them
-along the first axis of \code{\link[=pcoa]{pcoa()}}. Clustering \strong{reorders the
-samples} of the result, with their labels (samples without names
-are labelled with their positions in the input): its \code{order}
-attribute gives each one's position in the input, so that
-\code{meta[attr(d, "order"), ]} lines metadata up with them. ecodive's
-ordinations and tests put the samples back in their input order
-before analysing them, so give them metadata in its usual order.
-Other packages see the reordered matrix: give them metadata
-reordered by \code{order}, or matched by name. The matrix's \code{display}
-list keeps \code{clust} (\code{FALSE} as \code{"none"}; see \link{ecodive_display}),
-which \code{\link[=plot.ecodive_dist]{plot.ecodive_dist()}} follows: with \code{NULL} it clusters the samples
-for the heatmap (\code{"average"}), and with \code{"none"} it keeps their
-order. \code{clust} needs every distance, so it cannot be used with
-\code{pairs}. \code{\link[=rho_p]{rho_p()}}'s similarities are clustered as \eqn{1 -
-\rho_p}.}
-
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 A statistic used for comparing the similarity of two samples.
 }
 \details{
 The Dice-Sorensen dissimilarity is defined as:
-\deqn{1 - \frac{2J}{(A + B)}}
+\deqn{\frac{2J}{(A + B)}}
 
 Where:
 \itemize{
@@ -63,7 +40,7 @@ Base R Equivalent:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{x <- ex_counts[1,]
 y <- ex_counts[2,]
-1 - 2 * sum(x & y) / sum(x>0, y>0)
+2 * sum(x & y) / sum(x>0, y>0)
 }\if{html}{\out{</div>}}
 }
 \section{Input Types}{
@@ -94,11 +71,9 @@ Dice, L. R. (1945). Measures of the amount of ecologic association between speci
 \seealso{
 \code{beta_div()}, \code{vignette('bdiv')}, \code{vignette('bdiv_guide')}
 
-Other Presence/Absence metrics:
-\code{\link[=hamming]{hamming()}},
-\code{\link[=jaccard]{jaccard()}},
-\code{\link[=mountford]{mountford()}},
-\code{\link[=ochiai]{ochiai()}},
-\code{\link[=raup_crick]{raup_crick()}}
+Other Presence/Absence metrics: 
+\code{\link{hamming}()},
+\code{\link{jaccard}()},
+\code{\link{ochiai}()}
 }
 \concept{Presence/Absence metrics}

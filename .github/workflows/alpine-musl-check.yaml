@@ -19,16 +19,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # .Rbuildignore keeps the full test suite (tests/full) out of the CRAN
-      # tarball. Delete that line so this build includes it and R CMD check
-      # runs it. The step fails if the line is missing, rather than test less.
-      - name: Include the full test suite
-        run: |
-          grep -qxF '^tests/full$' .Rbuildignore
-          grep -vxF '^tests/full$' .Rbuildignore > .Rbuildignore.tmp
-          mv .Rbuildignore.tmp .Rbuildignore
-        shell: bash
-
       - name: Run Alpine Musl Check (Docker)
         run: |
           docker run --rm \

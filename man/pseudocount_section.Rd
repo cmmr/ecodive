@@ -8,18 +8,14 @@ documentation
 }
 \section{Pseudocount}{
 
-The \code{pseudocount} parameter is only relevant when \code{norm = 'clr'}
-or \code{norm = 'log'}.
+The \code{pseudocount} parameter is only relevant when \code{norm = 'clr'}.
 
-Zeros are undefined in the centered log-ratio (CLR) transformation and
-in the log of proportions. If \code{norm} is \code{'clr'} or
-\code{'log'}, \code{pseudocount} is \code{NULL} (the default), and
+Zeros are undefined in the centered log-ratio (CLR) transformation. If
+\code{norm = 'clr'}, \code{pseudocount} is \code{NULL} (the default), and
 zeros are detected, the function uses half the minimum non-zero value
 (\code{min(x[x>0]) / 2}) and issues a warning.
 
-To suppress the warning, provide an explicit value (e.g., \code{1}), or
-replace the zeros first with \code{\link{replace_zeros}()}, whose
-result needs no pseudocount.
+To suppress the warning, provide an explicit value (e.g., \code{1}).
 
 \strong{Why this matters:} The choice of pseudocount is not neutral; it acts as
 a weighting factor that can significantly distort downstream results,

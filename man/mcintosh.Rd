@@ -16,8 +16,7 @@ proportions are also accepted.}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 A dominance index based on the Euclidean distance from the origin.
@@ -65,10 +64,7 @@ McIntosh, R. P. (1967). An index of diversity and the relation of certain concep
 \seealso{
 \code{alpha_div()}, \code{vignette('adiv')}
 
-Other Dominance metrics:
-\code{\link[=berger]{berger()}},
-\code{\link[=dominance]{dominance()}},
-\code{\link[=gini]{gini()}},
-\code{\link[=strong]{strong()}}
+Other Dominance metrics: 
+\code{\link{berger}()}
 }
 \concept{Dominance metrics}

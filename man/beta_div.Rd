@@ -13,9 +13,7 @@ beta_div(
   power = 1.5,
   alpha = 0.5,
   tree = NULL,
-  taxa_dm = NULL,
   pairs = NULL,
-  clust = NULL,
   cpus = n_cpus()
 )
 }
@@ -24,7 +22,7 @@ beta_div(
 Typically contains absolute abundances (integer counts), though
 proportions are also accepted by some diversity metrics.}
 
-\item{metric}{The name of a beta diversity metric. One of \code{c('aitchison', 'alt_gower', 'beta_mntd', 'beta_mpd', 'bhattacharyya', 'binomial_deviance', 'bray', 'bray_balanced', 'bray_gradient', 'canberra', 'cao', 'chao_jaccard', 'chebyshev', 'chisq_distance', 'chord', 'clark', 'divergence', 'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger', 'horn', 'jaccard', 'jaccard_nestedness', 'jaccard_turnover', 'jensen', 'jsd', 'kulczynski', 'lorentzian', 'mahalanobis_distance', 'manhattan', 'matusita', 'minkowski', 'morisita', 'motyka', 'mountford', 'normalized_unifrac', 'ochiai', 'philr_distance', 'psym_chisq', 'raup_crick', 'robust_aitchison', 'soergel', 'soergel_balanced', 'soergel_gradient', 'sorensen', 'sorensen_nestedness', 'sorensen_turnover', 'squared_chisq', 'squared_chord', 'squared_euclidean', 'topsoe', 'unweighted_unifrac', 'variance_adjusted_unifrac', 'wave_hedges', 'weighted_beta_mntd', 'weighted_beta_mpd', 'weighted_unifrac')}. Flexible
+\item{metric}{The name of a beta diversity metric. One of \code{c('aitchison', 'bhattacharyya', 'bray', 'canberra', 'chebyshev', 'chord', 'clark', 'divergence', 'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger', 'horn', 'jaccard', 'jensen', 'jsd', 'lorentzian', 'manhattan', 'matusita', 'minkowski', 'morisita', 'motyka', 'normalized_unifrac', 'ochiai', 'psym_chisq', 'soergel', 'sorensen', 'squared_chisq', 'squared_chord', 'squared_euclidean', 'topsoe', 'unweighted_unifrac', 'variance_adjusted_unifrac', 'wave_hedges', 'weighted_unifrac')}. Flexible
 matching is supported (see below). Programmatic access via
 \code{list_metrics('beta')}.}
 
@@ -36,26 +34,15 @@ class (e.g. \code{phyloseq}). Default: \code{1}}
 \itemize{
 \item \code{'none'}: No transformation.
 \item \code{'percent'}: Relative abundance (sample abundances sum to 1).
-\item \code{'hellinger'}: Square root of relative abundance (the Hellinger
-transformation).
 \item \code{'binary'}: Unweighted presence/absence (each count is either 0 or 1).
 \item \code{'clr'}: Centered log ratio.
 \item \code{'rclr'}: Robust centered log ratio.
-\item \code{'log'}: Log relative abundance (log-TSS), with \code{pseudocount} added
-to every value first.
-\item \code{'chisq'}: The chi-square transformation, which uses the whole
-table's feature totals (see \code{\link[=normalize]{normalize()}}).
-\item \code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'}, \code{'gmpr'}: Library-size
-normalizations (cumulative-sum scaling, trimmed mean of M-values,
-relative log expression, and geometric mean of pairwise ratios):
-each sample divided by its size factor, which depends on every
-sample in the table (see \code{\link[=size_factors]{size_factors()}} and \code{\link[=normalize]{normalize()}}).
 }
 
 Default: \code{'none'}.}
 
 \item{pseudocount}{Value added to counts to handle zeros when
-\code{norm = 'clr'} or \code{'log'}. Ignored for other normalization methods. See
+\code{norm = 'clr'}. Ignored for other normalization methods. See
 \strong{Pseudocount} section.}
 
 \item{power}{Only used when \code{metric = 'minkowski'}. Scaling factor for the
@@ -69,60 +56,18 @@ inclusive. Setting \code{alpha=1} is equivalent to \code{normalized_unifrac()}.}
 representing the phylogenetic tree for the OTUs in \code{counts}. The OTU
 identifiers given by \code{colnames(counts)} must be present in \code{tree}. Can
 be omitted if a tree is embedded with the \code{counts} object or as
-\code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}} and the UniFrac variants other
-than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
-rooted; root an unrooted tree first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}}.}
-
-\item{taxa_dm}{For \code{\link[=beta_mpd]{beta_mpd()}}, \code{\link[=beta_mntd]{beta_mntd()}}, \code{\link[=weighted_beta_mpd]{weighted_beta_mpd()}}
-and \code{\link[=weighted_beta_mntd]{weighted_beta_mntd()}} only: dissimilarities among the taxa,
-instead of \code{tree} (see \code{\link[=beta_mpd]{beta_mpd()}}).}
+\code{attr(counts, 'tree')}.}
 
 \item{pairs}{Which combinations of samples should distances be
 calculated for? The default value (\code{NULL}) calculates all-vs-all.
 Provide a numeric or logical vector specifying positions in the
 distance matrix to calculate. See examples.}
 
-\item{clust}{Whether and how to cluster the samples (rows and columns)
-before returning the distance matrix: \code{NULL} (the default) or
-\code{FALSE} to keep them in their input order, or one of
-\code{\link[stats:hclust]{stats::hclust()}}'s linkage methods, \code{"average"} (UPGMA),
-\code{"complete"}, \code{"single"}, \code{"ward.D"}, \code{"ward.D2"}, \code{"mcquitty"}
-(WPGMA), \code{"median"} or \code{"centroid"}, or \code{"pcoa"} to order them
-along the first axis of \code{\link[=pcoa]{pcoa()}}. Clustering \strong{reorders the
-samples} of the result, with their labels (samples without names
-are labelled with their positions in the input): its \code{order}
-attribute gives each one's position in the input, so that
-\code{meta[attr(d, "order"), ]} lines metadata up with them. ecodive's
-ordinations and tests put the samples back in their input order
-before analysing them, so give them metadata in its usual order.
-Other packages see the reordered matrix: give them metadata
-reordered by \code{order}, or matched by name. The matrix's \code{display}
-list keeps \code{clust} (\code{FALSE} as \code{"none"}; see \link{ecodive_display}),
-which \code{\link[=plot.ecodive_dist]{plot.ecodive_dist()}} follows: with \code{NULL} it clusters the samples
-for the heatmap (\code{"average"}), and with \code{"none"} it keeps their
-order. \code{clust} needs every distance, so it cannot be used with
-\code{pairs}. \code{\link[=rho_p]{rho_p()}}'s similarities are clustered as \eqn{1 -
-\rho_p}.}
-
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \value{
-A distance matrix: a \code{dist} object with one distance per pair of
-samples (the packed lower triangle), labelled with the sample names, as
-\code{\link[stats:dist]{stats::dist()}} returns. Its class is \code{c("ecodive_dist", "dist")}, so
-that \code{plot()} draws it as a heatmap (see \code{\link[=plot.ecodive_dist]{plot.ecodive_dist()}}); every
-function for \code{dist} objects, such as \code{as.matrix()}, works on it as
-before. Each metric's own function, such as \code{\link[=bray]{bray()}}, returns the same.
-
-Besides \code{dist}'s \code{Size}, \code{Labels}, \code{Diag} and \code{Upper}, it has
-attributes \code{method}, the metric's ID (such as \code{"bray"}), as
-\code{\link[stats:dist]{stats::dist()}} sets it; with \code{clust}, \code{order} (see \code{clust}); and
-\code{display}, for \code{plot()} and \code{print()}: its title, the metric's display
-name (such as \code{"Bray-Curtis Dissimilarity"}), which ordinations and
-tests of the matrix name in theirs, and with \code{clust}, the clustering
-method (see \link{ecodive_display}).
+A numeric vector.
 }
 \description{
 Beta Diversity Wrapper Function
@@ -131,19 +76,10 @@ Beta Diversity Wrapper Function
 \strong{List of Beta Diversity Metrics}\tabular{ll}{
    Option / Function Name \tab Metric Name \cr
    \code{aitchison} \tab Aitchison distance \cr
-   \code{alt_gower} \tab Alternative Gower distance \cr
-   \code{beta_mntd} \tab Beta mean nearest taxon distance (betaMNTD) \cr
-   \code{beta_mpd} \tab Beta mean pairwise distance (betaMPD) \cr
    \code{bhattacharyya} \tab Bhattacharyya distance \cr
-   \code{binomial_deviance} \tab Binomial deviance dissimilarity \cr
    \code{bray} \tab Bray-Curtis dissimilarity \cr
-   \code{bray_balanced} \tab Bray-Curtis balanced variation \cr
-   \code{bray_gradient} \tab Bray-Curtis abundance gradient \cr
    \code{canberra} \tab Canberra distance \cr
-   \code{cao} \tab Cao dissimilarity (CYd) \cr
-   \code{chao_jaccard} \tab Chao-Jaccard dissimilarity \cr
    \code{chebyshev} \tab Chebyshev distance \cr
-   \code{chisq_distance} \tab Chi-square distance \cr
    \code{chord} \tab Chord distance \cr
    \code{clark} \tab Clark's divergence distance \cr
    \code{divergence} \tab Divergence \cr
@@ -154,30 +90,19 @@ Beta Diversity Wrapper Function
    \code{hellinger} \tab Hellinger distance \cr
    \code{horn} \tab Horn-Morisita dissimilarity \cr
    \code{jaccard} \tab Jaccard distance \cr
-   \code{jaccard_nestedness} \tab Jaccard nestedness \cr
-   \code{jaccard_turnover} \tab Jaccard turnover \cr
    \code{jensen} \tab Jensen-Shannon distance \cr
    \code{jsd} \tab Jesen-Shannon divergence (JSD) \cr
-   \code{kulczynski} \tab Kulczynski dissimilarity \cr
    \code{lorentzian} \tab Lorentzian distance \cr
-   \code{mahalanobis_distance} \tab Mahalanobis distance \cr
    \code{manhattan} \tab Manhattan distance \cr
    \code{matusita} \tab Matusita distance \cr
    \code{minkowski} \tab Minkowski distance \cr
    \code{morisita} \tab Morisita dissimilarity \cr
    \code{motyka} \tab Motyka dissimilarity \cr
-   \code{mountford} \tab Mountford dissimilarity \cr
    \code{normalized_unifrac} \tab Normalized Weighted UniFrac \cr
    \code{ochiai} \tab Otsuka-Ochiai dissimilarity \cr
-   \code{philr_distance} \tab PhILR distance \cr
    \code{psym_chisq} \tab Probabilistic Symmetric Chi-Squared distance \cr
-   \code{raup_crick} \tab Raup-Crick dissimilarity \cr
    \code{soergel} \tab Soergel distance \cr
-   \code{soergel_balanced} \tab Ruzicka (Soergel) balanced variation \cr
-   \code{soergel_gradient} \tab Ruzicka (Soergel) abundance gradient \cr
    \code{sorensen} \tab Dice-Sorensen dissimilarity \cr
-   \code{sorensen_nestedness} \tab Sorensen nestedness \cr
-   \code{sorensen_turnover} \tab Simpson dissimilarity (Sorensen turnover) \cr
    \code{squared_chisq} \tab Squared Chi-Squared distance \cr
    \code{squared_chord} \tab Squared Chord distance \cr
    \code{squared_euclidean} \tab Squared Euclidean distance \cr
@@ -185,8 +110,6 @@ Beta Diversity Wrapper Function
    \code{unweighted_unifrac} \tab Unweighted UniFrac \cr
    \code{variance_adjusted_unifrac} \tab Variance-Adjusted Weighted UniFrac (VAW-UniFrac) \cr
    \code{wave_hedges} \tab Wave Hedges distance \cr
-   \code{weighted_beta_mntd} \tab Abundance-weighted beta MNTD \cr
-   \code{weighted_beta_mpd} \tab Abundance-weighted beta MPD \cr
    \code{weighted_unifrac} \tab Weighted UniFrac \cr
 }
 
@@ -202,24 +125,6 @@ UniFrac names can be shortened to the first letter plus "unifrac". E.g.
 
 Finished code should always use the full primary option name to avoid
 ambiguity with future additions to the metrics list.
-
-\strong{vegan's \code{vegdist()}}
-
-Every method of vegan's \code{vegdist()} has a metric here. Most have the
-same name; the others are \code{"jaccard"} (quantitative): \code{\link[=soergel]{soergel()}};
-\code{"binomial"}: \code{\link[=binomial_deviance]{binomial_deviance()}}; \code{"chao"}: \code{\link[=chao_jaccard]{chao_jaccard()}};
-\code{"raup"}: \code{\link[=raup_crick]{raup_crick()}}; \code{"altGower"}: \code{\link[=alt_gower]{alt_gower()}}; \code{"mahalanobis"}:
-\code{\link[=mahalanobis_distance]{mahalanobis_distance()}}; \code{"chisq"}: \code{\link[=chisq_distance]{chisq_distance()}}; and
-\code{"robust.aitchison"}: \code{\link[=robust_aitchison]{robust_aitchison()}}. vegan's \code{binary = TRUE} is
-\code{norm = 'binary'}, and \code{vegdist(x, "jaccard", binary = TRUE)} is
-\code{\link[=jaccard]{jaccard()}}. As \code{metric}, vegan's names \code{"binomial"}, \code{"chao"},
-\code{"raup"}, \code{"altGower"}, \code{"mahalanobis"}, \code{"chisq"} and
-\code{"robust.aitchison"} find their metrics; \code{"jaccard"} finds ecodive's
-(binary) \code{\link[=jaccard]{jaccard()}}.
-
-The turnover / nestedness and balanced / gradient components are
-Baselga's partition of \code{sorensen}, \code{jaccard}, \code{bray} and \code{soergel}; see
-\code{\link[=sorensen_turnover]{sorensen_turnover()}}, \code{\link[=bray_balanced]{bray_balanced()}} and \code{\link[=beta_partition]{beta_partition()}}.
 }
 \section{Input Types}{
 
@@ -240,18 +145,14 @@ For large datasets, standard matrix operations may be slow. See
 
 \section{Pseudocount}{
 
-The \code{pseudocount} parameter is only relevant when \code{norm = 'clr'}
-or \code{norm = 'log'}.
+The \code{pseudocount} parameter is only relevant when \code{norm = 'clr'}.
 
-Zeros are undefined in the centered log-ratio (CLR) transformation and
-in the log of proportions. If \code{norm} is \code{'clr'} or
-\code{'log'}, \code{pseudocount} is \code{NULL} (the default), and
+Zeros are undefined in the centered log-ratio (CLR) transformation. If
+\code{norm = 'clr'}, \code{pseudocount} is \code{NULL} (the default), and
 zeros are detected, the function uses half the minimum non-zero value
 (\code{min(x[x>0]) / 2}) and issues a warning.
 
-To suppress the warning, provide an explicit value (e.g., \code{1}), or
-replace the zeros first with \code{\link{replace_zeros}()}, whose
-result needs no pseudocount.
+To suppress the warning, provide an explicit value (e.g., \code{1}).
 
 \strong{Why this matters:} The choice of pseudocount is not neutral; it acts as
 a weighting factor that can significantly distort downstream results,
@@ -267,11 +168,7 @@ See \code{\link{aitchison}} for references.
     ex_counts
     
     # Bray-Curtis distances
-    dm <- beta_div(ex_counts, 'bray')
-    dm
-
-    # As a heatmap.
-    plot(dm)
+    beta_div(ex_counts, 'bray')
     
     # Generalized UniFrac distances
     beta_div(ex_counts, 'GUniFrac', tree = ex_tree)

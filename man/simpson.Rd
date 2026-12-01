@@ -16,8 +16,7 @@ proportions are also accepted.}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 The probability that two entities taken at random from the dataset represent different types.
@@ -65,13 +64,10 @@ Simpson, E. H. (1949). Measurement of diversity. \emph{Nature}, 163, 688. \doi{1
 \seealso{
 \code{alpha_div()}, \code{vignette('adiv')}
 
-Other Diversity metrics:
-\code{\link[=brillouin]{brillouin()}},
-\code{\link[=fisher]{fisher()}},
-\code{\link[=hill]{hill()}},
-\code{\link[=inv_simpson]{inv_simpson()}},
-\code{\link[=renyi]{renyi()}},
-\code{\link[=shannon]{shannon()}},
-\code{\link[=tsallis]{tsallis()}}
+Other Diversity metrics: 
+\code{\link{brillouin}()},
+\code{\link{fisher}()},
+\code{\link{inv_simpson}()},
+\code{\link{shannon}()}
 }
 \concept{Diversity metrics}

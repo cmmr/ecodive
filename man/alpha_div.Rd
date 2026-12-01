@@ -12,11 +12,7 @@ alpha_div(
   digits = 3L,
   tree = NULL,
   margin = 1L,
-  q = 2,
-  bias_corrected = TRUE,
-  cpus = n_cpus(),
-  taxa_dm = NULL,
-  theta = 0.5
+  cpus = n_cpus()
 )
 }
 \arguments{
@@ -24,30 +20,16 @@ alpha_div(
 Typically contains absolute abundances (integer counts), though
 proportions are also accepted.}
 
-\item{metric}{The name of an alpha diversity metric. One of \code{c('ace', 'berger', 'brillouin', 'bwpd', 'chao1', 'dominance', 'faith', 'fisher', 'gini', 'goods_coverage', 'heip', 'hill', 'hill_phylo', 'inv_simpson', 'margalef', 'mcintosh', 'mcintosh_evenness', 'menhinick', 'mntd', 'mpd', 'observed', 'pielou', 'renyi', 'shannon', 'shannon_phylo', 'simpson', 'simpson_evenness', 'squares', 'strong', 'tsallis', 'weighted_mntd', 'weighted_mpd')}. Case-insensitive and partial name
-matching is supported, as are scikit-bio's names (such as
-\code{'pielou_e'}, \code{'simpson_d'}, \code{'observed_features'} and \code{'enspie'}),
-and aliases such as \code{'raoq'} (Rao's quadratic entropy, which is
-\code{\link[=weighted_mpd]{weighted_mpd()}}). Programmatic access via \code{list_metrics('alpha')}.}
+\item{metric}{The name of an alpha diversity metric. One of \code{c('ace', 'berger', 'brillouin', 'chao1', 'faith', 'fisher', 'inv_simpson', 'margalef', 'mcintosh', 'menhinick', 'observed', 'shannon', 'simpson', 'squares')}. Case-insensitive and partial name matching is supported.
+Programmatic access via \code{list_metrics('alpha')}.}
 
 \item{norm}{Normalize the incoming counts. Options are:
 \itemize{
 \item \code{'none'}: No transformation.
 \item \code{'percent'}: Relative abundance (sample abundances sum to 1).
-\item \code{'hellinger'}: Square root of relative abundance (the Hellinger
-transformation).
 \item \code{'binary'}: Unweighted presence/absence (each count is either 0 or 1).
 \item \code{'clr'}: Centered log ratio.
 \item \code{'rclr'}: Robust centered log ratio.
-\item \code{'log'}: Log relative abundance (log-TSS), with \code{pseudocount} added
-to every value first.
-\item \code{'chisq'}: The chi-square transformation, which uses the whole
-table's feature totals (see \code{\link[=normalize]{normalize()}}).
-\item \code{'css'}, \code{'tmm'}, \code{'rle'}, \code{'rle_poscounts'}, \code{'gmpr'}: Library-size
-normalizations (cumulative-sum scaling, trimmed mean of M-values,
-relative log expression, and geometric mean of pairwise ratios):
-each sample divided by its size factor, which depends on every
-sample in the table (see \code{\link[=size_factors]{size_factors()}} and \code{\link[=normalize]{normalize()}}).
 }
 
 Default: \code{'none'}.}
@@ -61,42 +43,17 @@ places. E.g. the default \code{digits=3} could return \code{6.392}.}
 \item{tree}{A \code{phylo}-class object representing the phylogenetic tree for
 the OTUs in \code{counts}. The OTU identifiers given by \code{colnames(counts)}
 must be present in \code{tree}. Can be omitted if a tree is embedded with
-the \code{counts} object or as \code{attr(counts, 'tree')}. For \code{\link[=faith]{faith()}},
-\code{\link[=hill_phylo]{hill_phylo()}}, \code{\link[=shannon_phylo]{shannon_phylo()}} and the UniFrac variants other
-than \code{\link[=weighted_unifrac]{weighted_unifrac()}}, the result depends on where the tree is
-rooted; an unrooted tree (for example
-from FastTree) should be rooted first, e.g. with \code{\link[=root_midpoint]{root_midpoint()}},
-and gets a warning when its root isn't at the midpoint.}
+the \code{counts} object or as \code{attr(counts, 'tree')}.}
 
 \item{margin}{The margin containing samples. \code{1} if samples are rows,
 \code{2} if samples are columns. Ignored when \code{counts} is a special object
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
-\item{q}{The order of a Hill number, or of Rényi's or Tsallis's entropy:
-a single number of at least 0, where \code{Inf} is allowed. Only used
-by \code{\link[=hill]{hill()}}, \code{\link[=renyi]{renyi()}}, \code{\link[=tsallis]{tsallis()}} and \code{\link[=hill_phylo]{hill_phylo()}}. Default:
-\code{2}, as scikit-bio (which calls it \code{order}).}
-
-\item{bias_corrected}{For Chao1 only: use the bias-corrected form
-(the default, as scikit-bio and QIIME 2), or the classic form when
-a sample has both singletons and doubletons (\code{FALSE}). See
-\code{\link[=chao1]{chao1()}}.}
-
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
-
-\item{taxa_dm}{For \code{\link[=mpd]{mpd()}}, \code{\link[=mntd]{mntd()}}, \code{\link[=weighted_mpd]{weighted_mpd()}} and
-\code{\link[=weighted_mntd]{weighted_mntd()}} only: dissimilarities among the taxa, instead of
-\code{tree} (see \code{\link[=mpd]{mpd()}}).}
-
-\item{theta}{The exponent of \code{\link[=bwpd]{bwpd()}}'s balance weights: a single
-number between 0 and 1. Only used by \code{\link[=bwpd]{bwpd()}}. Default: \code{0.5}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \value{
-A numeric vector, one value per sample, named by the samples.
-To compute several metrics, call \code{alpha_div()} once for each (see the
-examples).
+A numeric vector.
 }
 \description{
 Alpha Diversity Wrapper Function
@@ -120,9 +77,6 @@ integer counts will return an error message.
 \item Menhinick's Index
 \item Fisher's Alpha
 \item Brillouin Index
-\item McIntosh Index
-\item McIntosh's Evenness
-\item Good's Coverage
 }
 }
 
@@ -132,38 +86,12 @@ integer counts will return an error message.
 \item Shannon Index
 \item Gini-Simpson Index
 \item Inverse Simpson Index
-\item Hill Numbers, Rényi and Tsallis Entropies
-\item Pielou's, Heip's and Simpson's Evenness
 \item Berger-Parker Index
-\item Simpson's and Strong's Dominance Indices
-\item Gini Index
+\item McIntosh Index
 \item Faith's PD
-\item MPD and MNTD, and their abundance-weighted forms (weighted MPD is Rao's
-quadratic entropy)
-\item Phylogenetic Hill numbers, phylogenetic entropy and BWPD
 }
 }
 
-}
-
-\subsection{Differences from scikit-bio}{
-
-The metrics follow \code{skbio.diversity.alpha} (scikit-bio 0.7.4), which
-QIIME 2's \verb{diversity alpha} runs, with these differences:
-\itemize{
-\item Logarithms are natural. scikit-bio's \code{shannon()}, \code{pielou_e()} and
-\code{renyi()} take a \code{base}; divide ecodive's \code{\link[=shannon]{shannon()}} and \code{\link[=renyi]{renyi()}} by
-\code{log(base)} instead. Pielou's evenness doesn't depend on the base.
-\item No \code{finite} option for \code{\link[=simpson]{simpson()}}, \code{\link[=dominance]{dominance()}} and \code{\link[=inv_simpson]{inv_simpson()}}
-(scikit-bio's estimator without replacement).
-\item The \code{\link[=gini]{gini()}} index is computed by rectangles only (scikit-bio's default
-\code{method = "rectangles"}, not \code{"trapezoids"}).
-\item A sample with no observations is \code{NA} for every metric. scikit-bio
-gives \code{nan} for most metrics, but \code{0} for \code{chao1()} and \code{gini_index()}.
-\item \code{chao1(bias_corrected = FALSE)} is the classic formula, falling back on
-the bias-corrected one when a sample has no singletons or no doubletons,
-exactly as scikit-bio does.
-}
 }
 }
 \section{Input Types}{
@@ -195,12 +123,6 @@ For large datasets, standard matrix operations may be slow. See
     
     # Faith PD values
     alpha_div(ex_counts, 'faith', tree = ex_tree)
-    
-    # Hill number of order 1 (the exponential of Shannon's entropy)
-    alpha_div(ex_counts, 'hill', q = 1)
-    
-    # Several metrics: one call each
-    sapply(c('observed', 'shannon', 'pielou'), alpha_div, counts = ex_counts)
     
     
 }

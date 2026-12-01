@@ -26,14 +26,6 @@ BDIV_SORENSEN      <- 21L
 BDIV_SQUARED_CHISQ <- 22L
 BDIV_SQUARED_CHORD <- 23L
 BDIV_WAVE_HEDGES   <- 24L
-BDIV_KULCZYNSKI    <- 33L
-BDIV_MOUNTFORD     <- 34L
-BDIV_RAUP_CRICK    <- 35L
-BDIV_BINOMIAL      <- 36L
-BDIV_CHAO_JACCARD  <- 37L
-BDIV_CAO           <- 38L
-BDIV_MAHALANOBIS   <- 39L
-BDIV_ALT_GOWER     <- 40L
 
 U_UNIFRAC <- 1L
 W_UNIFRAC <- 2L
@@ -55,21 +47,13 @@ V_UNIFRAC <- 5L
 #'        proportions are also accepted by some diversity metrics.
 #' 
 #' @param metric   The name of a beta diversity metric. One of `c('aitchison',
-#'   'alt_gower', 'beta_mntd', 'beta_mpd', 'bhattacharyya',
-#'   'binomial_deviance', 'bray',
-#'   'bray_balanced', 'bray_gradient', 'canberra', 'cao', 'chao_jaccard',
-#'   'chebyshev', 'chisq_distance', 'chord', 'clark', 'divergence',
-#'   'euclidean', 'generalized_unifrac', 'gower', 'hamming', 'hellinger',
-#'   'horn', 'jaccard', 'jaccard_nestedness', 'jaccard_turnover', 'jensen',
-#'   'jsd', 'kulczynski', 'lorentzian', 'mahalanobis_distance', 'manhattan',
-#'   'matusita', 'minkowski', 'morisita', 'motyka', 'mountford',
-#'   'normalized_unifrac', 'ochiai', 'philr_distance', 'psym_chisq',
-#'   'raup_crick', 'robust_aitchison', 'soergel', 'soergel_balanced',
-#'   'soergel_gradient', 'sorensen', 'sorensen_nestedness',
-#'   'sorensen_turnover', 'squared_chisq', 'squared_chord',
-#'   'squared_euclidean', 'topsoe', 'unweighted_unifrac',
-#'   'variance_adjusted_unifrac', 'wave_hedges', 'weighted_beta_mntd',
-#'   'weighted_beta_mpd', 'weighted_unifrac')`. Flexible
+#'   'bhattacharyya', 'bray', 'canberra', 'chebyshev', 'chord', 'clark',
+#'   'divergence', 'euclidean', 'generalized_unifrac', 'gower', 'hamming',
+#'   'hellinger', 'horn', 'jaccard', 'jensen', 'jsd', 'lorentzian', 'manhattan',
+#'   'matusita', 'minkowski', 'morisita', 'motyka', 'normalized_unifrac',
+#'   'ochiai', 'psym_chisq', 'soergel', 'sorensen', 'squared_chisq',
+#'   'squared_chord', 'squared_euclidean', 'topsoe', 'unweighted_unifrac',
+#'   'variance_adjusted_unifrac', 'wave_hedges', 'weighted_unifrac')`. Flexible
 #'   matching is supported (see below). Programmatic access via
 #'   `list_metrics('beta')`.
 #'   
@@ -84,28 +68,9 @@ V_UNIFRAC <- 5L
 #'        representing the phylogenetic tree for the OTUs in `counts`. The OTU 
 #'        identifiers given by `colnames(counts)` must be present in `tree`. Can 
 #'        be omitted if a tree is embedded with the `counts` object or as 
-#'        `attr(counts, 'tree')`. For [faith()] and the UniFrac variants other
-#'        than [weighted_unifrac()], the result depends on where the tree is
-#'        rooted; root an unrooted tree first, e.g. with [root_midpoint()].
+#'        `attr(counts, 'tree')`.
 #' 
-#' @param taxa_dm   For [beta_mpd()], [beta_mntd()], [weighted_beta_mpd()]
-#'   and [weighted_beta_mntd()] only: dissimilarities among the taxa,
-#'   instead of `tree` (see [beta_mpd()]).
-#' 
-#' @return A distance matrix: a `dist` object with one distance per pair of
-#'   samples (the packed lower triangle), labelled with the sample names, as
-#'   [stats::dist()] returns. Its class is `c("ecodive_dist", "dist")`, so
-#'   that `plot()` draws it as a heatmap (see [plot.ecodive_dist()]); every
-#'   function for `dist` objects, such as `as.matrix()`, works on it as
-#'   before. Each metric's own function, such as [bray()], returns the same.
-#'
-#'   Besides `dist`'s `Size`, `Labels`, `Diag` and `Upper`, it has
-#'   attributes `method`, the metric's ID (such as `"bray"`), as
-#'   [stats::dist()] sets it; with `clust`, `order` (see `clust`); and
-#'   `display`, for `plot()` and `print()`: its title, the metric's display
-#'   name (such as `"Bray-Curtis Dissimilarity"`), which ordinations and
-#'   tests of the matrix name in theirs, and with `clust`, the clustering
-#'   method (see [ecodive_display]).
+#' @return A numeric vector.
 #' 
 #' 
 #' @details
@@ -115,19 +80,10 @@ V_UNIFRAC <- 5L
 #' | Option / Function Name      | Metric Name                                      |
 #' | :-------------------------- | :----------------------------------------------- |
 #' | `aitchison`                 | Aitchison distance                               |
-#' | `alt_gower`                 | Alternative Gower distance                       |
-#' | `beta_mntd`                 | Beta mean nearest taxon distance (betaMNTD)      |
-#' | `beta_mpd`                  | Beta mean pairwise distance (betaMPD)            |
 #' | `bhattacharyya`             | Bhattacharyya distance                           |
-#' | `binomial_deviance`         | Binomial deviance dissimilarity                  |
 #' | `bray`                      | Bray-Curtis dissimilarity                        |
-#' | `bray_balanced`             | Bray-Curtis balanced variation                   |
-#' | `bray_gradient`             | Bray-Curtis abundance gradient                   |
 #' | `canberra`                  | Canberra distance                                |
-#' | `cao`                       | Cao dissimilarity (CYd)                          |
-#' | `chao_jaccard`              | Chao-Jaccard dissimilarity                       |
 #' | `chebyshev`                 | Chebyshev distance                               |
-#' | `chisq_distance`            | Chi-square distance                              |
 #' | `chord`                     | Chord distance                                   |
 #' | `clark`                     | Clark's divergence distance                      |
 #' | `divergence`                | Divergence                                       |
@@ -138,30 +94,19 @@ V_UNIFRAC <- 5L
 #' | `hellinger`                 | Hellinger distance                               |
 #' | `horn`                      | Horn-Morisita dissimilarity                      |
 #' | `jaccard`                   | Jaccard distance                                 |
-#' | `jaccard_nestedness`        | Jaccard nestedness                               |
-#' | `jaccard_turnover`          | Jaccard turnover                                 |
 #' | `jensen`                    | Jensen-Shannon distance                          |
 #' | `jsd`                       | Jesen-Shannon divergence (JSD)                   |
-#' | `kulczynski`                | Kulczynski dissimilarity                         |
 #' | `lorentzian`                | Lorentzian distance                              |
-#' | `mahalanobis_distance`      | Mahalanobis distance                             |
 #' | `manhattan`                 | Manhattan distance                               |
 #' | `matusita`                  | Matusita distance                                |
 #' | `minkowski`                 | Minkowski distance                               |
 #' | `morisita`                  | Morisita dissimilarity                           |
 #' | `motyka`                    | Motyka dissimilarity                             |
-#' | `mountford`                 | Mountford dissimilarity                          |
 #' | `normalized_unifrac`        | Normalized Weighted UniFrac                      |
 #' | `ochiai`                    | Otsuka-Ochiai dissimilarity                      |
-#' | `philr_distance`            | PhILR distance                                   |
 #' | `psym_chisq`                | Probabilistic Symmetric Chi-Squared distance     |
-#' | `raup_crick`                | Raup-Crick dissimilarity                         |
 #' | `soergel`                   | Soergel distance                                 |
-#' | `soergel_balanced`          | Ruzicka (Soergel) balanced variation             |
-#' | `soergel_gradient`          | Ruzicka (Soergel) abundance gradient             |
 #' | `sorensen`                  | Dice-Sorensen dissimilarity                      |
-#' | `sorensen_nestedness`       | Sorensen nestedness                              |
-#' | `sorensen_turnover`         | Simpson dissimilarity (Sorensen turnover)        |
 #' | `squared_chisq`             | Squared Chi-Squared distance                     |
 #' | `squared_chord`             | Squared Chord distance                           |
 #' | `squared_euclidean`         | Squared Euclidean distance                       |
@@ -169,8 +114,6 @@ V_UNIFRAC <- 5L
 #' | `unweighted_unifrac`        | Unweighted UniFrac                               |
 #' | `variance_adjusted_unifrac` | Variance-Adjusted Weighted UniFrac (VAW-UniFrac) |
 #' | `wave_hedges`               | Wave Hedges distance                             |
-#' | `weighted_beta_mntd`        | Abundance-weighted beta MNTD                     |
-#' | `weighted_beta_mpd`         | Abundance-weighted beta MPD                      |
 #' | `weighted_unifrac`          | Weighted UniFrac                                 |
 #' 
 #' 
@@ -187,24 +130,6 @@ V_UNIFRAC <- 5L
 #' Finished code should always use the full primary option name to avoid
 #' ambiguity with future additions to the metrics list.
 #' 
-#' **vegan's `vegdist()`**
-#' 
-#' Every method of vegan's `vegdist()` has a metric here. Most have the
-#' same name; the others are `"jaccard"` (quantitative): [soergel()];
-#' `"binomial"`: [binomial_deviance()]; `"chao"`: [chao_jaccard()];
-#' `"raup"`: [raup_crick()]; `"altGower"`: [alt_gower()]; `"mahalanobis"`:
-#' [mahalanobis_distance()]; `"chisq"`: [chisq_distance()]; and
-#' `"robust.aitchison"`: [robust_aitchison()]. vegan's `binary = TRUE` is
-#' `norm = 'binary'`, and `vegdist(x, "jaccard", binary = TRUE)` is
-#' [jaccard()]. As `metric`, vegan's names `"binomial"`, `"chao"`,
-#' `"raup"`, `"altGower"`, `"mahalanobis"`, `"chisq"` and
-#' `"robust.aitchison"` find their metrics; `"jaccard"` finds ecodive's
-#' (binary) [jaccard()].
-#' 
-#' The turnover / nestedness and balanced / gradient components are
-#' Baselga's partition of `sorensen`, `jaccard`, `bray` and `soergel`; see
-#' [sorensen_turnover()], [bray_balanced()] and [beta_partition()].
-#' 
 #' 
 #' @export
 #' @examples
@@ -212,11 +137,7 @@ V_UNIFRAC <- 5L
 #'     ex_counts
 #'     
 #'     # Bray-Curtis distances
-#'     dm <- beta_div(ex_counts, 'bray')
-#'     dm
-#'
-#'     # As a heatmap.
-#'     plot(dm)
+#'     beta_div(ex_counts, 'bray')
 #'     
 #'     # Generalized UniFrac distances
 #'     beta_div(ex_counts, 'GUniFrac', tree = ex_tree)
@@ -230,9 +151,7 @@ beta_div <- function (
     power       = 1.5, 
     alpha       = 0.5, 
     tree        = NULL, 
-    taxa_dm     = NULL, 
     pairs       = NULL, 
-    clust       = NULL, 
     cpus        = n_cpus() ) {
   
   metric <- match_metric(metric, div = 'beta')
@@ -296,12 +215,12 @@ beta_div <- function (
 #' @export
 #' @examples
 #'     aitchison(ex_counts, pseudocount = 1)
-aitchison <- function (counts, margin = 1L, pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+aitchison <- function (counts, margin = 1L, pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'clr'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'aitchison')
+  .Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -336,12 +255,12 @@ aitchison <- function (counts, margin = 1L, pseudocount = NULL, pairs = NULL, cl
 #' @export
 #' @examples
 #'     bhattacharyya(ex_counts)
-bhattacharyya <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+bhattacharyya <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_BHATTACHARYYA, counts, margin, norm, pairs, cpus, 0, NULL), 'bhattacharyya')
+  .Call(C_beta_div, BDIV_BHATTACHARYYA, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -376,10 +295,10 @@ bhattacharyya <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus
 #' @export
 #' @examples
 #'     bray(ex_counts)
-bray <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+bray <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_BRAY, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'bray')
+  .Call(C_beta_div, BDIV_BRAY, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -414,10 +333,10 @@ bray <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs 
 #' @export
 #' @examples
 #'     canberra(ex_counts)
-canberra <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+canberra <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_CANBERRA, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'canberra')
+  .Call(C_beta_div, BDIV_CANBERRA, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -451,10 +370,10 @@ canberra <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pa
 #' @export
 #' @examples
 #'     chebyshev(ex_counts)
-chebyshev <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+chebyshev <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_CHEBYSHEV, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'chebyshev')
+  .Call(C_beta_div, BDIV_CHEBYSHEV, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -488,12 +407,12 @@ chebyshev <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, p
 #' @export
 #' @examples
 #'     chord(ex_counts)
-chord <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+chord <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'chord'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, 0, NULL), 'chord')
+  .Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -528,10 +447,10 @@ chord <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpu
 #' @export
 #' @examples
 #'     clark(ex_counts)
-clark <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+clark <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_CLARK, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'clark')
+  .Call(C_beta_div, BDIV_CLARK, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -567,12 +486,12 @@ clark <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs
 #' @export
 #' @examples
 #'     divergence(ex_counts)
-divergence <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+divergence <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_DIVERGENCE, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'divergence')
+  .Call(C_beta_div, BDIV_DIVERGENCE, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -607,10 +526,10 @@ divergence <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, 
 #' @export
 #' @examples
 #'     euclidean(ex_counts)
-euclidean <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+euclidean <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'euclidean')
+  .Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -648,13 +567,13 @@ euclidean <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, p
 #' @export
 #' @examples
 #'     gower(ex_counts)
-gower <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+gower <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
   
   # range_vec <- apply(counts, 2L, function (x) diff(range(x)))
   
-  dist_result(.Call(C_beta_div, BDIV_GOWER, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'gower')
+  .Call(C_beta_div, BDIV_GOWER, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -691,14 +610,14 @@ gower <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs
 #' @export
 #' @examples
 #'     hellinger(ex_counts)
-hellinger <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+hellinger <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
   sqc <- .Call(C_beta_div, BDIV_SQUARED_CHORD, counts, margin, norm, pairs, cpus, 0, NULL)
   
-  dist_result(sqrt(sqc), 'hellinger')
+  sqrt(sqc)
 }
 
 
@@ -734,10 +653,10 @@ hellinger <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n
 #' @export
 #' @examples
 #'     horn(ex_counts)
-horn <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+horn <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_HORN, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'horn')
+  .Call(C_beta_div, BDIV_HORN, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -772,14 +691,14 @@ horn <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs 
 #' @export
 #' @examples
 #'     jensen(ex_counts)
-jensen <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+jensen <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
   jsd <- .Call(C_beta_div, BDIV_JSD, counts, margin, norm, pairs, cpus, 0, NULL)
   
-  dist_result(sqrt(jsd), 'jensen')
+  sqrt(jsd)
 }
 
 
@@ -814,12 +733,12 @@ jensen <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cp
 #' @export
 #' @examples
 #'     jsd(ex_counts)
-jsd <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+jsd <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_JSD, counts, margin, norm, pairs, cpus, 0, NULL), 'jsd')
+  .Call(C_beta_div, BDIV_JSD, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -854,10 +773,10 @@ jsd <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus(
 #' @export
 #' @examples
 #'     lorentzian(ex_counts)
-lorentzian <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+lorentzian <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_LORENTZIAN, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'lorentzian')
+  .Call(C_beta_div, BDIV_LORENTZIAN, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -892,10 +811,10 @@ lorentzian <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, 
 #' @export
 #' @examples
 #'     manhattan(ex_counts)
-manhattan <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+manhattan <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_MANHATTAN, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'manhattan')
+  .Call(C_beta_div, BDIV_MANHATTAN, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -930,14 +849,14 @@ manhattan <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, p
 #' @export
 #' @examples
 #'     matusita(ex_counts)
-matusita <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+matusita <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
   sqc <- .Call(C_beta_div, BDIV_SQUARED_CHORD, counts, margin, norm, pairs, cpus, 0, NULL)
   
-  dist_result(sqrt(sqc), 'matusita')
+  sqrt(sqc)
 }
 
 
@@ -986,10 +905,10 @@ matusita <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_
 #' @export
 #' @examples
 #'     minkowski(ex_counts, power = 2) # Equivalent to Euclidean
-minkowski <- function (counts, margin = 1L, power = 1.5, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+minkowski <- function (counts, margin = 1L, power = 1.5, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_MINKOWSKI, counts, margin, norm, pairs, cpus, pseudocount, power), 'minkowski')
+  .Call(C_beta_div, BDIV_MINKOWSKI, counts, margin, norm, pairs, cpus, pseudocount, power)
 }
 
 
@@ -1027,14 +946,14 @@ minkowski <- function (counts, margin = 1L, power = 1.5, norm = 'none', pseudoco
 #' @export
 #' @examples
 #'     morisita(ex_counts)
-morisita <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+morisita <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'none'
   validate_args()
   
   assert_integer_counts()
   
-  dist_result(.Call(C_beta_div, BDIV_MORISITA, counts, margin, norm, pairs, cpus, 0, NULL), 'morisita')
+  .Call(C_beta_div, BDIV_MORISITA, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1069,10 +988,10 @@ morisita <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_
 #' @export
 #' @examples
 #'     motyka(ex_counts)
-motyka <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+motyka <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_MOTYKA, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'motyka')
+  .Call(C_beta_div, BDIV_MOTYKA, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -1107,14 +1026,14 @@ motyka <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pair
 #' @export
 #' @examples
 #'     psym_chisq(ex_counts)
-psym_chisq <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+psym_chisq <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
   scs <- .Call(C_beta_div, BDIV_SQUARED_CHISQ, counts, margin, norm, pairs, cpus, 0, NULL)
   
-  dist_result(2 * scs, 'psym_chisq')
+  2 * scs
 }
 
 
@@ -1150,26 +1069,18 @@ psym_chisq <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = 
 #' sqrt(sum((x-y)^2)) # Euclidean distance
 #' ```
 #' 
-#' **Sequencing depth.** It uses the same robust clr as [rpca()], so the
-#' caveat about sequencing depth there applies too: an inference, since
-#' Schloss (2026) benchmarked robust Aitchison PCA, not this distance alone.
-#' See "Sequencing depth" in [rpca()] for a check, and
-#' [beta_div_rarefied()] for a rarefied alternative.
-#' 
 #' @references
 #' Martino, C., Morton, J. T., Marotz, C. A., Thompson, L. R., Tripathi, A., Knight, R., and Zengler, K. (2019). A novel sparse compositional technique reveals microbial perturbations. *mSystems*, 4(1), e00016-19. \doi{10.1128/mSystems.00016-19}
-#' 
-#' Schloss, P. D. (2026). Rarefaction is better than robust Aitchison PCA and other compositional data analysis methods at controlling for uneven sequencing effort. *mSystems*, 11, e00930-26. \doi{10.1128/msystems.00930-26}
 #' 
 #' @export
 #' @examples
 #'     robust_aitchison(ex_counts)
-robust_aitchison <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+robust_aitchison <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'rclr'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, 0, NULL), 'robust_aitchison')
+  .Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1198,22 +1109,16 @@ robust_aitchison <- function (counts, margin = 1L, pairs = NULL, clust = NULL, c
 #' sum(abs(x - y)) / sum(pmax(x, y))
 #' ```
 #' 
-#' It is also the Ruzicka dissimilarity, \eqn{1 - \sum \min(X_i, Y_i) /
-#' \sum \max(X_i, Y_i)}, and vegan's quantitative Jaccard,
-#' `vegan::vegdist(x, "jaccard")` (\eqn{2B / (1 + B)}, with \eqn{B} the
-#' Bray-Curtis dissimilarity). ecodive's [jaccard()] is the binary form,
-#' `vegdist(x, "jaccard", binary = TRUE)`.
-#' 
 #' @references
 #' Cha, S.-H. (2007). Comprehensive survey on distance/similarity measures between probability density functions. *International Journal of Mathematical Models and Methods in Applied Sciences*, 1(4), 300–307.
 #' 
 #' @export
 #' @examples
 #'     soergel(ex_counts)
-soergel <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+soergel <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_SOERGEL, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'soergel')
+  .Call(C_beta_div, BDIV_SOERGEL, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -1248,12 +1153,12 @@ soergel <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pai
 #' @export
 #' @examples
 #'     squared_chisq(ex_counts)
-squared_chisq <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+squared_chisq <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_SQUARED_CHISQ, counts, margin, norm, pairs, cpus, 0, NULL), 'squared_chisq')
+  .Call(C_beta_div, BDIV_SQUARED_CHISQ, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1288,12 +1193,12 @@ squared_chisq <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus
 #' @export
 #' @examples
 #'     squared_chord(ex_counts)
-squared_chord <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+squared_chord <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_SQUARED_CHORD, counts, margin, norm, pairs, cpus, 0, NULL), 'squared_chord')
+  .Call(C_beta_div, BDIV_SQUARED_CHORD, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1328,13 +1233,13 @@ squared_chord <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus
 #' @export
 #' @examples
 #'     squared_euclidean(ex_counts)
-squared_euclidean <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+squared_euclidean <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
   
   euc <- .Call(C_beta_div, BDIV_EUCLIDEAN, counts, margin, norm, pairs, cpus, pseudocount, NULL)
   
-  dist_result(euc ^ 2, 'squared_euclidean')
+  euc ^ 2
 }
 
 
@@ -1369,14 +1274,14 @@ squared_euclidean <- function (counts, margin = 1L, norm = 'none', pseudocount =
 #' @export
 #' @examples
 #'     topsoe(ex_counts)
-topsoe <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+topsoe <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'percent'
   validate_args()
   
   jsd <- .Call(C_beta_div, BDIV_JSD, counts, margin, norm, pairs, cpus, 0, NULL)
   
-  dist_result(2 * jsd, 'topsoe')
+  2 * jsd
 }
 
 
@@ -1411,10 +1316,10 @@ topsoe <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cp
 #' @export
 #' @examples
 #'     wave_hedges(ex_counts)
-wave_hedges <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+wave_hedges <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  dist_result(.Call(C_beta_div, BDIV_WAVE_HEDGES, counts, margin, norm, pairs, cpus, pseudocount, NULL), 'wave_hedges')
+  .Call(C_beta_div, BDIV_WAVE_HEDGES, counts, margin, norm, pairs, cpus, pseudocount, NULL)
 }
 
 
@@ -1454,12 +1359,12 @@ wave_hedges <- function (counts, margin = 1L, norm = 'none', pseudocount = NULL,
 #' @export
 #' @examples
 #'     hamming(ex_counts)
-hamming <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+hamming <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'none'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_HAMMING, counts, margin, norm, pairs, cpus, 0, NULL), 'hamming')
+  .Call(C_beta_div, BDIV_HAMMING, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1488,10 +1393,6 @@ hamming <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_c
 #' 1 - sum(x & y) / sum(x | y)
 #' ```
 #' 
-#' It is vegan's `vegdist(x, "jaccard", binary = TRUE)`. vegan's
-#' `vegdist(x, "jaccard")` without `binary` is the quantitative form,
-#' ecodive's [soergel()] (the Ruzicka dissimilarity).
-#' 
 #' @references
 #' Jaccard, P. (1912). The distribution of the flora in the alpine zone. *New Phytologist*, 11(2), 37-50. \doi{10.1111/j.1469-8137.1912.tb05611.x}
 #' 
@@ -1500,12 +1401,12 @@ hamming <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_c
 #' @export
 #' @examples
 #'     jaccard(ex_counts)
-jaccard <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+jaccard <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'none'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_JACCARD, counts, margin, norm, pairs, cpus, 0, NULL), 'jaccard')
+  .Call(C_beta_div, BDIV_JACCARD, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1540,12 +1441,12 @@ jaccard <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_c
 #' @export
 #' @examples
 #'     ochiai(ex_counts)
-ochiai <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+ochiai <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'none'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_OCHIAI, counts, margin, norm, pairs, cpus, 0, NULL), 'ochiai')
+  .Call(C_beta_div, BDIV_OCHIAI, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1561,7 +1462,7 @@ ochiai <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cp
 #' 
 #' @details
 #' The Dice-Sorensen dissimilarity is defined as:
-#' \deqn{1 - \frac{2J}{(A + B)}}
+#' \deqn{\frac{2J}{(A + B)}}
 #' 
 #' Where:
 #' * \eqn{A}, \eqn{B} : Number of features in each sample.
@@ -1571,7 +1472,7 @@ ochiai <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cp
 #' ```r
 #' x <- ex_counts[1,]
 #' y <- ex_counts[2,]
-#' 1 - 2 * sum(x & y) / sum(x>0, y>0)
+#' 2 * sum(x & y) / sum(x>0, y>0)
 #' ```
 #' 
 #' @references
@@ -1582,12 +1483,12 @@ ochiai <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cp
 #' @export
 #' @examples
 #'     sorensen(ex_counts)
-sorensen <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+sorensen <- function (counts, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   norm <- 'none'
   validate_args()
   
-  dist_result(.Call(C_beta_div, BDIV_SORENSEN, counts, margin, norm, pairs, cpus, 0, NULL), 'sorensen')
+  .Call(C_beta_div, BDIV_SORENSEN, counts, margin, norm, pairs, cpus, 0, NULL)
 }
 
 
@@ -1620,12 +1521,11 @@ sorensen <- function (counts, margin = 1L, pairs = NULL, clust = NULL, cpus = n_
 #' @export
 #' @examples
 #'     unweighted_unifrac(ex_counts, tree = ex_tree)
-unweighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+unweighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  warn_unrooted(tree)
   
-  dist_result(.Call(C_unifrac, U_UNIFRAC, counts, tree, margin, pairs, cpus, NULL), 'unweighted_unifrac')
+  .Call(C_unifrac, U_UNIFRAC, counts, tree, margin, pairs, cpus, NULL)
 }
 
 
@@ -1654,11 +1554,11 @@ unweighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, 
 #' @export
 #' @examples
 #'     weighted_unifrac(ex_counts, tree = ex_tree)
-weighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+weighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
   
-  dist_result(.Call(C_unifrac, W_UNIFRAC, counts, tree, margin, pairs, cpus, NULL), 'weighted_unifrac')
+  .Call(C_unifrac, W_UNIFRAC, counts, tree, margin, pairs, cpus, NULL)
 }
 
 
@@ -1687,13 +1587,12 @@ weighted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, cl
 #' @export
 #' @examples
 #'     normalized_unifrac(ex_counts, tree = ex_tree)
-normalized_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+normalized_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  warn_unrooted(tree)
   
-  dist_result(.Call(C_unifrac, N_UNIFRAC, counts, tree, margin, pairs, cpus, NULL), 'normalized_unifrac')
-}
+  .Call(C_unifrac, N_UNIFRAC, counts, tree, margin, pairs, cpus, NULL)
+} 
 
 
 #' Generalized UniFrac (GUniFrac)
@@ -1726,12 +1625,11 @@ normalized_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, 
 #' @export
 #' @examples
 #'     generalized_unifrac(ex_counts, tree = ex_tree, alpha = 0.5)
-generalized_unifrac <- function (counts, tree = NULL, alpha = 0.5, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+generalized_unifrac <- function (counts, tree = NULL, alpha = 0.5, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  warn_unrooted(tree)
   
-  dist_result(.Call(C_unifrac, G_UNIFRAC, counts, tree, margin, pairs, cpus, alpha), 'generalized_unifrac')
+  .Call(C_unifrac, G_UNIFRAC, counts, tree, margin, pairs, cpus, alpha)
 }
 
 
@@ -1760,10 +1658,9 @@ generalized_unifrac <- function (counts, tree = NULL, alpha = 0.5, margin = 1L, 
 #' @export
 #' @examples
 #'     variance_adjusted_unifrac(ex_counts, tree = ex_tree)
-variance_adjusted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, clust = NULL, cpus = n_cpus()) {
+variance_adjusted_unifrac <- function (counts, tree = NULL, margin = 1L, pairs = NULL, cpus = n_cpus()) {
   
   validate_args()
-  warn_unrooted(tree)
   
-  dist_result(.Call(C_unifrac, V_UNIFRAC, counts, tree, margin, pairs, cpus, NULL), 'variance_adjusted_unifrac')
+  .Call(C_unifrac, V_UNIFRAC, counts, tree, margin, pairs, cpus, NULL)
 }

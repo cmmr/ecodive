@@ -14,11 +14,8 @@
 #' @param counts  A numeric matrix or sparse matrix object (e.g., `dgCMatrix`).
 #'        Counts must be integers.
 #' 
-#' @param depth   The number of observations to keep per sample: one number
-#'        for every sample, or one per sample (matched to the samples by name
-#'        when both are named, else in the samples' order), as
-#'        [qmp_rarefy()] uses. If `NULL` (the default), a depth is
-#'        auto-selected to maximize data retention.
+#' @param depth   The number of observations to keep per sample. If `NULL` 
+#'        (the default), a depth is auto-selected to maximize data retention.
 #'     
 #' @param seed    An integer seed for the random number generator. Providing 
 #'        the same seed guarantees reproducible results. Default: `0`
@@ -28,66 +25,19 @@
 #'        sequential (`seed`, `seed + 1`, ...). Default: `NULL`
 #'     
 #' @param drop    Logical. If `TRUE`, samples with fewer than `depth` 
-#'        observations (their own depth, when there is one per sample) are
-#'        discarded. If `FALSE`, they are kept with their 
+#'        observations are discarded. If `FALSE`, they are kept with their 
 #'        original counts. Default: `TRUE`
 #'        
 #' @param warn    Logical. If `TRUE`, emits a warning when samples are dropped 
 #'        or returned unrarefied due to insufficient depth. 
 #'        Default: `interactive()`
 #' 
-#' @param coverage  Rarefy to equal coverage instead of equal depth: a
-#'        sample coverage greater than 0 and at most 1, such as `0.95`. Each
-#'        sample is rarefied to the smallest depth whose expected coverage
-#'        reaches it (see "Coverage-Based Rarefaction"). Give `depth` or
-#'        `coverage`, not both. Default: `NULL` (rarefy to `depth`).
-#' 
-#' @seealso [qmp_rarefy()], which rarefies each sample to a depth set by
-#'   its measured microbial load; [rarefaction_curve()], to choose a depth
-#'   or a coverage.
-#' 
 #' @return A rarefied matrix. The output class (`matrix`, `dgCMatrix`, etc.) 
 #'         matches the input class.
 #' 
 #' @section Auto-Depth Selection:
-#'   If `depth` is `NULL`, the depth is the smallest library size at which
-#'   the observations kept (that depth times the number of samples with at
-#'   least that many) make up at least 10% of all the observations in the
-#'   table. [beta_div_rarefied()] and [alpha_div_rarefied()] choose their
-#'   default depth the same way.
-#' 
-#' @section Coverage-Based Rarefaction:
-#'   Chao & Jost (2012) compare samples at equal **coverage** (completeness:
-#'   the share of the community's individuals that belong to the features
-#'   seen) rather than at equal depth. With `coverage`, each sample is
-#'   rarefied to the smallest depth \eqn{d} whose expected coverage
-#'   \eqn{C_d} (as in [rarefaction_curve()]'s `coverage` column) is at least
-#'   `coverage`. At the sample's own total, \eqn{C_d} is the estimated
-#'   coverage of the whole sample (Chao et al. 2014, Eq. 12). Samples whose
-#'   whole-sample coverage is below `coverage` are dropped (or, with `drop =
-#'   FALSE`, returned unrarefied). The depths come from the counts alone, so
-#'   they are the same for every `seed`; each sample is then rarefied as
-#'   with one `depth` per sample. `rowSums()` of the result gives the depths
-#'   chosen.
-#'   
-#'   Any metric can then be compared at equal coverage, not only richness or
-#'   Hill numbers.
-#' 
-#' @references
-#' Chao, A., & Jost, L. (2012). Coverage-based rarefaction and extrapolation:
-#' standardizing samples by completeness rather than size. *Ecology*, 93,
-#' 2533--2547. \doi{10.1890/11-1952.1}
-#' 
-#' Chao, A., Gotelli, N. J., Hsieh, T. C., Sander, E. L., Ma, K. H., Colwell,
-#' R. K., & Ellison, A. M. (2014). Rarefaction and extrapolation with Hill
-#' numbers: a framework for sampling and estimation in species diversity
-#' studies. *Ecological Monographs*, 84, 45--67. \doi{10.1890/13-0133.1}
-#' 
-#' @section One Depth per Sample:
-#'   With one `depth` per sample, each sample is rarefied to its own depth,
-#'   and gives exactly what rarefying the table to that sample's depth would
-#'   give it, with the same `seed`. `drop` and `warn` compare each sample with
-#'   its own depth.
+#'   If `depth` is `NULL`, the function defaults to the highest depth that retains 
+#'   at least 10% of the total observations in the dataset.
 #' 
 #' @section Dropping vs. Retaining Samples:
 #'   If a sample has fewer observations than the specified `depth`:
@@ -121,14 +71,6 @@
 #'     r_mtx
 #'     rowSums(r_mtx)
 #'     
-#'     # One depth per sample, matched by name.
-#'     r_mtx <- rarefy(counts, depth = c(A = 10, B = 15, C = 20, D = 12))
-#'     rowSums(r_mtx)
-#'     
-#'     # Rarefy each sample to an expected coverage of 80%.
-#'     r_mtx <- rarefy(counts, coverage = 0.8)
-#'     rowSums(r_mtx)
-#'     
 #'     # Perform 3 independent rarefactions.
 #'     r_list <- rarefy(counts, times = 3)
 #'     length(r_list)
@@ -141,20 +83,16 @@
 #' 
 rarefy <- function (
     counts, 
-    depth    = NULL, 
-    seed     = 0L,
-    times    = NULL, 
-    drop     = TRUE, 
-    margin   = 1L, 
-    cpus     = n_cpus(),
-    warn     = interactive(),
-    coverage = NULL ) {
+    depth  = NULL, 
+    seed   = 0, 
+    times  = NULL, 
+    drop   = TRUE, 
+    margin = 1L, 
+    cpus   = n_cpus(),
+    warn   = interactive() ) {
   
   validate_args()
   assert_integer_counts()
-  
-  if (!is.null(coverage) && !is.null(depth))
-    stop('Give `depth` or `coverage`, not both.', call. = FALSE)
   
   
   # Ensure counts are double
@@ -166,35 +104,51 @@ rarefy <- function (
   }
   
   
-  # Coverage-based rarefaction (Chao & Jost 2012): each sample's depth is
-  # the smallest whose expected coverage reaches `coverage`, or one more
-  # than its total if even the whole sample's estimated coverage falls short
-  # (so that it is dropped, or returned unrarefied, as for a depth).
-  if (!is.null(coverage)) {
-    if (any(stored_values(counts) < 0))
-      stop('`counts` must not contain negative values.', call. = FALSE)
-    depth <- .Call(C_coverage_depth, counts, margin, coverage, cpus)
-    names(depth) <- count_samples(counts, margin)$labels
-  }
-  
-  
-  # One depth per sample: matched to the samples by name when both are
-  # named, else in order. A single depth applies to every sample.
-  else if (length(depth) > 1L) {
-    info  <- count_samples(counts, margin)
-    depth <- per_sample(
-      depth, 'depth', NULL, NULL, info$labels, info$n, ref = '`counts`' )
-    names(depth) <- info$labels
-  }
-  
-  
   # Calculate library sizes first, as they are needed for both
   # auto-selection AND the warning check.
   if (is.null(depth) || isTRUE(warn)) {
     
-    sums <- sample_sums(counts, margin)
+    if (is.matrix(counts)) {
+      if (margin == 1L) sums <- rowSums(counts)
+      else              sums <- colSums(counts)
+    }
+    else if (inherits(counts, "simple_triplet_matrix")) {
+      if (margin == 1L) sums <- slam::row_sums(counts)
+      else              sums <- slam::col_sums(counts)
+    }
+    else {
+      # Matrix package objects
+      if (margin == 1L) sums <- Matrix::rowSums(counts)
+      else              sums <- Matrix::colSums(counts)
+    }
     
-    if (is.null(depth)) depth <- auto_depth(sums)
+    
+    if (is.null(depth)) {
+      
+      # Auto-select depth:
+      # Select the lowest depth that still retains at least 10% 
+      # of the total observations in the dataset.
+      sums_sorted <- sort(sums)
+      n_sams      <- length(sums_sorted)
+      total_reads <- sum(sums_sorted)
+      threshold   <- 0.1 * total_reads
+      
+      # Vectorized calculation:
+      yields <- sums_sorted * seq.int(n_sams, 1L)
+      
+      # Find the first index (lowest depth) that meets the threshold
+      idx <- which(yields >= threshold)[1L]
+      
+      if (!is.na(idx)) {
+        depth <- as.integer(sums_sorted[idx])
+      } else {
+        # Fallback: Use the max depth (retains 1 sample, but 100% of its reads).
+        # To reach the line, we need a distribution where NO depth meets the 10% 
+        # retention threshold, such as a Zipfian distribution (1/rank) 
+        # with N > 23,000 samples.
+        depth <- as.integer(max(sums_sorted)) # nocov
+      }
+    }
     
     
     # Warning logic:
@@ -207,21 +161,10 @@ rarefy <- function (
         
         action <- if (isTRUE(drop)) "dropped" else "returned unrarefied"
         
-        if (!is.null(coverage))
-          warning(sprintf(
-            "%d samples have an estimated coverage below %s and will be %s.",
-            n_insufficient, format(coverage), action
-          ), call. = FALSE)
-        else if (length(depth) == 1L)
-          warning(sprintf(
-            "%d samples have fewer than %d observations and will be %s.",
-            n_insufficient, depth, action
-          ), call. = FALSE)
-        else
-          warning(sprintf(
-            "%d samples have fewer observations than their `depth` and will be %s.",
-            n_insufficient, action
-          ), call. = FALSE)
+        warning(sprintf(
+          "%d samples have fewer than %d observations and will be %s.",
+          n_insufficient, depth, action
+        ), call. = FALSE)
       }
     }
   }
@@ -248,7 +191,7 @@ rarefy <- function (
         else if (inherits(m, "simple_triplet_matrix")) sums <- slam::row_sums(m)
         else sums <- Matrix::rowSums(m)
         
-        # We must keep samples where sum >= depth (each sample's own depth)
+        # We must keep samples where sum >= depth
         return(m[sums >= depth, , drop = FALSE])
         
       } else {
@@ -266,49 +209,4 @@ rarefy <- function (
   }
   
   return (result)
-}
-
-
-
-# Each sample's total count (library size): rows with margin = 1, columns
-# with margin = 2, for any table class rarefy() takes.
-sample_sums <- function (counts, margin) {
-  if (is.matrix(counts)) {
-    if (margin == 1L) rowSums(counts) else colSums(counts)
-  }
-  else if (inherits(counts, "simple_triplet_matrix")) {
-    if (margin == 1L) slam::row_sums(counts) else slam::col_sums(counts)
-  }
-  else {
-    # Matrix package objects
-    if (margin == 1L) Matrix::rowSums(counts) else Matrix::colSums(counts)
-  }
-}
-
-
-# The automatic rarefaction depth for library sizes `sums`: the smallest
-# library size whose yield (that depth times the number of samples with at
-# least that many observations) is at least 10% of all the observations.
-auto_depth <- function (sums) {
-  
-  sums_sorted <- sort(sums)
-  n_sams      <- length(sums_sorted)
-  total_reads <- sum(sums_sorted)
-  threshold   <- 0.1 * total_reads
-  
-  # Vectorized calculation:
-  yields <- sums_sorted * seq.int(n_sams, 1L)
-  
-  # Find the first index (lowest depth) that meets the threshold
-  idx <- which(yields >= threshold)[1L]
-  
-  if (!is.na(idx)) {
-    as.integer(sums_sorted[idx])
-  } else {
-    # Fallback: Use the max depth (retains 1 sample, but 100% of its reads).
-    # To reach the line, we need a distribution where NO depth meets the 10% 
-    # retention threshold, such as a Zipfian distribution (1/rank) 
-    # with N > 23,000 samples.
-    as.integer(max(sums_sorted)) # nocov
-  }
 }

@@ -16,8 +16,7 @@ proportions are also accepted.}
 class (e.g. \code{phyloseq}). Default: \code{1}}
 
 \item{cpus}{How many parallel processing threads should be used. The
-default, \code{n_cpus()}, is the CPU cores this R process may use,
-within any limits set on it. Results are the same for any \code{cpus}.}
+default, \code{n_cpus()}, will use all logical CPU cores.}
 }
 \description{
 The count of unique features (richness) in a sample.
@@ -55,11 +54,11 @@ For large datasets, standard matrix operations may be slow. See
 \seealso{
 \code{alpha_div()}, \code{vignette('adiv')}
 
-Other Richness metrics:
-\code{\link[=ace]{ace()}},
-\code{\link[=chao1]{chao1()}},
-\code{\link[=margalef]{margalef()}},
-\code{\link[=menhinick]{menhinick()}},
-\code{\link[=squares]{squares()}}
+Other Richness metrics: 
+\code{\link{ace}()},
+\code{\link{chao1}()},
+\code{\link{margalef}()},
+\code{\link{menhinick}()},
+\code{\link{squares}()}
 }
 \concept{Richness metrics}

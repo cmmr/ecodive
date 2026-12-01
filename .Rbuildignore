@@ -1,10 +1,8 @@
 ^.*\.Rproj$
 ^\.
 ^benchmark$
-^data-raw$
 ^doc$
 ^paper$
-^plans$
 ^logo$
 ^Meta$
 ^pkgdown$
@@ -15,6 +13,5 @@
 ^LICENSE\.md$
 ^rhub_check\.r$
 ^vignettes/articles$
-^tests/full$
 ^\.Rproj\.user$
 ^CLAUDE.md$

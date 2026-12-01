@@ -24,37 +24,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # .Rbuildignore keeps the full test suite (tests/full) out of the CRAN
-      # tarball. Delete that line so coverage counts the full suite, whether
-      # or not covr builds the package first. The step fails if the line is
-      # missing, rather than test less.
-      - name: Include the full test suite
-        run: |
-          grep -qxF '^tests/full$' .Rbuildignore
-          grep -vxF '^tests/full$' .Rbuildignore > .Rbuildignore.tmp
-          mv .Rbuildignore.tmp .Rbuildignore
-        shell: bash
-
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # covr 4.0.0 needs pkgbuild but lists it only in Suggests.
-          extra-packages: any::covr, any::pkgbuild, any::xml2, any::rbiom, any::phyloseq, any::TreeSummarizedExperiment
+          extra-packages: any::covr, any::xml2, any::rbiom, any::phyloseq, any::TreeSummarizedExperiment
           needs: coverage
 
       - name: Test coverage
         run: |
-          # The C code is multithreaded, and gcov's default counters lose
-          # increments in races, so some lines flip between hit and missed
-          # from run to run. Atomic counters count every increment.
-          invisible(loadNamespace("covr"))
-          flags <- getOption("covr.flags")
-          flags[["CFLAGS"]] <- paste(flags[["CFLAGS"]], "-fprofile-update=atomic")
-          options(covr.flags = flags)
-
           cov <- covr::package_coverage(
             quiet = FALSE,
             clean = FALSE,

@@ -3,8 +3,7 @@
 
 #include "ecodive.h"
 
-static uint32_t *target_vec; // One per sample, or one for all.
-static int       n_targets;
+static uint32_t  target;
 static uint64_t  seed;
 static int       margin;
 static SEXP      sexp_val_mtx;
@@ -17,10 +16,6 @@ static int       n_sams;
 static int       n_otus;
 static int       n_vals;
 static uint32_t *depth_vec;
-static int       sam_offset; // 1 for slam, whose sample indices are 1-based.
-
-
-#define TARGET(sam) target_vec[(n_targets == 1) ? 0 : (sam)]
 
 
 typedef struct {
@@ -54,8 +49,7 @@ static void *rarefy_dense(void *arg) {
   
   for (int sam = thread_i; sam < n_sams; sam += n_threads) {
     
-    uint32_t depth  = depth_vec[sam];
-    uint32_t target = TARGET(sam);
+    uint32_t depth = depth_vec[sam];
     
     // Sample can be be rarefied.
     if (depth > target) {
@@ -153,14 +147,11 @@ static void *rarefy_triplet(void *arg) {
   int      n_threads = ((worker_t *)arg)->n;
   knuth_t *knuth_vec = rarefy_triplet_knuth_vec;
   
-  // Initialize RNGs for this thread's samples. Each sample's stream is its
-  // 0-based position, as for every other class, so that slam input draws
-  // the same observations as the same table in any other class.
+  // Initialize RNGs for this thread's samples.
   for (uint64_t sam = thread_i; sam < n_sams; sam += n_threads) {
     knuth_vec[sam].tried = 0;
     knuth_vec[sam].kept  = 0;
-    if (sam >= (uint64_t) sam_offset)
-      pcg32_srandom_r(&(knuth_vec[sam].rng), seed, sam - sam_offset);
+    pcg32_srandom_r(&(knuth_vec[sam].rng), seed, sam);
   }
   
   // Iterate over all tuples (sam,otu,val though otu is ignored).
@@ -173,8 +164,7 @@ static void *rarefy_triplet(void *arg) {
     if (sam % n_threads == thread_i) {
       
       knuth_t  *knuth = &knuth_vec[sam]; // Tracks: tried, kept, and rng.
-      uint32_t  depth  = depth_vec[sam];  // Total observations in sample
-      uint32_t  target = TARGET(sam);     // Observations to keep
+      uint32_t  depth = depth_vec[sam];  // Total observations in sample
       double    val   = val_vec[i];      // Current OTU # of observations
       double   *res   = res_vec + i;     // Rarefied OTU # of observations
       
@@ -300,10 +290,6 @@ static pthread_func_t setup_slam(void) {
   res_vec = REAL(sexp_res_vec);
   n_vals  = LENGTH(sexp_val_vec);
   
-  // slam's indices are 1-based: sample k is at index k, and index 0 is
-  // an empty sample that is never rarefied.
-  sam_offset = 1;
-  
   if (margin == 1) {
     sam_vec = INTEGER(sexp_i);
     n_sams  = INTEGER(sexp_nrow)[0] + 1;
@@ -370,7 +356,6 @@ static void *rarefy_compressed (void *arg) {
   for (int sam = thread_i; sam < n_sams; sam += n_threads) {
     
     uint32_t depth     = depth_vec[sam];
-    uint32_t target    = TARGET(sam);
     int      pos_begin = pos_vec[sam];
     int      pos_end   = pos_vec[sam + 1];
     
@@ -631,16 +616,9 @@ SEXP C_rarefy(
   
   init_n_ptrs(10);
   
-  // `depth`: one target for every sample, or one per sample (checked in R).
-  n_targets  = LENGTH(sexp_depth);
-  target_vec = (uint32_t*) safe_malloc(n_targets * sizeof(uint32_t));
-  for (int i = 0; i < n_targets; i++)
-    target_vec[i] = (uint32_t) ((TYPEOF(sexp_depth) == INTSXP) ?
-      INTEGER(sexp_depth)[i] : REAL(sexp_depth)[i]);
-  
+  target = (uint32_t) asInteger(sexp_depth);
   seed   = (uint64_t) asInteger(sexp_seed);
   margin = asInteger(sexp_margin);
-  sam_offset = 0;
   
   int n_threads = asInteger(sexp_n_threads);
   
@@ -668,18 +646,6 @@ SEXP C_rarefy(
   else if (inherits(sexp_otu_mtx, "dgeMatrix"))             { rarefy_func = setup_dgeMatrix(); }
   else   { error("Unrecognized matrix format."); } // # nocov
   
-  // slam's indices are 1-based, so its sample k is at index k.
-  int is_slam = inherits(sexp_otu_mtx, "simple_triplet_matrix");
-  if (n_targets != 1 && n_targets != n_sams - is_slam)
-    error("`depth` must have one value, or one per sample."); // # nocov
-  
-  if (is_slam && n_targets > 1) {
-    uint32_t *shifted = (uint32_t*) safe_malloc(n_sams * sizeof(uint32_t));
-    shifted[0] = 0;
-    for (int i = 1; i < n_sams; i++) shifted[i] = target_vec[i - 1];
-    target_vec = shifted;
-    n_targets  = n_sams;
-  }
   
   run_parallel(rarefy_func, n_threads, n_sams);
   
