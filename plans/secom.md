@@ -295,3 +295,189 @@ NEWS. Add `bias_counts`, `winsorize`, `max_bias_corr`, `n_thresholds` and
 - Huo, X., & Székely, G. J. (2016). Fast computing for distance covariance.
   *Technometrics*, 58, 435–447. doi:10.1080/00401706.2015.1054435
 - Lin, H., & Peddada, S. D. (2020), for ANCOM-BC; see ancombc.md.
+
+
+## Decisions made while implementing (item 96, 2026-12-01)
+
+Asked of the user at the start:
+
+1. **Registry: both join `feature_assoc()`**, with the alias `secomlinear`
+   (ANCOMBC's `secom_linear()`) for `secom_pearson`. `'SECOM (Pearson1)'`
+   matches `secom_pearson` through its name; `'secom'` alone matches all
+   three and is an error, as `'spiec_easi'` is. No other registry has a name
+   or alias starting `sec` (checked with the README snippet, and in
+   `test-assoc_network.r`).
+2. **Spearman: a third function, `secom_spearman()`** (one function per
+   variant), with the same signature and result as `secom_pearson()`.
+3. **`bias_counts`** confirmed as the name.
+
+Made while implementing:
+
+4. **Reference: ANCOMBC 2.4.0** (Bioconductor 3.18, the version that
+   installs on R 4.3.3 with Bioconductor 3.18, as the supervising session
+   asked; the plan had 2.8.1). Hmisc 5.1-2, DescTools 0.99.54 and energy
+   1.7-11 (GPL) were run for their outputs only. The `secom_*` files of
+   2.4.0 were diffed against the devel branch (2.15.1, from jsDelivr):
+   devel computes the CV loss as **half** the Frobenius norm, with the
+   suffix sums of `.thresh_loss_grid()`, and adds `alpha_grid` and
+   `corr_reg`; it returns `cor()`'s correlations rather than `rcorr()`'s
+   (the same to 1e-16), calls `Winsorize(val = quantile(...))` (the same
+   clamp), counts co-occurrences with `crossprod()` (the same counts) and
+   takes dCor from `dcor.test()`'s estimates (the same value). The
+   estimates and the chosen threshold are the same in both versions.
+5. **`cv_error` is 2.4.0's**, the Frobenius norm (devel's is half of it;
+   documented).
+6. **The cutoff attribute is `threshold`**, not the plan's `cv_threshold`:
+   `assoc_threshold()` (item 33) reads `threshold`, so `assoc_network(x)`
+   and `assoc_pairs(x)` are Pearson1 with no argument. `thresholds` and
+   `cv_error` hold the grid and its mean losses.
+7. **Registry rows:** `secom_pearson` (similarity, −1..1, `fisher_z`,
+   `strict`), `secom_spearman` (the same, without `fisher_z`: Fisher's z
+   variance for Spearman is not 1/(n − 3)), `secom_distance` (similarity,
+   0..1, neither; its default network cutoff is the generic 0.3). Titles
+   "SECOM (Pearson)", "SECOM (Spearman)", "SECOM (distance correlation)".
+8. **What the GPL helpers do, from their outputs** (no source read):
+   `rcorr()`'s r equals `cor(use = "pairwise.complete.obs")` (1e-16: it is
+   double precision); its P is the textbook two-sided t-test computed as
+   `1 - pt()` (2.2e-16 absolute; 0 below about 1e-16), and |r| = 1 gives
+   P = 0 even with 2 samples (df 0); its Spearman ranks each pair's common
+   samples (midranks), as `cor(method = "spearman")` does. `Winsorize()`
+   clamps at the type-7 quantiles of the non-missing values. `dcor()` is
+   the V-statistic of Székely et al. (2007) (3e-16); `dcor.test()`'s
+   p-values are (1 + k)/(R + 1).
+9. **p-values** are `2 * pt(-|t|, n - 2)` (accurate where `1 - pt()`
+   underflows), 0 for |r| = 1 (also with 2 samples, as Hmisc), and 1 for
+   pairs with fewer than 2 samples or an undefined correlation (as
+   ANCOMBC).
+10. **Edge cases, as ANCOMBC unless noted:** a pair with fewer than 2
+    samples in common is 0 (p 1); with exactly 2, ±1 (p 0); a feature
+    constant on a pair's common samples gives `NA` (Pearson, Spearman) or
+    0 (distance correlation), p 1. All-zero features are kept (no error):
+    their pairs are 0 with p 1, under the co-occurrence warning. When no
+    correlation is below 1 in absolute value the grid is all 0 (ANCOMBC's
+    `seq()` fails). A sample with no counts in the features used for the
+    biases gets an `NA` bias and `NA` values (warning); no usable feature is
+    an error. At least 3 samples and 2 features. Warnings: fewer than 50
+    bias features (as ANCOMBC), pairs with fewer than 10 samples in common
+    or features with fewer than 10 values (as ANCOMBC), `NA` correlations.
+11. **Co-occurrence** (`n_pairs`) counts the samples where neither value is
+    missing; ANCOMBC's `mat_cooccur` also drops values that are exactly 0
+    after winsorising (equal in every fixture). Documented.
+12. **ANCOMBC's false-positive filter flags the wrong pairs when the
+    feature names aren't sorted** (2.4.0 and devel): `corr_s` is in the
+    input order, the correlation matrix in sorted order. ecodive keeps the
+    input order and filters the right pairs; the fixtures use sorted names.
+    Documented under "Differences from ANCOMBC".
+13. **`bias_counts`**: the same samples, matched by name when both tables
+    have names (reordered), else by position; read with the same `margin`.
+    `pseudocount` applies to `counts` only: the biases always treat zeros
+    as missing (ANCOMBC's `.s_diff_est()`).
+14. **C (`src/secom.c`)**: `C_secom_prep()` (biases, `y`, winsorised `w`,
+    each feature's correlation with the biases; long double sums, R's
+    two-pass means), `C_secom_assoc()` (every pair, threaded over the rows
+    of the packed triangle, from per-feature lists of non-missing values
+    merged per pair), `C_secom_cv()` (per split, each pair's training and
+    test correlations in one merge; each feature's sums of r2² and
+    (r1 − r2)² bucketed by how many thresholds lie below |r1|, added in
+    feature order; the loss at each threshold from prefix and suffix sums:
+    no pair is stored), `C_secom_perms()` (a pair's permutations, for the
+    tests). Identical for `cpus` 1, 2, 3, 4 and for dense, `Matrix`, `slam`
+    and `margin = 2` input (tested).
+15. **Random draws:** split s (1, 2, ...) is a partial Fisher–Yates
+    shuffle from PCG stream s of `seed` xor a constant; pair k's
+    permutations come from PCG stream k (packed, 1-based) of `seed`, each a
+    Fisher–Yates shuffle of the identity. A permuted dCor reaches the
+    observed one when it is at least dCor − sqrt(eps), as `perm_p()` and
+    `cross_assoc()` count. `permutations = 0` gives no p-values.
+16. **`assoc_network_diff()` changed:** a result with per-pair sample
+    counts (`n_pairs`) no longer stops when one is 3 or less; those pairs
+    get `z = NA` (sparse SECOM tables always have some). Scalar `n_samples`
+    keep the error.
+17. **Not stored:** the bias-corrected abundances (n × D); `secom_details()`
+    returns them, with the winsorised values, each feature's correlation
+    with the biases, the correlations before the filter, the per-split
+    losses and the splits, and takes `splits` (ANCOMBC's, recorded by
+    tracing `sample()` in the fixture script).
+18. **Spearman's ranks without a sort per pair:** each feature's values are
+    sorted once per half (per split), and a pair's midranks are read by
+    walking those orders, keeping its common samples: the same numbers as
+    ranking the pair's values (bit-identical results; tested against
+    `cor(method = "spearman")` with heavy ties), 8× faster on 199 × 519.
+
+### Reference results
+
+- **ANCOMBC 2.4.0**, 7 cases (`tests/full/expected/secom.rds`, 98 KB:
+  27 samples × 44 taxa with zeros, as Pearson, Spearman, with the filter
+  at 0.3 and winsorising at 0.1/0.9, with pseudocount 1, and as distance
+  correlation with 199 permutations; 20 genera of 39 samples with the
+  biases from 100 ASVs, Pearson and distance with 99 permutations).
+  Largest differences: biases 2.2e-16, bias-corrected abundances 4.4e-16,
+  correlations 3.3e-16 (Spearman 5.6e-17, distance correlation 7.8e-16),
+  p-values 6.7e-16 (absolute, against Hmisc's `1 - pt()`), CV errors on
+  ANCOMBC's own splits 3.8e-16 (relative), threshold grid 2.2e-16;
+  co-occurrence counts identical; the same threshold of the grid (its
+  value can differ in the last bit); Pearson1 and Pearson2 edge sets
+  identical. Distance correlation p-values agree in distribution (fewer
+  than 1% of pairs more than 4 SE apart; correlation > 0.97), and are on
+  energy's (1 + k)/(R + 1) grid.
+- **Base R**: correlations equal `cor()`'s (1e-14), p-values
+  `cor.test()`'s (1e-10 relative), the CV losses a direct Frobenius
+  computation on the same splits (1e-12), and the distance correlation
+  permutation test a base-R one on the same permutations, exactly.
+- **Timing** (-O2, this container's 4 cores): 199 samples × 519 taxa
+  (4.6% zeros): `secom_pearson()` 2.1 s on 1 thread, 0.7 s on 4;
+  `secom_spearman()` 4.9 s, 1.6 s; `secom_distance()`, 188 × 105, 1,000
+  permutations: 64 s, 19 s. ANCOMBC 2.4.0 on 94 × 60: `secom_linear()`
+  1.4 s (Pearson) and 151 s (Spearman: R-level pairwise ranking, with both
+  CV correlation matrices recomputed at each of the 100 thresholds);
+  ecodive 0.015 s and 0.036 s. `secom_dist()` on 94 × 30 with 1,000
+  permutations: 3.6 s; ecodive 1.3 s on 1 thread.
+- **Tests**: `test-secom.r` 274 results (1.3 s); coverage of
+  `R/secom.r` and `src/secom.c` 100%. Suites: CRAN 719 (baseline 700),
+  full 56,090 (baseline 55,816), all OK; `R CMD check --no-manual
+  --ignore-vignettes`: 1 NOTE (installed size, as before).
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 96, done 2026-12-01.** Commit `86f7b20` (work), then the tick.
+
+- Three functions (the user added `secom_spearman()`), all in
+  `feature_assoc()`; `bias_counts` kept as the name.
+- ANCOMBC 2.4.0: every deterministic output within 8e-16, thresholds and
+  edge sets identical; distance correlation p-values in distribution.
+- Speed: 199 × 519, Pearson 2.1 s / 0.7 s (1 / 4 threads), Spearman 4.9 s
+  / 1.6 s; distance correlation 188 × 105 with 1,000 permutations 64 s /
+  19 s. ANCOMBC: 70× (Pearson) to 4,000× (Spearman) slower; 2.8× for
+  distance correlation.
+- Tests: CRAN 719, full 56,090 (baselines 700, 55,816), all OK; coverage
+  100% of `R/secom.r` and `src/secom.c`.
+- Huo & Székely's O(m log m) distance covariance was added afterwards at
+  the user's request (see below).
+
+
+## Follow-up: Huo & Székely's fast distance covariance (2026-12-01, the user's request)
+
+- **Algorithm** (written from Huo & Székely 2016; no energy code read), for
+  the V-statistic that energy and ANCOMBC use (the paper's is the
+  U-statistic): Σ A·B = Σ a·b − (2/m) Σ aᵢ bᵢ + a.. b.. / m². The row
+  sums aᵢ come from prefix sums over the sorted values (long double); the
+  cross term Σᵢⱼ |xᵢ − xⱼ||yᵢ − yⱼ| from one pass in x order with a Fenwick
+  tree over y's dense ranks holding the count and the sums of y, x and xy
+  (plus each rank's own sums, for the samples with equal y, which add
+  nothing). Σ A² follows from Σ (x − x̄)² and the row sums. The values are
+  centred first. A permutation permutes y's ranks, values and row sums,
+  so each costs O(m log m), with O(m) memory (no m × m matrices).
+- **Crossover at 60 samples in common**, per pair: below it the direct
+  O(m²) sums are faster (times relative to the fast path: 0.63 at m = 30,
+  0.76 at 50, 1.03 at 60, 1.46 at 100, 2.3 at 200, 7.5 at 500, 14 at
+  1,000). The choice depends only on m, so results stay identical for any
+  `cpus`; the direct path's matrices are capped at 59 × 59.
+- **Agreement:** the two paths' distance correlations within 7.5e-15 on
+  tables of 30 to 1,000 samples (zeros, heavy ties), and every permutation
+  p-value identical. A new fixture case, `large_distance` (79 samples, 14
+  taxa, 63 to 79 samples per pair), checks the fast path against ANCOMBC:
+  2.3e-15. A base-R test checks exact p-values on a table with pairs on
+  both sides of 60.
+- **Timing:** 188 × 105, 1,000 permutations: 28 s on 1 thread, 7.5 s on 4
+  (was 64 s and 19 s); 844 × 40: 22 s and 6.0 s.

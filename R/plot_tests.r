@@ -9,19 +9,23 @@
 #' results show the permutation distribution of their statistic, with the
 #' observed value marked; [mrpp()] shows each group's mean within-group distance;
 #' [permdisp()] each group's dispersion; and [procrustes_test()] the
-#' Procrustes fit. `type = "null"` shows the permutation distribution for any
-#' of them. Nothing is recomputed: the plot is made from the stored results.
+#' Procrustes fit; [mirkat()] each distance matrix's p-value (or, for one
+#' tested by permutation, the permutation distribution). `type = "null"`
+#' shows the permutation distribution for any of them. Nothing is
+#' recomputed: the plot is made from the stored results.
 #'
 #' @param x  A permutation test result, of class `ecodive_test`: from
 #'        [permanova()], [anosim()], [mrpp()], [mantel()],
 #'        [mantel_partial()], [permdisp()], [procrustes_test()],
-#'        [moran_i()], or [dist_test()].
+#'        [moran_i()], [mirkat()], or [dist_test()].
 #'
 #' @param type  What to draw: `"null"` for the permutation distribution of
 #'        the statistic; or for [mrpp()] and [permdisp()], `"groups"` (their
 #'        default) for a bar for each group; or for [procrustes_test()],
 #'        `"fit"` (its default) for the Procrustes rotation, drawn by
-#'        [plot.ecodive_ord()].
+#'        [plot.ecodive_ord()]; or for [mirkat()], `"kernels"` for a bar
+#'        for each distance matrix. `mirkat()`'s default is `"null"` for one
+#'        distance matrix tested by permutation, else `"kernels"`.
 #'
 #' @param ...  Passed on to the plotting function: [graphics::hist()] for
 #'        `"null"`, [graphics::barplot()] for `"groups"`, and
@@ -47,6 +51,11 @@
 #' * `"fit"` for [procrustes_test()]: the symmetric Procrustes rotation it
 #'   tested (its `procrustes` field), with an arrow from each sample to the
 #'   target ordination.
+#' * `"kernels"` for [mirkat()]: \eqn{-\log_{10}} of each distance matrix's
+#'   p-value (its `kernels` table), with a dashed line at p = 0.05 and, for
+#'   several, a line at the omnibus p-value. `"null"` draws the permuted
+#'   `Q` (one distance matrix) or the permuted smallest p-values (the
+#'   permutation omnibus test, `min_p_perm`).
 #'
 #' @return `x`, invisibly.
 #'
@@ -160,8 +169,12 @@ test_title <- function (x) {
 # "F = 533, p = 0.005, z = 551", as print.ecodive_test() gives it.
 test_subtitle <- function (x) {
   s <- sprintf('%s = %s', names(x$statistic), plot_num(x$statistic))
+  if (isTRUE(x$n_perm > 0) || !is.na(x$p_value)) {
+    pv <- plot_p(x$p_value)
+    s  <- sprintf('%s, p %s', s, if (startsWith(pv, '<')) pv else paste('=', pv))
+  }
   if (isTRUE(x$n_perm > 0))
-    s <- sprintf('%s, p = %s, z = %s', s, plot_p(x$p_value), plot_num(x$z))
+    s <- sprintf('%s, z = %s', s, plot_num(x$z))
   s
 }
 

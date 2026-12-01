@@ -20,6 +20,7 @@ DIST_TESTS <- local({
       Analysis of Similarities,                        anosim,         categorical,         analysisofsimilarity
       Mantel Test,                                     mantel,         numeric,             manteltest
       Partial Mantel Test,                             mantel_partial, numeric,             partialmantel mantelpartial
+      Microbiome Regression-based Kernel Association Test, mirkat,   categorical numeric, kernelassociation
       Multi-Response Permutation Procedure,            mrpp,           categorical,         multiresponsepermutation
       Permutational Multivariate Analysis of Variance, permanova,      categorical numeric, adonis adonis2 npmanova permutationalmanova
       Homogeneity of Multivariate Dispersions,         permdisp,       categorical,         betadisper permdisp2 dispersion multivariatedispersion
@@ -40,7 +41,8 @@ DIST_TESTS <- local({
 #'        [beta_div()], or a symmetric matrix of distances.
 #'
 #' @param test  The name of a test: `"anosim"`, `"mantel"`,
-#'        `"mantel_partial"`, `"mrpp"`, `"permanova"`, or `"permdisp"`.
+#'        `"mantel_partial"`, `"mirkat"`, `"mrpp"`, `"permanova"`, or
+#'        `"permdisp"`.
 #'        Flexible matching is supported (see below). Programmatic access via
 #'        `list_dist_tests()`.
 #'
@@ -78,13 +80,16 @@ DIST_TESTS <- local({
 #' | `anosim`               | Analysis of Similarities (ANOSIM)                 | categorical            |
 #' | `mantel`               | Mantel Test                                       | numeric                |
 #' | `mantel_partial`       | Partial Mantel Test                               | numeric                |
+#' | `mirkat`               | Microbiome Regression-based Kernel Association Test (MiRKAT) | binary (two categories) or numeric |
 #' | `mrpp`                 | Multi-Response Permutation Procedure (MRPP)       | categorical            |
 #' | `permanova`            | Permutational Multivariate Analysis of Variance   | categorical or numeric |
 #' | `permdisp`             | Homogeneity of Multivariate Dispersions (PERMDISP) | categorical            |
 #'
 #' Categorical groups are factors, character, or logical vectors; a method
 #' that takes only categorical groups gives an error for numbers, and the
-#' reverse. `mantel` correlates `dm` with the differences between samples'
+#' reverse. `mirkat` takes a continuous outcome (numbers) or a binary one
+#' (two categories), and [mirkat()] can also adjust for covariates
+#' (`formula`) and test several distance matrices at once. `mantel` correlates `dm` with the differences between samples'
 #' values, and `mantel_partial` does so after removing the effect of
 #' `given` (such as geographic distances); to compare two distance
 #' matrices, call [mantel()] or [mantel_partial()] directly. To
@@ -114,8 +119,8 @@ DIST_TESTS <- local({
 #' Write `ecodive::anosim()` and so on, or use `dist_test()`, which always
 #' runs ecodive's, to be sure.
 #'
-#' @seealso [anosim()], [mantel()], [mantel_partial()], [mrpp()],
-#'   [permanova()], [permdisp()], [list_dist_tests()]
+#' @seealso [anosim()], [mantel()], [mantel_partial()], [mirkat()],
+#'   [mrpp()], [permanova()], [permdisp()], [list_dist_tests()]
 #'
 #' @export
 #' @examples
@@ -135,8 +140,9 @@ DIST_TESTS <- local({
 #'
 #'     dist_test(dm, 'permanova', 'treatment', meta)
 #'
-#'     # Every test of treatment, as one table.
-#'     tests <- list_dist_tests(val = 'id', groups = 'categorical')
+#'     # Every test of treatment, as one table (mirkat tests two groups,
+#'     # not three).
+#'     tests <- setdiff(list_dist_tests(val = 'id', groups = 'categorical'), 'mirkat')
 #'     do.call(rbind, lapply(tests, function (m)
 #'       as.data.frame(dist_test(dm, m, 'treatment', meta, cpus = 1)) ))
 #'
@@ -190,6 +196,16 @@ test_group_type <- function (groups, data, test, lister = list_dist_tests) {
           else class(vals)[[1]]
 
   ok <- strsplit(test$groups, ' ', fixed = TRUE)[[1]]
+
+  # mirkat() tests a binary outcome, not more categories.
+  if (identical(test$id, 'mirkat') && type == 'categorical') {
+    k <- length(unique(if (is.factor(vals)) as.character(droplevels(vals)) else vals))
+    if (k != 2)
+      stop(
+        '`test = "mirkat"` tests numeric values or a binary outcome (two ',
+        'categories), but ', what, ' has ', k, ' categories.', call. = FALSE )
+  }
+
   if (type %in% ok) return (invisible())
 
   kinds <- c(
@@ -197,6 +213,10 @@ test_group_type <- function (groups, data, test, lister = list_dist_tests) {
     numeric     = 'numeric values' )
 
   others <- lister(val = 'id', groups = intersect(type, names(kinds)))
+
+  # mirkat tests two categories only.
+  if (type == 'categorical' && length(unique(if (is.factor(vals)) as.character(droplevels(vals)) else vals)) != 2)
+    others <- setdiff(others, 'mirkat')
 
   stop(
     '`test = "', test$id, '"` tests ', paste(kinds[ok], collapse = ' or '),

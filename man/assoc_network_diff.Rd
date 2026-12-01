@@ -22,7 +22,9 @@ of \link[stats:p.adjust.methods]{stats::p.adjust.methods}. Default \code{'BH'}.}
 \item{n_samples}{The numbers of samples that \code{x} and \code{y} were estimated
 from: one number for both, or two. Needed for matrices; \code{NULL}
 (the default) takes them from the results' \code{n_samples}
-attributes.}
+attributes. A result with a sample count per pair (an \code{n_pairs}
+attribute, as \code{\link[=secom_pearson]{secom_pearson()}} gives) uses those instead, and
+its pairs with 3 or fewer samples get no \eqn{z} (\code{NA}).}
 }
 \value{
 A data frame of class \code{c("ecodive_network_diff", "data.frame")},

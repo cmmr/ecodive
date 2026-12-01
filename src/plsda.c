@@ -108,7 +108,7 @@ void pls_x_mult(const pls_x_t *x, const double *v, double *out) {
 
   int n = x->n, p = x->p;
 
-  pca_mult(v, 1, out, x->n_threads);
+  pca_mult_ws(x->tbl, v, 1, out, x->n_threads, x->scratch);
 
   for (int b = 0; b < x->k; b++) {
     double pv = lz_dot(x->P + (size_t) b * p, v, p);
@@ -123,7 +123,7 @@ void pls_xt_mult(const pls_x_t *x, const double *U, int m, double *L) {
 
   int n = x->n, p = x->p;
 
-  pca_cross(U, m, L, x->n_threads);
+  pca_cross_ws(x->tbl, U, m, L, x->n_threads, x->scratch);
 
   for (int v = 0; v < m; v++) {
     double *l = L + (size_t) v * p;
@@ -231,7 +231,7 @@ SEXP C_plsda(
   }
 
   pls_x_t x = {
-    .n = n, .p = p, .k = 0, .max_k = max_k, .n_threads = n_threads,
+    .n = n, .p = p, .k = 0, .max_k = max_k, .n_threads = n_threads, .tbl = &tbl,
     .T = (double *) R_alloc((size_t) n * max_k, sizeof(double)),
     .P = (double *) R_alloc((size_t) p * max_k, sizeof(double)) };
 

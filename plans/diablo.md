@@ -556,3 +556,211 @@ Follows [README.md](README.md) § "Result attributes and plots".
 - González, I., Lê Cao, K.-A., Davis, M. J., & Déjean, S. (2012).
   Visualising associations between paired 'omics' data sets. *BioData
   Mining*, 5, 19. doi:10.1186/1756-0381-5-19
+
+
+## Decisions made while implementing
+
+Item 95, 2026-12-01. Clean room: written from Singh et al. (2019),
+Tenenhaus et al. (2014, SGCCA), Tenenhaus & Tenenhaus (2011, RGCCA), Lê Cao
+et al. (2011) and mixOmics' Rd pages; mixOmics 6.26.0 (AGPL-3) was only run,
+for its outputs. Its source was never read. No code was ported, so there is
+no `inst/COPYRIGHTS` entry.
+
+Asked of the user at the start (2026-12-01), and answered:
+
+1. **The name is `diablo()`** (not the recommended `block_splsda()`), so the
+   tuning function is **`diablo_tune()`** and the class `ecodive_diablo`.
+   It breaks rule 3 ("discriminant methods end in `da`") by the user's
+   choice; the docs name `mixOmics::block.splsda()` throughout.
+2. **`design = 0.1`** by default (Singh et al.); mixOmics uses 1 ("full")
+   when `design` is missing (confirmed from its outputs).
+3. **Tuning is a separate `diablo_tune()`**, as `splsda_tune()`.
+4. **pkgdown:** a new "Multi-omics integration" subtitle under Ordination
+   (after "Supervised"), for `diablo()`, `diablo_tune()`,
+   `predict.ecodive_diablo()` and `plot.ecodive_diablo()`.
+5. (The plan's question 5, whether `splsda()` should expose a shared
+   core, was moot: item 85 had exposed `spls_soft_threshold()` and
+   `spls_project()`; `diablo.c` uses both.)
+
+Settled from mixOmics' outputs (the black-box protocol):
+
+6. **Start (`init = "svd"`, mixOmics' default; the plan's `"svd.single"`
+   is only an option there):** each block's a_q is the top left singular
+   vector of X_qᵀY (deflated), and Y's weight the top right singular
+   vector of X_1ᵀY (the first block's). Reproduced mixOmics' criterion
+   trace to 10 digits.
+7. **Start signs:** LAPACK's signs are arbitrary, so ecodive aligns them:
+   each block's pair (u_q, v_q) is flipped so that v_qᵀv_1 ≥ 0. Where
+   LAPACK's signs happen to agree (most cases), the iterations are
+   identical to mixOmics'; where they don't, mixOmics starts from
+   misaligned blocks, needs a few more iterations, and stops at a slightly
+   different point (same fixed point at a tight `tol`). The fixtures record
+   which case each is in (`aligned`), and the tests compare iteration
+   counts only for aligned starts; the others are fitted at `tol = 1e-24`.
+8. **Update order:** Gauss–Seidel (blocks updated in turn, Y last, each
+   using the blocks already updated), Horst scheme (z_j = Σ c_jk y_k),
+   with `spls_soft_threshold()` (mixOmics' keepX rule: every feature tied
+   at the keep-th value is kept, as in `splsda()`), none for Y.
+9. **Stopping:** max over blocks (Y included) of |a_new − a_old|² < `tol`;
+   reproduced mixOmics' iteration counts in 55 of 55 (case, tol) pairs.
+   `max.iter = m` runs m + 1 iterations, so `max_iters = m + 1` reproduces
+   an unconverged fit (tested with mixOmics' `max.iter = 2`). Default
+   `max_iters = 500` (as `splsda()`; the plan's signature said 100), and
+   non-convergence warns.
+10. **Deflation (`mode = "regression"`, the only one block.splsda offers):**
+    each X block on its own variate; **Y on the average of the X blocks'
+    regression deflations**, Y ← Y − (1/Q) Σ_q t_q t_qᵀY / t_qᵀt_q. Found
+    by regressing mixOmics' Y residual on the first variates (R² = 1,
+    coefficients exactly 1/3 of each single-block deflation's); neither
+    canonical nor per-block hypotheses fit.
+11. **Scaling:** blocks with n − 1; the dummy Y centred and scaled (n − 1)
+    as `splsda_dummy()` does. With per-block `scale`, Y is scaled unless
+    every block has `scale = FALSE` (matches mixOmics' single `scale`).
+12. **`prop_expl_var`** = |t|²|p|² / (block's total sum of squares), i.e.
+    `plsda()`'s `prop`; the same for Y.
+13. **`weights`** = cor(t_q,h, u_h) per block and component
+    (`block_weights`); the weighted vote uses their mean over **all** the
+    fit's components.
+14. **Per-block prediction:** each block is an sPLS-DA model: scores
+    X_new W(PᵀW)⁻¹, and Y loadings C_q = Yᵀt_q / t_qᵀt_q with the
+    **original** scaled dummy Y (not the averaged-deflated one: matched to
+    6e-16, the other hypothesis off by 2e-2). `splsda_classify()` then
+    applies as in `splsda()`.
+15. **Votes** (item 85's specification, now verified: 0 mismatches on 60
+    test samples × 3 distances × 3 components, including tied majorities
+    and a block missing from `newdata`): majority with NA on any tie at the
+    top; weighted with ties to the label that sorts last. ecodive sorts
+    labels by bytes (C locale, `method = "radix"`) for determinism; mixOmics
+    uses the session's collation, which differs only for labels that differ
+    in case or accents. An exact Mahalanobis tie gives `NA` in ecodive (no
+    vote); mixOmics labels it "a/b", a label of its own (documented).
+16. **circosPlot's similarity** is Σ_h cor(x_j, t_{q(j),h}) cor(x_k,
+    t_{q(k),h}): each feature with **its own block's** variates (not a
+    combined one), over the chosen components, for the features selected
+    on them (matched to 2e-16). **plotVar** plots cor(feature, own block's
+    variates) (matched to 1e-16).
+17. **tune.block.splsda():** per component, every combination of the
+    blocks' candidates (the first block's varying fastest), each model
+    fitted with ncomp = h (so weighted-vote weights average components
+    1..h), error per repeat over all held-out samples (tie / NA = error),
+    smallest mean error wins, first combination on ties. Leave-one-out
+    errors, chosen keepX and per-class errors identical (≤ 5.6e-17).
+    `perf()`'s per-block and majority-vote errors equal ours for the same
+    model; its weighted vote uses weights averaged over all H components
+    even for column h < H, so `performance` matches it at h = H only
+    (documented).
+
+Made while implementing:
+
+18. **`pca.c` is re-entrant.** Its statics became a per-table state
+    (`pca_state_t`, reached through `pca_table_t$ctx`); `pca_cross()`,
+    `pca_mult()` and `pca_table_stats()` take the table; `pca_cross_ws()` /
+    `pca_mult_ws()` take caller scratch, and with one thread touch nothing
+    static, so threads can share a table. Workers get the table through a
+    per-call job struct. New: `pca_scratch_size()`, `pca_table_ss()`
+    (column sums of squares, for `feature_cor`). `pls_x_t` gained `tbl` and
+    `scratch`. Callers updated: `plsda.c`, `oplsda.c`, `splsda.c`,
+    `dbrda.c` (rda, varpart, forward_select), `principal_response_curves.c`.
+    Identity check: 19 results of `pca()`, `rda()`, `plsda()`, `oplsda()`,
+    `splsda()` (+ predict, tune), `varpart()`, `forward_select()`, `lda()`,
+    `count_ord()` and `principal_response_curves()`, dense and sparse, CLR
+    and scaled, at `cpus` 1 and 4, `identical()` before and after; and
+    their full test files pass unchanged.
+19. **C (`src/diablo.c`):** `C_diablo` (fit; products threaded inside each
+    block) and `C_diablo_cv` (one fold: components 1..h−1 once, then one
+    task per combination through `run_parallel()`, each a serial fit on
+    its own copies of T, P, Y and scratch, sharing the fold's tables).
+    Results are identical for any `cpus`. Prediction reuses
+    `C_splsda_project` per block.
+20. **Signs:** each component is flipped by the first block's rule
+    (largest |score| positive), every block and Y together, so cross-block
+    correlations and `block_weights` keep mixOmics' meaning (positive).
+21. **Inputs:** `counts` is a named list (unnamed → `block1`, ...; `"Y"`
+    reserved); samples matched by name in the first block's order (blocks
+    in another order are reordered through triplets), or by position when
+    any block lacks names. `margin`, `norm`, `pseudocount`, `scale`: one
+    value or one per block (list or vector; by name or position).
+    `n_features`: `NULL` (all), one vector for every block, or a per-block
+    list; values above p keep all. `n_axes` capped at n − 1 and the
+    smallest block's p. Messages from a block's validation are prefixed
+    `Block "<name>":`.
+22. **Result:** a list (`scores`, `design`, `y_weights`, `y_scores`,
+    `block_weights`, `correlation`, `n_iters`); each block an
+    `ecodive_ord` with columns `DIABLO1..` (not the plan's `sPLSDA1..`,
+    since the function is `diablo()`), title "DIABLO: <block>", and
+    `splsda()`'s attributes plus `feature_cor` (selected features' own-block
+    correlations, from P|t|² / (|x||t|)) and `group_means` (selected
+    features' group means on the normalized scale, from AᵀY) — so the plots
+    read stored values and never recompute from data. The whole result's
+    title is "DIABLO (Block Sparse PLS-DA)". The similarity matrix is
+    computed in `plot()` from `feature_cor` (it depends on the components
+    plotted), not stored.
+23. **`diablo_tune()`:** `n_features` grids per block, or per block and
+    component (a list of grids; one value fixes a component, as
+    `already.tested.X`); default `c(5, 10, 20)`, `n_axes = 2`,
+    `prediction = 'max'`, `vote = 'weighted'`, `measure = 'ber'`,
+    `n_folds = 5`, `n_repeats = 10`, `alpha = 0.01`, `seed = 0` (folds from
+    `rf_folds()` with `pair_seed(seed, r)`, identical to `splsda_tune()`'s).
+    A singular Mahalanobis covariance in a fold gives no group (an error)
+    instead of stopping. Adds `performance`: the chosen model's errors for
+    every prediction rule, each block and both votes (mixOmics' `perf()`).
+24. **Plots** (base graphics): `samples` (each block's `plot.ecodive_ord`),
+    `diablo` (pairs: scatter above, correlations below), `variables`
+    (correlation circle), `loadings` (bars coloured by the group with the
+    largest mean), `circos` (arcs, ticks, `xspline()` links coloured by
+    `network_sign_col()`). No heatmap (optional in the plan).
+25. **Not supported** (documented): missing values (NIPALS), the centroid
+    and factorial schemes, `near.zero.var`, `init = "svd.single"`.
+26. **Monotone criterion test:** Tenenhaus et al.'s monotonicity holds for
+    a fixed L1 radius; with keepX the threshold moves every update, and the
+    objective was seen to fall slightly. The test checks it without
+    thresholding (where each block update maximizes its terms).
+27. **Fixtures:** `data-raw/expected/diablo.r` (mixOmics 6.26.0, the newest
+    for R 4.3.3): synthetic 48-sample, 3-group (20/16/12) data with a CLR
+    microbiome block, a metabolite block partly driven by it and a host
+    block; 7 fit cases (designs 0.1, 1, 0 and a matrix; one block; scale =
+    FALSE with Hellinger; unconverged), a predict split (3 distances ×
+    votes × 3 components, and a missing block), leave-one-out
+    `tune.block.splsda()` for max/BER/weighted, centroids/overall/weighted
+    and Mahalanobis/BER/majority, leave-one-out `perf()`, repeated 4-fold
+    CV on shared folds (mixOmics' fit + predict per fold), and
+    `choice.ncomp`. 60 KB.
+
+
+## Outcome (from the implementing session's final report)
+
+Item 95, done 2026-12-01. Commit `2551eb20` (work), then a tick commit.
+
+- **Exports:** `diablo()`, `diablo_tune()` (with `print()` / `plot()`),
+  `predict.ecodive_diablo()`, `print()`, `plot()` and `as.data.frame()` of
+  `diablo()` results. No wrapper registry (several tables).
+- **Tests:** CRAN suite 704 (baseline 700), full suite 56,310 (baseline
+  55,815; `test-diablo.r` has 495), all passing against an `-O2` install;
+  `R CMD check --no-manual --ignore-vignettes`: 3 NOTEs, all from the
+  container (rmarkdown and ape unavailable) or existing (installed size).
+  Coverage of `R/diablo.r` 99.6% → 100% after the last tests (one
+  defensive check marked `# nocov`), `src/diablo.c` 100%.
+- **mixOmics 6.26.0** (newest for R 4.3.3): components, weights, Y
+  components and weights, explained variance and block weights ≤ 1e-14
+  relative on breast.TCGA (identical iteration counts, default and tight
+  `tol`) and to the tests' 1e-10 on the 7 fixture cases; selected features
+  identical. `predict()`: scores ≤ 3e-14, dummy values ≤ 5e-15, classes
+  per block and both votes identical for every distance and component,
+  with a block missing. `tune.block.splsda()` leave-one-out errors (three
+  rule / measure / vote settings), chosen keepX and per-class errors
+  identical (≤ 6e-17); repeated M-fold on shared folds identical;
+  `perf()`'s per-block and majority-vote errors identical, weighted vote at
+  the last component. `choice.ncomp` reproduced.
+- **`pca.c` refactor:** statics → per-table state; 19 results of every
+  `pca.c` user `identical()` before and after at `cpus` 1 and 4; their full
+  test files pass unchanged.
+- **Speed** (1,000 samples; blocks of 5,000 sparse CLR taxa, 500
+  metabolites and 2,000 genes; 3 components of 50): 0.25 s (sparse, 4
+  threads), 0.29 s dense (0.57 s with 1 thread), vs 2.8 s for
+  `block.splsda()`. Tuning (200 samples, two blocks, 3 × 3 combinations, 5
+  folds, 2 components): 0.24 s (0.30 s with 1 thread) vs 2.8 s for
+  `tune.block.splsda()`.
+- **Open:** iteration counts differ from mixOmics' when LAPACK's starting
+  signs disagree with ecodive's alignment (decision 7); `perf()`'s weighted
+  vote for h < H is not reproduced (decision 17); missing values, the
+  centroid / factorial schemes and `init = "svd.single"` are "Later".

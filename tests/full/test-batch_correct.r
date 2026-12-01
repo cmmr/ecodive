@@ -439,4 +439,30 @@
   colnames(sym) <- paste0('F', 1:4)
   expect_error(batch_mmuphin(sym, sb, zero_inflation = FALSE), "failed for feature 'F1'")
 
+
+  #--------------------------------------------------
+  # The batch_correct() wrapper's registry.
+  #--------------------------------------------------
+  expect_identical(list_batch_corrections('id'), c('mmuphin', 'combat', 'combat_seq', 'conqur'))
+  expect_identical(names(list_batch_corrections()), c('name', 'id', 'means'))
+  expect_identical(rownames(list_batch_corrections(nm = 'id')), list_batch_corrections('id'))
+  expect_identical(names(list_batch_corrections('list')), list_batch_corrections('id'))
+  expect_identical(list_batch_corrections('func', 'name')[['ComBat']], batch_combat)
+  expect_identical(list_batch_corrections('name', 'id')[['conqur']], 'ConQuR')
+  expect_identical(match_batch_correction('combat')$func, batch_combat)
+  expect_identical(match_batch_correction('combatseq')$id, 'combat_seq')
+  expect_identical(match_batch_correction('ZI-ComBat')$id, 'mmuphin')
+  expect_identical(match_batch_correction('adjust_batch')$id, 'mmuphin')
+  expect_identical(match_batch_correction('conq')$id, 'conqur')
+  expect_true('ref_batch' %in% match_batch_correction('conqur')$params)
+  expect_error(match_batch_correction('comb'), 'matches multiple options: combat, combat_seq')
+  expect_error(match_batch_correction('xyz'), 'does not match any option')
+  expect_error(match_batch_correction(1), '`method` must be a character vector')
+  expect_error(match_batch_correction(c('a', 'b')), '`method` must be length 1')
+  expect_error(match_batch_correction(NA_character_), '`method` must not be NA')
+  expect_error(match_batch_correction('--'), '`method` must contain alphabetic characters')
+  expect_error(batch_correct(x), '`method` is required')
+  expect_identical(batch_correct(x, 'mmuphin', b), batch_mmuphin(x, b))
+  expect_identical(batch_correct(lx, 'combat', 'batch', ~ cond, md), batch_combat(lx, 'batch', ~ cond, md))
+
 #})

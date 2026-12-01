@@ -345,16 +345,16 @@ can't be mistaken for one another:
 
 | Family | Functions |
 |:-------|:----------|
-| Wrappers | ✓ `dist_ord`, ✓ `count_ord`, ✓ `dist_test`, ✓ `replace_zeros`, ✓ `da_test`, ✓ `feature_assoc`, ✓ `alpha_test`, `batch_correct` (+ `list_*` / `match_*`) |
+| Wrappers | ✓ `dist_ord`, ✓ `count_ord`, ✓ `dist_test`, ✓ `replace_zeros`, ✓ `da_test`, ✓ `feature_assoc`, ✓ `alpha_test`, ✓ `batch_correct` (+ `list_*` / `match_*`) |
 | Unconstrained, distances | ✓ `pcoa`, ✓ `mds`, ✓ `nmds`, ✓ `isomap`, ✓ `tsne`, ✓ `umap`, ✓ `diffusion_map`, ✓ `pacmap` (item 88), `phate`, `largevis` |
 | Unconstrained, counts | ✓ `pca`, ✓ `rpca`, ✓ `rpca_phylo`, ✓ `ca`, `dca`, ✓ `dpcoa` |
 | Unconstrained, several tables or time series | `rpca_joint`, `ctf` |
 | Constrained | ✓ `dbrda`, ✓ `capscale`, ✓ `rda`, ✓ `cca`, ✓ `principal_response_curves` |
-| Discriminant (`*da`) | ✓ `lda`, ✓ `plsda`, ✓ `oplsda`, ✓ `splsda` (+ ✓ `splsda_tune`, item 85), ✓ `capda`, `block_splsda` (DIABLO) |
+| Discriminant (`*da`) | ✓ `lda`, ✓ `plsda`, ✓ `oplsda`, ✓ `splsda` (+ ✓ `splsda_tune`, item 85), ✓ `capda`, ✓ `diablo` (+ ✓ `diablo_tune`; DIABLO, mixOmics' `block.splsda`, item 95) |
 | Fitting onto ordinations | ✓ `envfit`, ✓ `pcoa_biplot` |
 | Comparing ordinations | ✓ `procrustes`, ✓ `procrustes_test`, `coinertia` |
 | Model building | ✓ `varpart`, ✓ `forward_select`, ✓ `bioenv` |
-| Tests of `dm` against one variable (`dist_test`) | ✓ `permanova`, ✓ `permdisp`, ✓ `anosim`, ✓ `mrpp`, ✓ `mantel`, ✓ `mantel_partial`, `mirkat` |
+| Tests of `dm` against one variable (`dist_test`) | ✓ `permanova`, ✓ `permdisp`, ✓ `anosim`, ✓ `mrpp`, ✓ `mantel`, ✓ `mantel_partial`, ✓ `mirkat` (item 97) |
 | Other distance tests and models | ✓ `mantel_correlogram`, ✓ `mantel_regression` |
 | Composition | ✓ `simper`, ✓ `indicator_species` |
 | Alpha metrics (`alpha_div`) | ✓ `pielou`, ✓ `heip`, ✓ `simpson_evenness`, ✓ `mcintosh_evenness`, ✓ `goods_coverage`, ✓ `hill`, ✓ `renyi`, ✓ `tsallis`, ✓ `dominance`, ✓ `strong`, ✓ `gini` (id `gini`, not `gini_index`: the user's choice, 2026-11-24), ✓ `mpd`, ✓ `mntd`, ✓ `weighted_mpd`, ✓ `weighted_mntd` (item 72), ✓ `hill_phylo`, ✓ `shannon_phylo`, ✓ `bwpd` (item 91; Rao's Q is `weighted_mpd`'s aliases `raoq`, `raosquadraticentropy`, `quadraticentropy`) |
@@ -371,15 +371,15 @@ can't be mistaken for one another:
 | Absolute abundance | ✓ `qmp_scale`, ✓ `qmp_rarefy` |
 | Rarefied diversity | ✓ `beta_div_rarefied`, ✓ `alpha_div_rarefied` |
 | Normalization | ✓ `normalize`, ✓ `size_factors` (✓ `norm` choices `css`, `tmm`, `rle`, `rle_poscounts`, `gmpr`: see [normalization_factors.md](normalization_factors.md)) |
-| Associations and networks (`feature_assoc`) | ✓ `vlr`, ✓ `rho_p`, ✓ `phi_s`, ✓ `sparcc`, ✓ `assoc_pairs`, ✓ `spiec_easi_mb`, ✓ `spiec_easi_glasso`, `secom_pearson`, `secom_distance`, ✓ `assoc_network`, ✓ `assoc_network_compare`, ✓ `assoc_network_diff`, ✓ `assoc_network_robustness`, ✓ `assoc_network_vulnerability`, ✓ `assoc_cohesion` |
+| Associations and networks (`feature_assoc`) | ✓ `vlr`, ✓ `rho_p`, ✓ `phi_s`, ✓ `sparcc`, ✓ `assoc_pairs`, ✓ `spiec_easi_mb`, ✓ `spiec_easi_glasso`, ✓ `secom_pearson`, ✓ `secom_spearman`, ✓ `secom_distance` (item 96), ✓ `assoc_network`, ✓ `assoc_network_compare`, ✓ `assoc_network_diff`, ✓ `assoc_network_robustness`, ✓ `assoc_network_vulnerability`, ✓ `assoc_cohesion` |
 | Associations between two tables | ✓ `cross_assoc`, `halla` |
 | Community types | ✓ `enterotype`, ✓ `valencia`, ✓ `dmm` |
-| Compositional plots | ✓ `ternary_plot`, ✓ `variation_array`, ✓ `zero_pattern`, ✓ `composition_barplot`, `coda_dendrogram`, ✓ `tree_plot` (item 92) (plus new `plot()` types and `scaling`; see [compositional.md](compositional.md)) |
+| Compositional plots | ✓ `ternary_plot`, ✓ `variation_array`, ✓ `zero_pattern`, ✓ `composition_barplot`, ✓ `coda_dendrogram` (item 102), ✓ `tree_plot` (item 92) (plus new `plot()` types and `scaling`; see [compositional.md](compositional.md)) |
 | Spatial | ✓ `moran_i`, ✓ `dbmem` |
 | Compositional regression | ✓ `coda_lasso`, ✓ `coda_lasso_pairwise` |
 | Source tracking | ✓ `sourcetracker`, `feast` |
 | Quality control | ✓ `decontam`, ✓ `decontam_not` |
-| Batch correction (`batch_correct`) | ✓ `batch_mmuphin`, ✓ `batch_combat`, `batch_combat_seq`, `batch_conqur` |
+| Batch correction (`batch_correct`) | ✓ `batch_mmuphin`, ✓ `batch_combat`, ✓ `batch_combat_seq`, ✓ `batch_conqur`, ✓ `batch_conqur_tune` |
 | Longitudinal | ✓ `first_differences`, ✓ `first_distances`, ✓ `volatility`, ✓ `nmit`, ✓ `feature_volatility` |
 | Prediction | ✓ `random_forest` |
 | Summaries and figures | ✓ `core_features` (and `core_abundance`), ✓ `shared_features`, ✓ `abundance_heatmap` (and ✓ ellipses, hulls and spiders on `plot()` of ordinations, item 68) |
@@ -389,7 +389,7 @@ can't be mistaken for one another:
 
 The names added on 2026-11-28 (the second gap review's items) are proposals: several are
 open questions in their plans (`hill_phylo` or `phylo_hill`,
-`assoc_cohesion`, `block_splsda` or `diablo`, `metagenomeseq`).
+`assoc_cohesion`, `block_splsda` or `diablo` (the user chose `diablo`, item 95), `metagenomeseq`).
 
 Names still worth a word of warning in the docs:
 - `lda` also means latent Dirichlet allocation (topic models) and LEfSe's

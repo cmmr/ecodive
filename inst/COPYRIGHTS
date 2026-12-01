@@ -550,7 +550,7 @@ License:
    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: src/ancombc.c R/ancombc.r R/ancombc_posthoc.r
+Files: src/ancombc.c R/ancombc.r R/ancombc_posthoc.r src/secom.c R/secom.r
 Copyright: 2013-- scikit-bio development team; Huang Lin
 Comment: ancombc() and ancombc2() are a C/R port of ancombc(), ancombc2() and
  _ancombc_core() with their helpers (_transform_data(), _estimate_params_dense(),
@@ -589,6 +589,28 @@ Comment: ancombc() and ancombc2() are a C/R port of ancombc(), ancombc2() and
  differences are listed in the documentation (?ancombc, "Differences from
  scikit-bio and ANCOMBC"). ecodive is a separate package, which doesn't stop
  ANCOMBC from being installed.
+ secom_pearson(), secom_spearman() and secom_distance() (src/secom.c,
+ R/secom.r) are a C/R port, directly from ANCOMBC 2.4.0 (Artistic License
+ 2.0; not through scikit-bio, whose BSD-3 notice doesn't apply to them), of
+ .s_diff_est(), .abn_est(), .sparse_linear(), .sparse_dist(), secom_linear()
+ and secom_dist() (R/secom_prep.R, R/sparse_linear.R, R/sparse_dist.R,
+ R/secom_linear.R, R/secom_dist.R), checked against the devel branch
+ (2.15.1). How they differ from the originals (Artistic License 2.0,
+ section 4): they are a modified version, restructured for ecodive as
+ threaded C over the rows of the packed triangle of feature pairs; the
+ cross-validation splits and the permutations come from ecodive's PCG
+ streams (one per split and one per pair) in place of doRNG and R's
+ sample(); the three GPL helpers ANCOMBC calls (Hmisc's rcorr(), DescTools's
+ Winsorize() and energy's dcor() and dcor.test()) are replaced by code
+ written from their definitions (no code of theirs was read), with Huo &
+ Szekely's (2016) O(n log n) distance covariance for pairs with 60 or more
+ samples in common; the features
+ stay in input order, and the false-positive filter flags the right pairs;
+ Spearman's and Pearson's are separate functions; and ANCOMBC's filtering,
+ aggregation, soft thresholding, several ecosystems per call and the
+ thresholded and filtered matrices (made by assoc_network() instead) are not
+ included. The user-visible differences are listed in the documentation
+ (?secom_pearson, "Differences from ANCOMBC").
  The rest of these files is Copyright 2026 ecodive authors, under the MIT
  license above.
 License:
@@ -1918,7 +1940,8 @@ License:
    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Files: src/batch_combat.c R/batch_combat.r
+Files: src/batch_combat.c R/batch_combat.r src/batch_combat_seq.c
+ R/batch_combat_seq.r
 Copyright: Jeffrey T. Leek, W. Evan Johnson, Hilary S. Parker, Elana J.
  Fertig, Andrew E. Jaffe, Yuqing Zhang, John D. Storey and Leonardo Collado
  Torres
@@ -1946,8 +1969,32 @@ Comment: batch_combat() in src/batch_combat.c and R/batch_combat.r is a C
  in the documentation (?batch_combat, "Differences from sva"). ecodive is a
  separate package, which doesn't stop sva from being installed.
  data-raw/expected/batch_combat.r (not in the built package) calls sva to
- record reference outputs. The rest of these files is Copyright 2026
- ecodive authors, under the MIT license above.
+ record reference outputs.
+ .
+ batch_combat_seq() in src/batch_combat_seq.c and R/batch_combat_seq.r is a
+ C and R port of ComBat_seq() and its helpers vec2mat(),
+ monte_carlo_int_NB() and match_quantiles() from sva 3.60.0 (R/ComBat_seq.R
+ and R/helper_seq.R; identical in sva 3.50.0), by the same authors, under
+ the Artistic License 2.0. How these files differ from the originals
+ (Artistic License 2.0, section 4): they are a modified version,
+ restructured for ecodive. The computation is threaded C over a table read
+ in any of ecodive's formats; the edgeR functions ComBat_seq() calls
+ (estimateGLMCommonDisp(), estimateGLMTagwiseDisp(), glmFit() with prior
+ counts; edgeR is GPL) are replaced by ecodive's own clean-room versions
+ (src/edger_glm.c), matched to edgeR's outputs; the shrinkage weighs the
+ other features by their likelihoods on the log scale instead of
+ multiplying densities that underflow; `gene.subset.n`'s subsets
+ (`n_shrink_features`) are drawn with PCG from `seed` instead of R's
+ sample(); `counts` is samples x features by default (`margin`) and must be
+ whole numbers; covariates come from a `formula` over `data` instead of
+ `group`, `covar_mod` and `full_mod`; nothing is printed; and the estimates
+ are returned with the corrected table. The user-visible differences are
+ listed in the documentation (?batch_combat_seq, "Differences from sva").
+ data-raw/expected/batch_combat_seq.r (not in the built package) calls sva
+ and edgeR to record reference outputs.
+ .
+ The rest of these files is Copyright 2026 ecodive authors, under the MIT
+ license above.
 License:
    Artistic License 2.0
 

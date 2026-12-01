@@ -1,7 +1,7 @@
 #test_that("wrapper arguments don't shadow the methods' arguments", {
 
   # dist_ord(), count_ord(), dist_test(), replace_zeros(), da_test(),
-  # feature_assoc() and alpha_test() pass `...` on to
+  # feature_assoc(), alpha_test() and batch_correct() pass `...` on to
   # the function of
   # the method they run. R matches named arguments to the wrapper's own
   # arguments before `...`, exactly or by prefix, so a method argument that
@@ -30,6 +30,7 @@
   expect_identical(shadowed(da_test, list_da_tests('func'), passed = c('groups', 'data', 'formula')), character(0))
   expect_identical(shadowed(feature_assoc, list_feature_assocs('func')), character(0))
   expect_identical(shadowed(alpha_test, list_alpha_tests('func'), passed = c('groups', 'data', 'formula')), character(0))
+  expect_identical(shadowed(batch_correct, list_batch_corrections('func'), passed = c('batch', 'formula', 'data')), character(0))
 
   # da_sensitivity() passes `...` to da_test() and takes its grids after
   # `...`, where they match only by exact name: no method may take an
@@ -50,6 +51,7 @@
   expect_identical(names(formals(da_test)), c('counts', 'method', 'groups', 'data', 'formula', '...'))
   expect_identical(names(formals(feature_assoc)), c('counts', 'method', '...'))
   expect_identical(names(formals(alpha_test)), c('x', 'test', 'groups', 'data', 'formula', '...'))
+  expect_identical(names(formals(batch_correct)), c('counts', 'method', 'batch', 'formula', 'data', '...'))
 
   # The check itself catches exact names and prefixes, and allows the
   # pass-through ones.

@@ -228,3 +228,140 @@ Follows [README.md](README.md) § "Result attributes and plots".
 - Morton, J. T., Sanders, J., Quinn, R. A., et al. (2017). Balance trees
   reveal microbial niche differentiation. *mSystems*, 2, e00162-16.
   \doi{10.1128/mSystems.00162-16}
+
+
+## Decisions made while implementing (2026-12-01)
+
+Asked of the user at the start:
+
+1. **Groups: the most variable group places the axes** (the user's
+   choice, over the plan's pooled layout). The group with the largest
+   total variance (the sum of its balances' variances; ties to the first
+   level) sets the axes' positions and the means' places on them, so its
+   thick lines join the axes exactly; every other group's means sit on the
+   same axes, at their own place along them, and their lines (their own
+   variances) may stop short of the axis above or run past it. This is
+   the paper's rule ("the most variable sample has to be plotted first").
+   Note: the paper's own Figure 1 lays out **West** (bold), which is the
+   *less* variable group of its food data (total 1.80 against East's
+   2.87): West's bar lengths reproduce the figure's proportions
+   (b1 : b2 : b3 : b4 = 0.40 : 0.13 : 0.38 : 0.09 in both), so the figure
+   breaks the paper's stated rule. `coda_dendrogram()` follows the rule,
+   so the same data are laid out by East. The result's `layout_group`
+   attribute names the group used.
+2. **Both orientations, via `horiz`** (the user's choice, over the
+   plan's paper-only): `horiz = TRUE` (default) is the paper's (features as
+   rows, labelled on the left, the numerator side at the top, variances
+   growing right); `horiz = FALSE` is compositions' (features along the
+   bottom, the numerator side on the right, variances growing up). The two
+   share one layout, (position along the features, height), with x and y
+   swapped; with `horiz = FALSE` the coordinates are exactly
+   compositions'.
+
+Made while implementing:
+
+- **The placement rule, verified.** The plan's "reconstructed" rule (a
+  child's axis offset from its parent's by the child's variance; each axis
+  spanning its children's attachment points, `-u` at the denominator's,
+  `+u` at the numerator's; leaves at 0; the root's line ending at W, the
+  largest sum of variances along a path) is exactly what both the 2011
+  paper's Figure 1 and compositions draw. With `horiz = FALSE, limits =
+  c(-4, 4)`, **every segment** coda_dendrogram() draws (axes, variance
+  lines, leaves' lines) equals compositions 2.0.9's (from its recorded
+  display list) to ≤ 3.6e-15, on all seven fixture cases.
+- **Ward merges: the second branch is the numerator** (`merge[, 2]`), not
+  the plan's "left branch": that is how compositions' `mergetree` reads a
+  merge (the plan's convention negated every balance and mirrored the
+  layout against it). It also keeps hclust's left branch on the left with
+  `horiz = FALSE`.
+- **`tree` as in `philr()`**: `NULL` uses the tree inside `counts`
+  (phyloseq, rbiom, TreeSummarizedExperiment, `attr(counts, 'tree')`),
+  since `validate_counts()` pulls it for every function with a `tree`
+  argument; Ward clustering is used only when there is no tree, or with
+  the new **`tree = FALSE`**. A given `basis` wins over a tree inside
+  `counts` (only an explicitly given `tree` with `basis` is an error).
+  Polytomy and unrooted-tree warnings are `philr()`'s.
+- **Balance names:** a given SBP's row names, else `b<row>` **by its row
+  in `basis`** (not by preorder, so that they match the user's matrix);
+  a tree's are `philr()`'s column names (node labels, else `n<k>`); Ward
+  balances are `b1`, `b2`, ... in preorder. Rows of the result (and of the
+  `sbp` attribute) are always in preorder, numerator first.
+- **Nesting check:** `ilr_basis()` accepts orthogonal SBPs that do not
+  nest (e.g. the Hadamard rows `(1,1,-1,-1)`, `(1,-1,1,-1)`,
+  `(1,-1,-1,1)`), which have no tree; `sbp_tree()` refuses them ("not a
+  sequential binary partition: ..."). It identifies each row by (first
+  feature, size), unique in a nested partition, and checks each group of
+  two or more features against the row with that key, vectorized
+  (D = 3000 in well under a second). The plan's `sbp_nodes()` became
+  `sbp_tree()`, which returns the partition as a `phylo` (node D + r = row
+  r, first child the numerator), so that item 92's `tree_walk()` gives the
+  preorder, parents, leaf rows (`y` = D..1 in preorder, numerator first)
+  and children; `cd_renumber()` puts the rows in preorder.
+- **Balances** come from `C_log_ratio_coords()` with the SBP's basis
+  (`sbp_basis()`) as `ilr()` computes them, bit for bit, without
+  `ilr_basis()`'s orthonormality check (a nested SBP's basis is
+  orthonormal): that check is O(D³) and took a third of the time at
+  D = 3000. `ilr_basis()`'s CSR construction became the shared
+  `basis_csr()` in `R/log_ratio_transforms.r`. Ward clustering uses
+  `hclust(sqrt(vlr(...)))` on the dist object, never a dense D × D matrix.
+- **D = 2 is allowed** (one balance; the plan listed "fewer than 3
+  features" as an error, but a two-part dendrogram is well defined);
+  fewer than 2 features is `log_ratio_input()`'s error.
+- **Limits:** `limits = NULL` gives `u = max(pretty(c(0, m)))`, m the
+  largest |5% or 95% quantile| over balances and groups (singletons
+  included), or 1 when every quantile is 0. Only symmetric `c(-u, u)` is
+  accepted. Clamped means are drawn as open circles at the axis' end (and
+  the layout uses the clamped place, as compositions does), clamped
+  whiskers end in a small open circle.
+- **Group overlays are not offset** (the plan's "few pixels per group"):
+  means of different groups already sit at their own places on the axes,
+  and an offset would detach the layout group's lines from the axes. The
+  layout group is drawn first and the others over it, in level order, as
+  the paper overlays its second sample. Box plots stand side by side across
+  each axis (0.07 inch apart), in level order; groups of one sample get a
+  mean point only, with one warning naming them; a CoDa-dendrogram with
+  no group of two samples is an error.
+- **Drawing details:** mean points (`pch = 16`, open when clamped) are
+  drawn in every type; leaves' lines are thin `grey60`; feature labels
+  shrink to fit the rows (cex ≤ 0.8) and move out past the box plots of
+  the axes next to the leaves; the window (item 92's `tree_window()`)
+  leaves room for the labels and for the longest group line, so no
+  `par()` is changed. The variance axis is measured from the root's end
+  (0 at W), labelled "Variance (total = 2.65)", or "(total = 2.87 in E)"
+  with groups, and the legend shows each group's total variance. The
+  subtitle names the partition and the axes' interval: "Partition: given;
+  axes (-4, 4)".
+- **Value:** as planned, plus attributes `limits` (the `c(-u, u)` used)
+  and `layout_group`; `x`, `y` are where each group's mean is drawn (so
+  they swap with `horiz`). A plain data frame, no class.
+- **Fixtures** (`data-raw/expected/coda_dendrogram.r`, 16 kB): the plan's
+  5-part example; the paper's Table 1 food data with its Table 2 SBP, all
+  samples and each group alone; a 7-part SBP whose rows and columns are
+  out of preorder; a Ward merge of an 8-part table; a random 12-tip ape
+  tree. compositions' balances (`ilr(acomp(x), V =
+  gsi.buildilrBase(signary))`), means, variances and drawn segments
+  (`recordPlot()`) are stored; compositions' code was not read.
+
+
+## Outcome (from the implementing session's final report)
+
+**Item 102, done 2026-12-01.** Commit `953f6e6c` (work); this tick.
+
+- **Against compositions 2.0.9** (output only), with `horiz = FALSE,
+  limits = c(-4, 4)`: on seven cases (the plan's 5-part SBP, the paper's
+  food data with all samples, West and East, an SBP out of preorder, a
+  Ward merge, a random 12-tip ape tree) the balances, means and variances
+  match to ≤ 1.3e-15, and **every drawn segment** (axes, variance lines,
+  leaves' lines) to ≤ 3.6e-15. The food data's pooled total variance is
+  the 2.65 of the paper's Figure 1 caption. Tree balances equal
+  `philr()`'s uniform coordinates (≤ 1e-12, by node label).
+- **Speed:** 3,000 features × 100 samples in 3.0 s (half of it `vlr()`
+  and `sbp_basis()`); typical tables (D ≤ 1,000) well under a second.
+- **Tests:** CRAN suite 701 (baseline 700), full suite 55,994 (baseline
+  55,815; 179 in `test-coda_dendrogram.r`), all ok on an -O2 install with
+  R 4.3.3; `R/coda_dendrogram.r` covered except three branches, which
+  then got tests (and a fix: `NA` in numeric `groups`); `R CMD check
+  --no-manual --ignore-vignettes`: 1 NOTE (installed size, as before).
+- Many PNGs were rendered and looked at: the paper's Figure 1 data (all,
+  two groups, both orientations), 6, 60 and 300 features, three groups,
+  clamped means, a singleton group, two features.

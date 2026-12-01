@@ -481,7 +481,7 @@
   expect_identical(feature_assoc(counts, 'vlr', pseudocount = 1, seed = 3L), vlr(counts, pseudocount = 1))
   expect_identical(feature_assoc(t(counts), 'phi_s', margin = 2L, pseudocount = 1),
                    phi_s(counts, pseudocount = 1))
-  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso'))
+  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso', 'secom_pearson', 'secom_spearman', 'secom_distance'))
   expect_identical(list_feature_assocs('name')[[4]], 'SparCC Correlation')
   expect_identical(names(list_feature_assocs('func')), list_feature_assocs('id'))
   expect_identical(list_feature_assocs('list')$sparcc$fisher_z, TRUE)
@@ -503,15 +503,17 @@
   expect_null(feature_assoc_info('bray'))
   # The new aliases, and the assoc/net prefixes, are in no other registry;
   # neither are SPIEC-EASI's (item 65) ids and aliases, nor their prefixes
-  # spi, semb, glasso, graphical and neighbo(u)rhood.
+  # spi, semb, glasso, graphical and neighbo(u)rhood; nor SECOM's (item 96)
+  # names and alias, nor the prefix sec.
   se_alias <- c('spieceasimb', 'spieceasiglasso', 'semb', 'meinshausenbuhlmann',
                 'neighbourhoodselection', 'neighborhoodselection', 'seglasso',
-                'glasso', 'graphicallasso')
-  for (reg in c('METRICS', 'ORDINATIONS', 'COUNT_ORDS', 'DIST_TESTS', 'ZERO_REPLACEMENTS', 'DA_TESTS'))
+                'glasso', 'graphicallasso', 'secompearson', 'secomspearman',
+                'secomdistance', 'secomdistancecorrelation', 'secomlinear')
+  for (reg in c('METRICS', 'ORDINATIONS', 'COUNT_ORDS', 'DIST_TESTS', 'ZERO_REPLACEMENTS', 'DA_TESTS', 'ALPHA_TESTS'))
     if (exists(reg))
       expect_identical(
         c(intersect(names(exact_names(reg)), c('rho', 'propr', 'rhop', 'phi', 'phs', 'phis', 'fastspar', 'logratiovariance', se_alias)),
-          grep('^(assoc|net|spi|semb|glasso|graphical|neighbo|meinshausen)', names(exact_names(reg)), value = TRUE)),
+          grep('^(assoc|net|spi|semb|glasso|graphical|neighbo|meinshausen|sec)', names(exact_names(reg)), value = TRUE)),
         character(0), info = reg )
   for (nm in c('spiec_easi_mb', 'SE(MB)', 'neighbourhood selection', 'Meinshausen-Buhlmann'))
     expect_identical(match_feature_assoc(nm)$id, 'spiec_easi_mb', info = nm)

@@ -237,7 +237,8 @@ static void egl_chol_solve (const double *L, int p, double *b) {
 // One group's log mean b (mu_i = exp(b + off_i)): Newton's method on the
 // score sum (y - mu) / (1 + phi mu). -Inf when the group has no counts.
 static double egl_fit_group (
-    const double *y, const double *off, const int *rows, int m, double phi ) {
+    const double *y, const double *off, const int *rows, int m,
+    const double *phi, int ps ) {
 
   long double sy = 0, se = 0;
   for (int k = 0; k < m; k++) { sy += y[rows[k]]; se += exp(off[rows[k]]); }
@@ -247,9 +248,10 @@ static double egl_fit_group (
     long double u = 0, inf = 0;
     for (int k = 0; k < m; k++) {
       int i = rows[k];
-      double mu = exp(b + off[i]), v = 1 + phi * mu;
+      double ph = phi[(size_t) i * ps];
+      double mu = exp(b + off[i]), v = 1 + ph * mu;
       u   += (y[i] - mu) / v;
-      inf += mu * (1 + phi * y[i]) / (v * v);
+      inf += mu * (1 + ph * y[i]) / (v * v);
     }
     double step = (double) (u / inf);
     b += step;
@@ -259,9 +261,9 @@ static double egl_fit_group (
 }
 
 
-static double egl_dev (const double *y, const double *mu, int n, double phi) {
+static double egl_dev (const double *y, const double *mu, int n, const double *phi, int ps) {
   long double s = 0;
-  for (int i = 0; i < n; i++) s += egl_unit_dev(y[i], mu[i], phi);
+  for (int i = 0; i < n; i++) s += egl_unit_dev(y[i], mu[i], phi[(size_t) i * ps]);
   return (double) s;
 }
 
@@ -273,11 +275,34 @@ int egl_fit (
 }
 
 
+static int egl_fit_core (
+    const egl_design_t *d, const double *y, const double *off,
+    const double *phi, int ps, const double *start, double *beta, double *mu,
+    double *work );
+
 // As egl_fit(), starting from the coefficients `start` (p, finite) when
 // given (a warm start; one-way layouts need none). start may be beta.
 int egl_fit_from (
     const egl_design_t *d, const double *y, const double *off, double phi,
     const double *start, double *beta, double *mu, double *work ) {
+  return egl_fit_core(d, y, off, &phi, 0, start, beta, mu, work);
+}
+
+
+// As egl_fit_from(), with a dispersion per observation (phis: n), as
+// glmFit() with a dispersion matrix (batch_combat_seq()).
+int egl_fit_phis (
+    const egl_design_t *d, const double *y, const double *off, const double *phis,
+    const double *start, double *beta, double *mu, double *work ) {
+  return egl_fit_core(d, y, off, phis, 1, start, beta, mu, work);
+}
+
+
+// The fit; observation i's dispersion is phi[i * ps].
+static int egl_fit_core (
+    const egl_design_t *d, const double *y, const double *off,
+    const double *phi, int ps, const double *start, double *beta, double *mu,
+    double *work ) {
 
   int n = d->n, p = d->p;
   const double *X = d->X;
@@ -288,7 +313,7 @@ int egl_fit_from (
     for (int g = 0; g < p; g++) {
       int m = 0;
       for (int i = 0; i < n; i++) if (d->grp[i] == g) rows[m++] = i;
-      b[g] = egl_fit_group(y, off, rows, m, phi);
+      b[g] = egl_fit_group(y, off, rows, m, phi, ps);
     }
     for (int i = 0; i < n; i++) mu[i] = R_FINITE(b[d->grp[i]]) ? exp(b[d->grp[i]] + off[i]) : 0;
     if (beta)
@@ -338,7 +363,7 @@ int egl_fit_from (
     eta[i] = fmin((double) s, 700);
     mu[i]  = exp(eta[i]);
   }
-  double dev = egl_dev(y, mu, n, phi);
+  double dev = egl_dev(y, mu, n, phi, ps);
   double lambda = 0;
   int it, conv = 0;
 
@@ -347,12 +372,12 @@ int egl_fit_from (
     // Score and information.
     for (int j = 0; j < p; j++) {
       long double s = 0;
-      for (int i = 0; i < n; i++) s += X[i + (size_t) n * j] * (y[i] - mu[i]) / (1 + phi * mu[i]);
+      for (int i = 0; i < n; i++) s += X[i + (size_t) n * j] * (y[i] - mu[i]) / (1 + phi[(size_t) i * ps] * mu[i]);
       U[j] = (double) s;
       for (int k = 0; k <= j; k++) {
         long double t = 0;
         for (int i = 0; i < n; i++)
-          t += X[i + (size_t) n * j] * X[i + (size_t) n * k] * (mu[i] / (1 + phi * mu[i]));
+          t += X[i + (size_t) n * j] * X[i + (size_t) n * k] * (mu[i] / (1 + phi[(size_t) i * ps] * mu[i]));
         I[j + (size_t) p * k] = I[k + (size_t) p * j] = (double) t;
       }
     }
@@ -374,7 +399,7 @@ int egl_fit_from (
         for (int j = 0; j < p; j++) s += (long double) X[i + (size_t) n * j] * bn[j];
         mt[i] = exp(fmin((double) s, 700));
       }
-      double dn = egl_dev(y, mt, n, phi);
+      double dn = egl_dev(y, mt, n, phi, ps);
       if (dn <= dev + 1e-13 * (fabs(dev) + 1)) {
         accepted = 1;
         long double g = 0;

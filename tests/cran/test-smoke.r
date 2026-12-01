@@ -276,7 +276,7 @@
   nm <- nmit(counts, 'subj', lm_meta, cpus = cpus)
   expect_true(inherits(nm, 'ecodive_dist') && attr(nm, 'Size') == 5L && all(is.finite(nm)) && all(nm >= 0))
 
-  # Batch correction: MMUPHin and ComBat.
+  # Batch correction: MMUPHin, ComBat, ComBat-seq, ConQuR, the wrapper.
   bm <- batch_mmuphin(counts, 'grp', ~ x, meta, cpus = cpus)
   expect_true(inherits(bm, 'ecodive_batch') && identical(dim(bm), dim(counts)) && all(is.finite(bm)))
   expect_true(identical(dimnames(bm), dimnames(counts)) && all(bm == round(bm)) && nrow(attr(bm, 'batch_effects')) == 24L)
@@ -284,6 +284,19 @@
   expect_true(inherits(bc, 'ecodive_batch') && identical(dim(bc), dim(counts)) && all(is.finite(bc)))
   z <- batch_combat(counts, 'grp', data = meta, norm = 'log', parametric = FALSE, cpus = cpus)
   expect_true(inherits(z, 'ecodive_batch') && all(is.finite(z)) && is.logical(attr(z, 'adjusted')))
+  bs <- batch_combat_seq(counts, 'grp', ~ x, meta, cpus = cpus)
+  expect_true(inherits(bs, 'ecodive_batch') && identical(dim(bs), dim(counts)) && all(bs == round(bs)))
+  z <- batch_combat_seq(counts, 'grp', data = meta, shrink = TRUE, n_shrink_features = 5L, cpus = cpus)
+  expect_true(inherits(z, 'ecodive_batch') && nrow(attr(z, 'batch_effects')) == 24L)
+  bq <- batch_conqur(counts, 'grp', ~ x, meta, taus = seq(0.1, 0.9, by = 0.1), cpus = cpus)
+  expect_true(inherits(bq, 'ecodive_batch') && identical(dim(bq), dim(counts)) && all(bq == round(bq)))
+  z <- batch_conqur(counts, 'grp', data = meta, quantile_type = 'composite', logistic_lasso = TRUE, taus = c(0.25, 0.5, 0.75), cpus = cpus)
+  expect_true(inherits(z, 'ecodive_batch') && all(z >= 0) && is.logical(attr(z, 'adjusted')))
+  z <- batch_conqur_tune(counts, 'grp', data = meta, prevalence = c(0, 1), quantile_type = 'standard', taus = c(0.25, 0.5, 0.75), cpus = cpus)
+  expect_true(inherits(z, 'ecodive_batch') && is.data.frame(attr(z, 'strategies')))
+  expect_identical(batch_correct(counts, 'combat_seq', 'grp', ~ x, meta, cpus = cpus), bs)
+  expect_true(all(c('mmuphin', 'combat', 'combat_seq', 'conqur') %in% list_batch_corrections('id')))
+  expect_identical(match_batch_correction('ConQuR')$id, 'conqur')
 
   # Associations: SparCC.
   z <- sparcc(counts[, 1:10], n_draws = 5L, permutations = 9L, cpus = cpus)
@@ -308,9 +321,22 @@
     expect_identical(nrow(assoc_network(se, cpus = cpus)$edges), sum(se != 0))
   }
 
+  # Associations: SECOM (12 features give a warning: the biases need more).
+  for (id in c('secom_pearson', 'secom_spearman', 'secom_distance')) {
+    sc <- suppressWarnings(
+      if (id == 'secom_distance') secom_distance(counts, permutations = 9L, cpus = cpus)
+      else feature_assoc(counts, id, n_splits = 2L, cpus = cpus) )
+    expect_true(inherits(sc, 'ecodive_dist') && attr(sc, 'Size') == 12L && length(sc) == 66L, info = id)
+    expect_true(all(is.finite(sc)) && all(abs(sc) <= 1) && identical(attr(sc, 'method'), id), info = id)
+    expect_identical(attr(sc, 'Labels'), colnames(counts), info = id)
+    expect_true(length(attr(sc, 'p_value')) == 66L && all(attr(sc, 'p_value') >= 0 & attr(sc, 'p_value') <= 1), info = id)
+    expect_true(identical(attr(sc, 'n_pairs'), rep(20L, 66L)) && identical(names(attr(sc, 'bias')), rownames(counts)), info = id)
+    expect_true(id == 'secom_distance' || (is.finite(attr(sc, 'threshold')) && length(attr(sc, 'cv_error')) == 100L), info = id)
+  }
+
   # Associations by name, and networks.
   expect_identical(feature_assoc(counts, 'rho_p', cpus = cpus), rho_p(counts, cpus = cpus))
-  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso'))
+  expect_identical(list_feature_assocs('id'), c('vlr', 'rho_p', 'phi_s', 'sparcc', 'spiec_easi_mb', 'spiec_easi_glasso', 'secom_pearson', 'secom_spearman', 'secom_distance'))
   expect_identical(match_feature_assoc('FastSpar')$id, 'sparcc')
   an <- assoc_network(z, threshold = 0.2, cpus = cpus)
   expect_true(inherits(an, 'ecodive_network') && nrow(an$nodes) == 10L)
@@ -542,6 +568,12 @@
   sp_tune <- splsda_tune(counts, 'grp', meta, n_features = c(2, 4), n_axes = 2, n_folds = 2, n_repeats = 1, cpus = cpus)
   expect_identical(length(sp_tune$n_features), 2L)
   expect_true(is.factor(predict(splsda(counts, 'grp', meta, n_features = 3, cpus = cpus), counts, cpus = cpus)))
+  dia <- diablo(list(a = counts, b = sqrt(counts)), 'grp', meta, n_features = 2, cpus = cpus)
+  expect_inherits(dia, 'ecodive_diablo')
+  expect_true(is_ord(dia$scores$a, 'DIABLO'))
+  expect_true(is.factor(predict(dia, list(a = counts, b = sqrt(counts)), cpus = cpus)))
+  dia_tune <- diablo_tune(list(a = counts, b = sqrt(counts)), 'grp', meta, n_features = c(1, 2), n_axes = 1, n_folds = 2, n_repeats = 1, cpus = cpus)
+  expect_identical(length(dia_tune$n_features), 2L)
   expect_true(is_ord(dist_ord(dm, 'pcoa', cpus = cpus), 'PCoA'))
   expect_true(all(c('pcoa', 'nmds', 'umap') %in% list_dist_ords('id')))
   expect_identical(match_dist_ord('cmdscale')$id, 'pcoa')
@@ -637,7 +669,9 @@
     mantel_partial = mantel_partial(dm, 'x', rep(1:4, 5), meta, permutations = 9, cpus = cpus),
     moran_i   = moran_i('x', dm, meta, permutations = 9, cpus = cpus),
     procrustes_test = procrustes_test(o, pcoa(dm, n_axes = 2, cpus = cpus), permutations = 9, cpus = cpus),
-    dist_test = dist_test(dm, 'permanova', 'grp', meta, permutations = 9, cpus = cpus) )
+    dist_test = dist_test(dm, 'permanova', 'grp', meta, permutations = 9, cpus = cpus),
+    mirkat    = mirkat(dm, 'x', meta, p_method = 'permutation', permutations = 9, cpus = cpus),
+    mirkat_binary = mirkat(list(bc = dm, euc = dist(counts)), 'grp', meta, permutations = 9, cpus = cpus) )
 
   for (nm in names(tests)) {
     t <- tests[[nm]]
@@ -656,6 +690,9 @@
     expect_identical(tests[[nm]]$p_adjust, 'holm', info = nm)
   expect_true(all(c('permanova', 'mantel') %in% list_dist_tests()$id))
   expect_identical(match_dist_test('adonis2')$id, 'permanova')
+  mk <- mirkat(dm, 'x', meta, formula = ~ grp, cpus = cpus)
+  expect_inherits(mk, 'ecodive_mirkat')
+  expect_true(mk$p_value >= 0 && mk$p_value <= 1 && mk$n_perm == 0L)
 
 
 
@@ -700,6 +737,7 @@
   expect_true(drawn(dirmult_lm(counts, ~ grp + x, meta, n_draws = 8L, cpus = cpus)))
   expect_true(drawn(sparcc(counts, n_draws = 5L, cpus = cpus)))
   expect_true(drawn(se))   # spiec_easi_glasso()
+  expect_true(drawn(sc))   # secom_distance()
   expect_true(drawn(se, type = 'stability'))
   expect_true(drawn(st))   # sourcetracker()
   expect_true(drawn(dc))   # decontam()
@@ -725,6 +763,8 @@
   expect_true(drawn(fvo))    # feature_volatility()
   expect_true(drawn(bm))   # batch_mmuphin()
   expect_true(drawn(bc, type = 'means'))   # batch_combat()
+  expect_true(drawn(bs))   # batch_combat_seq()
+  expect_true(drawn(bq))   # batch_conqur()
   expect_true(is.data.frame(decontam_frequency_plot(counts, 'F1', dc_conc, dc_neg)))
   expect_true(drawn(fit))   # ancombc2()
   expect_true(drawn(ancombc_global(fit, cpus = cpus)))
@@ -752,6 +792,7 @@
   expect_true(drawn(alpha_ttest(adiv, 'grp', meta, cpus = cpus)))
   expect_true(drawn(alpha_lm(adiv, ~ grp + x, meta, groups = 'grp', pairwise = TRUE, cpus = cpus)))
   expect_true(drawn(alpha_cor(adiv, 'x', meta, cpus = cpus)))
+  expect_true(drawn(mk))
   for (nm in names(tests)) {
     expect_true(drawn(tests[[nm]]), info = nm)
     expect_true(drawn(tests[[nm]], type = 'null'), info = nm)
@@ -768,6 +809,9 @@
   expect_true(length(attr(z, 'hulls')) == 2L && length(attr(z, 'spiders')) == 2L)
   z <- withVisible(tree_plot(ecodive::ex_tree, type = 'circular'))
   expect_true(!z$visible && nrow(z$value) == 11L && all(is.finite(z$value$x)))
+  z <- withVisible(coda_dendrogram(counts, groups = 'grp', data = meta, cpus = cpus))
+  expect_true(!z$visible && nrow(z$value) == 22L && all(is.finite(z$value$var)) &&
+              identical(dim(attr(z$value, 'sbp')), c(11L, 12L)))
   z <- withVisible(plot(zt, type = 'cladogram'))
   expect_true(!z$visible && nrow(z$value) == 15L)
   z <- withVisible(abundance_heatmap(counts, 'grp', meta, n_features = 8, cpus = cpus))

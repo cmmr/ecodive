@@ -132,7 +132,7 @@ static void dg_fmm (int n, const double *x, const double *y, double *b, double *
 // maximizeInterpolant(): the maximum of the FMM spline through (x, y),
 // searched in the two segments next to the largest y (first if tied).
 // work: 3 n doubles.
-static double dg_maxinterp (int n, const double *x, const double *y, double *work) {
+double dg_maxinterp (int n, const double *x, const double *y, double *work) {
   double *b = work, *c = b + n, *d = c + n;
   int k = 0;
   for (int i = 1; i < n; i++) if (y[i] > y[k]) k = i;

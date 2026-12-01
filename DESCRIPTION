@@ -63,7 +63,7 @@ Authors@R: c(
     person(
       "Huang", "Lin",
       role    = c("ctb", "cph"),
-      comment = "ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port"),
+      comment = "ANCOM-BC and ANCOM-BC2 ('ANCOMBC'), via scikit-bio's port, and SECOM"),
     person(
       "Gibraan", "Rahman",
       role    = c("ctb", "cph"),
@@ -143,7 +143,7 @@ Authors@R: c(
     person(
       "sva authors",
       role    = c("ctb", "cph"),
-      comment = "ComBat batch correction (batch_combat()), ported from 'sva'"),
+      comment = "ComBat and ComBat-seq batch corrections (batch_combat(), batch_combat_seq()), ported from 'sva'"),
     person(
       "PySAL Developers",
       role    = c("ctb", "cph"),

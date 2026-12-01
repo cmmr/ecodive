@@ -628,3 +628,196 @@ Settled while implementing:
   `print.ecodive_batch()` work for any method that stores the same
   attributes. ComBat-seq's shrinkage plot should say when
   \eqn{\gamma^* = \hat\gamma} (`shrink = FALSE`).
+
+
+## Decisions made while implementing (item 99, 2026-12-01)
+
+Asked of the user at the start:
+
+- **ConQuR scope:** `batch_conqur()` (ConQuR's `ConQuR()`, with
+  `libsize = TRUE` for `ConQuR_libsize()`) **and** a tuning function,
+  `batch_conqur_tune()` (`Tune_ConQuR()`).
+- **Tracing ConQuR:** allowed. ConQuR (GPL-3) and edgeR (GPL) were only
+  run; their source was never read. Their calls into base R, quantreg,
+  glmnet and cqrReg were traced (arguments and results recorded as data)
+  to settle what the documentation leaves open; the fixture script keeps
+  the per-taxon random draws (`runif()` jitter, `cv.glmnet()` folds) so
+  the tests can pass them to the internal `conqur_core(draws =)`.
+- **ComBat-seq shrinkage:** likelihood weights on the log scale, relative
+  to the largest (as item 53's non-parametric ComBat), so large batches
+  shrink where sva's products underflow; listed under "Differences from
+  sva".
+- **`ref_batch` default:** the first batch (ConQuR has no default).
+
+Settled while implementing, `batch_combat_seq()`:
+
+- **Files:** `R/batch_combat_seq.r` + `src/batch_combat_seq.c` (sva's
+  Artistic-2.0 notice and "how it differs"; the sva stanza in
+  `inst/COPYRIGHTS` and the sva entry in `DESCRIPTION` extended). The
+  edgeR parts reuse item 93's `src/edger_glm.c` (refactored: a dispersion
+  per observation, `egl_fit_phis()`) and `src/edger_disp.c`
+  (`dg_maxinterp()` made public).
+- **edgeR's rules, settled from its outputs:** common dispersion by Cox–
+  Reid APL over \eqn{t = \phi^{1/4}} on the rows with ≥ 5 counts
+  (`subset` = all of them); tagwise with `prior.df = 0`: the APL on the
+  grid `cd · 2^seq(-6, 6, length = 11)`, maximised by `maximizeInterpolant`
+  (an FMM spline), rows summing to < 5 take the common one;
+  `glmFit(prior.count = 1e-4)`: prior counts `1e-4 · L_gi / mean_i(L_gi)`,
+  offset `log(L_gi + 2 · pc)`; ComBat-seq's \eqn{\hat\gamma} are the
+  prior-count coefficients and \eqn{\hat\mu} the unshrunk fit's values.
+  \eqn{\alpha_g = \sum_b \hat\gamma_{gb} n_b / n}, then a refit with offset
+  \eqn{\log L + \alpha}.
+- **sva's per-batch design:** batch dummies + covariates; a batch's own
+  dispersion design is `NULL` when it has ≤ q + 1 samples or its
+  covariate model is rank deficient.
+- **Quantile matching:** `1 + qnbinom(pnbinom(y - 1, old), new)`, counts
+  ≤ 1 and \eqn{|p - 1| < 10^{-4}} unchanged, on the main thread with
+  Rmath's `pnbinom_mu()` / `qnbinom_mu()`.
+- **Statuses:** errors for no feature present in every batch, a batch
+  without a feature of ≥ 5 counts (edgeR would fail), and
+  `n_shrink_features` ≥ the number adjusted; `n_shrink_features` subsets
+  come from PCG (`rng_seed(seed, b * D + f)`), the only difference from
+  sva's `sample()`.
+- **Attributes:** item 53's `batch_effects` (\eqn{\hat\gamma},
+  \eqn{\gamma^*}, the dispersions as \eqn{\hat\delta}, \eqn{\delta^*}),
+  `dispersion` (the pooled \eqn{\phi^*}) and `common_dispersion` (per
+  batch). The shrinkage plot says "Not shrunk (shrink = FALSE)" when
+  \eqn{\gamma^* = \hat\gamma}.
+- **Fixture:** sva 3.50.0 (Bioconductor 3.18; `ComBat_seq.R` and
+  `helper_seq.R` identical to 3.60.0) with edgeR 4.0.16, six cases (null,
+  group, covariate, a batch with too few df, a rank-deficient batch, shrink
+  with and without `shrink.disp`), sva's intermediates obtained by sourcing
+  its (Artistic) R code to return them, and edgeR's common / tagwise /
+  `glmFit` outputs for the clean-room parts (92 KB).
+- **Parity:** one-way designs identical counts, dispersions ~4e-11,
+  \eqn{\hat\gamma} 1.3e-12 absolute, \eqn{\hat\mu} 1.7e-12. With
+  covariates, edgeR's Levenberg fits stop at their tolerance (1e-6) while
+  ecodive's converge (always a lower deviance), so estimates agree to
+  ~1e-4 and at most one count differs per case (13 of 400,000 cells in a
+  200 × 2,000 benchmark).
+
+Settled while implementing, `batch_conqur()` (clean room):
+
+- **The model**, from traces: per taxon, `glm.fit()` (in R, ecodive's
+  `conqur_core()`) of presence on `[1, covariates, non-reference batch
+  dummies]` gives \eqn{\hat\pi} and the batch-free \eqn{\hat\pi^*};
+  non-zero counts are jittered, \eqn{W = Y + U(0, 1)}; a quantile
+  regression at each τ on the non-zero samples' design with absent levels
+  (all-zero columns) dropped. The quantile function is 0 for
+  \eqn{\tau \le 1 - \hat\pi}, else \eqn{\lceil \hat Q_W(\tau') - 1\rceil} at
+  the grid level \eqn{\tau'} nearest \eqn{(\tau - (1 - \hat\pi)) / \hat\pi}
+  (ties to the lower). Matching: the levels where the function equals the
+  count → the rounded mean of the batch-free values there; else the
+  batch-free value at the highest level below the count; else the first;
+  finally max(0, ·).
+- **Which taxa:** fitted when non-zero counts > P (P = the full design's
+  columns with intercept); the lasso when ≥ 2 (the composite jitters at ≥
+  2 but needs > P). The logistic lasso only when present and absent in ≥ 9
+  samples each.
+- **Interpolation:** window \eqn{w = n^{-\delta}} (n all samples): for
+  \eqn{cp < \tau \le cp + w}, \eqn{\lceil W_{top} (\tau - cp) / w - 1\rceil},
+  \eqn{W_{top}} the quantile at the level nearest \eqn{w / \hat\pi} (1 when
+  that exceeds 1).
+- **Simple matching:** R's type-1 quantiles per batch (index rule
+  `h = (n p > j)`), each non-reference batch matched to the reference's;
+  the reference is unchanged.
+- **Library size:** presence on the raw totals as a column; quantile
+  regressions of \eqn{\log Y - \log L} without jitter; quantiles
+  \eqn{e^{Q} L}, continuous; matched with a relative tolerance of 1e-8
+  (ConQuR compares exactly, and floating-point equality decided 0.5% of
+  its counts); the result rounded.
+- **Logistic lasso:** glmnet's conventions in C (population-sd
+  standardisation, 100 λ, `lambda.min.ratio` 1e-4 / 0.01, its early stop
+  at deviance ratio > 0.999 or change < 1e-5 after 5, CV deviance with
+  probabilities clamped at 1e-5, the first minimum), refitted at
+  `lambda.min`; the batch-free design scaled with the original centre and
+  scale. Folds: `rep(1:K)` permuted by PCG.
+- **Quantile lasso:** λ = 2p/n⁺ (or 2p/log n⁺), p the non-intercept
+  columns, on the design standardised over the non-zero samples (mean,
+  sd; columns with sd 0 dropped), intercept unpenalised; solved exactly.
+- **Composite:** cqrReg's `cqr.fit.lasso()` model (standardised design
+  without intercept, shared slopes, one intercept per τ, λ = 2p/n), solved
+  exactly as a linear program; quantiles \eqn{b_k + z\beta}.
+- **Solvers** (written from Koenker & D'Orey 1987 / Koenker 2005, no
+  quantreg code read): `src/rq_simplex.c`, a simplex on the vertices with
+  steepest-edge pivots and weighted-median long steps, a BR stage-1 start,
+  warm started across τ (a fresh start per τ matched quantreg's choice
+  among tied optima more often, 0.19% vs 0.40% of counts, but was 5×
+  slower); penalties as pseudo-rows. `src/cqr_simplex.c`, the composite's
+  structured simplex (K "primary" rows, one per τ, and p "extra" rows; a
+  p × p system), started from the median regression's vertex, with a
+  hashed lexicographic perturbation (splitmix64) against cycling at
+  degenerate vertices and a final unperturbed vertex. Residuals are not
+  rounded to zero during the perturbed iterations: doing so recreated
+  degenerate vertices, where two rows traded places with zero-length
+  steps until the step cap (a 300 × 300 table took 15 minutes; one such
+  taxon is a test, `tests/full/expected/cqr_degenerate.rds`). The cap is
+  100 (K + p) + 20 n + 1000 steps (typical fits: a few hundred). Both
+  solvers ignore direction components below 1e-12 of the largest in the
+  ratio test (near-singular pivots). Checked against lpSolve: 0 of 300
+  random problems not optimal. A taxon whose regression still fails is
+  left unchanged, with a warning.
+- **Random draws:** the jitter of taxon j from `rng_seed(seed, 2j)`, its
+  folds from `rng_seed(seed, 2j + 1)`, so results are identical for any
+  `cpus`; the internal `draws =` hook takes ConQuR's.
+- **Tuning (`batch_conqur_tune()`):** per reference batch and prevalence
+  band, the candidates `logistic_lasso` × `quantile_type` ×
+  `lambda_quantile` (non-standard types) × `interpolate`, simple matching
+  if asked, and "original" (uncorrected), scored by
+  PERMANOVA R² of batch on Bray–Curtis of the band's sub-table (samples
+  summing to 0 dropped); bands right-closed, the lowest including its
+  lower edge; the reference batch chosen by the combined table's R².
+  ecodive keeps the taxa in their original order (ConQuR groups them by
+  band) and corrects taxa outside every band with the standard strategy.
+  Attributes `strategies` (band, taxa, strategy, `r_squared`,
+  `r_squared_original`) and `r_squared` per reference.
+- **Parity** (share of counts that differ, given ConQuR's draws; the
+  120 × 24 simulated fixture): simple matching identical; standard 1.7%,
+  reference "2" 2.0%, coarse τ 4.1%, interpolation 1.6%, logistic lasso
+  2.4% (all non-unique optima); lasso 8.3% and 25%, composite 26%,
+  penalised 10% (quantreg's interior point and cqrReg's coordinate descent
+  stop short of the optimum); library size 21% (unjittered ties). The
+  batch R² after correction is within 0.0022 of ConQuR's in every case.
+  On ConQuR's own Sample_Data (traced, not redistributed): standard 0.40%.
+
+The wrapper:
+
+- **`batch_correct(counts, method, batch, formula, data, ...)`** with
+  `list_batch_corrections()`, `match_batch_correction()` (one Rd,
+  `batch_corrections`) and `BATCH_CORRECTIONS` rows with `alt_ids`
+  (`zicombat`, `adjustbatch`, `combatseq`, `conditionalquantileregression`).
+  `batch_result()`'s `batch_effects` became optional (ConQuR estimates
+  none; its plot defaults to "means", "shrinkage" is an error).
+
+
+## Outcome (item 99)
+
+- **Commits:** 9431cac1 (`batch_combat_seq()`, `batch_conqur()`,
+  `batch_conqur_tune()`, `batch_correct()`, `list_batch_corrections()`,
+  `match_batch_correction()`), merged with items 95, 96, 97 and 102 in
+  b8d79c0f (one conflict, `plans/parameter_names.md`'s `n_folds` row,
+  both sides kept). All parts of item 99 landed.
+- **Tests:** `test-batch_combat_seq.r` (112), `test-batch_conqur.r`
+  (193), `test-batch_correct.r` (289), `test-wrapper_args.r`, and ten
+  smoke-test lines. Before the merge, on an `-O2` install: 710 results in
+  CRAN mode and 56,143 at home, all passing (baseline d0501a3: 700 and
+  55,815); `R CMD check --no-manual --ignore-vignettes` (LANG=C.UTF-8): 1
+  NOTE, the existing installed size. Coverage of the new code: 100%,
+  except `src/batch_conqur.c` 99.1% (four lines gcov maps to a loop's
+  tail).
+- **Reference agreement:** see "Parity" under the decisions above.
+  ComBat-seq: one-way designs identical counts; with covariates at most
+  one count per case (estimates ~1e-4, edgeR's tolerance). ConQuR, given
+  its draws: simple matching identical; standard 1.7%, the lasso and
+  composite 8–26% of counts (reference solvers stop short of the
+  optimum), batch R² after correction within 0.0022 in every case.
+- **Speed** (4 cores): ComBat-seq 200 samples × 2,000 genes, `~ g`: sva
+  6.4 s, ecodive 2.31 s (1 thread) / 1.26 s (4); 200 × 500 with
+  `shrink`: sva 13.3 s, ecodive 3.01 s / 1.21 s. ConQuR on its
+  Sample_Data (100 taxa): ConQuR 61.7 s, ecodive 0.42 s. 300 × 300
+  simulated: standard 1.8 s / 0.7 s; logistic lasso + quantile lasso
+  5.6 s / 2.0 s; composite (199 levels) 47 s / 13 s.
+- **Open:** "standard" ConQuR differs from quantreg's choice among tied
+  optimal solutions (0.4–2% of counts); matching it count for count
+  would need quantreg's Barrodale–Roberts pivot and tie rules (GPL), for
+  example from a two-team clean-room summary.

@@ -37,13 +37,12 @@
  *
  * The table is pca.c's matrix-free A = J Z D^-1 (pca_table_init()), and
  * X_a is plsda.c's pls_x_t: nothing of size n x p is formed, and sparse
- * tables stay sparse. Only one table can be set up at a time (pca.c keeps
- * it in static variables), so cross-validation fits its folds one after
- * another, with the products inside each fit threaded. The products sum
+ * tables stay sparse. Cross-validation fits its folds one after another,
+ * with the products inside each fit threaded. The products sum
  * in fixed blocks, and everything else runs in a fixed order on the main
  * thread, so results are identical for any number of threads.
  *
- * For block_splsda() (DIABLO), spls_soft_threshold() is the shared sparse
+ * For diablo(), spls_soft_threshold() is the shared sparse
  * step; spls_project() the shared prediction of scores.
  */
 
@@ -310,7 +309,7 @@ SEXP C_splsda(
   }
 
   pls_x_t x = {
-    .n = n, .p = p, .k = 0, .max_k = max_k, .n_threads = n_threads,
+    .n = n, .p = p, .k = 0, .max_k = max_k, .n_threads = n_threads, .tbl = &tbl,
     .T = (double *) R_alloc((size_t) n * max_k, sizeof(double)),
     .P = (double *) R_alloc((size_t) p * max_k, sizeof(double)) };
 
@@ -368,7 +367,7 @@ SEXP C_splsda(
     LOGICAL(sexp_cvg)[a] = cvg[a];
   }
 
-  pca_table_stats(REAL(sexp_mu), REAL(sexp_wf));
+  pca_table_stats(&tbl, REAL(sexp_mu), REAL(sexp_wf));
 
   free_all();
 
@@ -507,10 +506,10 @@ SEXP C_splsda_cv(
 
   double *mu = (double *) R_alloc(p, sizeof(double));
   double *wf = (double *) R_alloc(p, sizeof(double));
-  pca_table_stats(mu, wf);
+  pca_table_stats(&tbl, mu, wf);
 
   pls_x_t x = {
-    .n = n, .p = p, .k = 0, .max_k = h, .n_threads = n_threads,
+    .n = n, .p = p, .k = 0, .max_k = h, .n_threads = n_threads, .tbl = &tbl,
     .T = (double *) R_alloc((size_t) n * h, sizeof(double)),
     .P = (double *) R_alloc((size_t) p * h, sizeof(double)) };
 
