@@ -114,10 +114,11 @@ will be applied to the
 #> 13                                   DESeq2            deseq2 formula
 #> 14                               limma-voom        limma_voom formula
 #> 15                                    limma             limma formula
-#> 16                                    LEfSe             lefse  groups
-#> 17               Indicator Species Analysis indicator_species  groups
-#> 18 metagenomeSeq (zero-inflated log-normal)     metagenomeseq  groups
-#> 19   metagenomeSeq (zero-inflated Gaussian) metagenomeseq_zig formula
+#> 16                                    edgeR             edger formula
+#> 17                                    LEfSe             lefse  groups
+#> 18               Indicator Species Analysis indicator_species  groups
+#> 19 metagenomeSeq (zero-inflated log-normal)     metagenomeseq  groups
+#> 20   metagenomeSeq (zero-inflated Gaussian) metagenomeseq_zig formula
 #>            effect base zero_free_ok signed
 #> 1            <NA> <NA>         TRUE  FALSE
 #> 2          log_fc    e         TRUE   TRUE
@@ -134,10 +135,11 @@ will be applied to the
 #> 13        log2_fc    2        FALSE   TRUE
 #> 14        log2_fc    2        FALSE   TRUE
 #> 15       estimate norm         TRUE   TRUE
-#> 16      lda_score <NA>         TRUE  FALSE
-#> 17           stat <NA>        FALSE  FALSE
-#> 18         log_fc    e        FALSE   TRUE
-#> 19        log2_fc    2        FALSE   TRUE
+#> 16        log2_fc    2        FALSE   TRUE
+#> 17      lda_score <NA>         TRUE  FALSE
+#> 18           stat <NA>        FALSE  FALSE
+#> 19         log_fc    e        FALSE   TRUE
+#> 20        log2_fc    2        FALSE   TRUE
 
     # Find the method for 'Mann-Whitney'.
     m <- match_da_test('Mann-Whitney')

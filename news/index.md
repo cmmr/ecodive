@@ -1811,6 +1811,37 @@
   (`'limma-voom'` or `'voom'`, `'limma'`), with volcano, MA, forest,
   rank and voom’s mean-variance plots.
 
+- New [`edger()`](https://cmmr.github.io/ecodive/reference/edger.md):
+  edgeR’s quasi-likelihood F-tests as edgeR 4 runs them (`glmQLFit()` +
+  `glmQLFTest()`; Chen et al. 2025), written from the papers, edgeR’s
+  documentation and its outputs: `filterByExpr()` and TMM as
+  [`limma_voom()`](https://cmmr.github.io/ecodive/reference/limma_voom.md),
+  one negative binomial dispersion (the Cox-Reid adjusted profile
+  likelihood of the most abundant features), the average
+  quasi-dispersion, bias-adjusted unit deviances and residual df, and
+  limma’s `fitFDistUnequalDF1()` empirical Bayes with an abundance
+  trend. Every covariate or a `contrast` is tested, with an F-test of
+  the term of interest (the `f_test` attribute). The filter, library
+  sizes, dispersion, fits and log fold changes equal edgeR 5.0.0’s to
+  about 1e-10; the unit deviances’ moments are computed exactly where
+  edgeR approximates them (statmod’s Chebyshev polynomials), so
+  quasi-dispersions and p-values agree to about 1e-4. Threaded C from a
+  sparse table, the same for any `cpus` (200 samples x 20,000 features,
+  `~ group`: 2.4 s on one core, 1.0 s on four; edgeR 3.0 s). A method of
+  [`da_test()`](https://cmmr.github.io/ecodive/reference/da_test.md)
+  (`'edgeR'`, `'edgeR-QL'`), with volcano, MA, rank and quasi-dispersion
+  plots. Its benchmark record on microbiome data is poor; its help page
+  says so.
+
+- [`limma()`](https://cmmr.github.io/ecodive/reference/limma_voom.md)
+  with unequal residual df (`norm = 'rclr'`) now estimates the prior as
+  limma 4’s `eBayes()` does by default, with `fitFDistUnequalDF1()`;
+  other
+  [`limma()`](https://cmmr.github.io/ecodive/reference/limma_voom.md)
+  and
+  [`limma_voom()`](https://cmmr.github.io/ecodive/reference/limma_voom.md)
+  results are unchanged.
+
 - New
   [`metagenomeseq()`](https://cmmr.github.io/ecodive/reference/metagenomeseq.md)
   and
