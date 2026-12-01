@@ -668,3 +668,38 @@ documentation and outputs:
   `metagenomeseq()` once item 93 lands (`eb_squeeze_var(EB_FIT_UNEQUAL_DF1)`
   in `C_metagenomeseq()`'s positive `squeezeVar()` would be the one-line
   switch; the fallback's `eBayes()` has equal df, so legacy either way).
+
+
+## Outcome (from the implementing session's final report)
+
+- **Landed** in `cc5aec07` (2026-12-01): `metagenomeseq()`
+  (`fitFeatureModel()`), `metagenomeseq_zig()` (`fitZig()`),
+  `src/metagenomeseq.c` (Artistic-2.0 port + clean-room steps), the
+  `DA_TESTS` rows (aliases `fitFeatureModel`, `fitZIG`, `ZIG`; no
+  collisions), plots (volcano, MA, forest, rank), print labels; item 76's
+  `inst/COPYRIGHTS` stanza and `Authors@R` comments extended. **No change
+  to `src/ebayes.c`**; `m3_glm()` in `src/maaslin3.c` lost its `static`
+  (declared in `ecodive.h` with `glm_work_t`).
+- **Reference matches** (metagenomeSeq 1.43.0, limma 3.58.1, glmnet 5.2,
+  R 4.3.3; lungData, a sparse 40 x 300 table, exclusion cases, contrast,
+  `norm = 'percent'`): CSS factors exact; exclusion sets identical;
+  positive fits 2e-12; zero fits 8e-13 (unseparated features); log fold
+  changes 1.5e-13, se 2e-15, p-values 3e-14, BH 3e-14; fitZig coefficients
+  3e-12, z after each of 1-3 iterations 7e-15, df / sigma 1e-13, moderated
+  t 7e-13, p 2e-14, `stillActive` identical. Not to 1e-10, as documented:
+  separated zero fits (glm.fit doesn't converge; ~1e-5), `shrink_zero`
+  (glmnet stops early; 1.5e-7 from glmnet at thresh 1e-14, ecodive's
+  gradient < 1e-12), and the density mode (exact KDE; differs on case b,
+  enters no result).
+- **Speed** (one core / four; metagenomeSeq): 100 x 2,000: ffm 0.09 / 0.04
+  s (5.6 s), zig 0.15 / 0.07 s (0.8 s); 200 x 10,000: ffm 0.82 / 0.35 s
+  (32.1 s), zig 1.11 / 0.68 s (4.7 s). Identical for `cpus` 1, 2, 4;
+  dense = dgC = slam = `margin = 2`.
+- **Tests:** CRAN suite 684 (baseline 675; +6 here, +3 from item 92),
+  full suite 54,768 (`test-metagenomeseq.r` has 390); coverage of the new
+  code 100% (`src/metagenomeseq.c` with three `nocov` lines,
+  `R/metagenomeseq.r`). `R CMD check --no-manual --ignore-vignettes`: only
+  the existing installed-size NOTE. Fixture `metagenomeseq.rds` 292 KB.
+- **Open:** `fitFDistUnequalDF1()` for `metagenomeseq()` once item 93 lands
+  (limma 4's `squeezeVar()`); `B` permutations, a user zero model,
+  `useMixedModel`.
